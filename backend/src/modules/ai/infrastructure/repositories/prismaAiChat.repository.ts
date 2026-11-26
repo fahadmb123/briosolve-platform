@@ -5,10 +5,11 @@ import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
 
 export class PrismaAiChatRepository implements IAiChatRepository {
     async save(data: CreateAiChatMessageData): Promise<AiChatMessage> {
+        const cleanContent = typeof data.content === "string" ? data.content : "";
         const record = await db.orm.public.ai_chat_messages.create({
             user_id: data.userId as never,
             role: data.role as never,
-            content: data.content,
+            content: cleanContent,
             tool_calls: (data.toolCalls ?? null) as never,
         } as never);
 
