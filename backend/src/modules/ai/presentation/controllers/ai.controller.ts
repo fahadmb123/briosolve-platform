@@ -11,7 +11,7 @@ import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 export class AiController extends BaseController {
     constructor(
         private readonly _compareQuotationsUseCase: IUseCase<CompareQuotationsRequestDto, CompareQuotationsResponseDto>,
-        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>,
+        private readonly _chatUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>,
         private readonly _getChatHistoryUseCase: IUseCase<GetChatHistoryInputDto, AiChatMessage[]>
     ) {
         super();
@@ -39,7 +39,7 @@ export class AiController extends BaseController {
             const userId = req.user?.userId;
             const { message, serviceRequestId } = req.body;
 
-            const response = await this._processChatMessageUseCase.execute({
+            const response = await this._chatUseCase.execute({
                 userId: userId!,
                 message,
                 serviceRequestId,

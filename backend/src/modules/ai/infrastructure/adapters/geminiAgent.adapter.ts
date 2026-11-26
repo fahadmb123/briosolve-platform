@@ -5,11 +5,7 @@ import { IAgentTool } from "../../domain/adapters/IAgentTool";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { envConfig } from "../../../../shared/config/env.config";
-
-const AGENT_SYSTEM_INSTRUCTION = `You are BrioSolve AI Assistant, an expert service marketplace agent.
-Help customers understand quotations, evaluate provider bids, understand pricing inclusions/exclusions, and make informed booking decisions.
-When a user asks to compare quotes, compare bids, or evaluate providers for a service request, call the "compare_quotations" tool with the serviceRequestId.
-Always synthesize tool findings into friendly, objective, and clear advice.`;
+import { AGENT_SYSTEM_INSTRUCTION } from "../../application/prompts";
 
 export class GeminiAgentAdapter implements IAgentAdapter {
     private readonly _client: GoogleGenAI;
@@ -75,11 +71,17 @@ export class GeminiAgentAdapter implements IAgentAdapter {
 
         const rawMsg = lastError instanceof Error ? lastError.message : "AI agent generation failed";
         let friendlyMessage = "The AI agent service is temporarily unavailable. Please try again shortly.";
+        let status = (lastError as any)?.status || (lastError as any)?.statusCode || 500;
         if (rawMsg.includes("429") || rawMsg.includes("quota")) {
             friendlyMessage = "AI agent rate limit reached. Please wait a moment and try again.";
+            status = 429;
+        } else if (rawMsg.includes("503") || rawMsg.includes("UNAVAILABLE") || rawMsg.includes("high demand")) {
+            status = 503;
         }
 
-        throw new ApplicationError("AI_GENERATION_FAILED", friendlyMessage, "INTERNAL");
+        const errorToThrow = new ApplicationError("AI_GENERATION_FAILED", friendlyMessage, "INTERNAL");
+        (errorToThrow as any).status = status;
+        throw errorToThrow;
     }
 
     async chat(userPrompt: string, history: AiChatMessage[], tools: IAgentTool[]): Promise<AgentResponse> {

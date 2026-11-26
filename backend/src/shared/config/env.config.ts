@@ -26,6 +26,8 @@ const envSchema = z.object({
     RAZORPAY_KEY_SECRET: z.string().optional(),
     GEMINI_API_KEY: z.string().optional(),
     GEMINI_MODEL: z.string().optional(),
+    GROQ_API_KEY: z.string().optional(),
+    GROQ_MODEL: z.string().optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -49,6 +51,8 @@ export const envConfig = {
     RAZORPAY_KEY_SECRET: rawConfig.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET || "",
     GEMINI_API_KEY: rawConfig.GEMINI_API_KEY || process.env.GEMINI_API_KEY || "",
     GEMINI_MODEL: rawConfig.GEMINI_MODEL || process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    GROQ_API_KEY: rawConfig.GROQ_API_KEY || process.env.GROQ_API_KEY || "",
+    GROQ_MODEL: rawConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
     isProduction: rawConfig.NODE_ENV === "production"
 };
 

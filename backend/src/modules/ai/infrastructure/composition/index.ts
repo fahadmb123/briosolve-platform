@@ -5,6 +5,7 @@ import { RequestQuotationsResponseDto } from "../../../quotation-submission/appl
 import {
     createCompareQuotationsUseCase,
     createProcessChatMessageUseCase,
+    createTriageRouterUseCase,
     createGetChatHistoryUseCase
 } from "./useCases";
 import { createAiController } from "./controller";
@@ -15,8 +16,9 @@ export function createAiRoutes(
 ): Router {
     const compareQuotationsUC = createCompareQuotationsUseCase(getRequestQuotationsUseCase);
     const processChatMessageUC = createProcessChatMessageUseCase(compareQuotationsUC);
+    const triageRouterUC = createTriageRouterUseCase(processChatMessageUC);
     const getChatHistoryUC = createGetChatHistoryUseCase();
-    const aiController = createAiController(compareQuotationsUC, processChatMessageUC, getChatHistoryUC);
+    const aiController = createAiController(compareQuotationsUC, triageRouterUC, getChatHistoryUC);
     return buildAiRoute({ ai: aiController });
 }
 
