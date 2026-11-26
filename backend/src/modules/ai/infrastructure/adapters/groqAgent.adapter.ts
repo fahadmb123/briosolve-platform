@@ -5,19 +5,22 @@ import { IAgentTool } from "../../domain/adapters/IAgentTool";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { envConfig } from "../../../../shared/config/env.config";
+import { logger } from "../../../../shared/logger/logger";
 import { AGENT_SYSTEM_INSTRUCTION } from "../../application/prompts";
 
 export class GroqAgentAdapter implements IAgentAdapter {
     private readonly _client: Groq;
-    private readonly _model: string;
+    private readonly _primaryModel: string;
+    private readonly _fallbackModel: string;
 
-    constructor(apiKey?: string, model?: string) {
+    constructor(apiKey?: string, primaryModel?: string, fallbackModel?: string) {
         const key = apiKey || envConfig.GROQ_API_KEY || process.env.GROQ_API_KEY;
         if (!key) {
             throw new ApplicationError("MISSING_AI_CONFIG", "Groq API key is not configured", "INTERNAL");
         }
         this._client = new Groq({ apiKey: key });
-        this._model = model || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+        this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "llama-3.1-8b-instant";
     }
 
     async chat(userPrompt: string, history: AiChatMessage[], tools: IAgentTool[]): Promise<AgentResponse> {
@@ -58,11 +61,41 @@ export class GroqAgentAdapter implements IAgentAdapter {
         const executedToolCalls: AgentToolCallRecord[] = [];
         let finalText = "";
         const maxTurns = 5;
+        const modelState = { current: this._primaryModel };
+
+        const createChatCompletion = async (params: {
+            messages: any[];
+            tools?: any[];
+            tool_choice?: any;
+        }) => {
+            try {
+                return await this._client.chat.completions.create({
+                    model: modelState.current,
+                    messages: params.messages,
+                    tools: params.tools,
+                    tool_choice: params.tool_choice,
+                });
+            } catch (error: any) {
+                if (error?.status === 429 && modelState.current !== this._fallbackModel) {
+                    logger.warn(
+                        { primaryModel: modelState.current, fallbackModel: this._fallbackModel },
+                        "Groq rate limit reached (429), switching to fallback model"
+                    );
+                    modelState.current = this._fallbackModel;
+                    return await this._client.chat.completions.create({
+                        model: modelState.current,
+                        messages: params.messages,
+                        tools: params.tools,
+                        tool_choice: params.tool_choice,
+                    });
+                }
+                throw error;
+            }
+        };
 
         try {
             for (let turn = 0; turn < maxTurns; turn++) {
-                const response = await this._client.chat.completions.create({
-                    model: this._model,
+                const response = await createChatCompletion({
                     messages,
                     tools: groqTools.length > 0 ? groqTools : undefined,
                     tool_choice: groqTools.length > 0 ? "auto" : undefined,

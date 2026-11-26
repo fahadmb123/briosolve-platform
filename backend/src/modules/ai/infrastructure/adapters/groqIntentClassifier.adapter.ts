@@ -7,19 +7,22 @@ import {
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { envConfig } from "../../../../shared/config/env.config";
+import { logger } from "../../../../shared/logger/logger";
 import { TRIAGE_SYSTEM_INSTRUCTION, buildTriageUserPrompt } from "../../application/prompts";
 
 export class GroqIntentClassifier implements ITriageIntentClassifier {
     private readonly _client: Groq;
-    private readonly _model: string;
+    private readonly _primaryModel: string;
+    private readonly _fallbackModel: string;
 
-    constructor(apiKey?: string, model?: string) {
+    constructor(apiKey?: string, primaryModel?: string, fallbackModel?: string) {
         const key = apiKey || envConfig.GROQ_API_KEY || process.env.GROQ_API_KEY;
         if (!key) {
             throw new ApplicationError("MISSING_AI_CONFIG", "Groq API key is not configured for Triage Classifier", "INTERNAL");
         }
         this._client = new Groq({ apiKey: key });
-        this._model = model || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+        this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "llama-3.1-8b-instant";
     }
 
     async classify(userPrompt: string, history: AiChatMessage[] = []): Promise<TriageClassificationResult> {
@@ -43,11 +46,28 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
                 content: buildTriageUserPrompt(userPrompt),
             });
 
-            const response = await this._client.chat.completions.create({
-                model: this._model,
-                messages,
-                response_format: { type: "json_object" },
-            });
+            let response: Groq.Chat.ChatCompletion;
+            try {
+                response = await this._client.chat.completions.create({
+                    model: this._primaryModel,
+                    messages,
+                    response_format: { type: "json_object" },
+                });
+            } catch (error: any) {
+                if (error?.status === 429) {
+                    logger.warn(
+                        { primaryModel: this._primaryModel, fallbackModel: this._fallbackModel },
+                        "Groq triage classifier rate limited (429), switching to fallback model"
+                    );
+                    response = await this._client.chat.completions.create({
+                        model: this._fallbackModel,
+                        messages,
+                        response_format: { type: "json_object" },
+                    });
+                } else {
+                    throw error;
+                }
+            }
 
             const text = response.choices?.[0]?.message?.content || "{}";
             const parsed = JSON.parse(text);
