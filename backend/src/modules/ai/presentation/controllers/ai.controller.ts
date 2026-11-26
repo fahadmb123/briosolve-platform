@@ -3,12 +3,15 @@ import type { NextFunction, Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CompareQuotationsRequestDto } from "../../application/dtos/request/compare-quotations.request.dto";
 import { CompareQuotationsResponseDto } from "../../application/dtos/response/compare-quotations.response.dto";
+import { ProcessChatMessageRequestDto } from "../../application/dtos/request/chat-with-ai.request.dto";
+import { ProcessChatMessageResponseDto } from "../../application/dtos/response/chat-with-ai.response.dto";
 
 export class AiController extends BaseController {
     constructor(
-        private readonly _compareQuotationsUseCase: IUseCase<CompareQuotationsRequestDto, CompareQuotationsResponseDto>
+        private readonly _compareQuotationsUseCase: IUseCase<CompareQuotationsRequestDto, CompareQuotationsResponseDto>,
+        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>
     ) {
-        super()
+        super();
     }
 
     compareQuotations = async (req: Request, res: Response, next: NextFunction) => {
@@ -23,6 +26,24 @@ export class AiController extends BaseController {
             });
 
             return this.sendSuccess(res, "Quotations evaluated and compared successfully", response);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    chat = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            console.log("Hellooooooooooooooooooooooooooooooooooooooo**************************************************")
+            const userId = req.user?.userId;
+            const { message, serviceRequestId } = req.body;
+
+            const response = await this._processChatMessageUseCase.execute({
+                userId: userId!,
+                message,
+                serviceRequestId,
+            });
+
+            return this.sendSuccess(res, "AI agent response generated successfully", response);
         } catch (error) {
             next(error);
         }

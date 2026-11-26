@@ -61,6 +61,7 @@ model users {
   wallet                         wallets?
   support_tickets                support_tickets[]
   reviews                        reviews[]                       @relation("CustomerReviews")
+  ai_chat_messages               ai_chat_messages[]
 }
 
 enum weekday {
@@ -733,5 +734,24 @@ model reviews {
 
   @@index([provider_id])
   @@index([customer_id])
+  @@index([created_at])
+}
+
+enum ai_message_role {
+  user
+  model
+}
+
+model ai_chat_messages {
+  id         Uuid            @id @default(uuid())
+  user_id    Uuid
+  role       ai_message_role
+  content    String
+  tool_calls Json?
+  created_at DateTime        @default(now())
+
+  user       users           @relation(fields:[user_id], references:[id], onDelete: Cascade)
+
+  @@index([user_id])
   @@index([created_at])
 }
