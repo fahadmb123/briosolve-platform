@@ -1,18 +1,18 @@
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
-import { GeminiLlmAdapter } from "../adapters/geminiLlm.adapter";
-import { GeminiAgentAdapter } from "../adapters/geminiAgent.adapter";
-import { TriageIntentClassifier } from "../adapters/triageIntentClassifier.adapter";
+import { GroqLlmAdapter } from "../adapters/groqLlm.adapter";
+import { GroqAgentAdapter } from "../adapters/groqAgent.adapter";
+import { GroqIntentClassifier } from "../adapters/groqIntentClassifier.adapter";
 
 export function createLlmAdapter(): ILlmAdapter {
-    return new GeminiLlmAdapter();
+    return new GroqLlmAdapter();
 }
 
 export function createAgentAdapter(): IAgentAdapter {
-    return new GeminiAgentAdapter();
+    return new GroqAgentAdapter();
 }
 
 export function createTriageIntentClassifier(): ITriageIntentClassifier {
-    return new TriageIntentClassifier();
+    return new GroqIntentClassifier();
 }
