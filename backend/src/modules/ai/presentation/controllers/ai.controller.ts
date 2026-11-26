@@ -5,11 +5,14 @@ import { CompareQuotationsRequestDto } from "../../application/dtos/request/comp
 import { CompareQuotationsResponseDto } from "../../application/dtos/response/compare-quotations.response.dto";
 import { ProcessChatMessageRequestDto } from "../../application/dtos/request/chat-with-ai.request.dto";
 import { ProcessChatMessageResponseDto } from "../../application/dtos/response/chat-with-ai.response.dto";
+import { GetChatHistoryInputDto } from "../../application/use-cases/getChatHistory.useCase";
+import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 
 export class AiController extends BaseController {
     constructor(
         private readonly _compareQuotationsUseCase: IUseCase<CompareQuotationsRequestDto, CompareQuotationsResponseDto>,
-        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>
+        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>,
+        private readonly _getChatHistoryUseCase: IUseCase<GetChatHistoryInputDto, AiChatMessage[]>
     ) {
         super();
     }
@@ -43,6 +46,30 @@ export class AiController extends BaseController {
             });
 
             return this.sendSuccess(res, "AI agent response generated successfully", response);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getHistory = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const userId = req.user?.userId;
+            const limit = req.query.limit ? Number(req.query.limit) : 20;
+
+            const messages = await this._getChatHistoryUseCase.execute({
+                userId: userId!,
+                limit,
+            });
+
+            const data = messages.map((m) => ({
+                id: m.id,
+                role: m.role,
+                content: m.content,
+                toolCalls: m.toolCalls,
+                createdAt: m.createdAt,
+            }));
+
+            return this.sendSuccess(res, "Chat history retrieved successfully", data);
         } catch (error) {
             next(error);
         }

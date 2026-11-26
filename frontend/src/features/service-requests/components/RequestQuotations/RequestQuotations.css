@@ -66,6 +66,34 @@
   box-shadow: 0 4px 14px rgba(255, 121, 0, 0.35);
 }
 
+.reqquotes-ai-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 121, 0, 0.35);
+  background: var(--surface-light, #1c1c24);
+  color: #FF7900;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.16s ease;
+}
+
+[data-theme="light"] .reqquotes-ai-chat-btn,
+body.light .reqquotes-ai-chat-btn {
+  background: #ffffff;
+  border-color: rgba(255, 121, 0, 0.4);
+}
+
+.reqquotes-ai-chat-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 121, 0, 0.12), rgba(255, 159, 67, 0.2));
+  transform: translateY(-1px);
+  box-shadow: 0 3px 12px rgba(255, 121, 0, 0.2);
+}
+
 .reqquotes-item.ai-winner-highlight {
   border: 2px solid rgba(255, 121, 0, 0.45);
   box-shadow: 0 4px 18px rgba(255, 121, 0, 0.08);

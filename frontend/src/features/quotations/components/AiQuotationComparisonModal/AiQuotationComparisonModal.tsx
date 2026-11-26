@@ -12,6 +12,7 @@ interface AiQuotationComparisonModalProps {
   onRefresh: () => void;
   onAcceptQuote: (quote: RequestQuotationItem) => void;
   onChatWithProvider?: (quote: RequestQuotationItem) => void;
+  onOpenAiChat?: () => void;
   requestTitle?: string;
   errorMessage?: string | null;
 }
@@ -32,6 +33,7 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
   onRefresh,
   onAcceptQuote,
   onChatWithProvider,
+  onOpenAiChat,
   requestTitle,
   errorMessage
 }) => {
@@ -319,9 +321,24 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
           <span className="ai-footer-note">
             <i className="fas fa-sparkles" /> AI recommendations are objective assessments based on pricing, verified jobs, and detailed inclusions.
           </span>
-          <button type="button" className="ai-footer-close-btn" onClick={onClose}>
-            Close
-          </button>
+          <div className="ai-footer-actions">
+            {onOpenAiChat && (
+              <button
+                type="button"
+                className="ai-footer-chat-btn"
+                onClick={() => {
+                  onClose();
+                  onOpenAiChat();
+                }}
+              >
+                <i className="fas fa-comments" />
+                <span>Ask AI Assistant</span>
+              </button>
+            )}
+            <button type="button" className="ai-footer-close-btn" onClick={onClose}>
+              Close
+            </button>
+          </div>
         </div>
       </div>
     </div>

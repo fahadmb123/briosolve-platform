@@ -723,6 +723,12 @@ body.light .ai-modal-footer {
   gap: 0.35rem;
 }
 
+.ai-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
 .ai-footer-close-btn {
   padding: 0.45rem 1rem;
   border-radius: 8px;
@@ -742,4 +748,25 @@ body.light .ai-footer-close-btn {
 
 .ai-footer-close-btn:hover {
   background: rgba(255, 255, 255, 0.08);
+}
+
+.ai-footer-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 121, 0, 0.4);
+  background: linear-gradient(135deg, rgba(255, 121, 0, 0.15), rgba(255, 159, 67, 0.22));
+  color: #FF7900;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ai-footer-chat-btn:hover {
+  background: linear-gradient(135deg, #FF7900, #ff9f43);
+  color: #ffffff;
+  transform: translateY(-1px);
 }

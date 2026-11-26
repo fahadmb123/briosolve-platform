@@ -6,7 +6,10 @@ import {
   useRejectQuotation,
   useCompareQuotationsWithAi
 } from "../../../quotations/hooks/useQuotationMutations";
-import { AiQuotationComparisonModal } from "../../../quotations/components";
+import {
+  AiQuotationComparisonModal,
+  AiChatAssistantModal
+} from "../../../quotations/components";
 import {
   useCreatePaymentOrder,
   useVerifyPayment
@@ -43,6 +46,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
   const [customDeclineReason, setCustomDeclineReason] = useState<string>("");
   const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
   const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
+  const [isAiChatOpen, setIsAiChatOpen] = useState<boolean>(false);
   const [aiComparisonData, setAiComparisonData] = useState<CompareQuotationsResponse | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
   const activeRazorpayRef = useRef<any>(null);
@@ -428,6 +432,17 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
             <h3 className="srdetails-card-title">Provider Quotations</h3>
           </div>
           <div className="reqquotes-header-actions">
+            {activeQuotations.length > 0 && !acceptedQuoteId && (
+              <button
+                type="button"
+                className="reqquotes-ai-chat-btn"
+                onClick={() => setIsAiChatOpen(true)}
+                title="Chat with Brio AI Assistant about these bids"
+              >
+                <i className="fas fa-sparkles" />
+                <span>Ask AI</span>
+              </button>
+            )}
             {activeQuotations.length >= 2 && !acceptedQuoteId && (
               <button
                 type="button"
@@ -1067,8 +1082,17 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
         onRefresh={handleRefreshAiComparison}
         onAcceptQuote={(quote) => setConfirmAcceptQuote(quote)}
         onChatWithProvider={(quote) => handleChat(quote)}
+        onOpenAiChat={() => setIsAiChatOpen(true)}
         requestTitle={requestItem?.title}
         errorMessage={aiError}
+      />
+
+      <AiChatAssistantModal
+        isOpen={isAiChatOpen}
+        onClose={() => setIsAiChatOpen(false)}
+        serviceRequestId={requestId}
+        requestTitle={requestItem?.title}
+        activeQuotationsCount={activeQuotations.length}
       />
     </>
   );

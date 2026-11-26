@@ -133,3 +133,21 @@ export interface CompareQuotationsResponse {
   rankings: QuotationRankingItem[];
   aiSummary: string;
 }
+
+export interface AiChatMessageItem {
+  id: string;
+  role: "user" | "model";
+  content: string;
+  toolCalls?: any[] | null;
+  createdAt?: string | Date;
+}
+
+export interface SendAiChatMessagePayload {
+  message: string;
+  serviceRequestId?: string;
+}
+
+export interface SendAiChatMessageResponse {
+  message: string;
+  toolCalls?: any[];
+}

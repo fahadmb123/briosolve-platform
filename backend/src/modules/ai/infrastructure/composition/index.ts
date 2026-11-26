@@ -2,7 +2,11 @@ import { Router } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetRequestQuotationsInputDto } from "../../../quotation-submission/application/dtos/request/get-request-quotations.dto";
 import { RequestQuotationsResponseDto } from "../../../quotation-submission/application/dtos/response/request-quotations-response.dto";
-import { createCompareQuotationsUseCase, createProcessChatMessageUseCase } from "./useCases";
+import {
+    createCompareQuotationsUseCase,
+    createProcessChatMessageUseCase,
+    createGetChatHistoryUseCase
+} from "./useCases";
 import { createAiController } from "./controller";
 import { buildAiRoute } from "../../presentation/routes/ai.routes";
 
@@ -11,7 +15,8 @@ export function createAiRoutes(
 ): Router {
     const compareQuotationsUC = createCompareQuotationsUseCase(getRequestQuotationsUseCase);
     const processChatMessageUC = createProcessChatMessageUseCase(compareQuotationsUC);
-    const aiController = createAiController(compareQuotationsUC, processChatMessageUC);
+    const getChatHistoryUC = createGetChatHistoryUseCase();
+    const aiController = createAiController(compareQuotationsUC, processChatMessageUC, getChatHistoryUC);
     return buildAiRoute({ ai: aiController });
 }
 
