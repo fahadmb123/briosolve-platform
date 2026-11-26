@@ -22,6 +22,11 @@ const WORKSPACE_SUBNAV_ITEMS: SubnavItem[] = [
     icon: "fas fa-comments",
   },
   {
+    label: "AI Assistant",
+    to: "/ai-assistant",
+    icon: "fas fa-robot",
+  },
+  {
     label: "Profile",
     to: "/profile",
     icon: "fas fa-user",
@@ -91,6 +96,7 @@ export const CustomerSubnavSidebar: React.FC = () => {
   const isWorkspaceSection =
     !isMoreSection &&
     (location.pathname.startsWith("/nearby-providers") ||
+      location.pathname.startsWith("/ai-assistant") ||
       location.pathname.startsWith("/messages") ||
       location.pathname.startsWith("/chat") ||
       location.pathname.startsWith("/profile") ||

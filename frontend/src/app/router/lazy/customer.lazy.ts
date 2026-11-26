@@ -16,3 +16,4 @@ export const CustomerBookingDetails = React.lazy(() => import('../../../features
 export const CustomerWallet = React.lazy(() => import('../../../features/wallet/pages/WalletPage/WalletPage'));
 export const CustomerSupport = React.lazy(() => import('../../../features/support/pages/SupportTicketsPage/SupportTicketsPage').then(m => ({ default: m.SupportTicketsPage })));
 export const CustomerReviews = React.lazy(() => import('../../../features/reviews/pages/CustomerReviewsPage/CustomerReviewsPage').then(m => ({ default: m.CustomerReviewsPage })));
+export const CustomerAiChat = React.lazy(() => import('../../../features/ai-chat/pages/AiChatPage'));
