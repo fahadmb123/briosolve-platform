@@ -33,11 +33,65 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
     });
 }
 
+function parseTableRow(line: string): string[] {
+    return line
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((cell) => cell.trim());
+}
+
+function isTableDivider(line: string): boolean {
+    const trimmed = line.trim();
+    if (!trimmed.includes("|")) return false;
+    const cells = parseTableRow(trimmed);
+    return cells.length > 0 && cells.every((c) => /^[-:\s]+$/.test(c));
+}
+
+function renderTable(tableLines: string[], keyPrefix: string): React.ReactNode {
+    if (tableLines.length < 2) return null;
+
+    const headerLine = tableLines[0];
+    const headers = parseTableRow(headerLine);
+
+    let dataStartIndex = 1;
+    if (isTableDivider(tableLines[1])) {
+        dataStartIndex = 2;
+    }
+
+    const rows = tableLines.slice(dataStartIndex).map((rowLine) => parseTableRow(rowLine));
+
+    return (
+        <div key={keyPrefix} className="ai-chat-table-container">
+            <table className="ai-chat-table">
+                <thead>
+                    <tr>
+                        {headers.map((h, i) => (
+                            <th key={i}>{parseInlineFormatting(h)}</th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map((rowCells, rIdx) => (
+                        <tr key={rIdx}>
+                            {rowCells.map((cell, cIdx) => (
+                                <td key={cIdx}>{parseInlineFormatting(cell)}</td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
 function formatContent(content: string): React.ReactNode {
     const rawLines = content.split("\n");
     const elements: React.ReactNode[] = [];
     let currentBulletList: React.ReactNode[] = [];
+    let currentTableLines: string[] = [];
     let listCounter = 0;
+    let tableCounter = 0;
 
     const flushList = () => {
         if (currentBulletList.length > 0) {
@@ -50,12 +104,36 @@ function formatContent(content: string): React.ReactNode {
         }
     };
 
+    const flushTable = () => {
+        if (currentTableLines.length > 0) {
+            const tableElem = renderTable(currentTableLines, `table-${tableCounter++}`);
+            if (tableElem) {
+                elements.push(tableElem);
+            }
+            currentTableLines = [];
+        }
+    };
+
     rawLines.forEach((line, index) => {
         const trimmed = line.trim();
+
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+            flushList();
+            currentTableLines.push(trimmed);
+            return;
+        }
+
+        flushTable();
 
         if (!trimmed) {
             flushList();
             elements.push(<div key={`spacer-${index}`} className="h-1.5" />);
+            return;
+        }
+
+        if (trimmed === "---" || trimmed === "***" || trimmed === "___") {
+            flushList();
+            elements.push(<hr key={`hr-${index}`} className="ai-chat-divider" />);
             return;
         }
 
@@ -102,6 +180,7 @@ function formatContent(content: string): React.ReactNode {
     });
 
     flushList();
+    flushTable();
     return elements;
 }
 
