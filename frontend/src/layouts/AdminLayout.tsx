@@ -125,16 +125,6 @@ export default function AdminLayout() {
                         </li>
                         <li>
                             <NavLink
-                                to="/admin/investigations"
-                                className={({ isActive }) => `sidebar-item ${isActive || location.pathname.startsWith('/admin/investigations') ? 'active' : ''}`}
-                            >
-                                <i className="fas fa-gavel"></i>
-                                <span>Investigations</span>
-                                <span className="badge badge-danger ml-auto">1</span>
-                            </NavLink>
-                        </li>
-                        <li>
-                            <NavLink
                                 to="/admin/reviews"
                                 className={({ isActive }) => `sidebar-item ${isActive || location.pathname.startsWith('/admin/reviews') ? 'active' : ''}`}
                             >
