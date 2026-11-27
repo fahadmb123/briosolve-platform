@@ -4,8 +4,8 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-import { GeminiEmbeddingAdapter } from "../modules/ai/infrastructure/adapters/geminiEmbedding.adapter";
-import { PrismaKnowledgeBaseRepository } from "../modules/ai/infrastructure/repositories/prismaKnowledgeBase.repository";
+import { GeminiEmbeddingAdapter } from "../adapters/geminiEmbedding.adapter";
+import { PrismaKnowledgeBaseRepository } from "../repositories/prismaKnowledgeBase.repository";
 
 export function chunkText(text: string, chunkSize: number = 500, overlap: number = 50): string[] {
     const cleanText = text.replace(/\r\n/g, "\n").trim();
