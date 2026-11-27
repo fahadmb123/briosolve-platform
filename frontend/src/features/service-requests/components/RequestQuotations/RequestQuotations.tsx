@@ -873,7 +873,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               </div>
               <div>
                 <h3 className="reqquotes-modal-title">Confirm Booking & Payment</h3>
-                <span className="reqquotes-modal-subtitle">Secure escrow payment with 15-day warranty</span>
+                <span className="reqquotes-modal-subtitle">Secure escrow payment protection</span>
               </div>
             </div>
 
@@ -920,13 +920,6 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 
               <div className="reqquotes-warranty-box">
                 <div className="reqquotes-warranty-item">
-                  <i className="fas fa-certificate"></i>
-                  <div>
-                    <strong>15-Day Service Warranty</strong>
-                    <p>If any issue reoccurs within 15 days, we coordinate a free inspection or re-service.</p>
-                  </div>
-                </div>
-                <div className="reqquotes-warranty-item">
                   <i className="fas fa-lock"></i>
                   <div>
                     <strong>Escrow Protected Payment</strong>
@@ -937,7 +930,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 
               <div className="reqquotes-compliance-notice">
                 <i className="fas fa-info-circle"></i>
-                <span>To ensure your 15-day warranty and dispute protection stay active, payments must be completed through the platform website.</span>
+                <span>To ensure your escrow protection and dispute assistance stay active, payments must be completed through the platform website.</span>
               </div>
             </div>
 

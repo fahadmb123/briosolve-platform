@@ -48,11 +48,6 @@ export const PaymentSuccessPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="paysuccess-warranty-pill">
-          <i className="fas fa-certificate"></i>
-          <span>15-Day Service Quality Warranty Included</span>
-        </div>
-
         <div className="paysuccess-details-card">
           <div className="paysuccess-detail-row">
             <span className="paysuccess-detail-label">Amount Paid</span>

@@ -316,8 +316,8 @@ export default function Dashboard() {
           )}
           {kpis.openInvestigations > 0 && (
             <Link to="/admin/support" className="mad-alert-pill danger">
-              <i className="fas fa-gavel"></i>
-              <span>{kpis.openInvestigations} Disputes</span>
+              <i className="fas fa-headset"></i>
+              <span>{kpis.openInvestigations} Support Tickets</span>
             </Link>
           )}
           <button onClick={() => refetch()} className="mad-btn-refresh" title="Refresh live statistics">

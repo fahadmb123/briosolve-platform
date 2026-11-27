@@ -19,7 +19,7 @@ interface AiQuotationComparisonModalProps {
 
 const THINKING_MESSAGES = [
   "Analyzing provider pricing and included items...",
-  "Evaluating warranties, extra charge policies, and exclusions...",
+  "Evaluating extra charge policies, inclusions, and exclusions...",
   "Checking provider credentials and verified completion records...",
   "Synthesizing recommendations with Gemini AI..."
 ];
