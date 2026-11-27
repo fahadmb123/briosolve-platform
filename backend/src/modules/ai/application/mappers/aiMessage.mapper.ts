@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { CreateAiChatMessageData } from "../../domain/repositories/IAiChatRepository";
+import { ChatMessageHistoryItemDto } from "../dtos/response/chat-history.response.dto";
 
 export type AiChatMessageRecord = Prisma.AiChatMessageGetPayload<{}>;
 
@@ -33,5 +34,19 @@ export class AiMessageMapper {
             content: cleanContent,
             tool_calls: (data.toolCalls ?? null) as never,
         };
+    }
+
+    static toDto(message: AiChatMessage): ChatMessageHistoryItemDto {
+        return {
+            id: message.id,
+            role: message.role,
+            content: message.content,
+            toolCalls: message.toolCalls,
+            createdAt: message.createdAt,
+        };
+    }
+
+    static toDtoList(messages: AiChatMessage[]): ChatMessageHistoryItemDto[] {
+        return messages.map((m) => this.toDto(m));
     }
 }

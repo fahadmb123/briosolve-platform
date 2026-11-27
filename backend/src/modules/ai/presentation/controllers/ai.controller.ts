@@ -7,6 +7,7 @@ import { ProcessChatMessageRequestDto } from "../../application/dtos/request/cha
 import { ProcessChatMessageResponseDto } from "../../application/dtos/response/chat-with-ai.response.dto";
 import { GetChatHistoryInputDto } from "../../application/use-cases/getChatHistory.useCase";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
+import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
 
 export class AiController extends BaseController {
     constructor(
@@ -63,13 +64,7 @@ export class AiController extends BaseController {
                 limit,
             });
 
-            const data = messages.map((m) => ({
-                id: m.id,
-                role: m.role,
-                content: m.content,
-                toolCalls: m.toolCalls,
-                createdAt: m.createdAt,
-            }));
+            const data = AiMessageMapper.toDtoList(messages);
 
             return this.sendSuccess(res, "Chat history retrieved successfully", data);
         } catch (error) {
