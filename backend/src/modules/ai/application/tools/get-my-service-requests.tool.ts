@@ -53,8 +53,18 @@ export class GetMyServiceRequestsTool implements IAgentTool<GetMyServiceRequests
                     title: r.title,
                     description: r.description,
                     status: r.status,
-                    categoryName: r.categoryName || r.category?.name,
-                    createdAt: r.createdAt || r.created_at,
+                    categoryName: r.category_name || r.categoryName || r.category?.name,
+                    subserviceName: r.subservice_name || r.subserviceName,
+                    urgency: r.urgency,
+                    budget: r.budget_amount ? `₹${r.budget_amount} (${r.budget_type || "FIXED"})` : (r.budget_type || "Open bid"),
+                    quotationsCount: r.quotations_count ?? 0,
+                    city: r.address_details?.city || r.address?.city,
+                    area: r.address_details?.area || r.address?.area,
+                    booking: r.latest_booking ? {
+                        bookingNumber: r.latest_booking.booking_number,
+                        status: r.latest_booking.status,
+                    } : null,
+                    createdAt: r.created_at || r.createdAt,
                 })),
             };
         } catch (error) {
