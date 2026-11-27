@@ -15,7 +15,7 @@ interface SelectionOption {
 
 function parseTitleFromLine(line: string): string {
     const raw = line.replace(/\*\*/g, "").split("—")[0].split("–")[0].split("•")[0].trim();
-    const withoutDate = raw.replace(/\s*\(Posted:[^)]*\)/i, "").replace(/\s*\(Created:[^)]*\)/i, "").trim();
+    const withoutDate = raw.replace(/\s*\((?:Posted|Created):.*$/i, "").trim();
     return withoutDate.slice(0, 40);
 }
 
