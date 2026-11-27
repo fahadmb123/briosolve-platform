@@ -11,6 +11,7 @@ interface ChatWindowProps {
     onClose?: () => void;
     onClear?: () => void;
     messagesEndRef: React.RefObject<HTMLDivElement | null>;
+    mode?: "popup" | "page";
 }
 
 const STARTER_SUGGESTIONS = [
@@ -38,13 +39,16 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     onClose,
     onClear,
     messagesEndRef,
+    mode = "popup",
 }) => {
+    const isPage = mode === "page";
+
     return (
-        <div className="ai-chat-root ai-chat-window-card">
+        <div className={`ai-chat-root ${isPage ? "ai-chat-page-card" : "ai-chat-popup-card"}`}>
             <div className="ai-chat-header">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-3">
                     <div className="ai-chat-avatar-wrap">
-                        <i className="fas fa-sparkles text-[#FFE642] text-sm" />
+                        <i className="fas fa-wand-magic-sparkles text-[#FFE642] text-sm" />
                     </div>
                     <div>
                         <h3 className="font-bold text-sm leading-tight text-white m-0">Brio AI Assistant</h3>
@@ -66,7 +70,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             <i className="fas fa-trash-alt text-xs" />
                         </button>
                     )}
-                    {onClose && (
+                    {!isPage && onClose && (
                         <button
                             type="button"
                             onClick={onClose}
@@ -80,55 +84,57 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
 
             <div className="ai-chat-body-thread">
-                {messages.length === 0 ? (
-                    <div className="ai-chat-empty-state">
-                        <div className="ai-chat-empty-icon">
-                            <i className="fas fa-robot" />
-                        </div>
-                        <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-1">
-                            How can I help you today?
-                        </h4>
-                        <p className="text-xs text-[var(--ai-text-secondary)] m-0 leading-relaxed">
-                            I can compare provider quotes, guide your bookings, and answer platform questions.
-                        </p>
-
-                        <div className="ai-chat-suggestions">
-                            {STARTER_SUGGESTIONS.map((item, index) => (
-                                <button
-                                    key={index}
-                                    type="button"
-                                    onClick={() => onSendMessage(item.prompt)}
-                                    className="ai-chat-chip-btn"
-                                >
-                                    <i className={`${item.icon} text-[#FFA042] text-xs`} />
-                                    <span>{item.label}</span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                ) : (
-                    messages.map((msg) => <ChatMessage key={msg.id} message={msg} />)
-                )}
-
-                {isLoading && (
-                    <div className="ai-chat-message-row incoming">
-                        <div className="ai-chat-bubble-wrap">
-                            <div className="ai-chat-avatar-mini">
-                                <i className="fas fa-sparkles text-[10px]" />
+                <div className={isPage ? "ai-chat-column-wrap" : "flex flex-col gap-3 w-full"}>
+                    {messages.length === 0 ? (
+                        <div className="ai-chat-empty-state">
+                            <div className="ai-chat-empty-icon">
+                                <i className="fas fa-robot" />
                             </div>
-                            <div className="ai-chat-bubble-agent flex items-center gap-1.5 py-3 px-4">
-                                <span className="ai-chat-typing-dot" />
-                                <span className="ai-chat-typing-dot" />
-                                <span className="ai-chat-typing-dot" />
+                            <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-1">
+                                How can I help you today?
+                            </h4>
+                            <p className="text-xs text-[var(--ai-text-secondary)] m-0 leading-relaxed">
+                                I can compare provider quotes, guide your bookings, and answer platform questions.
+                            </p>
+
+                            <div className="ai-chat-suggestions">
+                                {STARTER_SUGGESTIONS.map((item, index) => (
+                                    <button
+                                        key={index}
+                                        type="button"
+                                        onClick={() => onSendMessage(item.prompt)}
+                                        className="ai-chat-chip-btn"
+                                    >
+                                        <i className={`${item.icon} text-[#FFA042] text-xs`} />
+                                        <span>{item.label}</span>
+                                    </button>
+                                ))}
                             </div>
                         </div>
-                    </div>
-                )}
+                    ) : (
+                        messages.map((msg) => <ChatMessage key={msg.id} message={msg} />)
+                    )}
 
-                <div ref={messagesEndRef} />
+                    {isLoading && (
+                        <div className="ai-chat-message-row incoming">
+                            <div className="ai-chat-bubble-wrap">
+                                <div className="ai-chat-avatar-mini">
+                                    <i className="fas fa-wand-magic-sparkles text-[10px]" />
+                                </div>
+                                <div className="ai-chat-bubble-agent flex items-center gap-1.5 py-3 px-4">
+                                    <span className="ai-chat-typing-dot" />
+                                    <span className="ai-chat-typing-dot" />
+                                    <span className="ai-chat-typing-dot" />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                </div>
             </div>
 
-            <ChatInput onSend={onSendMessage} disabled={isLoading} />
+            <ChatInput onSend={onSendMessage} disabled={isLoading} isPage={isPage} />
         </div>
     );
 };

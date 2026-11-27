@@ -8,15 +8,14 @@ export const AiChatPage: React.FC = () => {
 
     return (
         <div className="ai-chat-root ai-chat-page-container">
-            <div className="ai-chat-page-card">
-                <ChatWindow
-                    messages={messages}
-                    isLoading={isLoading}
-                    onSendMessage={sendMessage}
-                    onClear={clearMessages}
-                    messagesEndRef={messagesEndRef}
-                />
-            </div>
+            <ChatWindow
+                messages={messages}
+                isLoading={isLoading}
+                onSendMessage={sendMessage}
+                onClear={clearMessages}
+                messagesEndRef={messagesEndRef}
+                mode="page"
+            />
         </div>
     );
 };

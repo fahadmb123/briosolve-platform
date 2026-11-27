@@ -22,13 +22,14 @@ export const AiChatWidget: React.FC = () => {
                             onClose={() => setIsOpen(false)}
                             onClear={clearMessages}
                             messagesEndRef={messagesEndRef}
+                            mode="popup"
                         />
                     ) : (
-                        <div className="ai-chat-window-card">
+                        <div className="ai-chat-popup-card">
                             <div className="ai-chat-header">
-                                <div className="flex items-center gap-2.5">
+                                <div className="flex items-center gap-3">
                                     <div className="ai-chat-avatar-wrap">
-                                        <i className="fas fa-sparkles text-[#FFE642] text-sm" />
+                                        <i className="fas fa-wand-magic-sparkles text-[#FFE642] text-sm" />
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-sm leading-tight text-white m-0">Brio AI Assistant</h3>
@@ -78,7 +79,7 @@ export const AiChatWidget: React.FC = () => {
                     <i className="fas fa-times text-xl" />
                 ) : (
                     <>
-                        <i className="fas fa-sparkles text-xl text-[#FFE642]" />
+                        <i className="fas fa-wand-magic-sparkles text-xl text-[#FFE642]" />
                         <span className="ai-chat-online-badge" />
                     </>
                 )}

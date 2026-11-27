@@ -5,12 +5,14 @@ interface ChatInputProps {
     onSend: (message: string) => void;
     disabled?: boolean;
     placeholder?: string;
+    isPage?: boolean;
 }
 
 export const ChatInput: React.FC<ChatInputProps> = ({
     onSend,
     disabled = false,
     placeholder = "Ask Brio AI anything...",
+    isPage = false,
 }) => {
     const [text, setText] = useState("");
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -40,31 +42,46 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         }
     }, [text]);
 
+    const inputContent = (
+        <div className="ai-chat-input-wrap">
+            <textarea
+                ref={textareaRef}
+                rows={1}
+                value={text}
+                disabled={disabled}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={placeholder}
+                className="ai-chat-textarea"
+            />
+            <button
+                type="submit"
+                disabled={disabled || !text.trim()}
+                className="ai-chat-send-btn"
+                aria-label="Send message"
+            >
+                <i className="fas fa-paper-plane text-xs" />
+            </button>
+        </div>
+    );
+
     return (
         <form onSubmit={handleSubmit} className="ai-chat-input-bar">
-            <div className="ai-chat-input-wrap">
-                <textarea
-                    ref={textareaRef}
-                    rows={1}
-                    value={text}
-                    disabled={disabled}
-                    onChange={(e) => setText(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder={placeholder}
-                    className="ai-chat-textarea"
-                />
-                <button
-                    type="submit"
-                    disabled={disabled || !text.trim()}
-                    className="ai-chat-send-btn"
-                    aria-label="Send message"
-                >
-                    <i className="fas fa-paper-plane text-xs" />
-                </button>
-            </div>
-            <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
-                Press Enter to send, Shift + Enter for new line
-            </div>
+            {isPage ? (
+                <div className="ai-chat-input-bar-inner">
+                    {inputContent}
+                    <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
+                        Press Enter to send, Shift + Enter for new line
+                    </div>
+                </div>
+            ) : (
+                <>
+                    {inputContent}
+                    <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
+                        Press Enter to send, Shift + Enter for new line
+                    </div>
+                </>
+            )}
         </form>
     );
 };
