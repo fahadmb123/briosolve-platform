@@ -52,12 +52,12 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
-                className="ai-chat-textarea"
+                className="ai-chat-textarea border-0 ring-0 focus:ring-0 focus:border-transparent focus:outline-none focus:shadow-none outline-none shadow-none"
             />
             <button
                 type="submit"
                 disabled={disabled || !text.trim()}
-                className="ai-chat-send-btn"
+                className="ai-chat-send-btn focus:outline-none focus:ring-0"
                 aria-label="Send message"
             >
                 <i className="fas fa-paper-plane text-xs" />

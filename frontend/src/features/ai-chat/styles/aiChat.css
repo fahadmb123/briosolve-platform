@@ -342,15 +342,35 @@
 
 .ai-chat-textarea {
   flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
+  background: transparent !important;
+  border: none !important;
+  border-width: 0 !important;
+  outline: none !important;
   resize: none;
   font-size: 0.9rem;
   color: var(--ai-text, #FFFFFF);
   max-height: 120px;
   line-height: 1.45;
   font-family: inherit;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-shadow: 0 0 #0000 !important;
+}
+
+.ai-chat-textarea:focus,
+.ai-chat-textarea:focus-visible,
+.ai-chat-textarea:active {
+  outline: none !important;
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-shadow: 0 0 #0000 !important;
 }
 
 .ai-chat-textarea::placeholder {

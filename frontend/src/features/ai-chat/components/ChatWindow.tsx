@@ -48,7 +48,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <div className="ai-chat-header">
                 <div className="flex items-center gap-3">
                     <div className="ai-chat-avatar-wrap">
-                        <i className="fas fa-wand-magic-sparkles text-[#FFE642] text-sm" />
+                        <svg className="w-5 h-5 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+                        </svg>
                     </div>
                     <div>
                         <h3 className="font-bold text-sm leading-tight text-white m-0">Brio AI Assistant</h3>
@@ -119,7 +121,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                         <div className="ai-chat-message-row incoming">
                             <div className="ai-chat-bubble-wrap">
                                 <div className="ai-chat-avatar-mini">
-                                    <i className="fas fa-wand-magic-sparkles text-[10px]" />
+                                    <svg className="w-3.5 h-3.5 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+                                    </svg>
                                 </div>
                                 <div className="ai-chat-bubble-agent flex items-center gap-1.5 py-3 px-4">
                                     <span className="ai-chat-typing-dot" />
@@ -130,7 +134,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                         </div>
                     )}
 
-                    <div ref={messagesEndRef} />
+                    <div ref={messagesEndRef} className="h-4 shrink-0" />
                 </div>
             </div>
 

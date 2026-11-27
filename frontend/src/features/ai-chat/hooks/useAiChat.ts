@@ -26,15 +26,18 @@ export function useAiChat(serviceRequestId?: string) {
     const loadHistory = useCallback(async () => {
         if (!user) return;
         try {
-            const history = await aiChatService.getHistory(30);
+            const history = await aiChatService.getHistory(50);
             if (Array.isArray(history) && history.length > 0) {
-                const mapped: AiChatMessageItem[] = history.map((item, index) => ({
-                    id: `hist-${index}-${Date.now()}`,
-                    role: item.role === "model" ? "assistant" : "user",
-                    content: item.content,
-                    timestamp: new Date(),
-                    status: "sent",
-                }));
+                const mapped: AiChatMessageItem[] = history
+                    .map((item: any, index: number) => ({
+                        id: item.id || `hist-${index}-${Date.now()}`,
+                        role: (item.role === "model" ? "assistant" : "user") as "user" | "assistant",
+                        content: item.content,
+                        timestamp: item.createdAt ? new Date(item.createdAt) : new Date(),
+                        toolCalls: item.toolCalls,
+                        status: "sent" as const,
+                    }))
+                    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
                 setMessages(mapped);
             }
         } catch {

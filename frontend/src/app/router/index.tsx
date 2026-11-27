@@ -17,6 +17,7 @@ import { customerRoutes } from './routes/customerRoutes';
 import { publicRoutes, verificationRoutes } from './routes/publicRoutes';
 import PublicRoute from './guards/PublicRoute';
 import RoleRoute from './guards/RoleRoute';
+import { AiChatWidget } from '../../features/ai-chat';
 
 
 
@@ -61,6 +62,7 @@ export function AppRouter() {
       <ScrollToTop />
       <React.Suspense fallback={<LoadingScreen isLoading={true} />}>
         <ThemeManager />
+        <AiChatWidget />
         <Routes>
          <Route path="/">
           <Route index element={<Home />} />

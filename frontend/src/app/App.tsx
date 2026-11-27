@@ -14,7 +14,6 @@ import { useChatUnreadSync } from '../features/chat';
 import AccountSuspended from './pages/AccountSuspended/AccountSuspended';
 import { useCheckNetworkStatus } from '../shared/hooks/useCheckNetworkStatus';
 import { CallModalContainer } from '../features/communication';
-import { AiChatWidget } from '../features/ai-chat';
 import { AppToaster } from '../shared/components/ui/Toast';
 
 function App() {
@@ -55,7 +54,6 @@ function App() {
           <>
             <AppToaster />
             <CallModalContainer />
-            <AiChatWidget />
             <AppRouter />
           </>
         )}

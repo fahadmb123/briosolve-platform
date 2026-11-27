@@ -66,7 +66,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
             <div className="ai-chat-bubble-wrap">
                 {!isUser && (
                     <div className="ai-chat-avatar-mini">
-                        <i className="fas fa-sparkles text-[10px]" />
+                        <svg className="w-3.5 h-3.5 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+                        </svg>
                     </div>
                 )}
 
