@@ -6,50 +6,103 @@ interface ChatMessageProps {
     message: AiChatMessageItem;
 }
 
-function formatText(content: string): React.ReactNode {
-    const lines = content.split("\n");
-    return lines.map((line, lineIndex) => {
-        const trimmed = line.trim();
-        const isBullet = trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("• ");
-        const lineContent = isBullet ? trimmed.replace(/^[-*•]\s+/, "") : line;
-
-        const parts = lineContent.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
-        const formattedParts = parts.map((part, partIndex) => {
-            if (part.startsWith("**") && part.endsWith("**")) {
-                return <strong key={partIndex} className="font-semibold">{part.slice(2, -2)}</strong>;
-            }
-            if (part.startsWith("*") && part.endsWith("*")) {
-                return <em key={partIndex}>{part.slice(1, -1)}</em>;
-            }
-            if (part.startsWith("`") && part.endsWith("`")) {
-                return (
-                    <code
-                        key={partIndex}
-                        className="px-1.5 py-0.5 rounded bg-black/10 dark:bg-black/30 text-[11px] font-mono text-[var(--text,#1E293B)] dark:text-[#E2E8F0]"
-                    >
-                        {part.slice(1, -1)}
-                    </code>
-                );
-            }
-            return part;
-        });
-
-        if (isBullet) {
+function parseInlineFormatting(text: string): React.ReactNode[] {
+    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
+    return parts.map((part, index) => {
+        if (part.startsWith("**") && part.endsWith("**")) {
             return (
-                <div key={lineIndex} className="flex items-start gap-2 my-0.5">
-                    <span className="text-[#FF7900] text-xs mt-0.5">•</span>
-                    <span>{formattedParts}</span>
-                </div>
+                <strong key={index} className="font-semibold text-[var(--ai-text,#0F172A)] dark:text-white">
+                    {part.slice(2, -2)}
+                </strong>
             );
         }
+        if (part.startsWith("*") && part.endsWith("*")) {
+            return <em key={index}>{part.slice(1, -1)}</em>;
+        }
+        if (part.startsWith("`") && part.endsWith("`")) {
+            return (
+                <code
+                    key={index}
+                    className="px-1.5 py-0.5 mx-0.5 rounded bg-black/5 dark:bg-white/10 text-[11px] font-mono text-[#FF7900] font-semibold"
+                >
+                    {part.slice(1, -1)}
+                </code>
+            );
+        }
+        return part;
+    });
+}
 
-        return (
-            <React.Fragment key={lineIndex}>
-                {formattedParts}
-                {lineIndex < lines.length - 1 && <br />}
-            </React.Fragment>
+function formatContent(content: string): React.ReactNode {
+    const rawLines = content.split("\n");
+    const elements: React.ReactNode[] = [];
+    let currentBulletList: React.ReactNode[] = [];
+    let listCounter = 0;
+
+    const flushList = () => {
+        if (currentBulletList.length > 0) {
+            elements.push(
+                <ul key={`list-${listCounter++}`} className="ai-chat-response-list">
+                    {currentBulletList}
+                </ul>
+            );
+            currentBulletList = [];
+        }
+    };
+
+    rawLines.forEach((line, index) => {
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+            flushList();
+            elements.push(<div key={`spacer-${index}`} className="h-1.5" />);
+            return;
+        }
+
+        const isHeading3 = trimmed.startsWith("### ");
+        const isHeading2 = trimmed.startsWith("## ");
+        const isHeading1 = trimmed.startsWith("# ");
+
+        if (isHeading1 || isHeading2 || isHeading3) {
+            flushList();
+            const headingText = trimmed.replace(/^#+\s+/, "");
+            elements.push(
+                <div key={`heading-${index}`} className="ai-chat-response-heading">
+                    {parseInlineFormatting(headingText)}
+                </div>
+            );
+            return;
+        }
+
+        const bulletMatch = trimmed.match(/^([-*•]|\d+\.)\s+(.+)$/);
+        if (bulletMatch) {
+            const prefix = bulletMatch[1];
+            const itemText = bulletMatch[2];
+            const isNumbered = /^\d+\./.test(prefix);
+
+            currentBulletList.push(
+                <li key={`item-${index}`} className="ai-chat-response-item">
+                    <span className="ai-chat-response-bullet">
+                        {isNumbered ? prefix : "•"}
+                    </span>
+                    <span className="ai-chat-response-text">
+                        {parseInlineFormatting(itemText)}
+                    </span>
+                </li>
+            );
+            return;
+        }
+
+        flushList();
+        elements.push(
+            <p key={`p-${index}`} className="ai-chat-response-paragraph">
+                {parseInlineFormatting(trimmed)}
+            </p>
         );
     });
+
+    flushList();
+    return elements;
 }
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
@@ -80,7 +133,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                                 : "ai-chat-bubble-agent"
                         }
                     >
-                        {formatText(message.content)}
+                        {isUser ? message.content : formatContent(message.content)}
                     </div>
 
                     <span

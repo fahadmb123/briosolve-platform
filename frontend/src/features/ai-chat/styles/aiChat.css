@@ -225,9 +225,53 @@
   border-radius: 16px 16px 16px 4px;
   padding: 0.85rem 1.15rem;
   font-size: 0.9rem;
-  line-height: 1.55;
+  line-height: 1.6;
   word-break: break-word;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.ai-chat-response-paragraph {
+  margin: 0 0 0.45rem 0;
+  line-height: 1.55;
+}
+
+.ai-chat-response-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.ai-chat-response-heading {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0.6rem 0 0.35rem 0;
+  color: var(--ai-text, #FFFFFF);
+}
+
+.ai-chat-response-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.35rem 0 0.65rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ai-chat-response-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.ai-chat-response-bullet {
+  color: #FF7900;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.ai-chat-response-text {
+  flex: 1;
 }
 
 .ai-chat-bubble-agent.is-error {
