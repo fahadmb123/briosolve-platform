@@ -77,6 +77,9 @@ export class GroqAgentAdapter implements IAgentAdapter {
                     messages: params.messages,
                     tools: params.tools,
                     tool_choice: params.tool_choice,
+                    temperature: 0.2,
+                    max_tokens: 1024,
+                    top_p: 0.9,
                 });
             } catch (error: any) {
                 if (error?.status === 429 && modelState.current !== this._fallbackModel) {
@@ -90,6 +93,9 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         messages: params.messages,
                         tools: params.tools,
                         tool_choice: params.tool_choice,
+                        temperature: 0.2,
+                        max_tokens: 1024,
+                        top_p: 0.9,
                     });
                 }
                 throw error;
@@ -160,6 +166,10 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 }
 
                 finalText = message.content || "";
+                const glitchIndex = finalText.search(/\n+(?:Apologies|Oops|Sorry|I’m sorry|I'm sorry|\.\.\.)\s*[\n\r]/i);
+                if (glitchIndex > 0) {
+                    finalText = finalText.slice(0, glitchIndex).trim();
+                }
                 break;
             }
 

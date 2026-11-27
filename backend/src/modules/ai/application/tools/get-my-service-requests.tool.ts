@@ -51,7 +51,7 @@ export class GetMyServiceRequestsTool implements IAgentTool<GetMyServiceRequests
                 requests: result.requests.map((r: any) => ({
                     id: r.id,
                     title: r.title,
-                    description: r.description,
+                    description: (r.description || "").length > 140 ? (r.description || "").slice(0, 140) + "..." : (r.description || ""),
                     status: r.status,
                     categoryName: r.category_name || r.categoryName || r.category?.name,
                     subserviceName: r.subservice_name || r.subserviceName,
