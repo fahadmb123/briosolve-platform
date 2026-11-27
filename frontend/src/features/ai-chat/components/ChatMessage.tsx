@@ -10,6 +10,38 @@ interface ChatMessageProps {
 interface SelectionOption {
     number: number;
     title: string;
+    payload: string;
+}
+
+function parseTitleFromLine(line: string): string {
+    const raw = line.replace(/\*\*/g, "").split("—")[0].split("–")[0].split("•")[0].trim();
+    const withoutDate = raw.replace(/\s*\(Posted:[^)]*\)/i, "").replace(/\s*\(Created:[^)]*\)/i, "").trim();
+    return withoutDate.slice(0, 40);
+}
+
+function parseStatusFromLine(line: string): string {
+    const match = line.match(/Status:?\s*([A-Za-z_-]+)/i);
+    return match ? match[1].toUpperCase() : "";
+}
+
+function parseDateFromLine(line: string): string {
+    const match = line.match(/(?:Posted|Created):\s*([A-Za-z]{3}\s*\d{1,2}(?:,\s*\d{4})?|\d{4}-\d{2}-\d{2})/i);
+    return match ? match[1] : "";
+}
+
+function formatOptionLabel(title: string, status: string, date: string, num: number): string {
+    const base = title || `Option ${num}`;
+    const extras: string[] = [];
+    if (date) {
+        extras.push(date);
+    }
+    if (status && status !== "PENDING") {
+        extras.push(status);
+    }
+    if (extras.length > 0) {
+        return `${base} (${extras.join(" • ")})`;
+    }
+    return base;
 }
 
 function extractSelectionOptions(content: string): SelectionOption[] {
@@ -17,6 +49,12 @@ function extractSelectionOptions(content: string): SelectionOption[] {
     const lines = content.split("\n");
     let currentNum: number | null = null;
     let currentTitle = "";
+    let currentStatus = "";
+    let currentDate = "";
+
+    const isRequestList = /service\s*request|request/i.test(content);
+    const isBookingList = /booking/i.test(content) && !isRequestList;
+    const prefix = isRequestList ? "Service Request" : isBookingList ? "Booking" : "Option";
 
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i].trim();
@@ -25,30 +63,57 @@ function extractSelectionOptions(content: string): SelectionOption[] {
 
         if (numOnlyMatch) {
             if (currentNum !== null) {
-                options.push({ number: currentNum, title: currentTitle || `Option ${currentNum}` });
+                options.push({
+                    number: currentNum,
+                    title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
+                    payload: `${prefix} #${currentNum}`,
+                });
             }
             currentNum = parseInt(numOnlyMatch[1], 10);
             currentTitle = "";
+            currentStatus = "";
+            currentDate = "";
         } else if (inlineNumMatch) {
             if (currentNum !== null) {
-                options.push({ number: currentNum, title: currentTitle || `Option ${currentNum}` });
+                options.push({
+                    number: currentNum,
+                    title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
+                    payload: `${prefix} #${currentNum}`,
+                });
             }
             currentNum = parseInt(inlineNumMatch[1], 10);
-            const rawTitle = inlineNumMatch[2].replace(/\*\*/g, "").split("—")[0].split("•")[0].split("-")[0].trim();
-            currentTitle = rawTitle.slice(0, 45);
-        } else if (currentNum !== null && !currentTitle && trimmed && !trimmed.startsWith("Which") && !trimmed.startsWith("Location:") && !trimmed.startsWith("Created")) {
-            const rawTitle = trimmed.replace(/\*\*/g, "").split("—")[0].split("•")[0].split("-")[0].trim();
-            currentTitle = rawTitle.slice(0, 45);
+            currentTitle = parseTitleFromLine(inlineNumMatch[2]);
+            currentStatus = parseStatusFromLine(inlineNumMatch[2]);
+            currentDate = parseDateFromLine(inlineNumMatch[2]);
+        } else if (currentNum !== null) {
+            if (!currentTitle && trimmed && !trimmed.startsWith("Which") && !trimmed.startsWith("•") && !trimmed.startsWith("Location:") && !trimmed.startsWith("Created")) {
+                currentTitle = parseTitleFromLine(trimmed);
+            }
+            if (!currentStatus) {
+                currentStatus = parseStatusFromLine(trimmed);
+            }
+            if (!currentDate) {
+                currentDate = parseDateFromLine(trimmed);
+            }
         }
     }
     if (currentNum !== null) {
-        options.push({ number: currentNum, title: currentTitle || `Option ${currentNum}` });
+        options.push({
+            number: currentNum,
+            title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
+            payload: `${prefix} #${currentNum}`,
+        });
     }
 
-    const hasSelectionPrompt = /which\s+(?:request|booking|one|option)|reply\s+with\s+(?:the\s+)?(?:list\s+)?number|select\s+a\s+(?:request|booking|number)/i.test(content);
-    if (!hasSelectionPrompt || options.length < 2) {
+    if (options.length < 2) {
         return [];
     }
+
+    const isRelevantList = isRequestList || isBookingList || /which|select|choose|pick|option|details|here are/i.test(content);
+    if (!isRelevantList) {
+        return [];
+    }
+
     return options;
 }
 
@@ -279,7 +344,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onSelectOptio
                                             key={opt.number}
                                             type="button"
                                             className="ai-chat-option-btn"
-                                            onClick={() => onSelectOption(String(opt.number))}
+                                            onClick={() => onSelectOption(opt.payload)}
                                             title={`Select #${opt.number}: ${opt.title}`}
                                         >
                                             <span className="ai-option-badge">#{opt.number}</span>

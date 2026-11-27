@@ -79,7 +79,22 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
             } else if (raw === "QUOTATION_COMPARISON") {
                 intent = "QUOTATION_COMPARISON";
             } else if (raw === "SUPPORT_TICKET") {
-                intent = "SUPPORT_TICKET";
+                const lower = userPrompt.toLowerCase();
+                const isMarketplaceEntity =
+                    lower.includes("service request") ||
+                    lower.includes("service-request") ||
+                    lower.includes("service_request") ||
+                    lower.includes("my request") ||
+                    lower.includes("my requests") ||
+                    lower.includes("requests") ||
+                    /^\s*#?\d+\s*$/.test(userPrompt) ||
+                    /^(service\s*request|booking)\s*#?\d+/i.test(userPrompt);
+
+                if (isMarketplaceEntity) {
+                    intent = "GENERAL_QUERY";
+                } else {
+                    intent = "SUPPORT_TICKET";
+                }
             } else {
                 intent = "GENERAL_QUERY";
             }

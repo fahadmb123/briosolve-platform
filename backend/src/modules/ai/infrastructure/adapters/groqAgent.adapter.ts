@@ -77,7 +77,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
                     messages: params.messages,
                     tools: params.tools,
                     tool_choice: params.tool_choice,
-                    temperature: 0.2,
+                    temperature: 0.3,
                     max_tokens: 1024,
                     top_p: 0.9,
                 });
@@ -93,7 +93,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         messages: params.messages,
                         tools: params.tools,
                         tool_choice: params.tool_choice,
-                        temperature: 0.2,
+                        temperature: 0.3,
                         max_tokens: 1024,
                         top_p: 0.9,
                     });
@@ -166,9 +166,20 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 }
 
                 finalText = message.content || "";
-                const glitchIndex = finalText.search(/\n+(?:Apologies|Oops|Sorry|I’m sorry|I'm sorry|\.\.\.)\s*[\n\r]/i);
+                const glitchIndex = finalText.search(/(?:\n|^)\s*(?:Please let\s*(?:\.{2,}|\…|\*)|(?:\.{3,}|\…|\?)\s*\(Note:|\(Note:|\(Oops|Which\s*\?\s*Which|Apologies|Oops|Sorry|I’m sorry|I'm sorry)/i);
                 if (glitchIndex > 0) {
                     finalText = finalText.slice(0, glitchIndex).trim();
+                }
+                finalText = finalText.replace(/(?:(?:\.{3,}|\…|\?)\s*){2,}.*$/is, "").trim();
+                finalText = finalText.replace(/\[\s*$/g, "").trim();
+                finalText = finalText.replace(/Which\s*\?\s*Which(?:\s+the)?\s*\?\s*$/i, "").trim();
+
+                if (/^(\d+\.\s+.+)/m.test(finalText) && !/Which\s+(?:request|booking|one|option)/i.test(finalText)) {
+                    if (/service\s*request|request/i.test(finalText)) {
+                        finalText += "\n\nWhich request would you like full details on? (You can reply with the list number or request title)";
+                    } else if (/booking/i.test(finalText)) {
+                        finalText += "\n\nWhich booking would you like full details on? (You can reply with the booking number or list number)";
+                    }
                 }
                 break;
             }

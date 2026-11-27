@@ -15,7 +15,7 @@ export class GetMyServiceRequestsTool implements IAgentTool<GetMyServiceRequests
         properties: {
             status: {
                 type: "string",
-                description: "Optional status filter for service requests (e.g., PENDING, OPEN, ACCEPTED, CANCELLED)",
+                description: "Optional status filter (e.g., PENDING, OPEN, ACCEPTED, COMPLETED). Leave undefined or pass 'ALL' to retrieve all requests across every status.",
             },
         },
     };
@@ -32,11 +32,12 @@ export class GetMyServiceRequestsTool implements IAgentTool<GetMyServiceRequests
         }
 
         try {
+            const statusParam = args?.status === "ALL" ? undefined : args?.status;
             const result = await this._getServiceRequestsUseCase.execute({
                 customerId: context.userId,
-                status: args?.status,
+                status: statusParam,
                 page: 1,
-                limit: 10,
+                limit: 20,
             });
 
             if (!result?.requests || result.requests.length === 0) {
@@ -65,6 +66,7 @@ export class GetMyServiceRequestsTool implements IAgentTool<GetMyServiceRequests
                         status: r.latest_booking.status,
                     } : null,
                     createdAt: r.created_at || r.createdAt,
+                    createdDate: (r.created_at || r.createdAt) ? new Date(r.created_at || r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : undefined,
                 })),
             };
         } catch (error) {
