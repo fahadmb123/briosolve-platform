@@ -32,47 +32,62 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
     ) { }
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
-        const history = await this._chatRepository.findLastMessagesByUserId(input.userId, 15);
+        try {
+            const history = await this._chatRepository.findLastMessagesByUserId(input.userId, 15);
 
-        await this._chatRepository.save({
-            userId: input.userId,
-            role: "user",
-            content: input.message,
-        });
+            await this._chatRepository.save({
+                userId: input.userId,
+                role: "user",
+                content: input.message,
+            });
 
-        const tools: IAgentTool[] = [
-            new CompareQuotationsTool(this._compareQuotationsUseCase, input.serviceRequestId),
-        ];
+            const tools: IAgentTool[] = [
+                new CompareQuotationsTool(this._compareQuotationsUseCase, input.serviceRequestId),
+            ];
 
-        if (this._getUserBookingsUseCase) {
-            tools.push(new GetMyBookingsTool(this._getUserBookingsUseCase));
+            if (this._getUserBookingsUseCase) {
+                tools.push(new GetMyBookingsTool(this._getUserBookingsUseCase));
+            }
+
+            if (this._getWalletUseCase) {
+                tools.push(new GetWalletBalanceTool(this._getWalletUseCase));
+            }
+
+            if (this._getServiceRequestsUseCase) {
+                tools.push(new GetMyServiceRequestsTool(this._getServiceRequestsUseCase));
+            }
+
+            if (this._embeddingService && this._knowledgeBaseRepository) {
+                tools.push(new SearchKnowledgeBaseTool(this._embeddingService, this._knowledgeBaseRepository));
+            }
+
+            const executionContext = { userId: input.userId };
+            let responseContent = "I'm sorry, I'm having trouble accessing that information right now. Please try again later.";
+            let toolCalls: any = undefined;
+
+            try {
+                const response = await this._agentAdapter.chat(input.message, history, tools, executionContext);
+                responseContent = response.content || responseContent;
+                toolCalls = response.toolCalls;
+            } catch {
+                responseContent = "I'm sorry, I'm having trouble accessing that information right now. Please try again later.";
+            }
+
+            await this._chatRepository.save({
+                userId: input.userId,
+                role: "model",
+                content: responseContent,
+                toolCalls: toolCalls ?? null,
+            });
+
+            return {
+                message: responseContent,
+                toolCalls,
+            };
+        } catch {
+            return {
+                message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
+            };
         }
-
-        if (this._getWalletUseCase) {
-            tools.push(new GetWalletBalanceTool(this._getWalletUseCase));
-        }
-
-        if (this._getServiceRequestsUseCase) {
-            tools.push(new GetMyServiceRequestsTool(this._getServiceRequestsUseCase));
-        }
-
-        if (this._embeddingService && this._knowledgeBaseRepository) {
-            tools.push(new SearchKnowledgeBaseTool(this._embeddingService, this._knowledgeBaseRepository));
-        }
-
-        const executionContext = { userId: input.userId };
-        const response = await this._agentAdapter.chat(input.message, history, tools, executionContext);
-
-        await this._chatRepository.save({
-            userId: input.userId,
-            role: "model",
-            content: response.content,
-            toolCalls: response.toolCalls ?? null,
-        });
-
-        return {
-            message: response.content,
-            toolCalls: response.toolCalls,
-        };
     }
 }

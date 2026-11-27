@@ -63,6 +63,9 @@ export function createProcessChatMessageUseCase(
 
 export function createTriageRouterUseCase(
     processChatMessageUseCase: ProcessChatMessageUseCase,
+    getUserBookingsUseCase?: IUseCase<GetCustomerBookingsInputDto, CustomerBookingsResponseDto>,
+    getWalletUseCase?: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
+    getServiceRequestsUseCase?: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
     intentClassifier?: ITriageIntentClassifier,
     agentAdapter?: IAgentAdapter,
     chatRepository?: IAiChatRepository,
@@ -72,9 +75,23 @@ export function createTriageRouterUseCase(
     const classifier = intentClassifier || createTriageIntentClassifier();
     const adapter = agentAdapter || createAgentAdapter();
     const repo = chatRepository || createAiChatRepository();
+    const bookingsUC = getUserBookingsUseCase || createGetCustomerBookingsUseCase();
+    const walletUC = getWalletUseCase || createGetWalletDetailsUseCase();
+    const requestsUC = getServiceRequestsUseCase || getCustomerServiceRequestsUseCase;
     const embed = embeddingService || createEmbeddingService();
     const kbRepo = knowledgeBaseRepository || createKnowledgeBaseRepository();
-    return new TriageRouterUseCase(repo, classifier, adapter, processChatMessageUseCase, embed, kbRepo);
+
+    return new TriageRouterUseCase(
+        repo,
+        classifier,
+        adapter,
+        processChatMessageUseCase,
+        bookingsUC,
+        walletUC,
+        requestsUC,
+        embed,
+        kbRepo
+    );
 }
 
 export function createGetChatHistoryUseCase(
