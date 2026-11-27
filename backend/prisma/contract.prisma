@@ -757,6 +757,7 @@ model ai_chat_messages {
 }
 
 model knowledge_base {
-  id      Uuid   @id @default(uuid())
-  content String
+  id         Uuid     @id @default(uuid())
+  content    String
+  created_at DateTime @default(now())
 }

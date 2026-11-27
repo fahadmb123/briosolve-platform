@@ -7,7 +7,7 @@ dotenv.config();
 import { GeminiEmbeddingAdapter } from "../modules/ai/infrastructure/adapters/geminiEmbedding.adapter";
 import { PrismaKnowledgeBaseRepository } from "../modules/ai/infrastructure/repositories/prismaKnowledgeBase.repository";
 
-export function chunkText(text: string, chunkSize: number = 500, overlap: number = 100): string[] {
+export function chunkText(text: string, chunkSize: number = 500, overlap: number = 50): string[] {
     const cleanText = text.replace(/\r\n/g, "\n").trim();
     if (!cleanText) return [];
 
@@ -32,47 +32,90 @@ export function chunkText(text: string, chunkSize: number = 500, overlap: number
     return chunks;
 }
 
+async function collectFiles(targetPath: string): Promise<string[]> {
+    const stat = await fs.stat(targetPath);
+    if (stat.isFile()) {
+        return [targetPath];
+    }
+
+    if (stat.isDirectory()) {
+        const entries = await fs.readdir(targetPath, { withFileTypes: true });
+        const files: string[] = [];
+        for (const entry of entries) {
+            const fullPath = path.join(targetPath, entry.name);
+            if (entry.isDirectory()) {
+                const subFiles = await collectFiles(fullPath);
+                files.push(...subFiles);
+            } else if (entry.isFile() && (entry.name.endsWith(".md") || entry.name.endsWith(".txt"))) {
+                files.push(fullPath);
+            }
+        }
+        return files;
+    }
+
+    return [];
+}
+
 async function main(): Promise<void> {
-    const filePathArg = process.argv[2];
-    if (!filePathArg) {
-        console.error("Usage: tsx src/scripts/ingest-knowledge.ts <path-to-text-file>");
-        process.exit(1);
+    const defaultKnowledgePath = path.join("src", "modules", "ai", "infrastructure", "assets", "knowledge");
+    const fallbackKnowledgePath = path.join("src", "modules", "ai", "knowledge");
+    let inputArg = process.argv[2];
+    if (!inputArg) {
+        inputArg = defaultKnowledgePath;
     }
-
-    const resolvedPath = path.resolve(process.cwd(), filePathArg);
-    let rawContent: string;
+    let resolvedPath = path.resolve(process.cwd(), inputArg);
+    let targetFiles: string[] = [];
     try {
-        rawContent = await fs.readFile(resolvedPath, "utf-8");
-    } catch (err) {
-        console.error(`Failed to read file at ${resolvedPath}:`, err);
-        process.exit(1);
+        targetFiles = await collectFiles(resolvedPath);
+    } catch {
+        if (!process.argv[2]) {
+            resolvedPath = path.resolve(process.cwd(), fallbackKnowledgePath);
+            try {
+                targetFiles = await collectFiles(resolvedPath);
+            } catch (err) {
+                console.error(`Failed to locate target files:`, err);
+                process.exit(1);
+            }
+        } else {
+            console.error(`Failed to locate target files at ${resolvedPath}`);
+            process.exit(1);
+        }
     }
 
-    const chunks = chunkText(rawContent, 500, 100);
-    if (chunks.length === 0) {
-        console.log("No valid text content found in file.");
+    if (targetFiles.length === 0) {
+        console.log(`No .md or .txt files found at ${resolvedPath}.`);
         process.exit(0);
     }
 
-    console.log(`Extracted ${chunks.length} chunks from ${path.basename(resolvedPath)}. Ingesting into knowledge base...`);
+    console.log(`Found ${targetFiles.length} file(s) for ingestion.`);
 
     const embeddingService = new GeminiEmbeddingAdapter();
     const knowledgeBaseRepo = new PrismaKnowledgeBaseRepository();
 
+    let totalChunks = 0;
     let successCount = 0;
-    for (let i = 0; i < chunks.length; i++) {
-        const chunk = chunks[i];
-        try {
-            const embedding = await embeddingService.generateEmbedding(chunk);
-            await knowledgeBaseRepo.saveDocument(chunk, embedding);
-            successCount++;
-            console.log(`[${i + 1}/${chunks.length}] Ingested chunk (${chunk.length} characters)`);
-        } catch (err) {
-            console.error(`[${i + 1}/${chunks.length}] Failed to ingest chunk:`, err);
+
+    for (const filePath of targetFiles) {
+        const fileName = path.basename(filePath);
+        console.log(`Reading ${fileName}...`);
+        const content = await fs.readFile(filePath, "utf-8");
+        const chunks = chunkText(content, 500, 50);
+        totalChunks += chunks.length;
+
+        for (let i = 0; i < chunks.length; i++) {
+            const chunk = chunks[i];
+            try {
+                const embedding = await embeddingService.generateEmbedding(chunk);
+                await knowledgeBaseRepo.saveDocument(chunk, embedding);
+                successCount++;
+                console.log(`[${fileName}] Ingested chunk ${i + 1}/${chunks.length}`);
+            } catch (err) {
+                console.error(`[${fileName}] Failed to ingest chunk ${i + 1}/${chunks.length}:`, err);
+            }
         }
     }
 
-    console.log(`Completed. Successfully ingested ${successCount}/${chunks.length} chunks into knowledge base.`);
+    console.log(`Completed. Successfully ingested ${successCount}/${totalChunks} chunks into knowledge base.`);
     process.exit(0);
 }
 
