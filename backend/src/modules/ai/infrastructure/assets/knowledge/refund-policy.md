@@ -1,17 +1,17 @@
-# BrioSolve Refund and Cancellation Policy
+# BrioSolve Refund, Cancellation, and Completion Policy
 
-## 1. Overview
-At BrioSolve, customer payments for service bookings are held securely in an Escrow Payment account. Funds are never released to the service provider until the customer inspects the completed service and confirms satisfactory delivery.
+## 1. Escrow Protection & No Refunds After Booking Completion
+At BrioSolve, customer payments are held safely in an Escrow Payment account throughout the job. Funds are released to the service provider only when the booking is completed and verified.
+**STRICT POLICY: Once a booking is marked as COMPLETED, funds are permanently released from escrow to the service provider. BrioSolve DOES NOT provide refunds after a booking is COMPLETED under any circumstances.**
+There is no post-completion warranty or post-completion refund.
 
-## 2. Cancellation Before Service Delivery
-- Customers can cancel an accepted service request before provider dispatch without penalty. The full escrow deposit is returned to the customer's wallet or original payment source.
-- If a provider cancels an accepted job, any reserved escrow funds are immediately refunded to the customer, and provider reliability metrics are flagged for administrative review.
+## 2. When Refunds ARE Available (Prior to Completion ONLY)
+Refunds are ONLY possible before a booking is completed:
+1. **Cancellation Before Service Delivery**: A customer can cancel before the service provider begins work without penalty, receiving a 100% refund of the escrow deposit.
+2. **Provider Cancellation**: If the provider cancels an assigned job before completing it, 100% of the escrow funds are automatically refunded to the customer.
+3. **Disputes Raised BEFORE Confirmation**: If work is unsatisfactory, incomplete, or fails to meet the agreed scope, the customer must raise an issue or submit a Support Ticket BEFORE the booking is marked COMPLETED. While the ticket is open, escrow funds remain locked.
 
-## 3. Disputed Service Quality and Refund Request
-- If a delivered service fails to meet the agreed scope or quality outlined in the accepted quotation, the customer must report an issue via the Support Ticket system within 48 hours of service completion and before marking the service as completed.
-- While a ticket or dispute is pending, the escrow funds remain locked.
-- BrioSolve Support will review the job scope, messages, and photo evidence. If the provider cannot rectify the defects, the customer receives a partial or full refund from the escrow balance.
-
-## 4. Non-Refundable Items
-- Third-party parts, hardware, or replacement materials purchased directly by the provider with customer authorization are non-refundable unless the merchant accepts returns.
-- Requests made after the customer has already confirmed job completion and released escrow funds are ineligible for automated platform refunds.
+## 3. Post-Completion Ineligibility
+- Once a booking has reached the "COMPLETED" status (whether marked by the customer or auto-completed upon acceptance), the transaction is final.
+- BrioSolve does not issue refunds, partial refunds, or chargebacks for completed bookings.
+- Customers must thoroughly inspect all services delivered before accepting or allowing a booking to be marked COMPLETED.
