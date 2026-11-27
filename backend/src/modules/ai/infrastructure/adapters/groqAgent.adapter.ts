@@ -27,7 +27,10 @@ export class GroqAgentAdapter implements IAgentAdapter {
         const toolMap = new Map<string, IAgentTool>();
         const groqTools = tools.map((tool) => {
             toolMap.set(tool.name, tool);
-            const schemaObj = z.toJSONSchema(tool.parameters) as Record<string, unknown>;
+            const rawParams = tool.parameters as Record<string, unknown>;
+            const schemaObj = typeof (rawParams as any)?.safeParse === "function"
+                ? (z.toJSONSchema(rawParams as any) as Record<string, unknown>)
+                : rawParams;
             const { $schema, ...parameters } = schemaObj;
             return {
                 type: "function" as const,

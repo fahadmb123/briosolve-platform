@@ -2,8 +2,8 @@ import { Router } from "express";
 import { authMiddleware } from "../../../../shared/middlewares/auth.middleware";
 import { requireRole } from "../../../../shared/middlewares/role.middleware";
 import validate from "../../../../shared/middlewares/validate-request";
-import { compareQuotationsSchema } from "../schemas/compare-quotations.validator";
-import { chatWithAiSchema } from "../schemas/chat-with-ai.validator";
+import { compareQuotationsSchema } from "../schemas/compare-quotations.schema";
+import { chatWithAiSchema } from "../schemas/chat-with-ai.schema";
 import { AiRouteDependencies } from "../types/ai.route.dependencies";
 
 export function buildAiRoute(deps: AiRouteDependencies): Router {

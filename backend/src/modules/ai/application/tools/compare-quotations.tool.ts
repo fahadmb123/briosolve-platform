@@ -1,18 +1,28 @@
-import { z } from "zod";
 import { IAgentTool } from "../../domain/adapters/IAgentTool";
 import { CompareQuotationsUseCase } from "../use-cases/compareQuotations.useCase";
 
-const compareQuotationsParametersSchema = z.object({
-    serviceRequestId: z.string().describe("The ID of the service request to compare provider quotations for"),
-    topN: z.number().optional().describe("Top number of quotes to rank (default is 3)"),
-});
-
-export type CompareQuotationsToolArgs = z.infer<typeof compareQuotationsParametersSchema>;
+export interface CompareQuotationsToolArgs {
+    serviceRequestId?: string;
+    topN?: number;
+}
 
 export class CompareQuotationsTool implements IAgentTool<CompareQuotationsToolArgs> {
     readonly name = "compare_quotations";
     readonly description = "Compares, analyzes, and ranks quotations submitted by providers for a service request. Provides winner recommendation, pros, cons, and scoring.";
-    readonly parameters = compareQuotationsParametersSchema;
+    readonly parameters = {
+        type: "object",
+        properties: {
+            serviceRequestId: {
+                type: "string",
+                description: "The ID of the service request to compare provider quotations for",
+            },
+            topN: {
+                type: "number",
+                description: "Top number of quotes to rank (default is 3)",
+            },
+        },
+        required: ["serviceRequestId"],
+    };
 
     constructor(
         private readonly _compareQuotationsUseCase: CompareQuotationsUseCase,
