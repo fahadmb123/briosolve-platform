@@ -38,7 +38,7 @@ function parseTableRow(line: string): string[] {
         .replace(/^\|/, "")
         .replace(/\|$/, "")
         .split("|")
-        .map((cell) => cell.trim());
+        .map((cell) => cell.trim().replace(/<br\s*\/?>/gi, " "));
 }
 
 function isTableDivider(line: string): boolean {
@@ -46,6 +46,12 @@ function isTableDivider(line: string): boolean {
     if (!trimmed.includes("|")) return false;
     const cells = parseTableRow(trimmed);
     return cells.length > 0 && cells.every((c) => /^[-:\s]+$/.test(c));
+}
+
+function isTableLine(line: string): boolean {
+    const trimmed = line.trim();
+    if (!trimmed.includes("|")) return false;
+    return trimmed.startsWith("|") || (trimmed.match(/\|/g) || []).length >= 2;
 }
 
 function renderTable(tableLines: string[], keyPrefix: string): React.ReactNode {
@@ -117,7 +123,7 @@ function formatContent(content: string): React.ReactNode {
     rawLines.forEach((line, index) => {
         const trimmed = line.trim();
 
-        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+        if (isTableLine(trimmed)) {
             flushList();
             currentTableLines.push(trimmed);
             return;

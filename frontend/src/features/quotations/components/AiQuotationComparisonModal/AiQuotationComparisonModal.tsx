@@ -18,10 +18,10 @@ interface AiQuotationComparisonModalProps {
 }
 
 const THINKING_MESSAGES = [
-  "Analyzing provider pricing and included items...",
-  "Evaluating extra charge policies, inclusions, and exclusions...",
-  "Checking provider credentials and verified completion records...",
-  "Synthesizing recommendations with Gemini AI..."
+  "Auditing provider quotations, labor costs, and materials...",
+  "Evaluating warranty terms, scope inclusions, and exclusions...",
+  "Cross-referencing provider track records and completed jobs...",
+  "Synthesizing optimal value recommendations with Gemini AI..."
 ];
 
 export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProps> = ({
@@ -37,6 +37,7 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
   requestTitle,
   errorMessage
 }) => {
+  const [activeTab, setActiveTab] = useState<"spotlight" | "matrix">("spotlight");
   const [msgIndex, setMsgIndex] = useState(0);
 
   useEffect(() => {
@@ -66,29 +67,56 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
     ? comparisonData.rankings.filter((r) => r.quotationId !== winnerRanking?.quotationId)
     : [];
 
+  const amounts = quotations.map((q) => Number(q.amount) || 0).filter((a) => a > 0);
+  const minAmount = amounts.length > 0 ? Math.min(...amounts) : 0;
+  const maxAmount = amounts.length > 0 ? Math.max(...amounts) : 0;
+  const avgAmount = amounts.length > 0 ? Math.round(amounts.reduce((a, b) => a + b, 0) / amounts.length) : 0;
+
   return (
     <div className="ai-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
       <div className="ai-modal-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="ai-modal-header">
-          <div className="ai-modal-header-left">
-            <div className="ai-modal-sparkle-badge">
-              <i className="fas fa-wand-magic-sparkles" />
+          <div className="ai-modal-header-brand">
+            <div className="ai-modal-badge-icon">
+              <i className="fas fa-scale-balanced" />
             </div>
             <div>
               <div className="ai-modal-title-row">
-                <h3 className="ai-modal-title">AI Quotation Comparison</h3>
+                <h3 className="ai-modal-title">Quotation Intelligence & Comparison</h3>
                 <span className="ai-modal-pill">Gemini AI</span>
               </div>
               <p className="ai-modal-subtitle">
-                {requestTitle ? `Analyzing bids for: ${requestTitle}` : `Comparing ${quotations.length} provider bids`}
+                {requestTitle ? `Analyzing bids for: ${requestTitle}` : `Evaluating ${quotations.length} active provider proposals`}
               </p>
             </div>
           </div>
-          <div className="ai-modal-header-right">
+
+          <div className="ai-modal-header-actions">
+            {!isLoading && comparisonData && (
+              <div className="ai-view-switcher">
+                <button
+                  type="button"
+                  className={`ai-view-btn ${activeTab === "spotlight" ? "active" : ""}`}
+                  onClick={() => setActiveTab("spotlight")}
+                >
+                  <i className="fas fa-award" />
+                  <span>Recommendation</span>
+                </button>
+                <button
+                  type="button"
+                  className={`ai-view-btn ${activeTab === "matrix" ? "active" : ""}`}
+                  onClick={() => setActiveTab("matrix")}
+                >
+                  <i className="fas fa-table-columns" />
+                  <span>Side-by-Side</span>
+                </button>
+              </div>
+            )}
+
             {!isLoading && (
               <button
                 type="button"
-                className="ai-modal-refresh-btn"
+                className="ai-modal-icon-btn"
                 onClick={onRefresh}
                 title="Re-run AI evaluation"
                 aria-label="Re-run AI evaluation"
@@ -96,9 +124,10 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
                 <i className="fas fa-rotate" />
               </button>
             )}
+
             <button
               type="button"
-              className="ai-modal-close-btn"
+              className="ai-modal-icon-btn"
               onClick={onClose}
               aria-label="Close comparison"
             >
@@ -107,13 +136,40 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
           </div>
         </div>
 
+        {!isLoading && comparisonData && quotations.length > 0 && (
+          <div className="ai-kpi-strip">
+            <div className="ai-kpi-item">
+              <span className="ai-kpi-label">Proposals Evaluated</span>
+              <span className="ai-kpi-value">{quotations.length} Providers</span>
+            </div>
+            <div className="ai-kpi-item">
+              <span className="ai-kpi-label">Best Match Score</span>
+              <span className="ai-kpi-value highlight-score">{winnerRanking?.score || 0}/100</span>
+            </div>
+            <div className="ai-kpi-item">
+              <span className="ai-kpi-label">Lowest Price Bid</span>
+              <span className="ai-kpi-value">₹{minAmount.toLocaleString("en-IN")}</span>
+            </div>
+            <div className="ai-kpi-item">
+              <span className="ai-kpi-label">Average Quotation</span>
+              <span className="ai-kpi-value">₹{avgAmount.toLocaleString("en-IN")}</span>
+            </div>
+            {maxAmount > minAmount && (
+              <div className="ai-kpi-item">
+                <span className="ai-kpi-label">Bid Price Range</span>
+                <span className="ai-kpi-value">₹{minAmount.toLocaleString("en-IN")} - ₹{maxAmount.toLocaleString("en-IN")}</span>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="ai-modal-body">
           {isLoading ? (
             <div className="ai-modal-loading-state">
               <div className="ai-modal-loading-orb">
-                <i className="fas fa-brain ai-pulse-icon" />
+                <i className="fas fa-microchip ai-pulse-icon" />
               </div>
-              <h4 className="ai-loading-title">Gemini AI is Evaluating Bids</h4>
+              <h4 className="ai-loading-title">Evaluating Provider Proposals</h4>
               <p className="ai-loading-subtitle">{THINKING_MESSAGES[msgIndex]}</p>
               <div className="ai-loading-skeletons">
                 <div className="ai-sk-card" />
@@ -128,6 +184,206 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
               <button type="button" className="ai-primary-btn" onClick={onRefresh}>
                 Evaluate with AI
               </button>
+            </div>
+          ) : activeTab === "matrix" ? (
+            <div className="ai-matrix-container">
+              <table className="ai-matrix-table">
+                <thead>
+                  <tr>
+                    <th className="ai-matrix-th-metric">Evaluation Criterion</th>
+                    {quotations.map((q) => {
+                      const isWinner = q.id === comparisonData.recommendedWinnerId;
+                      const ranking = comparisonData.rankings.find((r) => r.quotationId === q.id);
+                      return (
+                        <th
+                          key={q.id}
+                          className={`ai-matrix-th-provider ${isWinner ? "is-winner-col" : ""}`}
+                        >
+                          {isWinner && (
+                            <span className="ai-matrix-winner-ribbon">
+                              <i className="fas fa-crown" /> #1 Recommended
+                            </span>
+                          )}
+                          <div className="ai-matrix-provider-cell">
+                            {q.provider.profileImage ? (
+                              <img
+                                src={q.provider.profileImage}
+                                alt={q.provider.businessName}
+                                className="ai-matrix-avatar"
+                              />
+                            ) : (
+                              <div className="ai-matrix-avatar-fallback">
+                                {(q.provider.businessName || q.provider.name || "P").charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div>
+                              <div className="ai-matrix-provider-name">
+                                {q.provider.businessName || q.provider.name}
+                              </div>
+                              <span className="ai-matrix-score-pill">
+                                Score: {ranking?.score ?? "N/A"}/100
+                              </span>
+                            </div>
+                          </div>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="ai-matrix-metric-label">Quoted Price</td>
+                    {quotations.map((q) => (
+                      <td
+                        key={q.id}
+                        className={`ai-matrix-cell ${q.id === comparisonData.recommendedWinnerId ? "is-winner-col" : ""}`}
+                      >
+                        <span className="ai-matrix-amount">₹{Number(q.amount).toLocaleString("en-IN")}</span>
+                        <span className="ai-matrix-type">{q.quotationType}</span>
+                      </td>
+                    ))}
+                  </tr>
+
+                  <tr>
+                    <td className="ai-matrix-metric-label">Provider Track Record</td>
+                    {quotations.map((q) => (
+                      <td
+                        key={q.id}
+                        className={`ai-matrix-cell ${q.id === comparisonData.recommendedWinnerId ? "is-winner-col" : ""}`}
+                      >
+                        <div className="ai-matrix-meta-item">
+                          <i className="fas fa-check-circle" /> {q.provider.completedJobs} jobs completed
+                        </div>
+                        {q.provider.experience && (
+                          <div className="ai-matrix-meta-item">
+                            <i className="fas fa-briefcase" /> {q.provider.experience} experience
+                          </div>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+
+                  <tr>
+                    <td className="ai-matrix-metric-label">Work Scope & Approach</td>
+                    {quotations.map((q) => (
+                      <td
+                        key={q.id}
+                        className={`ai-matrix-cell ${q.id === comparisonData.recommendedWinnerId ? "is-winner-col" : ""}`}
+                      >
+                        <p className="ai-matrix-desc">{q.workDescription || "Standard service delivery"}</p>
+                      </td>
+                    ))}
+                  </tr>
+
+                  <tr>
+                    <td className="ai-matrix-metric-label">Inclusions</td>
+                    {quotations.map((q) => (
+                      <td
+                        key={q.id}
+                        className={`ai-matrix-cell ${q.id === comparisonData.recommendedWinnerId ? "is-winner-col" : ""}`}
+                      >
+                        {q.includedItems && q.includedItems.length > 0 ? (
+                          <ul className="ai-matrix-tag-list">
+                            {q.includedItems.map((item, idx) => (
+                              <li key={idx} className="ai-matrix-tag included">
+                                <i className="fas fa-check text-[10px]" /> {item}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <span className="ai-matrix-muted">All-inclusive standard scope</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+
+                  <tr>
+                    <td className="ai-matrix-metric-label">Key Strengths</td>
+                    {quotations.map((q) => {
+                      const ranking = comparisonData.rankings.find((r) => r.quotationId === q.id);
+                      return (
+                        <td
+                          key={q.id}
+                          className={`ai-matrix-cell ${q.id === comparisonData.recommendedWinnerId ? "is-winner-col" : ""}`}
+                        >
+                          {ranking?.pros && ranking.pros.length > 0 ? (
+                            <ul className="ai-matrix-bullet-list pro">
+                              {ranking.pros.map((p, idx) => (
+                                <li key={idx}>{p}</li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <span className="ai-matrix-muted">Standard verified proposal</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  <tr>
+                    <td className="ai-matrix-metric-label">Points to Consider</td>
+                    {quotations.map((q) => {
+                      const ranking = comparisonData.rankings.find((r) => r.quotationId === q.id);
+                      return (
+                        <td
+                          key={q.id}
+                          className={`ai-matrix-cell ${q.id === comparisonData.recommendedWinnerId ? "is-winner-col" : ""}`}
+                        >
+                          {ranking?.cons && ranking.cons.length > 0 ? (
+                            <ul className="ai-matrix-bullet-list con">
+                              {ranking.cons.map((c, idx) => (
+                                <li key={idx}>{c}</li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <span className="ai-matrix-muted">No notable drawbacks</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  <tr>
+                    <td className="ai-matrix-metric-label">Action</td>
+                    {quotations.map((q) => {
+                      const isWinner = q.id === comparisonData.recommendedWinnerId;
+                      return (
+                        <td
+                          key={q.id}
+                          className={`ai-matrix-cell ${isWinner ? "is-winner-col" : ""}`}
+                        >
+                          <div className="ai-matrix-action-group">
+                            <button
+                              type="button"
+                              className={isWinner ? "ai-accept-winner-btn sm" : "ai-matrix-select-btn"}
+                              onClick={() => {
+                                onClose();
+                                onAcceptQuote(q);
+                              }}
+                            >
+                              <i className="fas fa-shield-halved" />
+                              <span>Accept Quotation</span>
+                            </button>
+                            {onChatWithProvider && (
+                              <button
+                                type="button"
+                                className="ai-matrix-chat-btn"
+                                onClick={() => {
+                                  onClose();
+                                  onChatWithProvider(q);
+                                }}
+                              >
+                                <i className="far fa-comment-dots" />
+                                <span>Chat</span>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </tbody>
+              </table>
             </div>
           ) : (
             <>
@@ -169,9 +425,14 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
                       </div>
                     )}
                     <div className="ai-winner-provider-info">
-                      <h4 className="ai-winner-provider-name">
-                        {winnerQuote.provider.businessName || winnerQuote.provider.name}
-                      </h4>
+                      <div className="flex items-center gap-2">
+                        <h4 className="ai-winner-provider-name">
+                          {winnerQuote.provider.businessName || winnerQuote.provider.name}
+                        </h4>
+                        <span className="ai-verified-badge" title="Verified Provider">
+                          <i className="fas fa-check" /> Verified
+                        </span>
+                      </div>
                       <div className="ai-winner-provider-meta">
                         {winnerQuote.provider.experience && (
                           <span>
@@ -189,7 +450,25 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
                     </div>
                   </div>
 
-                  <p className="ai-winner-description">{winnerQuote.workDescription}</p>
+                  {winnerQuote.workDescription && (
+                    <div className="ai-winner-scope-box">
+                      <span className="ai-scope-label">Proposed Scope</span>
+                      <p className="ai-winner-description">{winnerQuote.workDescription}</p>
+                    </div>
+                  )}
+
+                  {winnerQuote.includedItems && winnerQuote.includedItems.length > 0 && (
+                    <div className="ai-inclusions-row">
+                      <span className="ai-inclusions-label">Inclusions:</span>
+                      <div className="ai-inclusions-tags">
+                        {winnerQuote.includedItems.map((inc, i) => (
+                          <span key={i} className="ai-inclusion-chip">
+                            <i className="fas fa-check text-[10px]" /> {inc}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="ai-pro-con-grid">
                     {winnerRanking.pros && winnerRanking.pros.length > 0 && (
@@ -207,7 +486,7 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
                     {winnerRanking.cons && winnerRanking.cons.length > 0 && (
                       <div className="ai-con-column">
                         <span className="ai-column-title con">
-                          <i className="fas fa-circle-exclamation" /> Keep in mind
+                          <i className="fas fa-circle-exclamation" /> Important considerations
                         </span>
                         <ul className="ai-points-list">
                           {winnerRanking.cons.map((con, i) => (
@@ -256,8 +535,11 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
 
               {runnerUps.length > 0 && (
                 <div className="ai-runnerups-section">
-                  <h4 className="ai-runnerups-heading">Other Evaluated Proposals</h4>
-                  <div className="ai-runnerups-list">
+                  <div className="ai-runnerups-header-row">
+                    <h4 className="ai-runnerups-heading">Other Evaluated Proposals ({runnerUps.length})</h4>
+                    <span className="ai-runnerups-sub">Ranked in order of competitive score</span>
+                  </div>
+                  <div className="ai-runnerups-grid">
                     {runnerUps.map((runner) => {
                       const quoteItem = quoteMap.get(runner.quotationId);
                       return (
@@ -319,7 +601,7 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
 
         <div className="ai-modal-footer">
           <span className="ai-footer-note">
-            <i className="fas fa-sparkles" /> AI recommendations are objective assessments based on pricing, verified jobs, and detailed inclusions.
+            <i className="fas fa-shield-halved text-[#FF7900]" /> AI evaluations provide objective scoring based on provider credentials, verified jobs, and detailed pricing.
           </span>
           <div className="ai-footer-actions">
             {onOpenAiChat && (
@@ -332,7 +614,7 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
                 }}
               >
                 <i className="fas fa-comments" />
-                <span>Ask AI Assistant</span>
+                <span>Ask AI Concierge</span>
               </button>
             )}
             <button type="button" className="ai-footer-close-btn" onClick={onClose}>
