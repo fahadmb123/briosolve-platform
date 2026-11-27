@@ -11,7 +11,7 @@ interface ChatInputProps {
 export const ChatInput: React.FC<ChatInputProps> = ({
     onSend,
     disabled = false,
-    placeholder = "Ask Brio AI anything...",
+    placeholder = "Ask BrioSolve Assistant anything...",
     isPage = false,
 }) => {
     const [text, setText] = useState("");

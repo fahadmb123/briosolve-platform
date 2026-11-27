@@ -25,7 +25,7 @@ function formatText(content: string): React.ReactNode {
                 return (
                     <code
                         key={partIndex}
-                        className="px-1.5 py-0.5 rounded bg-black/20 text-amber-300 text-[11px] font-mono"
+                        className="px-1.5 py-0.5 rounded bg-black/10 dark:bg-black/30 text-[11px] font-mono text-[var(--text,#1E293B)] dark:text-[#E2E8F0]"
                     >
                         {part.slice(1, -1)}
                     </code>
@@ -37,7 +37,7 @@ function formatText(content: string): React.ReactNode {
         if (isBullet) {
             return (
                 <div key={lineIndex} className="flex items-start gap-2 my-0.5">
-                    <span className="text-[#FFA042] text-xs mt-0.5">•</span>
+                    <span className="text-[#FF7900] text-xs mt-0.5">•</span>
                     <span>{formattedParts}</span>
                 </div>
             );
@@ -65,10 +65,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
         <div className={`ai-chat-message-row ${isUser ? "outgoing" : "incoming"}`}>
             <div className="ai-chat-bubble-wrap">
                 {!isUser && (
-                    <div className="ai-chat-avatar-mini">
-                        <svg className="w-3.5 h-3.5 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-                        </svg>
+                    <div className="ai-chat-avatar-mini" title="BrioSolve Assistant">
+                        <i className="fas fa-headset text-xs" />
                     </div>
                 )}
 
@@ -84,17 +82,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                     >
                         {formatText(message.content)}
                     </div>
-
-                    {message.toolCalls && message.toolCalls.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-1">
-                            {message.toolCalls.map((tc, idx) => (
-                                <span key={idx} className="ai-chat-tool-pill">
-                                    <i className="fas fa-bolt text-[9px]" />
-                                    <span>{tc.name}</span>
-                                </span>
-                            ))}
-                        </div>
-                    )}
 
                     <span
                         className={`ai-chat-meta-time ${

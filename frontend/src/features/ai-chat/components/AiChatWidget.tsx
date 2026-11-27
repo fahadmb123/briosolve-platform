@@ -40,12 +40,10 @@ export const AiChatWidget: React.FC = () => {
                             <div className="ai-chat-header">
                                 <div className="flex items-center gap-3">
                                     <div className="ai-chat-avatar-wrap">
-                                        <svg className="w-5 h-5 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
-                                            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-                                        </svg>
+                                        <i className="fas fa-headset text-white text-sm" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-sm leading-tight text-white m-0">Brio AI Assistant</h3>
+                                        <h3 className="font-bold text-sm leading-tight text-white m-0">BrioSolve Assistant</h3>
                                         <span className="text-[11px] text-white/90">Sign in to start</span>
                                     </div>
                                 </div>
@@ -64,10 +62,10 @@ export const AiChatWidget: React.FC = () => {
                                     <i className="fas fa-lock" />
                                 </div>
                                 <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-1">
-                                    Sign In to Chat
+                                    Sign In to Access Support
                                 </h4>
                                 <p className="text-xs text-[var(--ai-text-secondary)] m-0 leading-relaxed mb-5">
-                                    Log in to evaluate quotes, manage bookings, and get smart recommendations.
+                                    Log in to evaluate quotes, manage bookings, check wallet balance, and get recommendations.
                                 </p>
                                 <Link
                                     to="/login"
@@ -86,15 +84,13 @@ export const AiChatWidget: React.FC = () => {
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
                 className="ai-chat-trigger-btn"
-                aria-label={isOpen ? "Close AI Chat" : "Open AI Chat"}
+                aria-label={isOpen ? "Close Assistant" : "Open Assistant"}
             >
                 {isOpen ? (
                     <i className="fas fa-times text-xl" />
                 ) : (
                     <>
-                        <svg className="w-6 h-6 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-                        </svg>
+                        <i className="fas fa-comment-dots text-xl" />
                         <span className="ai-chat-online-badge" />
                     </>
                 )}

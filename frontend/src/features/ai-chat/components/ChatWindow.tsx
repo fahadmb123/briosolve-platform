@@ -21,14 +21,19 @@ const STARTER_SUGGESTIONS = [
         prompt: "Please compare the quotations I received for my service request and recommend the best one.",
     },
     {
-        icon: "fas fa-user-check",
-        label: "How do I choose the right provider?",
-        prompt: "What criteria should I use to select the right service provider on Briosolve?",
+        icon: "fas fa-calendar-check",
+        label: "Check my active bookings",
+        prompt: "Can you show my current active bookings?",
+    },
+    {
+        icon: "fas fa-wallet",
+        label: "Check my wallet balance",
+        prompt: "What is my current wallet balance?",
     },
     {
         icon: "fas fa-shield-alt",
-        label: "How does escrow payment protection work?",
-        prompt: "Can you explain how payment protection and escrow work on Briosolve?",
+        label: "How does escrow protection work?",
+        prompt: "Can you explain how payment protection and escrow work on BrioSolve?",
     },
 ];
 
@@ -48,15 +53,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <div className="ai-chat-header">
                 <div className="flex items-center gap-3">
                     <div className="ai-chat-avatar-wrap">
-                        <svg className="w-5 h-5 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-                        </svg>
+                        <i className="fas fa-headset text-white text-sm" />
                     </div>
                     <div>
-                        <h3 className="font-bold text-sm leading-tight text-white m-0">Brio AI Assistant</h3>
+                        <h3 className="font-bold text-sm leading-tight text-white m-0">BrioSolve Assistant</h3>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            <span className="text-[11px] text-white/90 font-medium">Online & Ready</span>
+                            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                            <span className="text-[11px] text-white/90 font-medium">Customer Support & Guidance</span>
                         </div>
                     </div>
                 </div>
@@ -90,13 +93,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     {messages.length === 0 ? (
                         <div className="ai-chat-empty-state">
                             <div className="ai-chat-empty-icon">
-                                <i className="fas fa-robot" />
+                                <i className="fas fa-comment-dots text-2xl" />
                             </div>
                             <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-1">
-                                How can I help you today?
+                                How can we assist you today?
                             </h4>
                             <p className="text-xs text-[var(--ai-text-secondary)] m-0 leading-relaxed">
-                                I can compare provider quotes, guide your bookings, and answer platform questions.
+                                Ask questions about quotes, view active bookings, inspect your wallet balance, or review platform policies.
                             </p>
 
                             <div className="ai-chat-suggestions">
@@ -107,7 +110,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                                         onClick={() => onSendMessage(item.prompt)}
                                         className="ai-chat-chip-btn"
                                     >
-                                        <i className={`${item.icon} text-[#FFA042] text-xs`} />
+                                        <i className={`${item.icon} text-[#FF7900] text-xs`} />
                                         <span>{item.label}</span>
                                     </button>
                                 ))}
@@ -121,9 +124,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                         <div className="ai-chat-message-row incoming">
                             <div className="ai-chat-bubble-wrap">
                                 <div className="ai-chat-avatar-mini">
-                                    <svg className="w-3.5 h-3.5 text-[#FFE642]" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-                                    </svg>
+                                    <i className="fas fa-headset text-xs" />
                                 </div>
                                 <div className="ai-chat-bubble-agent flex items-center gap-1.5 py-3 px-4">
                                     <span className="ai-chat-typing-dot" />
