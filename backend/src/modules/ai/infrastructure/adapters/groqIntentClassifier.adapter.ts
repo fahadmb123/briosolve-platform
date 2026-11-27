@@ -30,7 +30,7 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
             const messages: any[] = [
                 {
                     role: "system",
-                    content: `${TRIAGE_SYSTEM_INSTRUCTION}\nYou must output a JSON object with an "intent" field set to "QUOTATION_COMPARISON", "SUPPORT_TICKET", or "GENERAL_QUERY".`,
+                    content: `${TRIAGE_SYSTEM_INSTRUCTION}\nYou must output a JSON object with an "intent" field set to "UNSAFE_OR_MALICIOUS", "QUOTATION_COMPARISON", "SUPPORT_TICKET", or "GENERAL_QUERY".`,
                 },
             ];
 
@@ -74,7 +74,9 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
             const raw = String(parsed.intent || "").trim().toUpperCase();
 
             let intent: TriageIntent = "GENERAL_QUERY";
-            if (raw === "QUOTATION_COMPARISON") {
+            if (raw === "UNSAFE_OR_MALICIOUS") {
+                intent = "UNSAFE_OR_MALICIOUS";
+            } else if (raw === "QUOTATION_COMPARISON") {
                 intent = "QUOTATION_COMPARISON";
             } else if (raw === "SUPPORT_TICKET") {
                 intent = "SUPPORT_TICKET";

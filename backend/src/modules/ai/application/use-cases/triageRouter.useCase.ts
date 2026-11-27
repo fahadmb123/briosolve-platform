@@ -20,6 +20,14 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
 
         const { intent } = await this._intentClassifier.classify(input.message, history);
 
+        if (intent === "UNSAFE_OR_MALICIOUS") {
+            throw new ApplicationError(
+                "SECURITY_VIOLATION",
+                "Your request cannot be processed for security reasons. Please ensure your query adheres to platform guidelines.",
+                "AUTHORIZATION"
+            );
+        }
+
         if (intent === "QUOTATION_COMPARISON") {
             return await this._processChatMessageUseCase.execute(input);
         }
