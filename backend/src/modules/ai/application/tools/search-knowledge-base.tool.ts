@@ -1,4 +1,4 @@
-import { IAgentTool } from "../../domain/adapters/IAgentTool";
+import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { IEmbeddingService } from "../../domain/services/IEmbeddingService";
 import { IKnowledgeBaseRepository } from "../../domain/repositories/IKnowledgeBaseRepository";
 
@@ -25,7 +25,7 @@ export class SearchKnowledgeBaseTool implements IAgentTool<SearchKnowledgeBaseTo
         private readonly _knowledgeBaseRepository: IKnowledgeBaseRepository
     ) {}
 
-    async execute(args: SearchKnowledgeBaseToolArgs): Promise<unknown> {
+    async execute(args: SearchKnowledgeBaseToolArgs, _context: ToolExecutionContext): Promise<unknown> {
         const query = args?.query?.trim();
         if (!query) {
             return {

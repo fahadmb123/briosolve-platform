@@ -28,12 +28,13 @@ import { createChatRoutes } from "./modules/chat/infrastructure/composition";
 import { communicationRoutes } from "./modules/communication/infrastructure/composition";
 import { createQuotationRoutes, createGetRequestQuotationsUseCase } from "./modules/quotation-submission/infrastructure/composition";
 import { createPaymentRoutes } from "./modules/payment/infrastructure/composition";
-import { createBookingRoutes } from "./modules/booking/infrastructure/composition";
-import { createWalletRoutes, createCreditWalletUseCase } from "./modules/wallet/infrastructure/composition";
+import { createBookingRoutes, createGetCustomerBookingsUseCase } from "./modules/booking/infrastructure/composition";
+import { createWalletRoutes, createCreditWalletUseCase, createGetWalletDetailsUseCase } from "./modules/wallet/infrastructure/composition";
 import { createSupportRoutes } from "./modules/support/infrastructure/composition";
 import { createDashboardRoutes } from "./modules/dashboard/infrastructure/composition";
 import { createReviewRoutes } from "./modules/reviews/infrastructure/composition";
 import { createAiRoutes } from "./modules/ai/infrastructure/composition";
+import { getCustomerServiceRequestsUseCase } from "./modules/service-request/infrastructure/composition/useCases";
 
 const PORT = process.env.PORT || 5000;
 
@@ -64,7 +65,14 @@ const startServer = async (): Promise<void> => {
         const dashboardRoutes = createDashboardRoutes();
         const reviewRoutes = createReviewRoutes(notificationUseCase);
         const getRequestQuotationsUseCase = createGetRequestQuotationsUseCase();
-        const aiRoutes = createAiRoutes(getRequestQuotationsUseCase);
+        const getCustomerBookingsUseCase = createGetCustomerBookingsUseCase();
+        const getWalletDetailsUseCase = createGetWalletDetailsUseCase();
+        const aiRoutes = createAiRoutes(
+            getRequestQuotationsUseCase,
+            getCustomerBookingsUseCase,
+            getWalletDetailsUseCase,
+            getCustomerServiceRequestsUseCase
+        );
 
         const rootRouter = createRootRouter({
             authRoutes,

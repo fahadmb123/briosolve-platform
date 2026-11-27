@@ -1,7 +1,7 @@
 import Groq from "groq-sdk";
 import { z } from "zod";
 import { IAgentAdapter, AgentResponse, AgentToolCallRecord } from "../../domain/adapters/IAgentAdapter";
-import { IAgentTool } from "../../domain/adapters/IAgentTool";
+import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { envConfig } from "../../../../shared/config/env.config";
@@ -23,7 +23,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
         this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "llama-3.1-8b-instant";
     }
 
-    async chat(userPrompt: string, history: AiChatMessage[], tools: IAgentTool[]): Promise<AgentResponse> {
+    async chat(userPrompt: string, history: AiChatMessage[], tools: IAgentTool[], context?: ToolExecutionContext): Promise<AgentResponse> {
         const toolMap = new Map<string, IAgentTool>();
         const groqTools = tools.map((tool) => {
             toolMap.set(tool.name, tool);
@@ -131,7 +131,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         let result: unknown = null;
                         if (tool) {
                             try {
-                                result = await tool.execute(parsedArgs);
+                                result = await tool.execute(parsedArgs, context || { userId: "" });
                             } catch (err) {
                                 result = {
                                     error: err instanceof Error ? err.message : "Tool execution failed",

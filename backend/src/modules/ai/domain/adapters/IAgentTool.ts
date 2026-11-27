@@ -1,6 +1,10 @@
+export interface ToolExecutionContext {
+    userId: string;
+}
+
 export interface IAgentTool<TArgs = any, TResult = any> {
     readonly name: string;
     readonly description: string;
     readonly parameters: Record<string, unknown>;
-    execute(args: TArgs): Promise<TResult>;
+    execute(args: TArgs, context: ToolExecutionContext): Promise<TResult>;
 }

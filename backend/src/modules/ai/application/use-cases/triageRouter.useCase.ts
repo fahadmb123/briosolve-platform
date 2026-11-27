@@ -59,7 +59,8 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
             tools.push(new SearchKnowledgeBaseTool(this._embeddingService, this._knowledgeBaseRepository));
         }
 
-        const response = await this._agentAdapter.chat(generalPrompt, history, tools);
+        const executionContext = { userId: input.userId };
+        const response = await this._agentAdapter.chat(generalPrompt, history, tools, executionContext);
 
         await this._chatRepository.save({
             userId: input.userId,

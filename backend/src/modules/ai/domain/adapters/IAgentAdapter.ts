@@ -1,5 +1,5 @@
 import { AiChatMessage } from "../entities/aiMessage.entity";
-import { IAgentTool } from "./IAgentTool";
+import { IAgentTool, ToolExecutionContext } from "./IAgentTool";
 
 export interface AgentToolCallRecord {
     [key: string]: unknown;
@@ -14,5 +14,5 @@ export interface AgentResponse {
 }
 
 export interface IAgentAdapter {
-    chat(userPrompt: string, history: AiChatMessage[], tools: IAgentTool[]): Promise<AgentResponse>;
+    chat(userPrompt: string, history: AiChatMessage[], tools: IAgentTool[], context?: ToolExecutionContext): Promise<AgentResponse>;
 }

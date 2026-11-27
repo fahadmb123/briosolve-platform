@@ -1,4 +1,4 @@
-import { IAgentTool } from "../../domain/adapters/IAgentTool";
+import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { CompareQuotationsUseCase } from "../use-cases/compareQuotations.useCase";
 
 export interface CompareQuotationsToolArgs {
@@ -26,12 +26,11 @@ export class CompareQuotationsTool implements IAgentTool<CompareQuotationsToolAr
 
     constructor(
         private readonly _compareQuotationsUseCase: CompareQuotationsUseCase,
-        private readonly _userId: string,
         private readonly _defaultServiceRequestId?: string
     ) {}
 
-    async execute(args: CompareQuotationsToolArgs): Promise<unknown> {
-        const targetRequestId = args.serviceRequestId || this._defaultServiceRequestId;
+    async execute(args: CompareQuotationsToolArgs, context: ToolExecutionContext): Promise<unknown> {
+        const targetRequestId = args?.serviceRequestId || this._defaultServiceRequestId;
         if (!targetRequestId) {
             return {
                 error: "serviceRequestId is required to compare quotations",
@@ -39,9 +38,9 @@ export class CompareQuotationsTool implements IAgentTool<CompareQuotationsToolAr
         }
 
         return await this._compareQuotationsUseCase.execute({
-            userId: this._userId,
+            userId: context.userId,
             serviceRequestId: targetRequestId,
-            topN: args.topN ?? 3,
+            topN: args?.topN ?? 3,
         });
     }
 }
