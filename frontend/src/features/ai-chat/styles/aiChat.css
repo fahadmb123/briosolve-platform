@@ -333,6 +333,100 @@
   color: #F87171;
 }
 
+.ai-chat-selection-box {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px dashed var(--ai-border, rgba(255, 121, 0, 0.35));
+}
+
+[data-theme="light"] .ai-chat-selection-box {
+  background: rgba(255, 121, 0, 0.04);
+}
+
+.ai-chat-selection-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #FF7900;
+  margin-bottom: 0.55rem;
+}
+
+.ai-chat-selection-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ai-chat-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 9px;
+  background: var(--ai-surface-elevated, #3D2206);
+  border: 1px solid var(--ai-border, rgba(255, 121, 0, 0.25));
+  color: var(--ai-text, #ffffff);
+  cursor: pointer;
+  font-size: 0.82rem;
+  text-align: left;
+  transition: all 0.18s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+[data-theme="light"] .ai-chat-option-btn {
+  background: #ffffff;
+  border-color: rgba(255, 121, 0, 0.3);
+  color: #1e293b;
+}
+
+.ai-chat-option-btn:hover {
+  border-color: #FF7900;
+  background: var(--ai-surface-hover, #522E08);
+  transform: translateX(2px);
+  box-shadow: 0 2px 8px rgba(255, 121, 0, 0.2);
+}
+
+[data-theme="light"] .ai-chat-option-btn:hover {
+  background: #fff7ed;
+}
+
+.ai-option-badge {
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: #FF7900;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.74rem;
+  flex-shrink: 0;
+}
+
+.ai-option-title {
+  flex: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-option-arrow {
+  font-size: 0.72rem;
+  color: #FF7900;
+  opacity: 0.8;
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+}
+
+.ai-chat-option-btn:hover .ai-option-arrow {
+  transform: translateX(3px);
+}
+
 .ai-chat-tool-pill {
   display: inline-flex;
   align-items: center;

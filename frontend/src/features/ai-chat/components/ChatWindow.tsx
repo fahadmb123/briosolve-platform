@@ -117,7 +117,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             </div>
                         </div>
                     ) : (
-                        messages.map((msg) => <ChatMessage key={msg.id} message={msg} />)
+                        messages.map((msg) => (
+                            <ChatMessage
+                                key={msg.id}
+                                message={msg}
+                                onSelectOption={onSendMessage}
+                            />
+                        ))
                     )}
 
                     {isLoading && (

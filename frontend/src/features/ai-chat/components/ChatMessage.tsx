@@ -4,6 +4,52 @@ import "../styles/aiChat.css";
 
 interface ChatMessageProps {
     message: AiChatMessageItem;
+    onSelectOption?: (option: string) => void;
+}
+
+interface SelectionOption {
+    number: number;
+    title: string;
+}
+
+function extractSelectionOptions(content: string): SelectionOption[] {
+    const options: SelectionOption[] = [];
+    const lines = content.split("\n");
+    let currentNum: number | null = null;
+    let currentTitle = "";
+
+    for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        const numOnlyMatch = trimmed.match(/^(\d+)\.\s*$/);
+        const inlineNumMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
+
+        if (numOnlyMatch) {
+            if (currentNum !== null) {
+                options.push({ number: currentNum, title: currentTitle || `Option ${currentNum}` });
+            }
+            currentNum = parseInt(numOnlyMatch[1], 10);
+            currentTitle = "";
+        } else if (inlineNumMatch) {
+            if (currentNum !== null) {
+                options.push({ number: currentNum, title: currentTitle || `Option ${currentNum}` });
+            }
+            currentNum = parseInt(inlineNumMatch[1], 10);
+            const rawTitle = inlineNumMatch[2].replace(/\*\*/g, "").split("—")[0].split("•")[0].split("-")[0].trim();
+            currentTitle = rawTitle.slice(0, 45);
+        } else if (currentNum !== null && !currentTitle && trimmed && !trimmed.startsWith("Which") && !trimmed.startsWith("Location:") && !trimmed.startsWith("Created")) {
+            const rawTitle = trimmed.replace(/\*\*/g, "").split("—")[0].split("•")[0].split("-")[0].trim();
+            currentTitle = rawTitle.slice(0, 45);
+        }
+    }
+    if (currentNum !== null) {
+        options.push({ number: currentNum, title: currentTitle || `Option ${currentNum}` });
+    }
+
+    const hasSelectionPrompt = /which\s+(?:request|booking|one|option)|reply\s+with\s+(?:the\s+)?(?:list\s+)?number|select\s+a\s+(?:request|booking|number)/i.test(content);
+    if (!hasSelectionPrompt || options.length < 2) {
+        return [];
+    }
+    return options;
 }
 
 function parseInlineFormatting(text: string): React.ReactNode[] {
@@ -190,8 +236,9 @@ function formatContent(content: string): React.ReactNode {
     return elements;
 }
 
-export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
+export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onSelectOption }) => {
     const isUser = message.role === "user";
+    const options = !isUser ? extractSelectionOptions(message.content) : [];
 
     const formattedTime = new Intl.DateTimeFormat("en-US", {
         hour: "numeric",
@@ -219,6 +266,30 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                         }
                     >
                         {isUser ? message.content : formatContent(message.content)}
+
+                        {options.length > 0 && onSelectOption && (
+                            <div className="ai-chat-selection-box">
+                                <div className="ai-chat-selection-label">
+                                    <i className="fas fa-hand-pointer text-[#FF7900] text-xs" />
+                                    <span>Select an option:</span>
+                                </div>
+                                <div className="ai-chat-selection-options">
+                                    {options.map((opt) => (
+                                        <button
+                                            key={opt.number}
+                                            type="button"
+                                            className="ai-chat-option-btn"
+                                            onClick={() => onSelectOption(String(opt.number))}
+                                            title={`Select #${opt.number}: ${opt.title}`}
+                                        >
+                                            <span className="ai-option-badge">#{opt.number}</span>
+                                            <span className="ai-option-title">{opt.title}</span>
+                                            <i className="fas fa-arrow-right ai-option-arrow" />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <span
