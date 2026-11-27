@@ -755,3 +755,8 @@ model ai_chat_messages {
   @@index([user_id])
   @@index([created_at])
 }
+
+model knowledge_base {
+  id      Uuid   @id @default(uuid())
+  content String
+}

@@ -8,9 +8,11 @@ import { GetChatHistoryUseCase } from "../../application/use-cases/getChatHistor
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
+import { IEmbeddingService } from "../../domain/services/IEmbeddingService";
+import { IKnowledgeBaseRepository } from "../../domain/repositories/IKnowledgeBaseRepository";
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
-import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier } from "./adapters";
-import { createAiChatRepository } from "./repositories";
+import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier, createEmbeddingService } from "./adapters";
+import { createAiChatRepository, createKnowledgeBaseRepository } from "./repositories";
 
 export function createCompareQuotationsUseCase(
     getRequestQuotationsUseCase: IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto>,
@@ -34,12 +36,16 @@ export function createTriageRouterUseCase(
     processChatMessageUseCase: ProcessChatMessageUseCase,
     intentClassifier?: ITriageIntentClassifier,
     agentAdapter?: IAgentAdapter,
-    chatRepository?: IAiChatRepository
+    chatRepository?: IAiChatRepository,
+    embeddingService?: IEmbeddingService,
+    knowledgeBaseRepository?: IKnowledgeBaseRepository
 ): TriageRouterUseCase {
     const classifier = intentClassifier || createTriageIntentClassifier();
     const adapter = agentAdapter || createAgentAdapter();
     const repo = chatRepository || createAiChatRepository();
-    return new TriageRouterUseCase(repo, classifier, adapter, processChatMessageUseCase);
+    const embed = embeddingService || createEmbeddingService();
+    const kbRepo = knowledgeBaseRepository || createKnowledgeBaseRepository();
+    return new TriageRouterUseCase(repo, classifier, adapter, processChatMessageUseCase, embed, kbRepo);
 }
 
 export function createGetChatHistoryUseCase(

@@ -27,6 +27,7 @@ const envSchema = z.object({
     GROQ_API_KEY: z.string().optional(),
     GROQ_MODEL: z.string().optional(),
     GROQ_FALLBACK_MODEL: z.string().optional(),
+    GEMINI_API_KEY: z.string().optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -51,6 +52,7 @@ export const envConfig = {
     GROQ_API_KEY: rawConfig.GROQ_API_KEY || process.env.GROQ_API_KEY || "",
     GROQ_MODEL: rawConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
     GROQ_FALLBACK_MODEL: rawConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "llama-3.1-8b-instant",
+    GEMINI_API_KEY: rawConfig.GEMINI_API_KEY || process.env.GEMINI_API_KEY || "",
     isProduction: rawConfig.NODE_ENV === "production"
 };
 

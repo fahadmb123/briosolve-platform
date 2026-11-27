@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9975f5b40a68b50e9b55a09de931ec7e60a314338bac9417ee3bab249f849716'>;
+  StorageHashBase<'f79589e55541f5a58366a1fd3bbb10628c43ff073f997a6f0478806468f203e2'>;
 export type ExecutionHash =
-  ExecutionHashBase<'8a8eefbc0854d84b9352be19578bb69ec65083d2f7ea11050ff4a48c92584725'>;
+  ExecutionHashBase<'9840bf3694f7017c0316711e53206dab3a6f47314527aa915677ffe55cf674ad'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -338,6 +338,10 @@ export type FieldOutputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly about: Varchar<500>;
+    };
+    readonly knowledge_base: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly content: CodecTypes['pg/text@1']['output'];
     };
     readonly messages: {
       readonly id: CodecTypes['pg/uuid@1']['output'];
@@ -690,6 +694,10 @@ export type FieldInputTypes = {
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly about: CodecTypes['sql/varchar@1']['input'];
     };
+    readonly knowledge_base: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly content: CodecTypes['pg/text@1']['input'];
+    };
     readonly messages: {
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly conversation_id: CodecTypes['pg/uuid@1']['input'];
@@ -1041,6 +1049,10 @@ export type StorageColumnTypes = {
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly user_id: CodecTypes['pg/uuid@1']['output'];
     };
+    readonly knowledge_base: {
+      readonly content: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+    };
     readonly messages: {
       readonly content: CodecTypes['pg/text@1']['output'];
       readonly conversation_id: CodecTypes['pg/uuid@1']['output'];
@@ -1391,6 +1403,10 @@ export type StorageColumnInputTypes = {
       readonly profile_image: CodecTypes['sql/varchar@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly user_id: CodecTypes['pg/uuid@1']['input'];
+    };
+    readonly knowledge_base: {
+      readonly content: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
     };
     readonly messages: {
       readonly content: CodecTypes['pg/text@1']['input'];
@@ -2144,6 +2160,11 @@ export namespace Models {
     user: public_users;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_knowledge_base = {
+    id: CodecTypes['pg/uuid@1']['output'];
+    content: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
 }
 
 export declare const models: {
@@ -2177,6 +2198,7 @@ export declare const models: {
     support_ticket_messages: Models.public_support_ticket_messages;
     reviews: Models.public_reviews;
     ai_chat_messages: Models.public_ai_chat_messages;
+    knowledge_base: Models.public_knowledge_base;
   };
 };
 
@@ -2926,6 +2948,24 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly knowledge_base: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly content: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly messages: {
               columns: {
@@ -5174,6 +5214,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ai_chat_messages';
     };
+    readonly knowledge_base: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'knowledge_base';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -6020,6 +6064,27 @@ type ContractBase = Omit<
                 readonly created_at: { readonly column: 'created_at' };
                 readonly updated_at: { readonly column: 'updated_at' };
                 readonly about: { readonly column: 'about' };
+              };
+            };
+          };
+          readonly knowledge_base: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly content: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'knowledge_base';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly content: { readonly column: 'content' };
               };
             };
           };
@@ -8780,6 +8845,14 @@ type ContractBase = Omit<
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'knowledge_base';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
         },
         {
           readonly ref: {

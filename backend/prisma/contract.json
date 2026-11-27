@@ -36,6 +36,10 @@
       "model": "customer_profiles",
       "namespace": "public"
     },
+    "knowledge_base": {
+      "model": "knowledge_base",
+      "namespace": "public"
+    },
     "messages": {
       "model": "messages",
       "namespace": "public"
@@ -1897,6 +1901,37 @@
               },
               "namespaceId": "public",
               "table": "customer_profiles"
+            }
+          },
+          "knowledge_base": {
+            "fields": {
+              "content": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "content": {
+                  "column": "content"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "knowledge_base"
             }
           },
           "messages": {
@@ -6524,6 +6559,28 @@
                 }
               ]
             },
+            "knowledge_base": {
+              "columns": {
+                "content": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "messages": {
               "checks": [
                 {
@@ -9552,10 +9609,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9975f5b40a68b50e9b55a09de931ec7e60a314338bac9417ee3bab249f849716"
+    "storageHash": "f79589e55541f5a58366a1fd3bbb10628c43ff073f997a6f0478806468f203e2"
   },
   "execution": {
-    "executionHash": "8a8eefbc0854d84b9352be19578bb69ec65083d2f7ea11050ff4a48c92584725",
+    "executionHash": "9840bf3694f7017c0316711e53206dab3a6f47314527aa915677ffe55cf674ad",
     "mutations": {
       "defaults": [
         {
@@ -9734,6 +9791,17 @@
             "column": "updated_at",
             "namespace": "public",
             "table": "customer_profiles"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "knowledge_base"
           }
         },
         {

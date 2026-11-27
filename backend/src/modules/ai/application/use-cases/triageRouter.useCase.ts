@@ -4,6 +4,10 @@ import { ProcessChatMessageResponseDto } from "../dtos/response/chat-with-ai.res
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
+import { IAgentTool } from "../../domain/adapters/IAgentTool";
+import { IEmbeddingService } from "../../domain/services/IEmbeddingService";
+import { IKnowledgeBaseRepository } from "../../domain/repositories/IKnowledgeBaseRepository";
+import { SearchKnowledgeBaseTool } from "../tools/search-knowledge-base.tool";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { buildGeneralChatPrompt } from "../prompts";
 
@@ -12,7 +16,9 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
         private readonly _chatRepository: IAiChatRepository,
         private readonly _intentClassifier: ITriageIntentClassifier,
         private readonly _agentAdapter: IAgentAdapter,
-        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>
+        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>,
+        private readonly _embeddingService?: IEmbeddingService,
+        private readonly _knowledgeBaseRepository?: IKnowledgeBaseRepository
     ) {}
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
@@ -48,7 +54,12 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
 
         const generalPrompt = buildGeneralChatPrompt(input.message);
 
-        const response = await this._agentAdapter.chat(generalPrompt, history, []);
+        const tools: IAgentTool[] = [];
+        if (this._embeddingService && this._knowledgeBaseRepository) {
+            tools.push(new SearchKnowledgeBaseTool(this._embeddingService, this._knowledgeBaseRepository));
+        }
+
+        const response = await this._agentAdapter.chat(generalPrompt, history, tools);
 
         await this._chatRepository.save({
             userId: input.userId,
