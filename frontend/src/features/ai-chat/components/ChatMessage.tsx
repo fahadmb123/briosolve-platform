@@ -1,8 +1,55 @@
 import React from "react";
 import type { AiChatMessageItem } from "../types";
+import "../styles/aiChat.css";
 
 interface ChatMessageProps {
     message: AiChatMessageItem;
+}
+
+function formatText(content: string): React.ReactNode {
+    const lines = content.split("\n");
+    return lines.map((line, lineIndex) => {
+        const trimmed = line.trim();
+        const isBullet = trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("• ");
+        const lineContent = isBullet ? trimmed.replace(/^[-*•]\s+/, "") : line;
+
+        const parts = lineContent.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
+        const formattedParts = parts.map((part, partIndex) => {
+            if (part.startsWith("**") && part.endsWith("**")) {
+                return <strong key={partIndex} className="font-semibold">{part.slice(2, -2)}</strong>;
+            }
+            if (part.startsWith("*") && part.endsWith("*")) {
+                return <em key={partIndex}>{part.slice(1, -1)}</em>;
+            }
+            if (part.startsWith("`") && part.endsWith("`")) {
+                return (
+                    <code
+                        key={partIndex}
+                        className="px-1.5 py-0.5 rounded bg-black/20 text-amber-300 text-[11px] font-mono"
+                    >
+                        {part.slice(1, -1)}
+                    </code>
+                );
+            }
+            return part;
+        });
+
+        if (isBullet) {
+            return (
+                <div key={lineIndex} className="flex items-start gap-2 my-0.5">
+                    <span className="text-[#FFA042] text-xs mt-0.5">•</span>
+                    <span>{formattedParts}</span>
+                </div>
+            );
+        }
+
+        return (
+            <React.Fragment key={lineIndex}>
+                {formattedParts}
+                {lineIndex < lines.length - 1 && <br />}
+            </React.Fragment>
+        );
+    });
 }
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
@@ -15,38 +62,31 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
     }).format(new Date(message.timestamp));
 
     return (
-        <div className={`flex w-full ${isUser ? "justify-end" : "justify-start"} mb-4`}>
-            <div className={`flex items-end max-w-[82%] sm:max-w-[75%] gap-2 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
-                <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0 ${
-                        isUser
-                            ? "bg-blue-600 text-white shadow-sm"
-                            : "bg-amber-600 text-white shadow-sm"
-                    }`}
-                >
-                    <i className={isUser ? "fas fa-user text-[11px]" : "fas fa-robot text-[11px]"} />
-                </div>
+        <div className={`ai-chat-message-row ${isUser ? "outgoing" : "incoming"}`}>
+            <div className="ai-chat-bubble-wrap">
+                {!isUser && (
+                    <div className="ai-chat-avatar-mini">
+                        <i className="fas fa-sparkles text-[10px]" />
+                    </div>
+                )}
 
                 <div className="flex flex-col">
                     <div
-                        className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm ${
+                        className={
                             isUser
-                                ? "bg-blue-600 text-white rounded-br-none"
+                                ? "ai-chat-bubble-user"
                                 : message.status === "error"
-                                ? "bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800 rounded-bl-none"
-                                : "bg-gray-100 text-gray-800 dark:bg-zinc-800 dark:text-zinc-100 border border-gray-200/60 dark:border-zinc-700/60 rounded-bl-none"
-                        }`}
+                                ? "ai-chat-bubble-agent is-error"
+                                : "ai-chat-bubble-agent"
+                        }
                     >
-                        {message.content}
+                        {formatText(message.content)}
                     </div>
 
                     {message.toolCalls && message.toolCalls.length > 0 && (
-                        <div className="mt-1 flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1 mt-1">
                             {message.toolCalls.map((tc, idx) => (
-                                <span
-                                    key={idx}
-                                    className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200/50 dark:border-blue-800/50"
-                                >
+                                <span key={idx} className="ai-chat-tool-pill">
                                     <i className="fas fa-bolt text-[9px]" />
                                     <span>{tc.name}</span>
                                 </span>
@@ -55,7 +95,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                     )}
 
                     <span
-                        className={`text-[10px] text-gray-400 dark:text-zinc-400 mt-1 px-1 ${
+                        className={`ai-chat-meta-time ${
                             isUser ? "text-right" : "text-left"
                         }`}
                     >

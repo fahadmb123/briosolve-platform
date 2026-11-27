@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import "../styles/aiChat.css";
 
 interface ChatInputProps {
     onSend: (message: string) => void;
@@ -40,8 +41,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     }, [text]);
 
     return (
-        <form onSubmit={handleSubmit} className="p-3 bg-white dark:bg-zinc-900 border-t border-gray-200 dark:border-zinc-800">
-            <div className="flex items-end gap-2 bg-gray-50 dark:bg-zinc-800/80 rounded-xl px-3 py-2 border border-gray-200 dark:border-zinc-700/80 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+        <form onSubmit={handleSubmit} className="ai-chat-input-bar">
+            <div className="ai-chat-input-wrap">
                 <textarea
                     ref={textareaRef}
                     rows={1}
@@ -50,18 +51,18 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     onChange={(e) => setText(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={placeholder}
-                    className="flex-1 bg-transparent border-0 resize-none outline-none text-sm text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 max-h-28 overflow-y-auto leading-relaxed"
+                    className="ai-chat-textarea"
                 />
                 <button
                     type="submit"
                     disabled={disabled || !text.trim()}
-                    className="p-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:hover:bg-blue-600 text-white transition-colors shrink-0 flex items-center justify-center cursor-pointer"
+                    className="ai-chat-send-btn"
                     aria-label="Send message"
                 >
                     <i className="fas fa-paper-plane text-xs" />
                 </button>
             </div>
-            <div className="text-[10px] text-gray-400 dark:text-zinc-500 mt-1.5 px-1 text-center">
+            <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
                 Press Enter to send, Shift + Enter for new line
             </div>
         </form>
