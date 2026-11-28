@@ -58,26 +58,24 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
             };
         }
 
-        if (activeQuotations.length === 1) {
-            const single = activeQuotations[0];
-            const pName = single.provider.businessName || single.provider.name || "Provider";
+        if (activeQuotations.length < 3) {
             return {
-                recommendedWinnerId: single.id,
-                rankings: [
-                    {
-                        quotationId: single.id,
-                        providerName: pName,
-                        rank: 1,
-                        score: 90,
-                        pros: [
-                            `Only active quotation available (Price: ₹${single.amount})`,
-                            ...(single.includedItems && single.includedItems.length > 0 ? [`Includes: ${single.includedItems.join(", ")}`] : [])
-                        ],
-                        cons: expiredCount > 0 ? [`${expiredCount} expired quotation(s) excluded from comparison`] : [],
-                        verdict: "Single active quotation available. Direct review and acceptance available on your dashboard."
-                    }
-                ],
-                aiSummary: `Only 1 active quotation is available${expiredCount > 0 ? ` (${expiredCount} expired quotation(s) excluded)` : ""}. Comparison between multiple providers is not needed.`
+                recommendedWinnerId: "",
+                rankings: activeQuotations.map((q, idx) => ({
+                    quotationId: q.id,
+                    providerName: q.provider.businessName || q.provider.name || "Provider",
+                    rank: idx + 1,
+                    score: 0,
+                    pros: [
+                        `Price: ₹${q.amount}`,
+                        ...(q.includedItems && q.includedItems.length > 0 ? [`Includes: ${q.includedItems.join(", ")}`] : [])
+                    ],
+                    cons: [
+                        `Fewer than 3 active quotations available for comparison (received ${activeQuotations.length})`
+                    ],
+                    verdict: `Quotation of ₹${q.amount} from ${q.provider.businessName || q.provider.name || "Provider"}.`
+                })),
+                aiSummary: `You have received ${activeQuotations.length} active quotation(s) so far. A comprehensive comparative ranking requires at least 3 active quotations to ensure a fair and competitive market comparison across price, ratings, and warranty. You can wait for more providers to submit quotes, or manually review the ${activeQuotations.length} quote(s) received so far.`
             };
         }
 

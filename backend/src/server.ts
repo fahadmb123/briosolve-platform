@@ -26,7 +26,7 @@ import { createBulkNotificationUseCase, createNotificationUseCase, webPushDelive
 import { createServiceRequestRoutes } from "./modules/service-request/infrastructure/composition";
 import { createChatRoutes } from "./modules/chat/infrastructure/composition";
 import { communicationRoutes } from "./modules/communication/infrastructure/composition";
-import { createQuotationRoutes, createGetRequestQuotationsUseCase } from "./modules/quotation-submission/infrastructure/composition";
+import { createQuotationRoutes, createGetRequestQuotationsUseCase, createAcceptQuotationUseCase } from "./modules/quotation-submission/infrastructure/composition";
 import { createPaymentRoutes } from "./modules/payment/infrastructure/composition";
 import { createBookingRoutes, createGetCustomerBookingsUseCase } from "./modules/booking/infrastructure/composition";
 import { createWalletRoutes, createCreditWalletUseCase, createGetWalletDetailsUseCase } from "./modules/wallet/infrastructure/composition";
@@ -68,12 +68,14 @@ const startServer = async (): Promise<void> => {
         const getCustomerBookingsUseCase = createGetCustomerBookingsUseCase();
         const getWalletDetailsUseCase = createGetWalletDetailsUseCase();
         const getMyTicketsUseCase = createGetMyTicketsUseCase();
+        const acceptQuotationUseCase = createAcceptQuotationUseCase(notificationUseCase);
         const aiRoutes = createAiRoutes(
             getRequestQuotationsUseCase,
             getCustomerBookingsUseCase,
             getWalletDetailsUseCase,
             getCustomerServiceRequestsUseCase,
-            getMyTicketsUseCase
+            getMyTicketsUseCase,
+            acceptQuotationUseCase
         );
 
         const rootRouter = createRootRouter({

@@ -9,6 +9,8 @@ import { WalletResponseDto } from "../../../wallet/application/dtos/response/wal
 import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
 import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
 import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../../support/application/use-cases/getMyTickets.useCase";
+import { AcceptQuotationInputDto } from "../../../quotation-submission/application/dtos/request/accept-quotation.dto";
+import { AcceptQuotationResponseDto } from "../../../quotation-submission/application/dtos/response/accept-quotation-response.dto";
 import { createAiAgentTools } from "./tools";
 import {
     createCompareQuotationsUseCase,
@@ -27,7 +29,8 @@ export function createAiRoutes(
     getUserBookingsUseCase: IUseCase<GetCustomerBookingsInputDto, CustomerBookingsResponseDto>,
     getWalletUseCase: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
     getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
-    getMyTicketsUseCase: IUseCase<GetMyTicketsRequestDto, UserTicketsResponseDto>
+    getMyTicketsUseCase: IUseCase<GetMyTicketsRequestDto, UserTicketsResponseDto>,
+    acceptQuotationUseCase?: IUseCase<AcceptQuotationInputDto, AcceptQuotationResponseDto>
 ): Router {
     const compareQuotationsUC = createCompareQuotationsUseCase(getRequestQuotationsUseCase);
     const tools = createAiAgentTools(
@@ -35,7 +38,8 @@ export function createAiRoutes(
         getUserBookingsUseCase,
         getWalletUseCase,
         getServiceRequestsUseCase,
-        getMyTicketsUseCase
+        getMyTicketsUseCase,
+        acceptQuotationUseCase
     );
     const processChatMessageUC = createProcessChatMessageUseCase(tools);
     const triageRouterUC = createTriageRouterUseCase(processChatMessageUC);

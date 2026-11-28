@@ -33,6 +33,9 @@ function buildOptionPayload(prefix: string, num: number, title: string, date: st
     if (!title) {
         return `${prefix} #${num}`;
     }
+    if (/^(?:yes|no|compare|accept|cancel|keep|reject)/i.test(title.trim())) {
+        return title.trim();
+    }
     if (prefix === "Ticket") {
         return `Ticket #${num}: ${title}`;
     }
