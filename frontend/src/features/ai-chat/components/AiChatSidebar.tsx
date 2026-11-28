@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import type { AiChatSession } from "../types";
+import { ConfirmModal } from "../../../shared/components/ui/ConfirmModal/ConfirmModal";
 
 interface AiChatSidebarProps {
     sessions: AiChatSession[];
@@ -32,6 +33,8 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
     isOpen = true,
     onClose,
 }) => {
+    const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+
     return (
         <aside className={`ai-chat-sidebar ${isOpen ? "open" : "closed"}`}>
             <div className="ai-chat-sidebar-header">
@@ -105,7 +108,7 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                                     type="button"
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        onDeleteSession(session.id);
+                                        setSessionToDelete(session.id);
                                     }}
                                     className="ai-chat-session-delete-btn"
                                     title="Delete chat"
@@ -118,6 +121,22 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                     })
                 )}
             </div>
+
+            <ConfirmModal
+                isOpen={Boolean(sessionToDelete)}
+                title="Delete Conversation"
+                message="Are you sure you want to delete this chat conversation? This action cannot be undone."
+                confirmText="Delete"
+                cancelText="Cancel"
+                isDanger={true}
+                onConfirm={() => {
+                    if (sessionToDelete) {
+                        onDeleteSession(sessionToDelete);
+                        setSessionToDelete(null);
+                    }
+                }}
+                onCancel={() => setSessionToDelete(null)}
+            />
         </aside>
     );
 };

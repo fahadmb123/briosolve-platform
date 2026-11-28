@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
+import { ConfirmModal } from "../../../shared/components/ui/ConfirmModal/ConfirmModal";
 import type { AiChatMessageItem } from "../types";
 import "../styles/aiChat.css";
 
@@ -53,6 +54,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     mode = "popup",
 }) => {
     const isPage = mode === "page";
+    const [showClearConfirm, setShowClearConfirm] = useState(false);
 
     return (
         <div className={`ai-chat-root ${isPage ? "ai-chat-page-card" : "ai-chat-popup-card"}`}>
@@ -85,7 +87,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     {onClear && messages.length > 0 && (
                         <button
                             type="button"
-                            onClick={onClear}
+                            onClick={() => setShowClearConfirm(true)}
                             title="Clear conversation"
                             className="ai-chat-header-btn"
                             aria-label="Clear conversation"
@@ -212,6 +214,20 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
 
             <ChatInput onSend={onSendMessage} disabled={isLoading} isPage={isPage} />
+
+            <ConfirmModal
+                isOpen={showClearConfirm}
+                title="Clear Conversation"
+                message="Are you sure you want to clear this conversation? This will clear all messages in this view."
+                confirmText="Clear"
+                cancelText="Cancel"
+                isDanger={true}
+                onConfirm={() => {
+                    if (onClear) onClear();
+                    setShowClearConfirm(false);
+                }}
+                onCancel={() => setShowClearConfirm(false)}
+            />
         </div>
     );
 };
