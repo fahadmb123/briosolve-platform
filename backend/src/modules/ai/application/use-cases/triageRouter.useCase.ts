@@ -42,7 +42,6 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
             let intent: string = "GENERAL_QUERY";
             try {
                 const classification = await this._intentClassifier.classify(input.message, history);
-                console.log("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF --------------- ",classification)
                 intent = classification.intent;
             } catch {
                 intent = "GENERAL_QUERY";

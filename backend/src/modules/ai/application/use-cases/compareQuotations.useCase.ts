@@ -33,9 +33,45 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
             throw new ApplicationError("NO_QUOTATIONS_AVAILABLE", "No quotations have been submitted for this request yet", "NOT_FOUND");
         }
 
-        const topN = Math.max(1, Math.min(input.topN || 3, quotations.length));
+        const activeQuotations = quotations.filter(
+            (q) => q.status !== "EXPIRED" && q.status !== "REJECTED" && q.status !== "WITHDRAWN"
+        );
+        const expiredCount = quotations.filter((q) => q.status === "EXPIRED").length;
 
-        const sanitizedBids: QuotationComparisonBidPayload[] = quotations.map((q) => ({
+        if (activeQuotations.length === 0) {
+            throw new ApplicationError(
+                "NO_ACTIVE_QUOTATIONS",
+                `All ${quotations.length} received quotation(s) for this request have expired or are no longer active.`,
+                "NOT_FOUND"
+            );
+        }
+
+        if (activeQuotations.length === 1) {
+            const single = activeQuotations[0];
+            const pName = single.provider.businessName || single.provider.name || "Provider";
+            return {
+                recommendedWinnerId: single.id,
+                rankings: [
+                    {
+                        quotationId: single.id,
+                        providerName: pName,
+                        rank: 1,
+                        score: 90,
+                        pros: [
+                            `Only active quotation available (Price: ₹${single.amount})`,
+                            ...(single.includedItems && single.includedItems.length > 0 ? [`Includes: ${single.includedItems.join(", ")}`] : [])
+                        ],
+                        cons: expiredCount > 0 ? [`${expiredCount} expired quotation(s) excluded from comparison`] : [],
+                        verdict: "Single active quotation available. Direct review and acceptance available on your dashboard."
+                    }
+                ],
+                aiSummary: `Only 1 active quotation is available${expiredCount > 0 ? ` (${expiredCount} expired quotation(s) excluded)` : ""}. Comparison between multiple providers is not needed.`
+            };
+        }
+
+        const topN = Math.max(1, Math.min(input.topN || 3, activeQuotations.length));
+
+        const sanitizedBids: QuotationComparisonBidPayload[] = activeQuotations.map((q) => ({
             quotationId: q.id,
             amount: q.amount,
             quotationType: q.quotationType,
@@ -78,12 +114,16 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
         }));
 
         const winnerExists = boundedRankings.some((r) => r.quotationId === result.recommendedWinnerId);
-        const resolvedWinnerId = winnerExists ? result.recommendedWinnerId : (boundedRankings[0]?.quotationId || quotations[0].id);
+        const resolvedWinnerId = winnerExists ? result.recommendedWinnerId : (boundedRankings[0]?.quotationId || activeQuotations[0].id);
+
+        const summaryNote = expiredCount > 0
+            ? ` (${expiredCount} expired quotation(s) excluded from active comparison)`
+            : "";
 
         return {
             recommendedWinnerId: resolvedWinnerId,
             rankings: boundedRankings,
-            aiSummary: result.aiSummary || "Comparison completed based on price, provider experience, and scope of work."
+            aiSummary: (result.aiSummary || "Comparison completed based on price, provider experience, and scope of work.") + summaryNote
         };
     }
 }
