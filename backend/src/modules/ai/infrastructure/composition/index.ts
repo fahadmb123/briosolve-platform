@@ -34,7 +34,13 @@ export function createAiRoutes(
         processChatMessageUC,
         getUserBookingsUseCase,
         getWalletUseCase,
-        getServiceRequestsUseCase
+        getServiceRequestsUseCase,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        compareQuotationsUC
     );
     const getChatHistoryUC = createGetChatHistoryUseCase();
     const aiController = createAiController(compareQuotationsUC, triageRouterUC, getChatHistoryUC);

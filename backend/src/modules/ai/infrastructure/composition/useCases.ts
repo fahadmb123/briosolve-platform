@@ -70,7 +70,8 @@ export function createTriageRouterUseCase(
     agentAdapter?: IAgentAdapter,
     chatRepository?: IAiChatRepository,
     embeddingService?: IEmbeddingService,
-    knowledgeBaseRepository?: IKnowledgeBaseRepository
+    knowledgeBaseRepository?: IKnowledgeBaseRepository,
+    compareQuotationsUseCase?: CompareQuotationsUseCase
 ): TriageRouterUseCase {
     const classifier = intentClassifier || createTriageIntentClassifier();
     const adapter = agentAdapter || createAgentAdapter();
@@ -90,7 +91,8 @@ export function createTriageRouterUseCase(
         walletUC,
         requestsUC,
         embed,
-        kbRepo
+        kbRepo,
+        compareQuotationsUseCase
     );
 }
 

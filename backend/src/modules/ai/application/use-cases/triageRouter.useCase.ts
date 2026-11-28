@@ -7,6 +7,8 @@ import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClas
 import { IAgentTool } from "../../domain/adapters/IAgentTool";
 import { IEmbeddingService } from "../../domain/services/IEmbeddingService";
 import { IKnowledgeBaseRepository } from "../../domain/repositories/IKnowledgeBaseRepository";
+import { CompareQuotationsUseCase } from "./compareQuotations.useCase";
+import { CompareQuotationsTool } from "../tools/compare-quotations.tool";
 import { SearchKnowledgeBaseTool } from "../tools/search-knowledge-base.tool";
 import { GetMyBookingsTool } from "../tools/get-my-bookings.tool";
 import { GetWalletBalanceTool } from "../tools/get-wallet-balance.tool";
@@ -29,7 +31,8 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
         private readonly _getWalletUseCase?: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
         private readonly _getServiceRequestsUseCase?: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
         private readonly _embeddingService?: IEmbeddingService,
-        private readonly _knowledgeBaseRepository?: IKnowledgeBaseRepository
+        private readonly _knowledgeBaseRepository?: IKnowledgeBaseRepository,
+        private readonly _compareQuotationsUseCase?: CompareQuotationsUseCase
     ) {}
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
@@ -91,6 +94,10 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
             const generalPrompt = buildGeneralChatPrompt(input.message);
 
             const tools: IAgentTool[] = [];
+
+            if (this._compareQuotationsUseCase) {
+                tools.push(new CompareQuotationsTool(this._compareQuotationsUseCase, input.serviceRequestId));
+            }
 
             if (this._getUserBookingsUseCase) {
                 tools.push(new GetMyBookingsTool(this._getUserBookingsUseCase));
