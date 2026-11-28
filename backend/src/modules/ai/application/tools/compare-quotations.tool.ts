@@ -25,12 +25,11 @@ export class CompareQuotationsTool implements IAgentTool<CompareQuotationsToolAr
     };
 
     constructor(
-        private readonly _compareQuotationsUseCase: CompareQuotationsUseCase,
-        private readonly _defaultServiceRequestId?: string
+        private readonly _compareQuotationsUseCase: CompareQuotationsUseCase
     ) {}
 
     async execute(args: CompareQuotationsToolArgs, context: ToolExecutionContext): Promise<unknown> {
-        const targetRequestId = args?.serviceRequestId || this._defaultServiceRequestId;
+        const targetRequestId = args?.serviceRequestId || context?.serviceRequestId;
         if (!targetRequestId) {
             return {
                 error: "serviceRequestId is required to compare quotations",

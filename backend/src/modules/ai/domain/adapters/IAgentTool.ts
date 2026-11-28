@@ -1,5 +1,6 @@
 export interface ToolExecutionContext {
     userId: string;
+    serviceRequestId?: string;
 }
 
 export interface IAgentTool<TArgs = any, TResult = any> {

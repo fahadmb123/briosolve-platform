@@ -2,30 +2,13 @@ import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { ProcessChatMessageRequestDto } from "../dtos/request/chat-with-ai.request.dto";
 import { ProcessChatMessageResponseDto } from "../dtos/response/chat-with-ai.response.dto";
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
-import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
-import { IEmbeddingService } from "../../domain/services/IEmbeddingService";
-import { IKnowledgeBaseRepository } from "../../domain/repositories/IKnowledgeBaseRepository";
-import { CompareQuotationsUseCase } from "./compareQuotations.useCase";
-import { GetCustomerBookingsInputDto } from "../../../booking/application/dtos/request/get-booking.dto";
-import { CustomerBookingsResponseDto } from "../../../booking/application/dtos/response/customer-bookings-response.dto";
-import { GetWalletDetailsInputDto } from "../../../wallet/application/dtos/response/get-wallet-details.dto";
-import { WalletResponseDto } from "../../../wallet/application/dtos/response/wallet-response.dto";
-import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
-import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
 
 export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto> {
     constructor(
         private readonly _chatRepository: IAiChatRepository,
         private readonly _intentClassifier: ITriageIntentClassifier,
-        private readonly _agentAdapter: IAgentAdapter,
-        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>,
-        private readonly _getUserBookingsUseCase?: IUseCase<GetCustomerBookingsInputDto, CustomerBookingsResponseDto>,
-        private readonly _getWalletUseCase?: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
-        private readonly _getServiceRequestsUseCase?: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
-        private readonly _embeddingService?: IEmbeddingService,
-        private readonly _knowledgeBaseRepository?: IKnowledgeBaseRepository,
-        private readonly _compareQuotationsUseCase?: CompareQuotationsUseCase
+        private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>
     ) {}
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
