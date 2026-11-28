@@ -42,14 +42,23 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     }, [isPage]);
 
     useEffect(() => {
+        if (!disabled && textareaRef.current) {
+            textareaRef.current.focus();
+        }
+    }, [disabled]);
+
+    useEffect(() => {
         if (textareaRef.current) {
             textareaRef.current.style.height = "auto";
             textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
         }
     }, [text]);
 
+    const activePlaceholder = disabled ? "AI is thinking..." : placeholder;
+    const helperText = disabled ? "Please wait, AI is generating response..." : "Press Enter to send, Shift + Enter for new line";
+
     const inputContent = (
-        <div className="ai-chat-input-wrap">
+        <div className={`ai-chat-input-wrap ${disabled ? "opacity-80" : ""}`}>
             <textarea
                 ref={textareaRef}
                 rows={1}
@@ -57,7 +66,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 disabled={disabled}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={placeholder}
+                placeholder={activePlaceholder}
                 className="ai-chat-textarea border-0 ring-0 focus:ring-0 focus:border-transparent focus:outline-none focus:shadow-none outline-none shadow-none"
             />
             <button
@@ -66,7 +75,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 className="ai-chat-send-btn focus:outline-none focus:ring-0"
                 aria-label="Send message"
             >
-                <i className="fas fa-paper-plane text-xs" />
+                {disabled ? (
+                    <i className="fas fa-spinner fa-spin text-xs" />
+                ) : (
+                    <i className="fas fa-paper-plane text-xs" />
+                )}
             </button>
         </div>
     );
@@ -77,14 +90,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 <div className="ai-chat-input-bar-inner">
                     {inputContent}
                     <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
-                        Press Enter to send, Shift + Enter for new line
+                        {helperText}
                     </div>
                 </div>
             ) : (
                 <>
                     {inputContent}
                     <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
-                        Press Enter to send, Shift + Enter for new line
+                        {helperText}
                     </div>
                 </>
             )}
