@@ -73,6 +73,7 @@
 }
 
 @media (min-width: 769px) {
+
   .home-top-layout .topnav-brand-logo,
   .home-top-layout .prov-topnav-brand-logo {
     width: 48px !important;
@@ -162,6 +163,7 @@
 }
 
 @media (max-width: 768px) {
+
   .home-top-layout .topnav-brand-logo,
   .home-top-layout .prov-topnav-brand-logo,
   .topnav-brand-logo {
@@ -205,7 +207,7 @@
 
 .home-top-announcement-bar {
   width: 100%;
-  min-height: 104px;
+  min-height: 118px;
   background: #FFE642 !important;
   border-bottom: 3px solid #FF7900;
   display: flex;
