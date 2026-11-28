@@ -85,14 +85,16 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
     requestStatus === "ACCEPTED";
 
   useEffect(() => {
-    const retryId = (location.state as any)?.retryQuotationId;
-    if (retryId && quotations.length > 0 && !confirmAcceptQuote) {
-      const match = quotations.find((q) => q.id === retryId && q.status === "PENDING");
+    const queryParams = new URLSearchParams(location.search);
+    const queryTargetId = queryParams.get("acceptQuotationId");
+    const targetQuoteId = (location.state as any)?.acceptQuotationId || (location.state as any)?.retryQuotationId || queryTargetId;
+    if (targetQuoteId && quotations.length > 0 && !confirmAcceptQuote) {
+      const match = quotations.find((q) => q.id === targetQuoteId && q.status === "PENDING");
       if (match) {
         setConfirmAcceptQuote(match);
       }
     }
-  }, [quotations, location.state]);
+  }, [quotations, location.state, location.search]);
 
   useEffect(() => {
     return () => {

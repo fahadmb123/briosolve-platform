@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import type { AiChatMessageItem } from "../types";
 import "../styles/aiChat.css";
 
@@ -164,7 +165,7 @@ function extractSelectionOptions(content: string): SelectionOption[] {
 }
 
 function parseInlineFormatting(text: string): React.ReactNode[] {
-    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
+    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`|\[.*?\]\(.*?\))/g);
     return parts.map((part, index) => {
         if (part.startsWith("**") && part.endsWith("**")) {
             return (
@@ -184,6 +185,33 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
                 >
                     {part.slice(1, -1)}
                 </code>
+            );
+        }
+        const linkMatch = part.match(/^\[(.*?)\]\((.*?)\)$/);
+        if (linkMatch) {
+            const [, label, url] = linkMatch;
+            const isInternal = url.startsWith("/");
+            if (isInternal) {
+                return (
+                    <Link
+                        key={index}
+                        to={url}
+                        className="inline-flex items-center gap-1 font-semibold text-[#FF7900] hover:text-[#ea580c] underline transition-colors"
+                    >
+                        {label}
+                    </Link>
+                );
+            }
+            return (
+                <a
+                    key={index}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1 font-semibold text-[#FF7900] hover:text-[#ea580c] underline transition-colors"
+                >
+                    {label}
+                </a>
             );
         }
         return part;

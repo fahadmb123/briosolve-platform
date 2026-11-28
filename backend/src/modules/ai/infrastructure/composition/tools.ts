@@ -8,14 +8,11 @@ import { WalletResponseDto } from "../../../wallet/application/dtos/response/wal
 import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
 import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
 import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../../support/application/use-cases/getMyTickets.useCase";
-import { AcceptQuotationInputDto } from "../../../quotation-submission/application/dtos/request/accept-quotation.dto";
-import { AcceptQuotationResponseDto } from "../../../quotation-submission/application/dtos/response/accept-quotation-response.dto";
 import { CompareQuotationsTool } from "../../application/tools/compare-quotations.tool";
 import { GetMyBookingsTool } from "../../application/tools/get-my-bookings.tool";
 import { GetWalletBalanceTool } from "../../application/tools/get-wallet-balance.tool";
 import { GetMyServiceRequestsTool } from "../../application/tools/get-my-service-requests.tool";
 import { GetMySupportTicketsTool } from "../../application/tools/get-my-support-tickets.tool";
-import { AcceptQuotationTool } from "../../application/tools/accept-quotation.tool";
 import { SearchKnowledgeBaseTool } from "../../application/tools/search-knowledge-base.tool";
 import { createEmbeddingService } from "./adapters";
 import { createKnowledgeBaseRepository } from "./repositories";
@@ -27,9 +24,9 @@ export function createAiAgentTools(
     getWalletUseCase: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
     getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
     getMyTicketsUseCase: IUseCase<GetMyTicketsRequestDto, UserTicketsResponseDto>,
-    acceptQuotationUseCase?: IUseCase<AcceptQuotationInputDto, AcceptQuotationResponseDto>
+    _acceptQuotationUseCase?: any
 ): IAgentTool[] {
-    const tools: IAgentTool[] = [
+    return [
         new CompareQuotationsTool(compareQuotationsUseCase),
         new GetMyBookingsTool(getUserBookingsUseCase),
         new GetWalletBalanceTool(getWalletUseCase),
@@ -37,10 +34,4 @@ export function createAiAgentTools(
         new GetMySupportTicketsTool(getMyTicketsUseCase),
         new SearchKnowledgeBaseTool(createEmbeddingService(), createKnowledgeBaseRepository()),
     ];
-
-    if (acceptQuotationUseCase) {
-        tools.push(new AcceptQuotationTool(acceptQuotationUseCase));
-    }
-
-    return tools;
 }
