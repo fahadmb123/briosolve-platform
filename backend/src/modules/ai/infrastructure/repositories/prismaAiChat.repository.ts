@@ -10,9 +10,12 @@ export class PrismaAiChatRepository implements IAiChatRepository {
         return AiMessageMapper.toDomain(record);
     }
 
-    async findLastMessagesByUserId(userId: string, limit: number = 15): Promise<AiChatMessage[]> {
-        const records = await db.orm.public.ai_chat_messages
-            .where({ user_id: userId as never })
+    async findLastMessagesByUserId(userId: string, limit: number = 15, sessionId?: string): Promise<AiChatMessage[]> {
+        const query = sessionId
+            ? db.orm.public.ai_chat_messages.where({ user_id: userId as never, session_id: sessionId as never })
+            : db.orm.public.ai_chat_messages.where({ user_id: userId as never });
+
+        const records = await query
             .orderBy((m) => m.created_at.desc())
             .limit(limit)
             .all();

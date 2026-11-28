@@ -5,13 +5,17 @@ import { CompareQuotationsUseCase } from "../../application/use-cases/compareQuo
 import { ProcessChatMessageUseCase } from "../../application/use-cases/processChatMessage.useCase";
 import { TriageRouterUseCase } from "../../application/use-cases/triageRouter.useCase";
 import { GetChatHistoryUseCase } from "../../application/use-cases/getChatHistory.useCase";
+import { CreateAiChatSessionUseCase } from "../../application/use-cases/createAiChatSession.useCase";
+import { GetUserAiChatSessionsUseCase } from "../../application/use-cases/getUserAiChatSessions.useCase";
+import { DeleteAiChatSessionUseCase } from "../../application/use-cases/deleteAiChatSession.useCase";
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { IAgentTool } from "../../domain/adapters/IAgentTool";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
+import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessionRepository";
 import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier } from "./adapters";
-import { createAiChatRepository } from "./repositories";
+import { createAiChatRepository, createAiChatSessionRepository } from "./repositories";
 
 export function createCompareQuotationsUseCase(
     getRequestQuotationsUseCase: IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto>,
@@ -24,21 +28,25 @@ export function createCompareQuotationsUseCase(
 export function createProcessChatMessageUseCase(
     tools: IAgentTool[],
     agentAdapter?: IAgentAdapter,
-    chatRepository?: IAiChatRepository
+    chatRepository?: IAiChatRepository,
+    sessionRepository?: IAiChatSessionRepository
 ): ProcessChatMessageUseCase {
     const adapter = agentAdapter || createAgentAdapter();
     const repo = chatRepository || createAiChatRepository();
-    return new ProcessChatMessageUseCase(repo, adapter, tools);
+    const sessionRepo = sessionRepository || createAiChatSessionRepository();
+    return new ProcessChatMessageUseCase(repo, sessionRepo, adapter, tools);
 }
 
 export function createTriageRouterUseCase(
     processChatMessageUseCase: ProcessChatMessageUseCase,
     intentClassifier?: ITriageIntentClassifier,
-    chatRepository?: IAiChatRepository
+    chatRepository?: IAiChatRepository,
+    sessionRepository?: IAiChatSessionRepository
 ): TriageRouterUseCase {
     const classifier = intentClassifier || createTriageIntentClassifier();
     const repo = chatRepository || createAiChatRepository();
-    return new TriageRouterUseCase(repo, classifier, processChatMessageUseCase);
+    const sessionRepo = sessionRepository || createAiChatSessionRepository();
+    return new TriageRouterUseCase(repo, sessionRepo, classifier, processChatMessageUseCase);
 }
 
 export function createGetChatHistoryUseCase(
@@ -46,4 +54,25 @@ export function createGetChatHistoryUseCase(
 ): GetChatHistoryUseCase {
     const repo = chatRepository || createAiChatRepository();
     return new GetChatHistoryUseCase(repo);
+}
+
+export function createCreateAiChatSessionUseCase(
+    sessionRepository?: IAiChatSessionRepository
+): CreateAiChatSessionUseCase {
+    const repo = sessionRepository || createAiChatSessionRepository();
+    return new CreateAiChatSessionUseCase(repo);
+}
+
+export function createGetUserAiChatSessionsUseCase(
+    sessionRepository?: IAiChatSessionRepository
+): GetUserAiChatSessionsUseCase {
+    const repo = sessionRepository || createAiChatSessionRepository();
+    return new GetUserAiChatSessionsUseCase(repo);
+}
+
+export function createDeleteAiChatSessionUseCase(
+    sessionRepository?: IAiChatSessionRepository
+): DeleteAiChatSessionUseCase {
+    const repo = sessionRepository || createAiChatSessionRepository();
+    return new DeleteAiChatSessionUseCase(repo);
 }

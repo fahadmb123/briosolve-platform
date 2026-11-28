@@ -5,12 +5,13 @@ import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 export interface GetChatHistoryInputDto {
     userId: string;
     limit?: number;
+    sessionId?: string;
 }
 
 export class GetChatHistoryUseCase implements IUseCase<GetChatHistoryInputDto, AiChatMessage[]> {
     constructor(private readonly _chatRepository: IAiChatRepository) {}
 
     async execute(input: GetChatHistoryInputDto): Promise<AiChatMessage[]> {
-        return await this._chatRepository.findLastMessagesByUserId(input.userId, input.limit ?? 20);
+        return await this._chatRepository.findLastMessagesByUserId(input.userId, input.limit ?? 20, input.sessionId);
     }
 }

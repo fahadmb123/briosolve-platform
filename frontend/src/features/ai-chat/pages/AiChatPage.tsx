@@ -1,21 +1,59 @@
-import React from "react";
+import React, { useState } from "react";
 import { useAiChat } from "../hooks/useAiChat";
 import { ChatWindow } from "../components/ChatWindow";
+import { AiChatSidebar } from "../components/AiChatSidebar";
 import "../styles/aiChat.css";
 
 export const AiChatPage: React.FC = () => {
-    const { messages, isLoading, sendMessage, clearMessages, messagesEndRef } = useAiChat();
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const {
+        sessions,
+        activeSessionId,
+        messages,
+        isLoading,
+        isLoadingSessions,
+        selectSession,
+        createNewSession,
+        deleteSession,
+        sendMessage,
+        clearMessages,
+        messagesEndRef,
+    } = useAiChat();
 
     return (
         <div className="ai-chat-root ai-chat-page-container">
-            <ChatWindow
-                messages={messages}
-                isLoading={isLoading}
-                onSendMessage={sendMessage}
-                onClear={clearMessages}
-                messagesEndRef={messagesEndRef}
-                mode="page"
-            />
+            <div className="ai-chat-layout-wrapper">
+                <AiChatSidebar
+                    sessions={sessions}
+                    activeSessionId={activeSessionId}
+                    onSelectSession={selectSession}
+                    onNewChat={() => createNewSession()}
+                    onDeleteSession={deleteSession}
+                    isLoading={isLoadingSessions}
+                    isOpen={sidebarOpen}
+                    onClose={() => setSidebarOpen(false)}
+                />
+                <main className="ai-chat-main-content">
+                    {!sidebarOpen && (
+                        <button
+                            type="button"
+                            onClick={() => setSidebarOpen(true)}
+                            className="ai-chat-sidebar-toggle-btn"
+                            aria-label="Open conversation sidebar"
+                        >
+                            <i className="fas fa-bars" />
+                        </button>
+                    )}
+                    <ChatWindow
+                        messages={messages}
+                        isLoading={isLoading}
+                        onSendMessage={sendMessage}
+                        onClear={clearMessages}
+                        messagesEndRef={messagesEndRef}
+                        mode="page"
+                    />
+                </main>
+            </div>
         </div>
     );
 };

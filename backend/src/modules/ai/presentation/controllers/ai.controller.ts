@@ -6,14 +6,22 @@ import { CompareQuotationsResponseDto } from "../../application/dtos/response/co
 import { ProcessChatMessageRequestDto } from "../../application/dtos/request/chat-with-ai.request.dto";
 import { ProcessChatMessageResponseDto } from "../../application/dtos/response/chat-with-ai.response.dto";
 import { GetChatHistoryInputDto } from "../../application/use-cases/getChatHistory.useCase";
+import { CreateAiChatSessionInputDto } from "../../application/use-cases/createAiChatSession.useCase";
+import { GetUserAiChatSessionsInputDto } from "../../application/use-cases/getUserAiChatSessions.useCase";
+import { DeleteAiChatSessionInputDto } from "../../application/use-cases/deleteAiChatSession.useCase";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
+import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
+import { AiSessionMapper } from "../../application/mappers/aiSession.mapper";
 
 export class AiController extends BaseController {
     constructor(
         private readonly _compareQuotationsUseCase: IUseCase<CompareQuotationsRequestDto, CompareQuotationsResponseDto>,
         private readonly _chatUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>,
-        private readonly _getChatHistoryUseCase: IUseCase<GetChatHistoryInputDto, AiChatMessage[]>
+        private readonly _getChatHistoryUseCase: IUseCase<GetChatHistoryInputDto, AiChatMessage[]>,
+        private readonly _createSessionUseCase: IUseCase<CreateAiChatSessionInputDto, AiChatSession>,
+        private readonly _getUserSessionsUseCase: IUseCase<GetUserAiChatSessionsInputDto, AiChatSession[]>,
+        private readonly _deleteSessionUseCase: IUseCase<DeleteAiChatSessionInputDto, void>
     ) {
         super();
     }
@@ -38,12 +46,13 @@ export class AiController extends BaseController {
     chat = async (req: Request, res: Response, _next: NextFunction) => {
         try {
             const userId = req.user?.userId;
-            const { message, serviceRequestId } = req.body;
+            const { message, serviceRequestId, sessionId } = req.body;
 
             const response = await this._chatUseCase.execute({
                 userId: userId!,
                 message,
                 serviceRequestId,
+                sessionId,
             });
 
             return this.sendSuccess(res, "AI agent response generated successfully", response);
@@ -58,15 +67,64 @@ export class AiController extends BaseController {
         try {
             const userId = req.user?.userId;
             const limit = req.query.limit ? Number(req.query.limit) : 20;
+            const sessionId = req.query.sessionId ? String(req.query.sessionId) : undefined;
 
             const messages = await this._getChatHistoryUseCase.execute({
                 userId: userId!,
                 limit,
+                sessionId,
             });
 
             const data = AiMessageMapper.toDtoList(messages);
 
             return this.sendSuccess(res, "Chat history retrieved successfully", data);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getSessions = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const userId = req.user?.userId;
+            const sessions = await this._getUserSessionsUseCase.execute({
+                userId: userId!,
+            });
+
+            const data = AiSessionMapper.toDtoList(sessions);
+            return this.sendSuccess(res, "Chat sessions retrieved successfully", data);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createSession = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const userId = req.user?.userId;
+            const { title } = req.body;
+
+            const session = await this._createSessionUseCase.execute({
+                userId: userId!,
+                title,
+            });
+
+            const data = AiSessionMapper.toDto(session);
+            return this.sendSuccess(res, "Chat session created successfully", data, 201);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    deleteSession = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const userId = req.user?.userId;
+            const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+            await this._deleteSessionUseCase.execute({
+                userId: userId!,
+                sessionId: id,
+            });
+
+            return this.sendSuccess(res, "Chat session deleted successfully", null);
         } catch (error) {
             next(error);
         }

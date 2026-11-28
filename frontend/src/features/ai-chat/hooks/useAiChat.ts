@@ -2,13 +2,16 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
 import { ApiError } from "../../../shared/api/ApiError";
 import { aiChatService } from "../services/aiChat.service";
-import type { AiChatMessageItem } from "../types";
+import type { AiChatMessageItem, AiChatSession } from "../types";
 import { useAuthStore } from "../../auth/stores/auth.store";
 
-export function useAiChat(serviceRequestId?: string) {
+export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) {
     const user = useAuthStore((state) => state.user);
+    const [sessions, setSessions] = useState<AiChatSession[]>([]);
+    const [activeSessionId, setActiveSessionId] = useState<string | null>(defaultSessionId ?? null);
     const [messages, setMessages] = useState<AiChatMessageItem[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [isLoadingSessions, setIsLoadingSessions] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -24,10 +27,41 @@ export function useAiChat(serviceRequestId?: string) {
         scrollToBottom(true);
     }, [messages, isLoading, scrollToBottom]);
 
-    const loadHistory = useCallback(async () => {
-        if (!user) return;
+    const loadSessions = useCallback(async () => {
+        if (!user) {
+            setSessions([]);
+            setActiveSessionId(null);
+            return;
+        }
+        setIsLoadingSessions(true);
         try {
-            const history = await aiChatService.getHistory(50);
+            const list = await aiChatService.getSessions();
+            setSessions(list);
+            setActiveSessionId((prev) => {
+                if (prev && list.some((s) => s.id === prev)) {
+                    return prev;
+                }
+                return list.length > 0 ? list[0].id : null;
+            });
+        } catch {
+            setSessions([]);
+        } finally {
+            setIsLoadingSessions(false);
+        }
+    }, [user]);
+
+    useEffect(() => {
+        loadSessions();
+    }, [loadSessions]);
+
+    const loadHistoryForSession = useCallback(async (sessionId: string | null) => {
+        if (!user) return;
+        if (!sessionId) {
+            setMessages([]);
+            return;
+        }
+        try {
+            const history = await aiChatService.getHistory(50, sessionId);
             if (Array.isArray(history) && history.length > 0) {
                 const mapped: AiChatMessageItem[] = history
                     .map((item: any, index: number) => ({
@@ -36,10 +70,13 @@ export function useAiChat(serviceRequestId?: string) {
                         content: item.content,
                         timestamp: item.createdAt ? new Date(item.createdAt) : new Date(),
                         toolCalls: item.toolCalls,
+                        sessionId: item.sessionId,
                         status: "sent" as const,
                     }))
                     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
                 setMessages(mapped);
+            } else {
+                setMessages([]);
             }
         } catch {
             setMessages([]);
@@ -47,8 +84,45 @@ export function useAiChat(serviceRequestId?: string) {
     }, [user]);
 
     useEffect(() => {
-        loadHistory();
-    }, [loadHistory]);
+        loadHistoryForSession(activeSessionId);
+    }, [activeSessionId, loadHistoryForSession]);
+
+    const selectSession = useCallback((sessionId: string) => {
+        setActiveSessionId(sessionId);
+        setError(null);
+    }, []);
+
+    const createNewSession = useCallback(async (title?: string) => {
+        if (!user) return null;
+        try {
+            const newSession = await aiChatService.createSession(title);
+            setSessions((prev) => [newSession, ...prev.filter((s) => s.id !== newSession.id)]);
+            setActiveSessionId(newSession.id);
+            setMessages([]);
+            setError(null);
+            return newSession;
+        } catch {
+            setActiveSessionId(null);
+            setMessages([]);
+            return null;
+        }
+    }, [user]);
+
+    const deleteSession = useCallback(async (sessionId: string) => {
+        try {
+            await aiChatService.deleteSession(sessionId);
+            setSessions((prev) => {
+                const remaining = prev.filter((s) => s.id !== sessionId);
+                if (activeSessionId === sessionId) {
+                    const nextId = remaining.length > 0 ? remaining[0].id : null;
+                    setActiveSessionId(nextId);
+                }
+                return remaining;
+            });
+        } catch {
+            setError("Failed to delete chat session.");
+        }
+    }, [activeSessionId]);
 
     const sendMessage = useCallback(
         async (text: string) => {
@@ -61,6 +135,7 @@ export function useAiChat(serviceRequestId?: string) {
                 role: "user",
                 content: trimmed,
                 timestamp: new Date(),
+                sessionId: activeSessionId ?? undefined,
                 status: "sent",
             };
 
@@ -72,7 +147,14 @@ export function useAiChat(serviceRequestId?: string) {
                 const response = await aiChatService.sendMessage({
                     message: trimmed,
                     serviceRequestId,
+                    sessionId: activeSessionId ?? undefined,
                 });
+
+                if (response.sessionId && response.sessionId !== activeSessionId) {
+                    setActiveSessionId(response.sessionId);
+                    const list = await aiChatService.getSessions();
+                    setSessions(list);
+                }
 
                 const aiMsg: AiChatMessageItem = {
                     id: `ai-${Date.now()}`,
@@ -80,6 +162,7 @@ export function useAiChat(serviceRequestId?: string) {
                     content: response.message,
                     timestamp: new Date(),
                     toolCalls: response.toolCalls,
+                    sessionId: response.sessionId || activeSessionId || undefined,
                     status: "sent",
                 };
 
@@ -114,7 +197,7 @@ export function useAiChat(serviceRequestId?: string) {
                 setIsLoading(false);
             }
         },
-        [isLoading, serviceRequestId]
+        [isLoading, activeSessionId, serviceRequestId]
     );
 
     const clearMessages = useCallback(() => {
@@ -123,11 +206,18 @@ export function useAiChat(serviceRequestId?: string) {
     }, []);
 
     return {
+        sessions,
+        activeSessionId,
         messages,
         isLoading,
+        isLoadingSessions,
         error,
+        selectSession,
+        createNewSession,
+        deleteSession,
         sendMessage,
         clearMessages,
+        refreshSessions: loadSessions,
         messagesEndRef,
         scrollToBottom,
     };

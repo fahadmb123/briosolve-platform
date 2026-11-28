@@ -5,9 +5,10 @@ export interface CreateAiChatMessageData {
     role: "user" | "model";
     content: string;
     toolCalls?: any;
+    sessionId?: string;
 }
 
 export interface IAiChatRepository {
     save(data: CreateAiChatMessageData): Promise<AiChatMessage>;
-    findLastMessagesByUserId(userId: string, limit?: number): Promise<AiChatMessage[]>;
+    findLastMessagesByUserId(userId: string, limit?: number, sessionId?: string): Promise<AiChatMessage[]>;
 }

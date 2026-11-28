@@ -13,7 +13,10 @@ import {
     createCompareQuotationsUseCase,
     createProcessChatMessageUseCase,
     createTriageRouterUseCase,
-    createGetChatHistoryUseCase
+    createGetChatHistoryUseCase,
+    createCreateAiChatSessionUseCase,
+    createGetUserAiChatSessionsUseCase,
+    createDeleteAiChatSessionUseCase
 } from "./useCases";
 import { createAiController } from "./controller";
 import { buildAiRoute } from "../../presentation/routes/ai.routes";
@@ -34,7 +37,18 @@ export function createAiRoutes(
     const processChatMessageUC = createProcessChatMessageUseCase(tools);
     const triageRouterUC = createTriageRouterUseCase(processChatMessageUC);
     const getChatHistoryUC = createGetChatHistoryUseCase();
-    const aiController = createAiController(compareQuotationsUC, triageRouterUC, getChatHistoryUC);
+    const createSessionUC = createCreateAiChatSessionUseCase();
+    const getUserSessionsUC = createGetUserAiChatSessionsUseCase();
+    const deleteSessionUC = createDeleteAiChatSessionUseCase();
+
+    const aiController = createAiController(
+        compareQuotationsUC,
+        triageRouterUC,
+        getChatHistoryUC,
+        createSessionUC,
+        getUserSessionsUC,
+        deleteSessionUC
+    );
 
     return buildAiRoute({ ai: aiController });
 }

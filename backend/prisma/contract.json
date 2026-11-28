@@ -16,6 +16,10 @@
       "model": "ai_chat_messages",
       "namespace": "public"
     },
+    "ai_chat_sessions": {
+      "model": "ai_chat_sessions",
+      "namespace": "public"
+    },
     "bookings": {
       "model": "bookings",
       "namespace": "public"
@@ -1083,6 +1087,13 @@
                   "plane": "domain"
                 }
               },
+              "session_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "tool_calls": {
                 "nullable": true,
                 "type": {
@@ -1099,6 +1110,22 @@
               }
             },
             "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "session_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ai_chat_sessions",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1130,6 +1157,9 @@
                 "role": {
                   "column": "role"
                 },
+                "session_id": {
+                  "column": "session_id"
+                },
                 "tool_calls": {
                   "column": "tool_calls"
                 },
@@ -1139,6 +1169,99 @@
               },
               "namespaceId": "public",
               "table": "ai_chat_messages"
+            }
+          },
+          "ai_chat_sessions": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "user_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "session_id"
+                  ]
+                },
+                "to": {
+                  "model": "ai_chat_messages",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "user_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "user_id": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ai_chat_sessions"
             }
           },
           "bookings": {
@@ -1912,6 +2035,13 @@
                   "kind": "scalar"
                 }
               },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1925,6 +2055,9 @@
               "fields": {
                 "content": {
                   "column": "content"
+                },
+                "created_at": {
+                  "column": "created_at"
                 },
                 "id": {
                   "column": "id"
@@ -4950,6 +5083,21 @@
                   "namespace": "public"
                 }
               },
+              "ai_chat_sessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "user_id"
+                  ]
+                },
+                "to": {
+                  "model": "ai_chat_sessions",
+                  "namespace": "public"
+                }
+              },
               "blocked_by_admin": {
                 "cardinality": "1:N",
                 "on": {
@@ -5873,6 +6021,11 @@
                     "plane": "storage"
                   }
                 },
+                "session_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": true
+                },
                 "tool_calls": {
                   "codecId": "pg/json@1",
                   "nativeType": "json",
@@ -5901,6 +6054,23 @@
                     "namespaceId": "public",
                     "tableName": "users"
                   }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "session_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ai_chat_messages"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ai_chat_sessions"
+                  }
                 }
               ],
               "indexes": [
@@ -5914,10 +6084,98 @@
                 },
                 {
                   "columns": [
+                    "session_id"
+                  ],
+                  "name": "ai_chat_messages_session_id_idx_00ba47bf",
+                  "prefix": "ai_chat_messages_session_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "user_id"
                   ],
                   "name": "ai_chat_messages_user_id_idx_6c952402",
                   "prefix": "ai_chat_messages_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ai_chat_sessions": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ai_chat_sessions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "updated_at"
+                  ],
+                  "name": "ai_chat_sessions_updated_at_idx_48f706a1",
+                  "prefix": "ai_chat_sessions_updated_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "ai_chat_sessions_user_id_idx_6c952402",
+                  "prefix": "ai_chat_sessions_user_id_idx",
                   "unique": false
                 }
               ],
@@ -6564,6 +6822,15 @@
                 "content": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "id": {
@@ -9609,10 +9876,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f79589e55541f5a58366a1fd3bbb10628c43ff073f997a6f0478806468f203e2"
+    "storageHash": "2d7ef808e971a5996c722224e56c0ff928c7e5f47d7248528b65ab2605e0d8cf"
   },
   "execution": {
-    "executionHash": "9840bf3694f7017c0316711e53206dab3a6f47314527aa915677ffe55cf674ad",
+    "executionHash": "27cbacd1dfdfe3fd53b06b897b0d53ccefe34bf16b35651e3447c8af0b5cc1ee",
     "mutations": {
       "defaults": [
         {
@@ -9676,6 +9943,17 @@
             "column": "id",
             "namespace": "public",
             "table": "ai_chat_messages"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "ai_chat_sessions"
           }
         },
         {

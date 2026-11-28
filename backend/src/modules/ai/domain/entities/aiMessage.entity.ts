@@ -4,6 +4,7 @@ export interface AiChatMessageProps {
     role: "user" | "model";
     content: string;
     toolCalls?: any;
+    sessionId?: string;
     createdAt?: Date;
 }
 
@@ -13,6 +14,7 @@ export class AiChatMessage {
     private readonly _role: "user" | "model";
     private readonly _content: string;
     private readonly _toolCalls?: any;
+    private readonly _sessionId?: string;
     private readonly _createdAt: Date;
 
     constructor(props: AiChatMessageProps) {
@@ -21,6 +23,7 @@ export class AiChatMessage {
         this._role = props.role;
         this._content = props.content;
         this._toolCalls = props.toolCalls ?? null;
+        this._sessionId = props.sessionId;
         this._createdAt = props.createdAt ?? new Date();
     }
 
@@ -42,6 +45,10 @@ export class AiChatMessage {
 
     get toolCalls(): any {
         return this._toolCalls;
+    }
+
+    get sessionId(): string | undefined {
+        return this._sessionId;
     }
 
     get createdAt(): Date {

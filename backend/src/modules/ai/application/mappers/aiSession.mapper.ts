@@ -1,0 +1,37 @@
+import { AiChatSession } from "../../domain/entities/aiSession.entity";
+import { AiChatSessionResponseDto } from "../dtos/response/chat-session.response.dto";
+
+export class AiSessionMapper {
+    private static parseDate(val: any): Date {
+        if (!val) return new Date();
+        if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
+            const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
+            return new Date(Number(epoch));
+        }
+        return new Date(val);
+    }
+
+    static toDomain(record: any): AiChatSession {
+        return new AiChatSession({
+            id: record.id,
+            userId: record.user_id,
+            title: record.title,
+            createdAt: this.parseDate(record.created_at),
+            updatedAt: this.parseDate(record.updated_at),
+        });
+    }
+
+    static toDto(session: AiChatSession): AiChatSessionResponseDto {
+        return {
+            id: session.id,
+            userId: session.userId,
+            title: session.title,
+            createdAt: session.createdAt,
+            updatedAt: session.updatedAt,
+        };
+    }
+
+    static toDtoList(sessions: AiChatSession[]): AiChatSessionResponseDto[] {
+        return sessions.map((s) => this.toDto(s));
+    }
+}
