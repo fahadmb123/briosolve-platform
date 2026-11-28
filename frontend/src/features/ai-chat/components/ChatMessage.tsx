@@ -25,8 +25,27 @@ function parseStatusFromLine(line: string): string {
 }
 
 function parseDateFromLine(line: string): string {
-    const match = line.match(/(?:Posted|Created):\s*([A-Za-z]{3}\s*\d{1,2}(?:,\s*\d{4})?|\d{4}-\d{2}-\d{2})/i);
-    return match ? match[1] : "";
+    const match = line.match(/(?:Posted|Created):\s*([A-Za-z]{3}\s*\d{1,2}(?:,\s*\d{4})?|\d{4}[-‑]\d{2}[-‑]\d{2})/i);
+    return match ? match[1].replace(/‑/g, "-") : "";
+}
+
+function buildOptionPayload(prefix: string, num: number, title: string, date: string): string {
+    if (!title) {
+        return `${prefix} #${num}`;
+    }
+    if (prefix === "Ticket") {
+        return `Ticket #${num}: ${title}`;
+    }
+    if (prefix === "Booking") {
+        return `Booking #${num}: ${title}`;
+    }
+    if (prefix === "Service Request") {
+        if (date) {
+            return `Service Request #${num}: ${title} (${date})`;
+        }
+        return `Service Request #${num}: ${title}`;
+    }
+    return `${prefix} #${num}: ${title}`;
 }
 
 function formatOptionLabel(title: string, status: string, date: string, num: number): string {
@@ -68,7 +87,7 @@ function extractSelectionOptions(content: string): SelectionOption[] {
 
         if (numOnlyMatch) {
             if (currentNum !== null) {
-                const payload = currentTitle || `${prefix} #${currentNum}`;
+                const payload = buildOptionPayload(prefix, currentNum, currentTitle, currentDate);
                 options.push({
                     number: currentNum,
                     title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
@@ -81,7 +100,7 @@ function extractSelectionOptions(content: string): SelectionOption[] {
             currentDate = "";
         } else if (inlineNumMatch) {
             if (currentNum !== null) {
-                const payload = currentTitle || `${prefix} #${currentNum}`;
+                const payload = buildOptionPayload(prefix, currentNum, currentTitle, currentDate);
                 options.push({
                     number: currentNum,
                     title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
@@ -105,7 +124,7 @@ function extractSelectionOptions(content: string): SelectionOption[] {
         }
     }
     if (currentNum !== null) {
-        const payload = currentTitle || `${prefix} #${currentNum}`;
+        const payload = buildOptionPayload(prefix, currentNum, currentTitle, currentDate);
         options.push({
             number: currentNum,
             title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
