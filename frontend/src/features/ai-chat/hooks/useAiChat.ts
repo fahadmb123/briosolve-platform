@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
+import { ApiError } from "../../../shared/api/ApiError";
 import { aiChatService } from "../services/aiChat.service";
 import type { AiChatMessageItem } from "../types";
 import { useAuthStore } from "../../auth/stores/auth.store";
@@ -85,7 +86,13 @@ export function useAiChat(serviceRequestId?: string) {
                 setMessages((prev) => [...prev, aiMsg]);
             } catch (err: unknown) {
                 let friendlyMsg = "Sorry, I encountered an issue. Please try again.";
-                if (axios.isAxiosError(err)) {
+                if (err instanceof ApiError) {
+                    if (err.status === 429) {
+                        friendlyMsg = "The AI is resting, please try again in a minute.";
+                    } else if (err.message && err.message !== "An unexpected error occurred") {
+                        friendlyMsg = err.message;
+                    }
+                } else if (axios.isAxiosError(err)) {
                     if (err.response?.status === 429) {
                         friendlyMsg = "The AI is resting, please try again in a minute.";
                     } else if (err.response?.data?.message) {

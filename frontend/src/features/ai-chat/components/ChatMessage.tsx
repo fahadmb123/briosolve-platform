@@ -45,6 +45,10 @@ function formatOptionLabel(title: string, status: string, date: string, num: num
 }
 
 function extractSelectionOptions(content: string): SelectionOption[] {
+    if (/^(?:Service Request|Booking)\s*#?\d+\s*[-–—]\s*Full Details/i.test(content.trim())) {
+        return [];
+    }
+
     const options: SelectionOption[] = [];
     const lines = content.split("\n");
     let currentNum: number | null = null;
@@ -106,6 +110,11 @@ function extractSelectionOptions(content: string): SelectionOption[] {
     }
 
     if (options.length < 2) {
+        return [];
+    }
+
+    const isSingleObjectField = /^(?:Title|Description|Category|Sub-service|Urgency|Budget|Quotations|Location|Status|Created|Posted|Booking|Scheduled|Provider|Amount)\s*:/i;
+    if (options.some((opt) => isSingleObjectField.test(opt.title))) {
         return [];
     }
 
@@ -326,8 +335,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onSelectOptio
                             isUser
                                 ? "ai-chat-bubble-user"
                                 : message.status === "error"
-                                ? "ai-chat-bubble-agent is-error"
-                                : "ai-chat-bubble-agent"
+                                    ? "ai-chat-bubble-agent is-error"
+                                    : "ai-chat-bubble-agent"
                         }
                     >
                         {isUser ? message.content : formatContent(message.content)}
@@ -358,9 +367,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onSelectOptio
                     </div>
 
                     <span
-                        className={`ai-chat-meta-time ${
-                            isUser ? "text-right" : "text-left"
-                        }`}
+                        className={`ai-chat-meta-time ${isUser ? "text-right" : "text-left"
+                            }`}
                     >
                         {formattedTime}
                     </span>
