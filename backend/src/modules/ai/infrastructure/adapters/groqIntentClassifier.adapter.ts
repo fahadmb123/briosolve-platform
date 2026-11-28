@@ -27,15 +27,6 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
 
     async classify(userPrompt: string, history: AiChatMessage[] = []): Promise<TriageClassificationResult> {
         try {
-            const lastModelMsg = [...history].reverse().find((m) => m.role === "model")?.content || "";
-            const isQuotationSelection =
-                /compare\s+(?:the\s+)?quotations|compare\s+(?:the\s+)?quotes|compare\s+bids/i.test(lastModelMsg) &&
-                (/^(?:service\s*request|option|#)?\s*\d+$/i.test(userPrompt.trim()) || /^(?:service\s*request|booking)\s*#?\d+/i.test(userPrompt.trim()));
-
-            if (isQuotationSelection) {
-                return { intent: "QUOTATION_COMPARISON" };
-            }
-
             const messages: any[] = [
                 {
                     role: "system",
@@ -85,25 +76,10 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
             let intent: TriageIntent = "GENERAL_QUERY";
             if (raw === "UNSAFE_OR_MALICIOUS") {
                 intent = "UNSAFE_OR_MALICIOUS";
+            } else if (raw === "SUPPORT_TICKET") {
+                intent = "SUPPORT_TICKET";
             } else if (raw === "QUOTATION_COMPARISON") {
                 intent = "QUOTATION_COMPARISON";
-            } else if (raw === "SUPPORT_TICKET") {
-                const lower = userPrompt.toLowerCase();
-                const isMarketplaceEntity =
-                    lower.includes("service request") ||
-                    lower.includes("service-request") ||
-                    lower.includes("service_request") ||
-                    lower.includes("my request") ||
-                    lower.includes("my requests") ||
-                    lower.includes("requests") ||
-                    /^\s*#?\d+\s*$/.test(userPrompt) ||
-                    /^(service\s*request|booking)\s*#?\d+/i.test(userPrompt);
-
-                if (isMarketplaceEntity) {
-                    intent = "GENERAL_QUERY";
-                } else {
-                    intent = "SUPPORT_TICKET";
-                }
             } else {
                 intent = "GENERAL_QUERY";
             }
