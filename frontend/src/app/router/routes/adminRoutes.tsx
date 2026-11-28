@@ -32,7 +32,6 @@ export const adminRoutes = (
     <Route path="services" element={<Navigate to="/admin/categories?tab=services" replace />} />
     <Route path="bookings" element={<AdminBookings />} />
     <Route path="support" element={<AdminSupportTicketsPage />} />
-    <Route path="investigations" element={<AdminSupportTicketsPage />} />
     <Route path="audit-logs" element={<AdminAuditLogs />} />
     <Route path="audit" element={<Navigate to="/admin/audit-logs" replace />} />
     <Route path="analytics" element={<AdminAnalytics />} />

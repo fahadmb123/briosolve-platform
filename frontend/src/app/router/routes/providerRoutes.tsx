@@ -14,7 +14,8 @@ import {
   ProviderBookingDetails,
   ProviderWallet,
   ProviderSupport,
-  ProviderReviews
+  ProviderReviews,
+  ProviderAiChat
 } from '../lazy/provider.lazy';
 import ProtectedRoute from '../guards/ProtectedRoute';
 import RoleRoute from '../guards/RoleRoute';
@@ -34,6 +35,7 @@ export const providerRoutes = (
       <Route path="bookings" element={<ProviderBookings />} />
       <Route path="bookings/:bookingId" element={<ProviderBookingDetails />} />
       <Route path="wallet" element={<ProviderWallet />} />
+      <Route path="ai-assistant" element={<ProviderAiChat />} />
       <Route path="messages" element={<ProviderChat />} />
       <Route path="chat" element={<ProviderChat />} />
       <Route path="profile" element={<ProviderProfile />} />

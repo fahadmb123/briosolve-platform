@@ -31,6 +31,7 @@ const isCustomerWorkspaceRoute = (pathname: string): boolean => {
     (pathname.startsWith("/nearby-providers") ||
       pathname.startsWith("/messages") ||
       pathname.startsWith("/chat") ||
+      pathname.startsWith("/ai-assistant") ||
       pathname.startsWith("/profile") ||
       pathname.startsWith("/notifications") ||
       pathname.startsWith("/settings"))
@@ -279,6 +280,15 @@ export const TopNav: React.FC = () => {
                         >
                           <span>Find Providers</span>
                           <i className="fas fa-search-location"></i>
+                        </Link>
+                        <Link
+                          to="/ai-assistant"
+                          className="topnav-dropdown-item"
+                          role="menuitem"
+                          onClick={closeAllMenus}
+                        >
+                          <span>AI Assistant</span>
+                          <i className="fas fa-robot"></i>
                         </Link>
                         <Link
                           to="/messages"

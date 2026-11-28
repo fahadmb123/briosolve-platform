@@ -26,13 +26,15 @@ import { createBulkNotificationUseCase, createNotificationUseCase, webPushDelive
 import { createServiceRequestRoutes } from "./modules/service-request/infrastructure/composition";
 import { createChatRoutes } from "./modules/chat/infrastructure/composition";
 import { communicationRoutes } from "./modules/communication/infrastructure/composition";
-import { createQuotationRoutes } from "./modules/quotation-submission/infrastructure/composition";
+import { createQuotationRoutes, createGetRequestQuotationsUseCase, createAcceptQuotationUseCase } from "./modules/quotation-submission/infrastructure/composition";
 import { createPaymentRoutes } from "./modules/payment/infrastructure/composition";
-import { createBookingRoutes } from "./modules/booking/infrastructure/composition";
-import { createWalletRoutes, createCreditWalletUseCase } from "./modules/wallet/infrastructure/composition";
-import { createSupportRoutes } from "./modules/support/infrastructure/composition";
+import { createBookingRoutes, createGetCustomerBookingsUseCase } from "./modules/booking/infrastructure/composition";
+import { createWalletRoutes, createCreditWalletUseCase, createGetWalletDetailsUseCase } from "./modules/wallet/infrastructure/composition";
+import { createSupportRoutes, createGetMyTicketsUseCase } from "./modules/support/infrastructure/composition";
 import { createDashboardRoutes } from "./modules/dashboard/infrastructure/composition";
 import { createReviewRoutes } from "./modules/reviews/infrastructure/composition";
+import { createAiRoutes, createTopProvidersScheduler } from "./modules/ai/infrastructure/composition";
+import { getCustomerServiceRequestsUseCase } from "./modules/service-request/infrastructure/composition/useCases";
 
 const PORT = process.env.PORT || 5000;
 
@@ -40,6 +42,9 @@ const startServer = async (): Promise<void> => {
     try {
         await connectRedis();
         logger.info("Redis connected");
+
+        const topProvidersScheduler = createTopProvidersScheduler();
+        topProvidersScheduler.start();
 
         const app = createApp();
         const httpServer = createServer(app);
@@ -62,6 +67,19 @@ const startServer = async (): Promise<void> => {
         const supportRoutes = createSupportRoutes(notificationUseCase);
         const dashboardRoutes = createDashboardRoutes();
         const reviewRoutes = createReviewRoutes(notificationUseCase);
+        const getRequestQuotationsUseCase = createGetRequestQuotationsUseCase();
+        const getCustomerBookingsUseCase = createGetCustomerBookingsUseCase();
+        const getWalletDetailsUseCase = createGetWalletDetailsUseCase();
+        const getMyTicketsUseCase = createGetMyTicketsUseCase();
+        const acceptQuotationUseCase = createAcceptQuotationUseCase(notificationUseCase);
+        const aiRoutes = createAiRoutes(
+            getRequestQuotationsUseCase,
+            getCustomerBookingsUseCase,
+            getWalletDetailsUseCase,
+            getCustomerServiceRequestsUseCase,
+            getMyTicketsUseCase,
+            acceptQuotationUseCase
+        );
 
         const rootRouter = createRootRouter({
             authRoutes,
@@ -83,7 +101,8 @@ const startServer = async (): Promise<void> => {
             walletRoutes,
             supportRoutes,
             dashboardRoutes,
-            reviewRoutes
+            reviewRoutes,
+            aiRoutes
         });
 
         app.use("/api", rootRouter);

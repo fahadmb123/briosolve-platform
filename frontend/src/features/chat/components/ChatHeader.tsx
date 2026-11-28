@@ -72,12 +72,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <i className="fas fa-check-circle" />
               </span>
             )}
-            {participant?.rating != null && !isNaN(Number(participant.rating)) && (
-              <span className="chat-rating-tag">
-                <i className="fas fa-star" />
-                <span>{Number(participant.rating).toFixed(1)}</span>
-              </span>
-            )}
           </div>
           <p className={`chat-header-status-text ${isTyping ? "typing" : participant?.isOnline ? "online" : "offline"}`}>
             {isTyping ? "typing..." : participant?.isOnline ? "Active now" : "Offline"}

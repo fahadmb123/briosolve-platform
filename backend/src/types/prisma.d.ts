@@ -17,6 +17,7 @@ declare module "@prisma/client" {
             provider_profile?: ProviderProfileGetPayload | null;
             conversation_participants?: ConversationParticipantGetPayload[] | null;
             messages?: MessageGetPayload[] | null;
+            ai_chat_messages?: AiChatMessageGetPayload[] | null;
         };
         export type usersGetPayload<T = {}> = UserGetPayload<T>;
 
@@ -121,6 +122,11 @@ declare module "@prisma/client" {
             sender?: UserGetPayload | null;
         };
         export type messagesGetPayload<T = {}> = MessageGetPayload<T>;
+
+        export type AiChatMessageGetPayload<T = {}> = DefaultModelRow<"ai_chat_messages"> & {
+            user?: UserGetPayload | null;
+        };
+        export type ai_chat_messagesGetPayload<T = {}> = AiChatMessageGetPayload<T>;
 
         export type NotificationCreateInput = import("@prisma/orm-postgres/orm-client").CreateInput<Contract, "notifications", "public">;
         export type notificationsCreateInput = NotificationCreateInput;

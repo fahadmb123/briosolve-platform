@@ -34,6 +34,7 @@ export default function CustomerLayout() {
     location.pathname.startsWith("/support") ||
     location.pathname.startsWith("/tickets") ||
     location.pathname.startsWith("/reviews") ||
+    location.pathname.startsWith("/ai-assistant") ||
     location.pathname.startsWith("/customer/payment") ||
     location.pathname.startsWith("/payment");
 

@@ -117,3 +117,37 @@ export interface GetMyQuotationsResponse {
   limit: number;
   counts: Record<string, number>;
 }
+
+export interface QuotationRankingItem {
+  quotationId: string;
+  providerName: string;
+  rank: number;
+  score: number;
+  pros: string[];
+  cons: string[];
+  verdict: string;
+}
+
+export interface CompareQuotationsResponse {
+  recommendedWinnerId: string;
+  rankings: QuotationRankingItem[];
+  aiSummary: string;
+}
+
+export interface AiChatMessageItem {
+  id: string;
+  role: "user" | "model";
+  content: string;
+  toolCalls?: any[] | null;
+  createdAt?: string | Date;
+}
+
+export interface SendAiChatMessagePayload {
+  message: string;
+  serviceRequestId?: string;
+}
+
+export interface SendAiChatMessageResponse {
+  message: string;
+  toolCalls?: any[];
+}

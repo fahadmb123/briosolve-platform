@@ -14,7 +14,8 @@ import {
   CustomerBookingDetails,
   CustomerWallet,
   CustomerSupport,
-  CustomerReviews
+  CustomerReviews,
+  CustomerAiChat
 } from '../lazy/customer.lazy';
 import ProtectedRoute from '../guards/ProtectedRoute';
 import RoleRoute from '../guards/RoleRoute';
@@ -47,6 +48,7 @@ export const customerRoutes = (
         <Route path="support" element={<CustomerSupport />} />
         <Route path="tickets" element={<CustomerSupport />} />
         <Route path="reviews" element={<CustomerReviews />} />
+        <Route path="ai-assistant" element={<CustomerAiChat />} />
       </Route>
     </Route>
   </>

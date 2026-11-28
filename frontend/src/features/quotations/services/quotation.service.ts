@@ -5,7 +5,11 @@ import type {
   UpdateQuotationPayload,
   GetMyQuotationsParams,
   GetMyQuotationsResponse,
-  RequestQuotationsResponse
+  RequestQuotationsResponse,
+  CompareQuotationsResponse,
+  AiChatMessageItem,
+  SendAiChatMessagePayload,
+  SendAiChatMessageResponse
 } from "../types/quotation.types";
 
 export const submitQuotationService = async (
@@ -56,5 +60,32 @@ export const getMyQuotationsService = async (
   params?: GetMyQuotationsParams
 ): Promise<response<GetMyQuotationsResponse>> => {
   const res = await apiClient.get("/api/quotation/my", { params });
+  return res.data;
+};
+
+export const compareQuotationsWithAiService = async (
+  serviceRequestId: string,
+  topN?: number
+): Promise<response<CompareQuotationsResponse>> => {
+  const res = await apiClient.post("/api/ai/quotations/compare", {
+    serviceRequestId,
+    topN
+  });
+  return res.data;
+};
+
+export const sendAiChatMessageService = async (
+  payload: SendAiChatMessagePayload
+): Promise<response<SendAiChatMessageResponse>> => {
+  const res = await apiClient.post("/api/ai/chat", payload);
+  return res.data;
+};
+
+export const getAiChatHistoryService = async (
+  limit = 20
+): Promise<response<AiChatMessageItem[]>> => {
+  const res = await apiClient.get("/api/ai/chat/history", {
+    params: { limit }
+  });
   return res.data;
 };

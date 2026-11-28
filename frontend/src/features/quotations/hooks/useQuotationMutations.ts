@@ -6,9 +6,17 @@ import {
   getMyQuotationsService,
   getRequestQuotationsService,
   acceptQuotationService,
-  rejectQuotationService
+  rejectQuotationService,
+  compareQuotationsWithAiService,
+  sendAiChatMessageService,
+  getAiChatHistoryService
 } from "../services/quotation.service";
-import type { SubmitQuotationPayload, UpdateQuotationPayload, GetMyQuotationsParams } from "../types/quotation.types";
+import type {
+  SubmitQuotationPayload,
+  UpdateQuotationPayload,
+  GetMyQuotationsParams,
+  SendAiChatMessagePayload
+} from "../types/quotation.types";
 
 export const useSubmitQuotation = () => {
   const queryClient = useQueryClient();
@@ -80,6 +88,31 @@ export const useRejectQuotation = () => {
       queryClient.invalidateQueries({ queryKey: ["customerServiceRequests"] });
       queryClient.invalidateQueries({ queryKey: ["myServiceRequests"] });
       queryClient.invalidateQueries({ queryKey: ["serviceRequest"] });
+    }
+  });
+};
+
+export const useCompareQuotationsWithAi = () => {
+  return useMutation({
+    mutationFn: ({ serviceRequestId, topN }: { serviceRequestId: string; topN?: number }) =>
+      compareQuotationsWithAiService(serviceRequestId, topN)
+  });
+};
+
+export const useGetAiChatHistory = (limit = 20, enabled = true) => {
+  return useQuery({
+    queryKey: ["aiChatHistory", limit],
+    queryFn: () => getAiChatHistoryService(limit),
+    enabled
+  });
+};
+
+export const useSendAiChatMessage = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: SendAiChatMessagePayload) => sendAiChatMessageService(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["aiChatHistory"] });
     }
   });
 };

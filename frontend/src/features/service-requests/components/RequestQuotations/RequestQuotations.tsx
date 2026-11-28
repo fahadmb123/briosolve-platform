@@ -3,14 +3,18 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import {
   useGetRequestQuotations,
-  useRejectQuotation
+  useRejectQuotation,
+  useCompareQuotationsWithAi
 } from "../../../quotations/hooks/useQuotationMutations";
+import {
+  AiQuotationComparisonModal
+} from "../../../quotations/components";
 import {
   useCreatePaymentOrder,
   useVerifyPayment
 } from "../../../payment/hooks/usePayment";
 import { loadRazorpayScript, resetRazorpay } from "../../../payment/utils/razorpay.utils";
-import type { RequestQuotationItem } from "../../../quotations/types/quotation.types";
+import type { RequestQuotationItem, CompareQuotationsResponse } from "../../../quotations/types/quotation.types";
 import type { CustomerServiceRequestItem } from "../../types/serviceRequest.types";
 import "./RequestQuotations.css";
 
@@ -33,12 +37,16 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
   const rejectMutation = useRejectQuotation();
   const createOrderMutation = useCreatePaymentOrder();
   const verifyPaymentMutation = useVerifyPayment();
+  const compareAiMutation = useCompareQuotationsWithAi();
 
   const [confirmAcceptQuote, setConfirmAcceptQuote] = useState<RequestQuotationItem | null>(null);
   const [confirmRejectQuote, setConfirmRejectQuote] = useState<RequestQuotationItem | null>(null);
   const [declineReason, setDeclineReason] = useState<string>("Price is higher than expected");
   const [customDeclineReason, setCustomDeclineReason] = useState<string>("");
   const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
+  const [aiComparisonData, setAiComparisonData] = useState<CompareQuotationsResponse | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
   const activeRazorpayRef = useRef<any>(null);
   const [redirectOverlay, setRedirectOverlay] = useState<{
     show: boolean;
@@ -77,14 +85,16 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
     requestStatus === "ACCEPTED";
 
   useEffect(() => {
-    const retryId = (location.state as any)?.retryQuotationId;
-    if (retryId && quotations.length > 0 && !confirmAcceptQuote) {
-      const match = quotations.find((q) => q.id === retryId && q.status === "PENDING");
+    const queryParams = new URLSearchParams(location.search);
+    const queryTargetId = queryParams.get("acceptQuotationId");
+    const targetQuoteId = (location.state as any)?.acceptQuotationId || (location.state as any)?.retryQuotationId || queryTargetId;
+    if (targetQuoteId && quotations.length > 0 && !confirmAcceptQuote) {
+      const match = quotations.find((q) => q.id === targetQuoteId && q.status === "PENDING");
       if (match) {
         setConfirmAcceptQuote(match);
       }
     }
-  }, [quotations, location.state]);
+  }, [quotations, location.state, location.search]);
 
   useEffect(() => {
     return () => {
@@ -107,6 +117,62 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
         requestTitle: "Service Quotation"
       }
     });
+  };
+
+  const handleOpenAiComparison = () => {
+    setIsAiModalOpen(true);
+    if (!aiComparisonData) {
+      setAiError(null);
+      compareAiMutation.mutate(
+        { serviceRequestId: requestId, topN: 3 },
+        {
+          onSuccess: (res) => {
+            if (res.data) {
+              setAiComparisonData(res.data);
+              setAiError(null);
+            }
+          },
+          onError: (err: any) => {
+            const msg = err?.response?.data?.message || err?.message || "Failed to analyze quotations with AI";
+            setAiError(msg);
+            toast.error(msg);
+          }
+        }
+      );
+    }
+  };
+
+  const handleOpenAiAssistant = () => {
+    navigate("/ai-assistant", {
+      state: {
+        serviceRequestId: requestId,
+        serviceRequestTitle: requestItem?.title,
+        initialPrompt: requestItem?.title
+          ? `Review quotations for my service request "${requestItem.title}"`
+          : "Compare quotations for my service request"
+      }
+    });
+  };
+
+  const handleRefreshAiComparison = () => {
+    setAiError(null);
+    compareAiMutation.mutate(
+      { serviceRequestId: requestId, topN: 3 },
+      {
+        onSuccess: (res) => {
+          if (res.data) {
+            setAiComparisonData(res.data);
+            setAiError(null);
+            toast.success("AI comparison updated");
+          }
+        },
+        onError: (err: any) => {
+          const msg = err?.response?.data?.message || err?.message || "Failed to analyze quotations with AI";
+          setAiError(msg);
+          toast.error(msg);
+        }
+      }
+    );
   };
 
   const handlePayAndAccept = async () => {
@@ -377,17 +443,41 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
             <i className="fas fa-file-invoice-dollar srdetails-card-icon"></i>
             <h3 className="srdetails-card-title">Provider Quotations</h3>
           </div>
-          <span className={`reqquotes-count-badge ${acceptedQuoteId ? "has-accepted" : ""}`}>
-            {acceptedQuoteId
-              ? "Provider Selected"
-              : activeQuotations.length === 1
-              ? "1 Active Quote"
-              : activeQuotations.length > 1
-              ? `${activeQuotations.length} Active Quotes`
-              : pastQuotations.length > 0
-              ? "Awaiting New Quotes"
-              : "0 Quotes"}
-          </span>
+          <div className="reqquotes-header-actions">
+            {activeQuotations.length > 0 && !acceptedQuoteId && (
+              <button
+                type="button"
+                className="reqquotes-ai-chat-btn"
+                onClick={handleOpenAiAssistant}
+                title="Chat with Brio AI Assistant about these bids"
+              >
+                <i className="fas fa-sparkles" />
+                <span>Ask AI</span>
+              </button>
+            )}
+            {activeQuotations.length >= 2 && !acceptedQuoteId && (
+              <button
+                type="button"
+                className="reqquotes-ai-compare-btn"
+                onClick={handleOpenAiComparison}
+                title="Compare all bids with Gemini AI"
+              >
+                <i className="fas fa-wand-magic-sparkles" />
+                <span>AI Compare Bids</span>
+              </button>
+            )}
+            <span className={`reqquotes-count-badge ${acceptedQuoteId ? "has-accepted" : ""}`}>
+              {acceptedQuoteId
+                ? "Provider Selected"
+                : activeQuotations.length === 1
+                ? "1 Active Quote"
+                : activeQuotations.length > 1
+                ? `${activeQuotations.length} Active Quotes`
+                : pastQuotations.length > 0
+                ? "Awaiting New Quotes"
+                : "0 Quotes"}
+            </span>
+          </div>
         </div>
 
         {activeQuotations.length === 0 ? (
@@ -421,12 +511,35 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               const typeConfig = getTypeLabel(quote.quotationType);
               const isAccepted = quote.status === "ACCEPTED";
               const isPending = quote.status === "PENDING";
+              const isAiWinner = aiComparisonData?.recommendedWinnerId === quote.id;
+              const aiWinnerRanking = isAiWinner
+                ? aiComparisonData?.rankings.find((r) => r.quotationId === quote.id)
+                : null;
 
               return (
                 <div
                   key={quote.id}
-                  className={`reqquotes-item ${isAccepted ? "status-accepted" : ""}`}
+                  className={`reqquotes-item ${isAccepted ? "status-accepted" : ""} ${isAiWinner ? "ai-winner-highlight" : ""}`}
                 >
+                  {isAiWinner && (
+                    <div
+                      className="reqquotes-ai-winner-ribbon"
+                      onClick={handleOpenAiComparison}
+                      role="button"
+                      tabIndex={0}
+                      title="Click to view full AI comparison"
+                    >
+                      <div className="reqquotes-ai-winner-ribbon-left">
+                        <i className="fas fa-crown" />
+                        <span>#1 AI Recommended Pick</span>
+                      </div>
+                      <span className="reqquotes-ai-winner-pill">
+                        Match Score: {aiWinnerRanking?.score || 95}/100
+                        <i className="fas fa-chevron-right" />
+                      </span>
+                    </div>
+                  )}
+
                   <div className="reqquotes-item-header">
                     <div className="reqquotes-provider-info">
                       {quote.provider.profileImage ? (
@@ -772,7 +885,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               </div>
               <div>
                 <h3 className="reqquotes-modal-title">Confirm Booking & Payment</h3>
-                <span className="reqquotes-modal-subtitle">Secure escrow payment with 15-day warranty</span>
+                <span className="reqquotes-modal-subtitle">Secure escrow payment protection</span>
               </div>
             </div>
 
@@ -819,13 +932,6 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 
               <div className="reqquotes-warranty-box">
                 <div className="reqquotes-warranty-item">
-                  <i className="fas fa-certificate"></i>
-                  <div>
-                    <strong>15-Day Service Warranty</strong>
-                    <p>If any issue reoccurs within 15 days, we coordinate a free inspection or re-service.</p>
-                  </div>
-                </div>
-                <div className="reqquotes-warranty-item">
                   <i className="fas fa-lock"></i>
                   <div>
                     <strong>Escrow Protected Payment</strong>
@@ -836,7 +942,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 
               <div className="reqquotes-compliance-notice">
                 <i className="fas fa-info-circle"></i>
-                <span>To ensure your 15-day warranty and dispute protection stay active, payments must be completed through the platform website.</span>
+                <span>To ensure your escrow protection and dispute assistance stay active, payments must be completed through the platform website.</span>
               </div>
             </div>
 
@@ -970,6 +1076,21 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
           </div>
         </div>
       )}
+
+      <AiQuotationComparisonModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        serviceRequestId={requestId}
+        quotations={activeQuotations}
+        comparisonData={aiComparisonData}
+        isLoading={compareAiMutation.isPending}
+        onRefresh={handleRefreshAiComparison}
+        onAcceptQuote={(quote) => setConfirmAcceptQuote(quote)}
+        onChatWithProvider={(quote) => handleChat(quote)}
+        onOpenAiChat={handleOpenAiAssistant}
+        requestTitle={requestItem?.title}
+        errorMessage={aiError}
+      />
     </>
   );
 };

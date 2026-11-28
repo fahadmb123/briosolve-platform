@@ -1,0 +1,62 @@
+import type { Prisma } from "@prisma/client";
+import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
+import { CreateAiChatMessageData } from "../../domain/repositories/IAiChatRepository";
+import { ChatMessageHistoryItemDto } from "../dtos/response/chat-history.response.dto";
+
+export type AiChatMessageRecord = Prisma.AiChatMessageGetPayload<{}>;
+
+export class AiMessageMapper {
+    private static parseDate(val: any): Date {
+        if (!val) return new Date();
+        if (val instanceof Date) return val;
+        if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
+            const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
+            return new Date(Number(epoch));
+        }
+        if (typeof val === "object" && val !== null && typeof val.toString === "function") {
+            return new Date(val.toString());
+        }
+        return new Date(val);
+    }
+
+    static toDomain(record: any): AiChatMessage {
+        return new AiChatMessage({
+            id: record.id,
+            userId: record.user_id,
+            role: record.role,
+            content: record.content ?? "",
+            toolCalls: record.tool_calls ?? null,
+            sessionId: record.session_id ?? undefined,
+            createdAt: this.parseDate(record.created_at),
+        });
+    }
+
+    static toPersistence(data: CreateAiChatMessageData): Record<string, unknown> {
+        const cleanContent = typeof data.content === "string" ? data.content.trim() : "";
+        const payload: Record<string, unknown> = {
+            user_id: data.userId as never,
+            role: data.role as never,
+            content: cleanContent,
+            tool_calls: (data.toolCalls ?? null) as never,
+        };
+        if (data.sessionId) {
+            payload.session_id = data.sessionId as never;
+        }
+        return payload;
+    }
+
+    static toDto(message: AiChatMessage): ChatMessageHistoryItemDto {
+        return {
+            id: message.id,
+            role: message.role,
+            content: message.content,
+            toolCalls: message.toolCalls,
+            sessionId: message.sessionId,
+            createdAt: message.createdAt,
+        };
+    }
+
+    static toDtoList(messages: AiChatMessage[]): ChatMessageHistoryItemDto[] {
+        return messages.map((m) => this.toDto(m));
+    }
+}
