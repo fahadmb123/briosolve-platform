@@ -1,17 +1,15 @@
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { IFeaturedProvidersRepository, RawProviderCandidate } from "../../domain/repositories/IFeaturedProvidersRepository";
+import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
-import { redisClient } from "../../../../shared/database/redis.client";
 import { TopProviderItemDto, TopProvidersCategoryGroupDto, TopProvidersResponseDto } from "../dtos/response/top-providers.response.dto";
 import { logger } from "../../../../shared/logger/logger";
-
-const REDIS_KEY = "marketplace:featured_top_providers";
-const REDIS_TTL_SECONDS = 26 * 60 * 60;
 
 export class ComputeTopProvidersUseCase implements IUseCase<void, TopProvidersResponseDto> {
     constructor(
         private readonly _repository: IFeaturedProvidersRepository,
-        private readonly _llmAdapter: ILlmAdapter
+        private readonly _llmAdapter: ILlmAdapter,
+        private readonly _cacheRepository: ITopProvidersCacheRepository
     ) {}
 
     private _computeScore(c: RawProviderCandidate): number {
@@ -168,13 +166,7 @@ export class ComputeTopProvidersUseCase implements IUseCase<void, TopProvidersRe
             byCategory
         };
 
-        try {
-            await redisClient.set(REDIS_KEY, JSON.stringify(payload), { EX: REDIS_TTL_SECONDS });
-            logger.info({ providerCount: allTopProviders.length }, "Top providers calculated and cached in Redis");
-        } catch (redisError) {
-            logger.error({ redisError }, "Failed to cache top providers in Redis");
-        }
-
+        await this._cacheRepository.set(payload);
         return payload;
     }
 }

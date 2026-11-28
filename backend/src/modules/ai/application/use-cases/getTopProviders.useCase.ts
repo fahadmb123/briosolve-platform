@@ -1,24 +1,22 @@
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { redisClient } from "../../../../shared/database/redis.client";
+import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { TopProvidersResponseDto } from "../dtos/response/top-providers.response.dto";
-import { ComputeTopProvidersUseCase } from "./computeTopProviders.useCase";
 import { logger } from "../../../../shared/logger/logger";
-
-const REDIS_KEY = "marketplace:featured_top_providers";
 
 export class GetTopProvidersUseCase implements IUseCase<void, TopProvidersResponseDto> {
     constructor(
-        private readonly _computeTopProvidersUseCase: ComputeTopProvidersUseCase
+        private readonly _cacheRepository: ITopProvidersCacheRepository,
+        private readonly _computeTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>
     ) {}
 
     async execute(): Promise<TopProvidersResponseDto> {
         try {
-            const cachedData = await redisClient.get(REDIS_KEY);
+            const cachedData = await this._cacheRepository.get();
             if (cachedData) {
-                return JSON.parse(cachedData) as TopProvidersResponseDto;
+                return cachedData;
             }
         } catch (error) {
-            logger.warn({ error }, "Error fetching top providers from Redis, computing on-the-fly");
+            logger.warn({ error }, "Error fetching top providers from cache, computing on-the-fly");
         }
 
         return await this._computeTopProvidersUseCase.execute();

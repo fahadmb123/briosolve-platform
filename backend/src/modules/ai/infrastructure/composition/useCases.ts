@@ -10,6 +10,7 @@ import { GetUserAiChatSessionsUseCase } from "../../application/use-cases/getUse
 import { DeleteAiChatSessionUseCase } from "../../application/use-cases/deleteAiChatSession.useCase";
 import { ComputeTopProvidersUseCase } from "../../application/use-cases/computeTopProviders.useCase";
 import { GetTopProvidersUseCase } from "../../application/use-cases/getTopProviders.useCase";
+import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { IAgentTool } from "../../domain/adapters/IAgentTool";
@@ -17,8 +18,9 @@ import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClas
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
 import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessionRepository";
 import { IFeaturedProvidersRepository } from "../../domain/repositories/IFeaturedProvidersRepository";
+import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier } from "./adapters";
-import { createAiChatRepository, createAiChatSessionRepository, createFeaturedProvidersRepository } from "./repositories";
+import { createAiChatRepository, createAiChatSessionRepository, createFeaturedProvidersRepository, createTopProvidersCacheRepository } from "./repositories";
 
 export function createCompareQuotationsUseCase(
     getRequestQuotationsUseCase: IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto>,
@@ -84,16 +86,20 @@ export function createDeleteAiChatSessionUseCase(
 
 export function createComputeTopProvidersUseCase(
     repository?: IFeaturedProvidersRepository,
-    llmAdapter?: ILlmAdapter
+    llmAdapter?: ILlmAdapter,
+    cacheRepository?: ITopProvidersCacheRepository
 ): ComputeTopProvidersUseCase {
     const repo = repository || createFeaturedProvidersRepository();
     const llm = llmAdapter || createLlmAdapter();
-    return new ComputeTopProvidersUseCase(repo, llm);
+    const cache = cacheRepository || createTopProvidersCacheRepository();
+    return new ComputeTopProvidersUseCase(repo, llm, cache);
 }
 
 export function createGetTopProvidersUseCase(
-    computeTopProvidersUseCase?: ComputeTopProvidersUseCase
+    cacheRepository?: ITopProvidersCacheRepository,
+    computeTopProvidersUseCase?: IUseCase<void, TopProvidersResponseDto>
 ): GetTopProvidersUseCase {
-    const compute = computeTopProvidersUseCase || createComputeTopProvidersUseCase();
-    return new GetTopProvidersUseCase(compute);
+    const cache = cacheRepository || createTopProvidersCacheRepository();
+    const compute = computeTopProvidersUseCase || createComputeTopProvidersUseCase(undefined, undefined, cache);
+    return new GetTopProvidersUseCase(cache, compute);
 }

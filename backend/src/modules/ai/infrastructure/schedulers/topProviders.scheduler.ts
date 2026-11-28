@@ -1,15 +1,21 @@
-import { ComputeTopProvidersUseCase } from "../../application/use-cases/computeTopProviders.useCase";
-import { redisClient } from "../../../../shared/database/redis.client";
+import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
+import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
+import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { logger } from "../../../../shared/logger/logger";
 
-const REDIS_KEY = "marketplace:featured_top_providers";
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
-export class TopProvidersScheduler {
+export interface ITopProvidersScheduler {
+    start(): void;
+    stop(): void;
+}
+
+export class TopProvidersScheduler implements ITopProvidersScheduler {
     private _intervalId: NodeJS.Timeout | null = null;
 
     constructor(
-        private readonly _computeTopProvidersUseCase: ComputeTopProvidersUseCase
+        private readonly _computeTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>,
+        private readonly _cacheRepository: ITopProvidersCacheRepository
     ) {}
 
     start(): void {
@@ -33,9 +39,9 @@ export class TopProvidersScheduler {
 
     private async _warmupIfNeeded(): Promise<void> {
         try {
-            const cached = await redisClient.get(REDIS_KEY);
+            const cached = await this._cacheRepository.get();
             if (!cached) {
-                logger.info("Redis cache empty for top providers, performing initial computation");
+                logger.info("Cache empty for top providers, performing initial computation");
                 await this._computeTopProvidersUseCase.execute();
             }
         } catch (error) {

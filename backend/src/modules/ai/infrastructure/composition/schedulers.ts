@@ -1,12 +1,17 @@
-import { TopProvidersScheduler } from "../schedulers/topProviders.scheduler";
-import { ComputeTopProvidersUseCase } from "../../application/use-cases/computeTopProviders.useCase";
+import { TopProvidersScheduler, ITopProvidersScheduler } from "../schedulers/topProviders.scheduler";
+import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
+import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
+import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { createComputeTopProvidersUseCase } from "./useCases";
+import { createTopProvidersCacheRepository } from "./repositories";
 
 export function createTopProvidersScheduler(
-    computeTopProvidersUseCase?: ComputeTopProvidersUseCase
-): TopProvidersScheduler {
-    const compute = computeTopProvidersUseCase || createComputeTopProvidersUseCase();
-    return new TopProvidersScheduler(compute);
+    computeTopProvidersUseCase?: IUseCase<void, TopProvidersResponseDto>,
+    cacheRepository?: ITopProvidersCacheRepository
+): ITopProvidersScheduler {
+    const cache = cacheRepository || createTopProvidersCacheRepository();
+    const compute = computeTopProvidersUseCase || createComputeTopProvidersUseCase(undefined, undefined, cache);
+    return new TopProvidersScheduler(compute, cache);
 }
 
-export { TopProvidersScheduler };
+export { TopProvidersScheduler, ITopProvidersScheduler };

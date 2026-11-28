@@ -4,7 +4,7 @@ import { GetChatHistoryUseCase } from "../../application/use-cases/getChatHistor
 import { CreateAiChatSessionUseCase } from "../../application/use-cases/createAiChatSession.useCase";
 import { GetUserAiChatSessionsUseCase } from "../../application/use-cases/getUserAiChatSessions.useCase";
 import { DeleteAiChatSessionUseCase } from "../../application/use-cases/deleteAiChatSession.useCase";
-import { GetTopProvidersUseCase } from "../../application/use-cases/getTopProviders.useCase";
+import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { ProcessChatMessageRequestDto } from "../../application/dtos/request/chat-with-ai.request.dto";
 import { ProcessChatMessageResponseDto } from "../../application/dtos/response/chat-with-ai.response.dto";
@@ -16,7 +16,7 @@ export function createAiController(
     createSessionUC: CreateAiChatSessionUseCase,
     getUserSessionsUC: GetUserAiChatSessionsUseCase,
     deleteSessionUC: DeleteAiChatSessionUseCase,
-    getTopProvidersUC: GetTopProvidersUseCase
+    getTopProvidersUC: IUseCase<void, TopProvidersResponseDto>
 ): AiController {
     return new AiController(
         compareQuotationsUC,
