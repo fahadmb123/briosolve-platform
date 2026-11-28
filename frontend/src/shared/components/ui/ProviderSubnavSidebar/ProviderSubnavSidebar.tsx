@@ -107,6 +107,7 @@ export const ProviderSubnavSidebar: React.FC = () => {
     location.pathname.startsWith("/provider/dashboard") ||
     location.pathname.startsWith("/provider/service-requests") ||
     location.pathname.startsWith("/provider/requests") ||
+    location.pathname.startsWith("/provider/ai-assistant") ||
     location.pathname.startsWith("/provider/messages") ||
     location.pathname.startsWith("/provider/chat");
 

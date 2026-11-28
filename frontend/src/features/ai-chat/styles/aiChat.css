@@ -691,6 +691,27 @@
   overflow: hidden;
 }
 
+.provider-body-layout .ai-chat-page-container {
+  height: calc(100vh - 64px);
+  max-height: calc(100vh - 64px);
+}
+
+.provider-body-layout.has-verification-warning .ai-chat-page-container {
+  height: calc(100vh - 64px - 1cm);
+  max-height: calc(100vh - 64px - 1cm);
+}
+
+.provider-body-layout:has(.ai-chat-page-container) .provider-main-content {
+  overflow: hidden;
+  height: calc(100vh - 64px);
+  max-height: calc(100vh - 64px);
+}
+
+.provider-body-layout.has-verification-warning:has(.ai-chat-page-container) .provider-main-content {
+  height: calc(100vh - 64px - 1cm);
+  max-height: calc(100vh - 64px - 1cm);
+}
+
 .ai-chat-layout-wrapper {
   display: flex;
   width: 100%;

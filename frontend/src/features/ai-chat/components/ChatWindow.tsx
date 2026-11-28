@@ -1,7 +1,9 @@
 import React, { useState, useRef, useLayoutEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
 import { ConfirmModal } from "../../../shared/components/ui/ConfirmModal/ConfirmModal";
+import { useAuthStore } from "../../../features/auth/stores/auth.store";
 import type { AiChatMessageItem } from "../types";
 import "../styles/aiChat.css";
 
@@ -21,7 +23,7 @@ interface ChatWindowProps {
     mode?: "popup" | "page";
 }
 
-const STARTER_SUGGESTIONS = [
+const CUSTOMER_STARTER_SUGGESTIONS = [
     {
         icon: "fas fa-balance-scale",
         label: "Compare quotations for my request",
@@ -44,6 +46,29 @@ const STARTER_SUGGESTIONS = [
     },
 ];
 
+const PROVIDER_STARTER_SUGGESTIONS = [
+    {
+        icon: "fas fa-search-dollar",
+        label: "Find new leads & service requests",
+        prompt: "Show me new leads and service requests to bid on.",
+    },
+    {
+        icon: "fas fa-file-invoice-dollar",
+        label: "Check my submitted quotations",
+        prompt: "Check the status of my submitted quotations.",
+    },
+    {
+        icon: "fas fa-calendar-alt",
+        label: "View my upcoming job schedule",
+        prompt: "What are my upcoming scheduled bookings?",
+    },
+    {
+        icon: "fas fa-shield-check",
+        label: "How does escrow payout work?",
+        prompt: "How does the escrow payout and 72-hour release work?",
+    },
+];
+
 export const ChatWindow: React.FC<ChatWindowProps> = ({
     messages,
     isLoading,
@@ -60,6 +85,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     mode = "popup",
 }) => {
     const isPage = mode === "page";
+    const location = useLocation();
+    const user = useAuthStore((state) => state.user);
+    const isProvider = location.pathname.startsWith("/provider") || user?.role === "PROVIDER";
+    const starterSuggestions = isProvider ? PROVIDER_STARTER_SUGGESTIONS : CUSTOMER_STARTER_SUGGESTIONS;
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     const [isClearing, setIsClearing] = useState(false);
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -111,10 +140,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                         <i className="fas fa-headset text-white text-sm" />
                     </div>
                     <div>
-                        <h3 className="font-bold text-sm leading-tight text-white m-0">BrioSolve Assistant</h3>
+                        <h3 className="font-bold text-sm leading-tight text-white m-0">
+                            {isProvider ? "BrioSolve Provider Assistant" : "BrioSolve Assistant"}
+                        </h3>
                         <div className="flex items-center gap-1.5 mt-0.5">
                             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                            <span className="text-[11px] text-white/90 font-medium">Customer Support & Guidance</span>
+                            <span className="text-[11px] text-white/90 font-medium">
+                                {isProvider ? "Business Advisor & Support" : "Customer Support & Guidance"}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -206,17 +239,19 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     ) : messages.length === 0 ? (
                         <div className="ai-chat-empty-state">
                             <div className="ai-chat-empty-icon">
-                                <i className="fas fa-comment-dots text-2xl" />
+                                <i className={`${isProvider ? "fas fa-briefcase" : "fas fa-comment-dots"} text-2xl`} />
                             </div>
                             <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-1">
-                                How can we assist you today?
+                                {isProvider ? "How can we assist your business today?" : "How can we assist you today?"}
                             </h4>
                             <p className="text-xs text-[var(--ai-text-secondary)] m-0 leading-relaxed">
-                                Ask questions about quotes, view active bookings, inspect your wallet balance, or review platform policies.
+                                {isProvider
+                                    ? "Ask questions about new leads, track your submitted quotations, view your job schedule, or get guidance on platform policies."
+                                    : "Ask questions about quotes, view active bookings, inspect your wallet balance, or review platform policies."}
                             </p>
 
                             <div className="ai-chat-suggestions">
-                                {STARTER_SUGGESTIONS.map((item, index) => (
+                                {starterSuggestions.map((item, index) => (
                                     <button
                                         key={index}
                                         type="button"
@@ -290,7 +325,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 </div>
             </div>
 
-            <ChatInput onSend={onSendMessage} disabled={isLoading} isPage={isPage} />
+            <ChatInput
+                onSend={onSendMessage}
+                disabled={isLoading}
+                placeholder={isProvider ? "Ask BrioSolve Business Advisor anything..." : "Ask BrioSolve Assistant anything..."}
+                isPage={isPage}
+            />
 
             <ConfirmModal
                 isOpen={showClearConfirm}
