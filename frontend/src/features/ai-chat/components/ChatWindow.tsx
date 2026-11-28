@@ -137,7 +137,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <div className="ai-chat-header">
                 <div className="flex items-center gap-3">
                     <div className="ai-chat-avatar-wrap">
-                        <i className="fas fa-headset text-white text-sm" />
+                        <img src="/briosolve-logo.svg" alt="BrioSolve" className="w-5 h-5 object-contain brightness-0 invert" />
                     </div>
                     <div>
                         <h3 className="font-bold text-sm leading-tight text-white m-0">
@@ -239,7 +239,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     ) : messages.length === 0 ? (
                         <div className="ai-chat-empty-state">
                             <div className="ai-chat-empty-icon">
-                                <i className={`${isProvider ? "fas fa-briefcase" : "fas fa-comment-dots"} text-2xl`} />
+                                <img src="/briosolve-logo.svg" alt="BrioSolve" className="w-8 h-8 object-contain" />
                             </div>
                             <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-1">
                                 {isProvider ? "How can we assist your business today?" : "How can we assist you today?"}
@@ -304,7 +304,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                         <div className="ai-chat-message-row incoming">
                             <div className="ai-chat-bubble-wrap">
                                 <div className="ai-chat-avatar-mini">
-                                    <i className="fas fa-headset text-xs" />
+                                    <img src="/briosolve-logo.svg" alt="BrioSolve" className="w-3.5 h-3.5 object-contain brightness-0 invert" />
                                 </div>
                                 <div className="ai-chat-bubble-agent py-3 px-4">
                                     <div className="flex items-center gap-1.5 mb-2">

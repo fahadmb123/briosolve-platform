@@ -96,6 +96,7 @@ export const ProviderTopNav: React.FC = () => {
     location.pathname.startsWith("/provider/dashboard") ||
     location.pathname.startsWith("/provider/service-requests") ||
     location.pathname.startsWith("/provider/requests") ||
+    location.pathname.startsWith("/provider/ai-assistant") ||
     location.pathname.startsWith("/provider/messages") ||
     location.pathname.startsWith("/provider/chat");
 
@@ -292,7 +293,17 @@ export const ProviderTopNav: React.FC = () => {
                     </div>
 
                     <div className="prov-panel-col">
-                      <div className="prov-col-title">COMMUNICATION</div>
+                      <div className="prov-col-title">COMMUNICATION & AI</div>
+                      <Link
+                        to="/provider/ai-assistant"
+                        className="prov-panel-item"
+                        onClick={closeAll}
+                      >
+                        <div className="prov-item-main">
+                          <i className="fas fa-sparkles"></i>
+                          <span>AI Assistant</span>
+                        </div>
+                      </Link>
                       <Link
                         to="/provider/messages"
                         className="prov-panel-item"

@@ -80,7 +80,7 @@ export const AiChatWidget: React.FC = () => {
                             <div className="ai-chat-header">
                                 <div className="flex items-center gap-3">
                                     <div className="ai-chat-avatar-wrap">
-                                        <i className="fas fa-headset text-white text-sm" />
+                                        <img src="/briosolve-logo.svg" alt="BrioSolve" className="w-5 h-5 object-contain brightness-0 invert" />
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-sm leading-tight text-white m-0">BrioSolve Assistant</h3>

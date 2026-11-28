@@ -390,7 +390,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onSelectOptio
             <div className="ai-chat-bubble-wrap">
                 {!isUser && (
                     <div className="ai-chat-avatar-mini" title="BrioSolve Assistant">
-                        <i className="fas fa-headset text-xs" />
+                        <img src="/briosolve-logo.svg" alt="BrioSolve" className="w-3.5 h-3.5 object-contain brightness-0 invert" />
                     </div>
                 )}
 
