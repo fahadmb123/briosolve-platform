@@ -4,6 +4,7 @@ import { useAuthStore } from "../../../features/auth/stores/auth.store";
 import { CustomerNavbar } from "../../../shared/components/ui/TopNav/TopNav";
 import { ProviderNavbar } from "../../../shared/components/ui/ProviderTopNav/ProviderTopNav";
 import { useGetCategoriesService, type Category } from "../../../features/service-catalog";
+import { TopProvidersBanner } from "../../../features/top-providers";
 import "./Home.css";
 
 export default function Home() {
@@ -156,16 +157,7 @@ export default function Home() {
       )}
       <main className="home-wrapper">
         <div className="home-top-announcement-bar">
-          <div className="home-top-announcement-content">
-            <div className="home-announcement-brand">
-              <img src="/briosolve-logo.svg" alt="Briosolve" className="home-announcement-logo" />
-              <img src="/briosolve-text-logo.svg" alt="Briosolve" className="home-announcement-text-logo" />
-            </div>
-            <div className="home-announcement-divider" aria-hidden="true" />
-            <span className="home-announcement-message">
-              SMART MARKETPLACE • DIRECT OFFERS IN MINUTES
-            </span>
-          </div>
+          <TopProvidersBanner />
         </div>
         <section className="home-hero-section">
           <div className="home-hero-layout">

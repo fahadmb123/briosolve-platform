@@ -1,7 +1,7 @@
-import { RawProviderCandidate } from "../entities/rawProviderCandidate";
+import type { RawProviderCandidate } from "../entities/rawProviderCandidate";
 
 export interface IFeaturedProvidersRepository {
     getRawProviderCandidates(): Promise<RawProviderCandidate[]>;
 }
 
-export { RawProviderCandidate };
+export type { RawProviderCandidate };

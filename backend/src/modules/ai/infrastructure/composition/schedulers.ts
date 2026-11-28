@@ -1,5 +1,5 @@
 import { TopProvidersScheduler } from "../schedulers/topProviders.scheduler";
-import { ITopProvidersScheduler } from "../schedulers/ITopProvidersScheduler";
+import type { ITopProvidersScheduler } from "../schedulers/ITopProvidersScheduler";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
@@ -16,4 +16,5 @@ export function createTopProvidersScheduler(
     return new TopProvidersScheduler(compute, cache, cronExpression);
 }
 
-export { TopProvidersScheduler, ITopProvidersScheduler };
+export { TopProvidersScheduler };
+export type { ITopProvidersScheduler };
