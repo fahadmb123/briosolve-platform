@@ -45,7 +45,7 @@ function formatOptionLabel(title: string, status: string, date: string, num: num
 }
 
 function extractSelectionOptions(content: string): SelectionOption[] {
-    if (/^(?:Service Request|Booking)\s*#?\d+\s*[-–—]\s*Full Details/i.test(content.trim())) {
+    if (/^(?:Service Request|Booking|Ticket|Support Ticket)\s*#?\d+\s*[-–—]\s*Full Details/i.test(content.trim())) {
         return [];
     }
 
@@ -56,9 +56,10 @@ function extractSelectionOptions(content: string): SelectionOption[] {
     let currentStatus = "";
     let currentDate = "";
 
-    const isRequestList = /service\s*request|request/i.test(content);
-    const isBookingList = /booking/i.test(content) && !isRequestList;
-    const prefix = isRequestList ? "Service Request" : isBookingList ? "Booking" : "Option";
+    const isTicketList = /support\s*tickets?|tickets?:/i.test(content);
+    const isRequestList = !isTicketList && /service\s*requests?|requests?:/i.test(content);
+    const isBookingList = !isTicketList && !isRequestList && /bookings?:/i.test(content);
+    const prefix = isTicketList ? "Ticket" : isRequestList ? "Service Request" : isBookingList ? "Booking" : "Option";
 
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i].trim();
@@ -67,10 +68,11 @@ function extractSelectionOptions(content: string): SelectionOption[] {
 
         if (numOnlyMatch) {
             if (currentNum !== null) {
+                const payload = currentTitle || `${prefix} #${currentNum}`;
                 options.push({
                     number: currentNum,
                     title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
-                    payload: `${prefix} #${currentNum}`,
+                    payload,
                 });
             }
             currentNum = parseInt(numOnlyMatch[1], 10);
@@ -79,10 +81,11 @@ function extractSelectionOptions(content: string): SelectionOption[] {
             currentDate = "";
         } else if (inlineNumMatch) {
             if (currentNum !== null) {
+                const payload = currentTitle || `${prefix} #${currentNum}`;
                 options.push({
                     number: currentNum,
                     title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
-                    payload: `${prefix} #${currentNum}`,
+                    payload,
                 });
             }
             currentNum = parseInt(inlineNumMatch[1], 10);
@@ -90,7 +93,7 @@ function extractSelectionOptions(content: string): SelectionOption[] {
             currentStatus = parseStatusFromLine(inlineNumMatch[2]);
             currentDate = parseDateFromLine(inlineNumMatch[2]);
         } else if (currentNum !== null) {
-            if (!currentTitle && trimmed && !trimmed.startsWith("Which") && !trimmed.startsWith("•") && !trimmed.startsWith("Location:") && !trimmed.startsWith("Created")) {
+            if (!currentTitle && trimmed && !trimmed.startsWith("Which") && !trimmed.startsWith("•") && !trimmed.startsWith("Location:") && !trimmed.startsWith("Created") && !trimmed.startsWith("Booking:")) {
                 currentTitle = parseTitleFromLine(trimmed);
             }
             if (!currentStatus) {
@@ -102,10 +105,11 @@ function extractSelectionOptions(content: string): SelectionOption[] {
         }
     }
     if (currentNum !== null) {
+        const payload = currentTitle || `${prefix} #${currentNum}`;
         options.push({
             number: currentNum,
             title: formatOptionLabel(currentTitle, currentStatus, currentDate, currentNum),
-            payload: `${prefix} #${currentNum}`,
+            payload,
         });
     }
 
