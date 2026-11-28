@@ -1,0 +1,31 @@
+import { IAgentTool } from "../../domain/adapters/IAgentTool";
+import { CompareQuotationsUseCase } from "../../application/use-cases/compareQuotations.useCase";
+import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
+import { GetCustomerBookingsInputDto } from "../../../booking/application/dtos/request/get-booking.dto";
+import { CustomerBookingsResponseDto } from "../../../booking/application/dtos/response/customer-bookings-response.dto";
+import { GetWalletDetailsInputDto } from "../../../wallet/application/dtos/response/get-wallet-details.dto";
+import { WalletResponseDto } from "../../../wallet/application/dtos/response/wallet-response.dto";
+import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
+import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
+import { CompareQuotationsTool } from "../../application/tools/compare-quotations.tool";
+import { GetMyBookingsTool } from "../../application/tools/get-my-bookings.tool";
+import { GetWalletBalanceTool } from "../../application/tools/get-wallet-balance.tool";
+import { GetMyServiceRequestsTool } from "../../application/tools/get-my-service-requests.tool";
+import { SearchKnowledgeBaseTool } from "../../application/tools/search-knowledge-base.tool";
+import { createEmbeddingService } from "./adapters";
+import { createKnowledgeBaseRepository } from "./repositories";
+
+export function createAiAgentTools(
+    compareQuotationsUseCase: CompareQuotationsUseCase,
+    getUserBookingsUseCase: IUseCase<GetCustomerBookingsInputDto, CustomerBookingsResponseDto>,
+    getWalletUseCase: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
+    getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>
+): IAgentTool[] {
+    return [
+        new CompareQuotationsTool(compareQuotationsUseCase),
+        new GetMyBookingsTool(getUserBookingsUseCase),
+        new GetWalletBalanceTool(getWalletUseCase),
+        new GetMyServiceRequestsTool(getServiceRequestsUseCase),
+        new SearchKnowledgeBaseTool(createEmbeddingService(), createKnowledgeBaseRepository()),
+    ];
+}

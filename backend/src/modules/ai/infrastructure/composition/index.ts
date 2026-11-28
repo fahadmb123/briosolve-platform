@@ -8,14 +8,7 @@ import { GetWalletDetailsInputDto } from "../../../wallet/application/dtos/respo
 import { WalletResponseDto } from "../../../wallet/application/dtos/response/wallet-response.dto";
 import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
 import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
-import { IAgentTool } from "../../domain/adapters/IAgentTool";
-import { CompareQuotationsTool } from "../../application/tools/compare-quotations.tool";
-import { GetMyBookingsTool } from "../../application/tools/get-my-bookings.tool";
-import { GetWalletBalanceTool } from "../../application/tools/get-wallet-balance.tool";
-import { GetMyServiceRequestsTool } from "../../application/tools/get-my-service-requests.tool";
-import { SearchKnowledgeBaseTool } from "../../application/tools/search-knowledge-base.tool";
-import { createEmbeddingService } from "./adapters";
-import { createKnowledgeBaseRepository } from "./repositories";
+import { createAiAgentTools } from "./tools";
 import {
     createCompareQuotationsUseCase,
     createProcessChatMessageUseCase,
@@ -32,15 +25,12 @@ export function createAiRoutes(
     getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>
 ): Router {
     const compareQuotationsUC = createCompareQuotationsUseCase(getRequestQuotationsUseCase);
-
-    const tools: IAgentTool[] = [
-        new CompareQuotationsTool(compareQuotationsUC),
-        new GetMyBookingsTool(getUserBookingsUseCase),
-        new GetWalletBalanceTool(getWalletUseCase),
-        new GetMyServiceRequestsTool(getServiceRequestsUseCase),
-        new SearchKnowledgeBaseTool(createEmbeddingService(), createKnowledgeBaseRepository()),
-    ];
-
+    const tools = createAiAgentTools(
+        compareQuotationsUC,
+        getUserBookingsUseCase,
+        getWalletUseCase,
+        getServiceRequestsUseCase
+    );
     const processChatMessageUC = createProcessChatMessageUseCase(tools);
     const triageRouterUC = createTriageRouterUseCase(processChatMessageUC);
     const getChatHistoryUC = createGetChatHistoryUseCase();
@@ -51,5 +41,6 @@ export function createAiRoutes(
 
 export * from "./adapters";
 export * from "./useCases";
+export * from "./tools";
 export * from "./controller";
 export * from "./repositories";
