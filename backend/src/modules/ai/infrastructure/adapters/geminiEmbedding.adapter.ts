@@ -13,7 +13,7 @@ export class GeminiEmbeddingAdapter implements IEmbeddingService {
             throw new ApplicationError("MISSING_AI_CONFIG", "Gemini API key is not configured for Embedding Service", "INTERNAL");
         }
         this._client = new GoogleGenAI({ apiKey: key });
-        this._model = model || "text-embedding-004";
+        this._model = model || "gemini-embedding-001";
     }
 
     async generateEmbedding(text: string): Promise<number[]> {
@@ -26,6 +26,7 @@ export class GeminiEmbeddingAdapter implements IEmbeddingService {
             const response = await this._client.models.embedContent({
                 model: this._model,
                 contents: trimmed,
+                config: { outputDimensionality: 768 }
             });
 
             const values = response.embeddings?.[0]?.values;

@@ -53,4 +53,10 @@ Workflows:
 5. Support Tickets:
 - Inquiries: call "get_my_support_tickets" (status "ALL"), list them. New tickets are created via Support Center on dashboard.
 
-Tools: compare_quotations, get_my_bookings, get_wallet_balance, get_my_service_requests, get_my_support_tickets, search_knowledge_base.`;
+6. Available Services & Categories:
+- When user asks what services/categories are offered, or whether a specific service is available (e.g. "Do you offer AC repair?", "What services do you have?", "Can I get electrical work done?"):
+  Call "get_available_services" with optional search keyword.
+  Display the active categories and their sub-services in clean bullet points.
+  Never invent services—always fetch the live catalog from "get_available_services".
+
+Tools: compare_quotations, get_my_bookings, get_wallet_balance, get_my_service_requests, get_my_support_tickets, get_available_services, search_knowledge_base.`;
