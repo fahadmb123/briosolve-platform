@@ -21,7 +21,7 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
             throw new ApplicationError("MISSING_AI_CONFIG", "Groq API key is not configured for Triage Classifier", "INTERNAL");
         }
         this._client = new Groq({ apiKey: key });
-        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
         this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
     }
 
@@ -34,12 +34,12 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
                 },
             ];
 
-            for (const msg of history.slice(-6)) {
+            for (const msg of history.slice(-4)) {
                 const cleanContent = typeof msg.content === "string" ? msg.content.trim() : "";
                 if (!cleanContent) continue;
                 messages.push({
                     role: msg.role === "model" ? "assistant" : "user",
-                    content: cleanContent,
+                    content: cleanContent.length > 300 ? cleanContent.slice(0, 300) : cleanContent,
                 });
             }
 
@@ -58,17 +58,12 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
             } catch (error: any) {
                 if (error?.status === 429) {
                     logger.warn(
-                        { primaryModel: this._primaryModel, fallbackModel: this._fallbackModel },
-                        "Groq triage classifier rate limited (429), switching to fallback model"
+                        { primaryModel: this._primaryModel },
+                        "Groq triage classifier rate limited (429), defaulting to GENERAL_QUERY"
                     );
-                    response = await this._client.chat.completions.create({
-                        model: this._fallbackModel,
-                        messages,
-                        response_format: { type: "json_object" },
-                    });
-                } else {
-                    throw error;
+                    return { intent: "GENERAL_QUERY" };
                 }
+                throw error;
             }
 
             const text = response.choices?.[0]?.message?.content || "{}";
@@ -88,9 +83,7 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
 
             return { intent };
         } catch (error) {
-            if (error instanceof ApplicationError) {
-                throw error;
-            }
+            logger.warn({ error }, "Failed to classify user intent via Groq, defaulting to GENERAL_QUERY");
             return { intent: "GENERAL_QUERY" };
         }
     }

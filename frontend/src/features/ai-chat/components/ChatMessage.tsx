@@ -71,6 +71,11 @@ function extractSelectionOptions(content: string): SelectionOption[] {
         return [];
     }
 
+    const isInstructional = /(?:you’ll need to|you'll need to|you need to|steps? to|how to|follow these steps|in order to|guide to)/i.test(content);
+    if (isInstructional) {
+        return [];
+    }
+
     const options: SelectionOption[] = [];
     const lines = content.split("\n");
     let currentNum: number | null = null;
@@ -79,8 +84,9 @@ function extractSelectionOptions(content: string): SelectionOption[] {
     let currentDate = "";
 
     const isTicketList = /support\s*tickets?|tickets?:/i.test(content);
-    const isRequestList = !isTicketList && /service\s*requests?|requests?:/i.test(content);
-    const isBookingList = !isTicketList && !isRequestList && /bookings?:/i.test(content);
+    const hasRequestHeaders = /(?:here are your service requests|your service requests:|service requests found)/i.test(content) || /(?:Category|Budget|Quotes|Urgency)\s*:/i.test(content);
+    const isRequestList = !isTicketList && hasRequestHeaders;
+    const isBookingList = !isTicketList && !isRequestList && /(?:here are your bookings|your bookings:|active bookings:)/i.test(content);
     const prefix = isTicketList ? "Ticket" : isRequestList ? "Service Request" : isBookingList ? "Booking" : "Option";
 
     for (let i = 0; i < lines.length; i++) {
@@ -144,7 +150,12 @@ function extractSelectionOptions(content: string): SelectionOption[] {
         return [];
     }
 
-    const isRelevantList = isRequestList || isBookingList || /which|select|choose|pick|option|details|here are/i.test(content);
+    const isExplanatorySentence = (t: string) => t.length > 30 && /\.\s*$/.test(t) && !/^(?:yes|no|compare|accept|cancel|view|select|keep)/i.test(t);
+    if (options.some((opt) => isExplanatorySentence(opt.title))) {
+        return [];
+    }
+
+    const isRelevantList = isTicketList || isRequestList || isBookingList || /(?:select an option|choose an option|which request|which booking|which ticket|would you like to accept|would you like me to compare)/i.test(content);
     if (!isRelevantList) {
         return [];
     }

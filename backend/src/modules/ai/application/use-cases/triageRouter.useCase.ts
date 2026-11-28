@@ -33,8 +33,15 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
                 sessionId: verifiedSessionId,
             };
 
+            const trimmedMessage = (input.message || "").trim();
+            const isDirectSelectionOrCommand = /^(?:#?\d+|compare(?:\s+quotations?)?|accept(?:\s+quotation)?|yes|no|service\s*request\s*#?\d+|booking\s*#?\d+|ticket\s*#?\d+|option\s*#?\d+)/i.test(trimmedMessage);
+
+            if (isDirectSelectionOrCommand) {
+                return await this._processChatMessageUseCase.execute(enrichedInput);
+            }
+
             const history = verifiedSessionId
-                ? await this._chatRepository.findLastMessagesByUserId(input.userId, 15, verifiedSessionId)
+                ? await this._chatRepository.findLastMessagesByUserId(input.userId, 4, verifiedSessionId)
                 : [];
 
             let intent: string = "GENERAL_QUERY";

@@ -34,7 +34,7 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
         try {
             const history = input.sessionId
-                ? await this._chatRepository.findLastMessagesByUserId(input.userId, 15, input.sessionId)
+                ? await this._chatRepository.findLastMessagesByUserId(input.userId, 6, input.sessionId)
                 : [];
 
             const executionContext: ToolExecutionContext = {

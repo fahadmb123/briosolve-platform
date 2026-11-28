@@ -19,6 +19,7 @@ import { AcceptQuotationTool } from "../../application/tools/accept-quotation.to
 import { SearchKnowledgeBaseTool } from "../../application/tools/search-knowledge-base.tool";
 import { createEmbeddingService } from "./adapters";
 import { createKnowledgeBaseRepository } from "./repositories";
+import { quotationRepository } from "../../../quotation-submission/infrastructure/composition/repositories";
 
 export function createAiAgentTools(
     compareQuotationsUseCase: CompareQuotationsUseCase,
@@ -32,7 +33,7 @@ export function createAiAgentTools(
         new CompareQuotationsTool(compareQuotationsUseCase),
         new GetMyBookingsTool(getUserBookingsUseCase),
         new GetWalletBalanceTool(getWalletUseCase),
-        new GetMyServiceRequestsTool(getServiceRequestsUseCase),
+        new GetMyServiceRequestsTool(getServiceRequestsUseCase, quotationRepository),
         new GetMySupportTicketsTool(getMyTicketsUseCase),
         new SearchKnowledgeBaseTool(createEmbeddingService(), createKnowledgeBaseRepository()),
     ];

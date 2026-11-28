@@ -19,7 +19,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
             throw new ApplicationError("MISSING_AI_CONFIG", "Groq API key is not configured", "INTERNAL");
         }
         this._client = new Groq({ apiKey: key });
-        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
         this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
     }
 
@@ -54,7 +54,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
             if (!cleanContent) continue;
             messages.push({
                 role: msg.role === "model" ? "assistant" : "user",
-                content: cleanContent,
+                content: cleanContent.length > 500 ? cleanContent.slice(0, 500) + "..." : cleanContent,
             });
         }
 
@@ -68,28 +68,37 @@ export class GroqAgentAdapter implements IAgentAdapter {
         const maxTurns = 5;
         const modelState = { current: this._primaryModel };
 
+        const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        const parseRetryDelayMs = (err: any): number => {
+            try {
+                const headerVal = err?.headers?.get
+                    ? err.headers.get("x-ratelimit-reset-tokens") || err.headers.get("retry-after")
+                    : err?.headers?.["x-ratelimit-reset-tokens"] || err?.headers?.["retry-after"];
+                if (typeof headerVal === "string") {
+                    const secMatch = headerVal.match(/([\d.]+)\s*s/i);
+                    if (secMatch) {
+                        return Math.ceil(parseFloat(secMatch[1]) * 1000) + 500;
+                    }
+                    const num = parseFloat(headerVal);
+                    if (!isNaN(num) && num > 0) {
+                        return Math.ceil(num * 1000) + 500;
+                    }
+                }
+            } catch {
+            }
+            return 3000;
+        };
+
         const createChatCompletion = async (params: {
             messages: any[];
             tools?: any[];
             tool_choice?: any;
         }) => {
-            try {
-                return await this._client.chat.completions.create({
-                    model: modelState.current,
-                    messages: params.messages,
-                    tools: params.tools,
-                    tool_choice: params.tool_choice,
-                    temperature: 0.3,
-                    max_tokens: 1024,
-                    top_p: 0.9,
-                });
-            } catch (error: any) {
-                if (error?.status === 429 && modelState.current !== this._fallbackModel) {
-                    logger.warn(
-                        { primaryModel: modelState.current, fallbackModel: this._fallbackModel },
-                        "Groq rate limit reached (429), switching to fallback model"
-                    );
-                    modelState.current = this._fallbackModel;
+            let attempts = 0;
+            const maxAttempts = 3;
+            while (attempts < maxAttempts) {
+                try {
                     return await this._client.chat.completions.create({
                         model: modelState.current,
                         messages: params.messages,
@@ -99,17 +108,37 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         max_tokens: 1024,
                         top_p: 0.9,
                     });
+                } catch (error: any) {
+                    attempts++;
+                    const isRateLimit = error?.status === 429 || (error instanceof Error && error.message.includes("429"));
+                    if (isRateLimit && attempts < maxAttempts) {
+                        const delayMs = parseRetryDelayMs(error);
+                        logger.warn(
+                            { model: modelState.current, attempt: attempts, delayMs },
+                            "Groq rate limit reached (429), pausing for token refill"
+                        );
+                        await sleep(delayMs);
+                        if (modelState.current !== this._fallbackModel && attempts >= 2) {
+                            modelState.current = this._fallbackModel;
+                        }
+                        continue;
+                    }
+                    throw error;
                 }
-                throw error;
             }
+            throw new ApplicationError("AI_RATE_LIMIT", "The AI assistant is receiving a high volume of requests right now. Please wait a moment and try again.", "RATE_LIMIT");
         };
 
         try {
             for (let turn = 0; turn < maxTurns; turn++) {
+                const isFirstTurn = turn === 0;
+                const toolsForTurn = isFirstTurn && groqTools.length > 0 ? groqTools : undefined;
+                const toolChoiceForTurn = isFirstTurn && groqTools.length > 0 ? "auto" : undefined;
+
                 const response = await createChatCompletion({
                     messages,
-                    tools: groqTools.length > 0 ? groqTools : undefined,
-                    tool_choice: groqTools.length > 0 ? "auto" : undefined,
+                    tools: toolsForTurn,
+                    tool_choice: toolChoiceForTurn,
                 });
 
                 const choice = response.choices?.[0];
@@ -182,7 +211,14 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 content: finalText,
                 toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,
             };
-        } catch (error) {
+        } catch (error: any) {
+            if (error?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
+                return {
+                    content: "The AI assistant is receiving a high volume of requests right now. Please wait a moment and try again.",
+                    toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,
+                };
+            }
+
             if (error instanceof ApplicationError) {
                 throw error;
             }

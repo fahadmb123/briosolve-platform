@@ -3,7 +3,7 @@ import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
 import { IEmbeddingService } from "../../domain/services/IEmbeddingService";
 import { GroqLlmAdapter } from "../adapters/groqLlm.adapter";
-import { GroqAgentAdapter } from "../adapters/groqAgent.adapter";
+import { GeminiAgentAdapter } from "../adapters/geminiAgent.adapter";
 import { GroqIntentClassifier } from "../adapters/groqIntentClassifier.adapter";
 import { GeminiEmbeddingAdapter } from "../adapters/geminiEmbedding.adapter";
 
@@ -12,7 +12,7 @@ export function createLlmAdapter(): ILlmAdapter {
 }
 
 export function createAgentAdapter(): IAgentAdapter {
-    return new GroqAgentAdapter();
+    return new GeminiAgentAdapter();
 }
 
 export function createTriageIntentClassifier(): ITriageIntentClassifier {
