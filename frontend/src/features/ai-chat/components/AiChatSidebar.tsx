@@ -40,6 +40,7 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                     onClick={onNewChat}
                     className="ai-chat-sidebar-new-btn"
                 >
+                    <i className="fas fa-plus text-xs" />
                     <span>New chat</span>
                 </button>
                 {onClose && (
