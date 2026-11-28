@@ -50,22 +50,6 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
     return (
         <aside className={`ai-chat-sidebar ${isOpen ? "open" : "closed"}`}>
             <div className="ai-chat-sidebar-header">
-                <div className="ai-chat-sidebar-brand flex items-center justify-between w-full mb-3 px-1">
-                    <div className="flex items-center gap-2">
-                        <img src="/briosolve-logo.svg" alt="BrioSolve" className="w-5 h-5 object-contain" />
-                        <span className="font-bold text-sm tracking-tight text-[var(--ai-text)]">Brio AI</span>
-                    </div>
-                    {onClose && (
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="ai-chat-sidebar-close-btn"
-                            aria-label="Close sidebar"
-                        >
-                            <i className="fas fa-times" />
-                        </button>
-                    )}
-                </div>
                 <button
                     type="button"
                     onClick={onNewChat}
@@ -74,6 +58,16 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                     <i className="fas fa-plus text-xs" />
                     <span>New chat</span>
                 </button>
+                {onClose && (
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="ai-chat-sidebar-close-btn"
+                        aria-label="Close sidebar"
+                    >
+                        <i className="fas fa-times" />
+                    </button>
+                )}
             </div>
 
             <div className="ai-chat-sidebar-list">
