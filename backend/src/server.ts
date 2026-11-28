@@ -30,7 +30,7 @@ import { createQuotationRoutes, createGetRequestQuotationsUseCase } from "./modu
 import { createPaymentRoutes } from "./modules/payment/infrastructure/composition";
 import { createBookingRoutes, createGetCustomerBookingsUseCase } from "./modules/booking/infrastructure/composition";
 import { createWalletRoutes, createCreditWalletUseCase, createGetWalletDetailsUseCase } from "./modules/wallet/infrastructure/composition";
-import { createSupportRoutes } from "./modules/support/infrastructure/composition";
+import { createSupportRoutes, createGetMyTicketsUseCase } from "./modules/support/infrastructure/composition";
 import { createDashboardRoutes } from "./modules/dashboard/infrastructure/composition";
 import { createReviewRoutes } from "./modules/reviews/infrastructure/composition";
 import { createAiRoutes } from "./modules/ai/infrastructure/composition";
@@ -67,11 +67,13 @@ const startServer = async (): Promise<void> => {
         const getRequestQuotationsUseCase = createGetRequestQuotationsUseCase();
         const getCustomerBookingsUseCase = createGetCustomerBookingsUseCase();
         const getWalletDetailsUseCase = createGetWalletDetailsUseCase();
+        const getMyTicketsUseCase = createGetMyTicketsUseCase();
         const aiRoutes = createAiRoutes(
             getRequestQuotationsUseCase,
             getCustomerBookingsUseCase,
             getWalletDetailsUseCase,
-            getCustomerServiceRequestsUseCase
+            getCustomerServiceRequestsUseCase,
+            getMyTicketsUseCase
         );
 
         const rootRouter = createRootRouter({

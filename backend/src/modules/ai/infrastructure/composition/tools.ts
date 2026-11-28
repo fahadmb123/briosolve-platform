@@ -7,10 +7,12 @@ import { GetWalletDetailsInputDto } from "../../../wallet/application/dtos/respo
 import { WalletResponseDto } from "../../../wallet/application/dtos/response/wallet-response.dto";
 import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
 import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
+import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../../support/application/use-cases/getMyTickets.useCase";
 import { CompareQuotationsTool } from "../../application/tools/compare-quotations.tool";
 import { GetMyBookingsTool } from "../../application/tools/get-my-bookings.tool";
 import { GetWalletBalanceTool } from "../../application/tools/get-wallet-balance.tool";
 import { GetMyServiceRequestsTool } from "../../application/tools/get-my-service-requests.tool";
+import { GetMySupportTicketsTool } from "../../application/tools/get-my-support-tickets.tool";
 import { SearchKnowledgeBaseTool } from "../../application/tools/search-knowledge-base.tool";
 import { createEmbeddingService } from "./adapters";
 import { createKnowledgeBaseRepository } from "./repositories";
@@ -19,13 +21,15 @@ export function createAiAgentTools(
     compareQuotationsUseCase: CompareQuotationsUseCase,
     getUserBookingsUseCase: IUseCase<GetCustomerBookingsInputDto, CustomerBookingsResponseDto>,
     getWalletUseCase: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
-    getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>
+    getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
+    getMyTicketsUseCase: IUseCase<GetMyTicketsRequestDto, UserTicketsResponseDto>
 ): IAgentTool[] {
     return [
         new CompareQuotationsTool(compareQuotationsUseCase),
         new GetMyBookingsTool(getUserBookingsUseCase),
         new GetWalletBalanceTool(getWalletUseCase),
         new GetMyServiceRequestsTool(getServiceRequestsUseCase),
+        new GetMySupportTicketsTool(getMyTicketsUseCase),
         new SearchKnowledgeBaseTool(createEmbeddingService(), createKnowledgeBaseRepository()),
     ];
 }

@@ -71,7 +71,7 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
             }
 
             if (intent === "SUPPORT_TICKET") {
-                const supportMessage = "Support requests and ticket inquiries are handled by our dedicated Support Center. Please submit a ticket via the Support section.";
+                const supportMessage = "To file a new support ticket or dispute, please visit our Support Center via your account dashboard. If you'd like to check the status or updates on any existing tickets you've already submitted, just let me know!";
                 if (verifiedSessionId) {
                     await this._chatRepository.save({
                         userId: input.userId,
