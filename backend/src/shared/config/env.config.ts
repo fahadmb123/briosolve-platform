@@ -50,8 +50,8 @@ export const envConfig = {
     RAZORPAY_KEY_ID: rawConfig.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || "",
     RAZORPAY_KEY_SECRET: rawConfig.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET || "",
     GROQ_API_KEY: rawConfig.GROQ_API_KEY || process.env.GROQ_API_KEY || "",
-    GROQ_MODEL: rawConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-    GROQ_FALLBACK_MODEL: rawConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "llama-3.1-8b-instant",
+    GROQ_MODEL: rawConfig.GROQ_MODEL || process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+    GROQ_FALLBACK_MODEL: rawConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b",
     GEMINI_API_KEY: rawConfig.GEMINI_API_KEY || process.env.GEMINI_API_KEY || "",
     isProduction: rawConfig.NODE_ENV === "production"
 };

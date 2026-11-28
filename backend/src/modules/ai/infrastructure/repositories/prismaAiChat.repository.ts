@@ -13,11 +13,12 @@ export class PrismaAiChatRepository implements IAiChatRepository {
     async findLastMessagesByUserId(userId: string, limit: number = 15): Promise<AiChatMessage[]> {
         const records = await db.orm.public.ai_chat_messages
             .where({ user_id: userId as never })
-            .limit(limit * 2)
+            .orderBy((m) => m.created_at.desc())
+            .limit(limit)
             .all();
 
         const domain = records.map((record) => AiMessageMapper.toDomain(record));
         domain.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-        return domain.slice(-limit);
+        return domain;
     }
 }

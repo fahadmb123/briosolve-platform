@@ -21,12 +21,21 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
             throw new ApplicationError("MISSING_AI_CONFIG", "Groq API key is not configured for Triage Classifier", "INTERNAL");
         }
         this._client = new Groq({ apiKey: key });
-        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
-        this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "llama-3.1-8b-instant";
+        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+        this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
     }
 
     async classify(userPrompt: string, history: AiChatMessage[] = []): Promise<TriageClassificationResult> {
         try {
+            const lastModelMsg = [...history].reverse().find((m) => m.role === "model")?.content || "";
+            const isQuotationSelection =
+                /compare\s+(?:the\s+)?quotations|compare\s+(?:the\s+)?quotes|compare\s+bids/i.test(lastModelMsg) &&
+                (/^(?:service\s*request|option|#)?\s*\d+$/i.test(userPrompt.trim()) || /^(?:service\s*request|booking)\s*#?\d+/i.test(userPrompt.trim()));
+
+            if (isQuotationSelection) {
+                return { intent: "QUOTATION_COMPARISON" };
+            }
+
             const messages: any[] = [
                 {
                     role: "system",
