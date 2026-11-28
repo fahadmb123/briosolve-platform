@@ -43,7 +43,13 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                 serviceRequestId: input.serviceRequestId,
             };
 
-            const response = await this._agentAdapter.chat(input.message, history, this._tools, executionContext);
+            const userRole = executionContext.role === "PROVIDER" ? "PROVIDER" : "CUSTOMER";
+            const activeTools = this._tools.filter((tool) => {
+                if (!tool.supportedRoles || tool.supportedRoles.length === 0) return true;
+                return tool.supportedRoles.includes(userRole);
+            });
+
+            const response = await this._agentAdapter.chat(input.message, history, activeTools, executionContext);
             const responseContent = response.content || "I'm sorry, I'm having trouble accessing that information right now. Please try again later.";
             const toolCalls = response.toolCalls;
 

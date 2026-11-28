@@ -11,6 +11,7 @@ export interface GetProviderLeadsToolArgs {
 
 export class GetProviderLeadsTool implements IAgentTool<GetProviderLeadsToolArgs> {
     readonly name = "get_provider_leads";
+    readonly supportedRoles = ["PROVIDER"] as const;
     readonly description = "Retrieves active customer service requests and leads matching the provider's category and location that are currently open for quotation bidding.";
     readonly parameters = {
         type: "object",

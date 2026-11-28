@@ -8,6 +8,7 @@ export interface CompareQuotationsToolArgs {
 
 export class CompareQuotationsTool implements IAgentTool<CompareQuotationsToolArgs> {
     readonly name = "compare_quotations";
+    readonly supportedRoles = ["CUSTOMER"] as const;
     readonly description = "Compares, analyzes, and ranks quotations submitted by providers for a service request. Provides winner recommendation, pros, cons, and scoring.";
     readonly parameters = {
         type: "object",

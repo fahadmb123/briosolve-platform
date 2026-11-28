@@ -9,6 +9,7 @@ export interface GetProviderQuotationsToolArgs {
 
 export class GetProviderQuotationsTool implements IAgentTool<GetProviderQuotationsToolArgs> {
     readonly name = "get_provider_quotations";
+    readonly supportedRoles = ["PROVIDER"] as const;
     readonly description = "Retrieves quotations and bids submitted by this provider for customer service requests, including pending, accepted, rejected, or expired bids.";
     readonly parameters = {
         type: "object",

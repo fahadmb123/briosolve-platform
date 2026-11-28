@@ -9,6 +9,7 @@ export interface GetProviderBookingsToolArgs {
 
 export class GetProviderBookingsTool implements IAgentTool<GetProviderBookingsToolArgs> {
     readonly name = "get_provider_bookings";
+    readonly supportedRoles = ["PROVIDER"] as const;
     readonly description = "Retrieves assigned customer bookings and service jobs for this provider, including upcoming schedule, customer details, and job statuses.";
     readonly parameters = {
         type: "object",

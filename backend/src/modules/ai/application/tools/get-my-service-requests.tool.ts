@@ -10,6 +10,7 @@ export interface GetMyServiceRequestsToolArgs {
 
 export class GetMyServiceRequestsTool implements IAgentTool<GetMyServiceRequestsToolArgs> {
     readonly name = "get_my_service_requests";
+    readonly supportedRoles = ["CUSTOMER"] as const;
     readonly description = "Retrieves the service requests created by the user.";
     readonly parameters = {
         type: "object",

@@ -9,6 +9,7 @@ export interface GetMyBookingsToolArgs {
 
 export class GetMyBookingsTool implements IAgentTool<GetMyBookingsToolArgs> {
     readonly name = "get_my_bookings";
+    readonly supportedRoles = ["CUSTOMER"] as const;
     readonly description = "Retrieves the user's active and past service bookings.";
     readonly parameters = {
         type: "object",
