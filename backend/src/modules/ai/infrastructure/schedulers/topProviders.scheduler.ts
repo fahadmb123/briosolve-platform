@@ -1,9 +1,10 @@
+import cron, { ScheduledTask } from "node-cron";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { logger } from "../../../../shared/logger/logger";
 
-const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_DAILY_CRON = "0 0 * * *";
 
 export interface ITopProvidersScheduler {
     start(): void;
@@ -11,37 +12,43 @@ export interface ITopProvidersScheduler {
 }
 
 export class TopProvidersScheduler implements ITopProvidersScheduler {
-    private _intervalId: NodeJS.Timeout | null = null;
+    private _cronTask: ScheduledTask | null = null;
+    private _isRunning = false;
 
     constructor(
         private readonly _computeTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>,
-        private readonly _cacheRepository: ITopProvidersCacheRepository
+        private readonly _cacheRepository: ITopProvidersCacheRepository,
+        private readonly _cronExpression: string = DEFAULT_DAILY_CRON
     ) {}
 
     start(): void {
         this._warmupIfNeeded();
 
-        this._intervalId = setInterval(async () => {
+        this._cronTask = cron.schedule(this._cronExpression, async () => {
+            if (this._isRunning) {
+                logger.warn("Previous top providers calculation still in progress, skipping scheduled run");
+                return;
+            }
+
+            this._isRunning = true;
             try {
-                logger.info("Executing 24-hour scheduled top providers calculation");
+                logger.info({ cron: this._cronExpression }, "Executing scheduled daily top providers calculation");
                 await this._computeTopProvidersUseCase.execute();
             } catch (error) {
-                logger.error({ error }, "Error during 24-hour top providers scheduled execution");
+                logger.error({ error }, "Error during scheduled top providers calculation");
+            } finally {
+                this._isRunning = false;
             }
-        }, TWENTY_FOUR_HOURS_MS);
+        });
 
-        if (this._intervalId.unref) {
-            this._intervalId.unref();
-        }
-
-        logger.info("TopProvidersScheduler started (24-hour interval)");
+        logger.info({ cron: this._cronExpression }, "TopProvidersScheduler started with node-cron");
     }
 
     private async _warmupIfNeeded(): Promise<void> {
         try {
             const cached = await this._cacheRepository.get();
             if (!cached) {
-                logger.info("Cache empty for top providers, performing initial computation");
+                logger.info("Cache empty for top providers, performing initial warmup calculation");
                 await this._computeTopProvidersUseCase.execute();
             }
         } catch (error) {
@@ -50,9 +57,9 @@ export class TopProvidersScheduler implements ITopProvidersScheduler {
     }
 
     stop(): void {
-        if (this._intervalId) {
-            clearInterval(this._intervalId);
-            this._intervalId = null;
+        if (this._cronTask) {
+            this._cronTask.stop();
+            this._cronTask = null;
             logger.info("TopProvidersScheduler stopped");
         }
     }

@@ -7,11 +7,12 @@ import { createTopProvidersCacheRepository } from "./repositories";
 
 export function createTopProvidersScheduler(
     computeTopProvidersUseCase?: IUseCase<void, TopProvidersResponseDto>,
-    cacheRepository?: ITopProvidersCacheRepository
+    cacheRepository?: ITopProvidersCacheRepository,
+    cronExpression?: string
 ): ITopProvidersScheduler {
     const cache = cacheRepository || createTopProvidersCacheRepository();
     const compute = computeTopProvidersUseCase || createComputeTopProvidersUseCase(undefined, undefined, cache);
-    return new TopProvidersScheduler(compute, cache);
+    return new TopProvidersScheduler(compute, cache, cronExpression);
 }
 
 export { TopProvidersScheduler, ITopProvidersScheduler };
