@@ -39,11 +39,23 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
         const expiredCount = quotations.filter((q) => q.status === "EXPIRED").length;
 
         if (activeQuotations.length === 0) {
-            throw new ApplicationError(
-                "NO_ACTIVE_QUOTATIONS",
-                `All ${quotations.length} received quotation(s) for this request have expired or are no longer active.`,
-                "NOT_FOUND"
-            );
+            return {
+                recommendedWinnerId: "",
+                rankings: quotations.map((q, idx) => ({
+                    quotationId: q.id,
+                    providerName: q.provider.businessName || q.provider.name || "Provider",
+                    rank: idx + 1,
+                    score: 0,
+                    pros: [
+                        `Amount: ₹${q.amount}`
+                    ],
+                    cons: [
+                        `Quotation has ${q.status.toLowerCase()}`
+                    ],
+                    verdict: `Expired on ${new Date(q.validUntilDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}. Cannot be accepted.`
+                })),
+                aiSummary: `All ${quotations.length} received quotation(s) for this request have expired or are no longer active. No active bids are available for comparison.`
+            };
         }
 
         if (activeQuotations.length === 1) {
