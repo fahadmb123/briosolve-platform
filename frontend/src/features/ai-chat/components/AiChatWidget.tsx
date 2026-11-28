@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAiChat } from "../hooks/useAiChat";
 import { ChatWindow } from "./ChatWindow";
 import { useAuthStore } from "../../auth/stores/auth.store";
@@ -13,13 +13,42 @@ export const AiChatWidget: React.FC = () => {
         pathname = typeof window !== "undefined" ? window.location.pathname : "";
     }
 
+    const navigate = useNavigate();
     const user = useAuthStore((state) => state.user);
     const [isOpen, setIsOpen] = useState(false);
-    const { messages, isLoading, sendMessage, clearMessages, messagesEndRef } = useAiChat();
 
-    if (pathname.startsWith("/ai-assistant")) {
+    const {
+        messages,
+        isLoading,
+        isHistoryLoading,
+        sendMessage,
+        createNewSession,
+        clearMessages,
+        messagesEndRef,
+    } = useAiChat(undefined, undefined, isOpen);
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && isOpen) {
+                setIsOpen(false);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isOpen]);
+
+    if (
+        pathname.startsWith("/ai-assistant") ||
+        pathname.startsWith("/admin") ||
+        user?.role === "ADMIN"
+    ) {
         return null;
     }
+
+    const handleExpand = () => {
+        setIsOpen(false);
+        navigate("/ai-assistant");
+    };
 
     return (
         <div className="ai-chat-root ai-chat-widget-wrapper">
@@ -29,9 +58,12 @@ export const AiChatWidget: React.FC = () => {
                         <ChatWindow
                             messages={messages}
                             isLoading={isLoading}
+                            isHistoryLoading={isHistoryLoading}
                             onSendMessage={sendMessage}
                             onClose={() => setIsOpen(false)}
                             onClear={clearMessages}
+                            onNewChat={createNewSession}
+                            onExpand={handleExpand}
                             messagesEndRef={messagesEndRef}
                             mode="popup"
                         />
@@ -84,6 +116,7 @@ export const AiChatWidget: React.FC = () => {
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
                 className="ai-chat-trigger-btn"
+                title={isOpen ? "Close Assistant" : "Chat with BrioSolve AI Assistant"}
                 aria-label={isOpen ? "Close Assistant" : "Open Assistant"}
             >
                 {isOpen ? (

@@ -11,6 +11,8 @@ interface ChatWindowProps {
     onSendMessage: (msg: string) => void;
     onClose?: () => void;
     onClear?: () => void;
+    onNewChat?: () => void;
+    onExpand?: () => void;
     messagesEndRef: React.RefObject<HTMLDivElement | null>;
     mode?: "popup" | "page";
 }
@@ -45,6 +47,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     onSendMessage,
     onClose,
     onClear,
+    onNewChat,
+    onExpand,
     messagesEndRef,
     mode = "popup",
 }) => {
@@ -67,14 +71,37 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5">
+                    {onNewChat && (
+                        <button
+                            type="button"
+                            onClick={onNewChat}
+                            title="Start new chat"
+                            className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            aria-label="Start new chat"
+                        >
+                            <i className="fas fa-plus text-xs" />
+                        </button>
+                    )}
                     {onClear && messages.length > 0 && (
                         <button
                             type="button"
                             onClick={onClear}
                             title="Clear conversation"
                             className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            aria-label="Clear conversation"
                         >
                             <i className="fas fa-trash-alt text-xs" />
+                        </button>
+                    )}
+                    {!isPage && onExpand && (
+                        <button
+                            type="button"
+                            onClick={onExpand}
+                            title="Open full page"
+                            className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            aria-label="Open full page"
+                        >
+                            <i className="fas fa-expand-alt text-xs" />
                         </button>
                     )}
                     {!isPage && onClose && (
@@ -83,6 +110,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             onClick={onClose}
                             title="Close chat"
                             className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            aria-label="Close chat"
                         >
                             <i className="fas fa-times text-sm" />
                         </button>

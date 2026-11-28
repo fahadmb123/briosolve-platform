@@ -5,7 +5,7 @@ import { aiChatService } from "../services/aiChat.service";
 import type { AiChatMessageItem, AiChatSession } from "../types";
 import { useAuthStore } from "../../auth/stores/auth.store";
 
-export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) {
+export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, enabled: boolean = true) {
     const user = useAuthStore((state) => state.user);
     const [sessions, setSessions] = useState<AiChatSession[]>([]);
     const [activeSessionId, setActiveSessionId] = useState<string | null>(defaultSessionId ?? null);
@@ -32,7 +32,7 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
     }, [messages, isLoading, scrollToBottom]);
 
     const loadSessions = useCallback(async () => {
-        if (!user) {
+        if (!enabled || !user) {
             setSessions([]);
             setActiveSessionId(null);
             return;
@@ -52,14 +52,16 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
         } finally {
             setIsLoadingSessions(false);
         }
-    }, [user]);
+    }, [enabled, user]);
 
     useEffect(() => {
-        loadSessions();
-    }, [loadSessions]);
+        if (enabled) {
+            loadSessions();
+        }
+    }, [enabled, loadSessions]);
 
     const loadHistoryForSession = useCallback(async (sessionId: string | null) => {
-        if (!user || !sessionId) {
+        if (!enabled || !user || !sessionId) {
             setIsHistoryLoading(false);
             return;
         }
@@ -102,11 +104,13 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
         } finally {
             setIsHistoryLoading(false);
         }
-    }, [user, messagesMap]);
+    }, [enabled, user, messagesMap]);
 
     useEffect(() => {
-        loadHistoryForSession(activeSessionId);
-    }, [activeSessionId, loadHistoryForSession]);
+        if (enabled && activeSessionId) {
+            loadHistoryForSession(activeSessionId);
+        }
+    }, [enabled, activeSessionId, loadHistoryForSession]);
 
     const selectSession = useCallback((sessionId: string) => {
         setActiveSessionId(sessionId);
