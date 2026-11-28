@@ -14,8 +14,12 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [isLoadingSessions, setIsLoadingSessions] = useState<boolean>(false);
     const [isHistoryLoading, setIsHistoryLoading] = useState<boolean>(false);
+    const [isLoadingOlder, setIsLoadingOlder] = useState<boolean>(false);
+    const [hasMoreMap, setHasMoreMap] = useState<Record<string, boolean>>({});
     const [error, setError] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
+    const lastMessageIdRef = useRef<string | null>(null);
+    const prevActiveSessionIdRef = useRef<string | null>(null);
 
     const messages = activeSessionId ? (messagesMap[activeSessionId] || []) : draftMessages;
 
@@ -28,8 +32,18 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
     }, []);
 
     useEffect(() => {
-        scrollToBottom(true);
-    }, [messages, isLoading, scrollToBottom]);
+        const lastMsg = messages[messages.length - 1];
+        const lastId = lastMsg ? lastMsg.id : null;
+        const sessionChanged = prevActiveSessionIdRef.current !== activeSessionId;
+        const newMsgArrived = lastId !== null && lastId !== lastMessageIdRef.current;
+
+        if (sessionChanged || newMsgArrived || isLoading) {
+            scrollToBottom(true);
+        }
+
+        lastMessageIdRef.current = lastId;
+        prevActiveSessionIdRef.current = activeSessionId;
+    }, [messages, isLoading, activeSessionId, scrollToBottom]);
 
     const loadSessions = useCallback(async () => {
         if (!enabled || !user) {
@@ -73,7 +87,8 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
 
         setIsHistoryLoading(true);
         try {
-            const history = await aiChatService.getHistory(50, sessionId);
+            const limit = 20;
+            const history = await aiChatService.getHistory(limit, sessionId, 0);
             if (Array.isArray(history) && history.length > 0) {
                 const mapped: AiChatMessageItem[] = history
                     .map((item: any, index: number) => ({
@@ -90,10 +105,18 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
                     ...prev,
                     [sessionId]: mapped,
                 }));
+                setHasMoreMap((prev) => ({
+                    ...prev,
+                    [sessionId]: history.length >= limit,
+                }));
             } else {
                 setMessagesMap((prev) => ({
                     ...prev,
                     [sessionId]: [],
+                }));
+                setHasMoreMap((prev) => ({
+                    ...prev,
+                    [sessionId]: false,
                 }));
             }
         } catch {
@@ -101,10 +124,75 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
                 ...prev,
                 [sessionId]: [],
             }));
+            setHasMoreMap((prev) => ({
+                ...prev,
+                [sessionId]: false,
+            }));
         } finally {
             setIsHistoryLoading(false);
         }
     }, [enabled, user, messagesMap]);
+
+    const loadOlderMessages = useCallback(async () => {
+        if (!enabled || !user || !activeSessionId || isLoadingOlder || isHistoryLoading) {
+            return;
+        }
+
+        if (hasMoreMap[activeSessionId] === false) {
+            return;
+        }
+
+        const currentMessages = messagesMap[activeSessionId] || [];
+        if (currentMessages.length === 0) {
+            return;
+        }
+
+        const limit = 20;
+        const offset = currentMessages.length;
+        const oldestMessage = currentMessages[0];
+        const before = oldestMessage?.timestamp instanceof Date ? oldestMessage.timestamp.toISOString() : undefined;
+
+        setIsLoadingOlder(true);
+        try {
+            const olderHistory = await aiChatService.getHistory(limit, activeSessionId, offset, before);
+            if (Array.isArray(olderHistory) && olderHistory.length > 0) {
+                const existingIds = new Set(currentMessages.map((m) => m.id));
+                const mapped: AiChatMessageItem[] = olderHistory
+                    .filter((item: any) => !existingIds.has(item.id))
+                    .map((item: any, index: number) => ({
+                        id: item.id || `older-${index}-${Date.now()}`,
+                        role: (item.role === "model" ? "assistant" : "user") as "user" | "assistant",
+                        content: item.content,
+                        timestamp: item.createdAt ? new Date(item.createdAt) : new Date(),
+                        toolCalls: item.toolCalls,
+                        sessionId: item.sessionId,
+                        status: "sent" as const,
+                    }))
+                    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+
+                setMessagesMap((prev) => ({
+                    ...prev,
+                    [activeSessionId]: [...mapped, ...(prev[activeSessionId] || [])],
+                }));
+                setHasMoreMap((prev) => ({
+                    ...prev,
+                    [activeSessionId]: olderHistory.length >= limit,
+                }));
+            } else {
+                setHasMoreMap((prev) => ({
+                    ...prev,
+                    [activeSessionId]: false,
+                }));
+            }
+        } catch {
+            setHasMoreMap((prev) => ({
+                ...prev,
+                [activeSessionId]: false,
+            }));
+        } finally {
+            setIsLoadingOlder(false);
+        }
+    }, [enabled, user, activeSessionId, isLoadingOlder, isHistoryLoading, hasMoreMap, messagesMap]);
 
     useEffect(() => {
         if (enabled && activeSessionId) {
@@ -135,6 +223,11 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
                 return remaining;
             });
             setMessagesMap((prev) => {
+                const next = { ...prev };
+                delete next[sessionId];
+                return next;
+            });
+            setHasMoreMap((prev) => {
                 const next = { ...prev };
                 delete next[sessionId];
                 return next;
@@ -252,6 +345,10 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
                 ...prev,
                 [activeSessionId]: [],
             }));
+            setHasMoreMap((prev) => ({
+                ...prev,
+                [activeSessionId]: false,
+            }));
         } else {
             setDraftMessages([]);
         }
@@ -265,12 +362,15 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
         isLoading,
         isLoadingSessions,
         isHistoryLoading,
+        isLoadingOlder,
+        hasMore: activeSessionId ? (hasMoreMap[activeSessionId] ?? false) : false,
         error,
         selectSession,
         createNewSession,
         deleteSession,
         sendMessage,
         clearMessages,
+        loadOlderMessages,
         refreshSessions: loadSessions,
         messagesEndRef,
         scrollToBottom,

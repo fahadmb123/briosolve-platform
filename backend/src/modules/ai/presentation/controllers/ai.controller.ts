@@ -70,11 +70,15 @@ export class AiController extends BaseController {
             const userId = req.user?.userId;
             const limit = req.query.limit ? Number(req.query.limit) : 20;
             const sessionId = req.query.sessionId ? String(req.query.sessionId) : undefined;
+            const before = req.query.before ? String(req.query.before) : undefined;
+            const offset = req.query.offset ? Number(req.query.offset) : undefined;
 
             const messages = await this._getChatHistoryUseCase.execute({
                 userId: userId!,
                 limit,
                 sessionId,
+                before,
+                offset,
             });
 
             const data = AiMessageMapper.toDtoList(messages);

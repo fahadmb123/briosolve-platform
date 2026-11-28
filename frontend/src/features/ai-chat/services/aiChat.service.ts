@@ -10,10 +10,16 @@ export const aiChatService = {
         return response.data.data;
     },
 
-    async getHistory(limit = 50, sessionId?: string): Promise<AiHistoryItem[]> {
+    async getHistory(limit = 20, sessionId?: string, offset?: number, before?: string): Promise<AiHistoryItem[]> {
         const params: Record<string, unknown> = { limit };
         if (sessionId) {
             params.sessionId = sessionId;
+        }
+        if (offset !== undefined && offset > 0) {
+            params.offset = offset;
+        }
+        if (before) {
+            params.before = before;
         }
         const response = await apiClient.get<{
             success: boolean;

@@ -10,5 +10,5 @@ export interface CreateAiChatMessageData {
 
 export interface IAiChatRepository {
     save(data: CreateAiChatMessageData): Promise<AiChatMessage>;
-    findLastMessagesByUserId(userId: string, limit?: number, sessionId?: string): Promise<AiChatMessage[]>;
+    findLastMessagesByUserId(userId: string, limit?: number, sessionId?: string, before?: string, offset?: number): Promise<AiChatMessage[]>;
 }

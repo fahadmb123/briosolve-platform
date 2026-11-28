@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
 import { ConfirmModal } from "../../../shared/components/ui/ConfirmModal/ConfirmModal";
@@ -9,6 +9,9 @@ interface ChatWindowProps {
     messages: AiChatMessageItem[];
     isLoading: boolean;
     isHistoryLoading?: boolean;
+    isLoadingOlder?: boolean;
+    hasMore?: boolean;
+    onLoadOlder?: () => void;
     onSendMessage: (msg: string) => void;
     onClose?: () => void;
     onClear?: () => void;
@@ -45,6 +48,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     messages,
     isLoading,
     isHistoryLoading = false,
+    isLoadingOlder = false,
+    hasMore = false,
+    onLoadOlder,
     onSendMessage,
     onClose,
     onClear,
@@ -56,6 +62,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     const isPage = mode === "page";
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     const [isClearing, setIsClearing] = useState(false);
+    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const prevScrollHeightRef = useRef<number>(0);
+    const prevFirstMessageIdRef = useRef<string | null>(null);
 
     const handleConfirmClear = async () => {
         if (!onClear) return;
@@ -65,6 +74,32 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             setShowClearConfirm(false);
         } finally {
             setIsClearing(false);
+        }
+    };
+
+    useLayoutEffect(() => {
+        const container = scrollContainerRef.current;
+        if (!container) return;
+
+        const firstMsgId = messages[0]?.id ?? null;
+        if (prevFirstMessageIdRef.current && firstMsgId !== prevFirstMessageIdRef.current && prevScrollHeightRef.current > 0) {
+            const heightDiff = container.scrollHeight - prevScrollHeightRef.current;
+            if (heightDiff > 0) {
+                container.scrollTop = container.scrollTop + heightDiff;
+            }
+        }
+
+        prevFirstMessageIdRef.current = firstMsgId;
+        prevScrollHeightRef.current = container.scrollHeight;
+    }, [messages]);
+
+    const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+        const target = e.currentTarget;
+        if (target.scrollTop <= 40 && hasMore && !isLoadingOlder && !isHistoryLoading) {
+            if (scrollContainerRef.current) {
+                prevScrollHeightRef.current = scrollContainerRef.current.scrollHeight;
+            }
+            onLoadOlder?.();
         }
     };
 
@@ -132,7 +167,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 </div>
             </div>
 
-            <div className="ai-chat-body-thread">
+            <div
+                className="ai-chat-body-thread"
+                ref={scrollContainerRef}
+                onScroll={handleScroll}
+            >
                 <div className={isPage ? "ai-chat-column-wrap" : "flex flex-col gap-3 w-full"}>
                     {isHistoryLoading ? (
                         <div className="ai-chat-thread-loading" aria-hidden="true">
@@ -191,13 +230,39 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             </div>
                         </div>
                     ) : (
-                        messages.map((msg) => (
-                            <ChatMessage
-                                key={msg.id}
-                                message={msg}
-                                onSelectOption={onSendMessage}
-                            />
-                        ))
+                        <>
+                            {hasMore && (
+                                <div className="flex justify-center py-1.5 shrink-0">
+                                    {isLoadingOlder ? (
+                                        <div className="flex items-center gap-2 py-1 px-3 rounded-full bg-[var(--ai-surface-elevated)] border border-[var(--ai-border)] text-[11px] text-[var(--ai-text-secondary)]">
+                                            <div className="w-3.5 h-3.5 border-2 border-[var(--ai-primary)] border-t-transparent rounded-full animate-spin" />
+                                            <span>Loading older messages...</span>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                if (scrollContainerRef.current) {
+                                                    prevScrollHeightRef.current = scrollContainerRef.current.scrollHeight;
+                                                }
+                                                onLoadOlder?.();
+                                            }}
+                                            className="text-[11px] px-3 py-1 rounded-full bg-[var(--ai-surface-elevated)] border border-[var(--ai-border)] text-[var(--ai-text-secondary)] hover:text-white hover:border-[var(--ai-primary)] transition-colors cursor-pointer"
+                                        >
+                                            <i className="fas fa-arrow-up mr-1 text-[9px]" />
+                                            Load older messages
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                            {messages.map((msg) => (
+                                <ChatMessage
+                                    key={msg.id}
+                                    message={msg}
+                                    onSelectOption={onSendMessage}
+                                />
+                            ))}
+                        </>
                     )}
 
                     {isLoading && (

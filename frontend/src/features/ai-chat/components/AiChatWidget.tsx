@@ -21,6 +21,9 @@ export const AiChatWidget: React.FC = () => {
         messages,
         isLoading,
         isHistoryLoading,
+        isLoadingOlder,
+        hasMore,
+        loadOlderMessages,
         sendMessage,
         createNewSession,
         clearMessages,
@@ -59,6 +62,9 @@ export const AiChatWidget: React.FC = () => {
                             messages={messages}
                             isLoading={isLoading}
                             isHistoryLoading={isHistoryLoading}
+                            isLoadingOlder={isLoadingOlder}
+                            hasMore={hasMore}
+                            onLoadOlder={loadOlderMessages}
                             onSendMessage={sendMessage}
                             onClose={() => setIsOpen(false)}
                             onClear={clearMessages}
