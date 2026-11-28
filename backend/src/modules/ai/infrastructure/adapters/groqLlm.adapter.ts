@@ -13,7 +13,7 @@ export class GroqLlmAdapter implements ILlmAdapter {
             throw new ApplicationError("MISSING_AI_CONFIG", "Groq API key is not configured", "INTERNAL");
         }
         this._client = new Groq({ apiKey: key });
-        this._model = model || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+        this._model = model || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
     }
 
     private _cleanJsonText(raw: string): string {

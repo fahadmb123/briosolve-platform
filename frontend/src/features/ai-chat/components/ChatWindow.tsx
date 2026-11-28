@@ -7,6 +7,7 @@ import "../styles/aiChat.css";
 interface ChatWindowProps {
     messages: AiChatMessageItem[];
     isLoading: boolean;
+    isHistoryLoading?: boolean;
     onSendMessage: (msg: string) => void;
     onClose?: () => void;
     onClear?: () => void;
@@ -40,6 +41,7 @@ const STARTER_SUGGESTIONS = [
 export const ChatWindow: React.FC<ChatWindowProps> = ({
     messages,
     isLoading,
+    isHistoryLoading = false,
     onSendMessage,
     onClose,
     onClear,
@@ -90,7 +92,37 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
             <div className="ai-chat-body-thread">
                 <div className={isPage ? "ai-chat-column-wrap" : "flex flex-col gap-3 w-full"}>
-                    {messages.length === 0 ? (
+                    {isHistoryLoading ? (
+                        <div className="ai-chat-thread-loading" aria-hidden="true">
+                            <div className="ai-chat-message-row incoming">
+                                <div className="ai-chat-bubble-wrap">
+                                    <div className="ai-chat-avatar-mini ai-chat-skeleton-shimmer" />
+                                    <div className="ai-chat-skeleton-bubble incoming">
+                                        <div className="ai-chat-skeleton-line short ai-chat-skeleton-shimmer" />
+                                        <div className="ai-chat-skeleton-line long ai-chat-skeleton-shimmer" />
+                                        <div className="ai-chat-skeleton-line medium ai-chat-skeleton-shimmer" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="ai-chat-message-row outgoing">
+                                <div className="ai-chat-bubble-wrap outgoing">
+                                    <div className="ai-chat-skeleton-bubble outgoing">
+                                        <div className="ai-chat-skeleton-line medium ai-chat-skeleton-shimmer" />
+                                        <div className="ai-chat-skeleton-line short ai-chat-skeleton-shimmer" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="ai-chat-message-row incoming">
+                                <div className="ai-chat-bubble-wrap">
+                                    <div className="ai-chat-avatar-mini ai-chat-skeleton-shimmer" />
+                                    <div className="ai-chat-skeleton-bubble incoming">
+                                        <div className="ai-chat-skeleton-line long ai-chat-skeleton-shimmer" />
+                                        <div className="ai-chat-skeleton-line medium ai-chat-skeleton-shimmer" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ) : messages.length === 0 ? (
                         <div className="ai-chat-empty-state">
                             <div className="ai-chat-empty-icon">
                                 <i className="fas fa-comment-dots text-2xl" />
@@ -132,10 +164,16 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                                 <div className="ai-chat-avatar-mini">
                                     <i className="fas fa-headset text-xs" />
                                 </div>
-                                <div className="ai-chat-bubble-agent flex items-center gap-1.5 py-3 px-4">
-                                    <span className="ai-chat-typing-dot" />
-                                    <span className="ai-chat-typing-dot" />
-                                    <span className="ai-chat-typing-dot" />
+                                <div className="ai-chat-bubble-agent py-3 px-4">
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                        <span className="ai-chat-typing-dot" />
+                                        <span className="ai-chat-typing-dot" />
+                                        <span className="ai-chat-typing-dot" />
+                                    </div>
+                                    <div className="ai-chat-response-skeleton">
+                                        <div className="ai-chat-skeleton-line long ai-chat-skeleton-shimmer" />
+                                        <div className="ai-chat-skeleton-line medium ai-chat-skeleton-shimmer" />
+                                    </div>
                                 </div>
                             </div>
                         </div>

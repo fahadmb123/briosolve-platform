@@ -72,10 +72,19 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
 
             <div className="ai-chat-sidebar-list">
                 {isLoading && sessions.length === 0 ? (
-                    <div className="ai-chat-sidebar-loading">
-                        <div className="ai-chat-sidebar-skeleton" />
-                        <div className="ai-chat-sidebar-skeleton" />
-                        <div className="ai-chat-sidebar-skeleton" />
+                    <div className="ai-chat-sidebar-loading" aria-hidden="true">
+                        {[1, 2, 3, 4, 5].map((item) => (
+                            <div key={item} className="ai-chat-sidebar-skeleton-item">
+                                <div className="ai-chat-skeleton-avatar ai-chat-skeleton-shimmer" />
+                                <div className="ai-chat-skeleton-lines">
+                                    <div
+                                        className="ai-chat-skeleton-title ai-chat-skeleton-shimmer"
+                                        style={{ width: `${55 + (item % 3) * 18}%` }}
+                                    />
+                                    <div className="ai-chat-skeleton-date ai-chat-skeleton-shimmer" />
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 ) : sessions.length === 0 ? (
                     <div className="ai-chat-sidebar-empty">

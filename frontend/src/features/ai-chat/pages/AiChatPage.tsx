@@ -12,6 +12,7 @@ export const AiChatPage: React.FC = () => {
         messages,
         isLoading,
         isLoadingSessions,
+        isHistoryLoading,
         selectSession,
         createNewSession,
         deleteSession,
@@ -47,6 +48,7 @@ export const AiChatPage: React.FC = () => {
                     <ChatWindow
                         messages={messages}
                         isLoading={isLoading}
+                        isHistoryLoading={isHistoryLoading}
                         onSendMessage={sendMessage}
                         onClear={clearMessages}
                         messagesEndRef={messagesEndRef}

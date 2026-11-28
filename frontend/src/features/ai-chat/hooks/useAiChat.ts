@@ -9,11 +9,15 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
     const user = useAuthStore((state) => state.user);
     const [sessions, setSessions] = useState<AiChatSession[]>([]);
     const [activeSessionId, setActiveSessionId] = useState<string | null>(defaultSessionId ?? null);
-    const [messages, setMessages] = useState<AiChatMessageItem[]>([]);
+    const [messagesMap, setMessagesMap] = useState<Record<string, AiChatMessageItem[]>>({});
+    const [draftMessages, setDraftMessages] = useState<AiChatMessageItem[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [isLoadingSessions, setIsLoadingSessions] = useState<boolean>(false);
+    const [isHistoryLoading, setIsHistoryLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+    const messages = activeSessionId ? (messagesMap[activeSessionId] || []) : draftMessages;
 
     const scrollToBottom = useCallback((smooth = true) => {
         if (messagesEndRef.current) {
@@ -55,11 +59,17 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
     }, [loadSessions]);
 
     const loadHistoryForSession = useCallback(async (sessionId: string | null) => {
-        if (!user) return;
-        if (!sessionId) {
-            setMessages([]);
+        if (!user || !sessionId) {
+            setIsHistoryLoading(false);
             return;
         }
+
+        if (messagesMap[sessionId] !== undefined) {
+            setIsHistoryLoading(false);
+            return;
+        }
+
+        setIsHistoryLoading(true);
         try {
             const history = await aiChatService.getHistory(50, sessionId);
             if (Array.isArray(history) && history.length > 0) {
@@ -74,14 +84,25 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
                         status: "sent" as const,
                     }))
                     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-                setMessages(mapped);
+                setMessagesMap((prev) => ({
+                    ...prev,
+                    [sessionId]: mapped,
+                }));
             } else {
-                setMessages([]);
+                setMessagesMap((prev) => ({
+                    ...prev,
+                    [sessionId]: [],
+                }));
             }
         } catch {
-            setMessages([]);
+            setMessagesMap((prev) => ({
+                ...prev,
+                [sessionId]: [],
+            }));
+        } finally {
+            setIsHistoryLoading(false);
         }
-    }, [user]);
+    }, [user, messagesMap]);
 
     useEffect(() => {
         loadHistoryForSession(activeSessionId);
@@ -94,7 +115,7 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
 
     const createNewSession = useCallback(() => {
         setActiveSessionId(null);
-        setMessages([]);
+        setDraftMessages([]);
         setError(null);
     }, []);
 
@@ -108,6 +129,11 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
                     setActiveSessionId(nextId);
                 }
                 return remaining;
+            });
+            setMessagesMap((prev) => {
+                const next = { ...prev };
+                delete next[sessionId];
+                return next;
             });
         } catch {
             setError("Failed to delete chat session.");
@@ -129,7 +155,15 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
                 status: "sent",
             };
 
-            setMessages((prev) => [...prev, userMsg]);
+            if (activeSessionId) {
+                setMessagesMap((prev) => ({
+                    ...prev,
+                    [activeSessionId]: [...(prev[activeSessionId] || []), userMsg],
+                }));
+            } else {
+                setDraftMessages((prev) => [...prev, userMsg]);
+            }
+
             setIsLoading(true);
             setError(null);
 
@@ -140,23 +174,34 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
                     sessionId: activeSessionId ?? undefined,
                 });
 
-                if (response.sessionId && response.sessionId !== activeSessionId) {
-                    setActiveSessionId(response.sessionId);
-                    const list = await aiChatService.getSessions();
-                    setSessions(list);
-                }
-
+                const targetSessionId = response.sessionId || activeSessionId;
                 const aiMsg: AiChatMessageItem = {
                     id: `ai-${Date.now()}`,
                     role: "assistant",
                     content: response.message,
                     timestamp: new Date(),
                     toolCalls: response.toolCalls,
-                    sessionId: response.sessionId || activeSessionId || undefined,
+                    sessionId: targetSessionId ?? undefined,
                     status: "sent",
                 };
 
-                setMessages((prev) => [...prev, aiMsg]);
+                if (response.sessionId && response.sessionId !== activeSessionId) {
+                    setMessagesMap((prev) => ({
+                        ...prev,
+                        [response.sessionId!]: [...draftMessages, userMsg, aiMsg],
+                    }));
+                    setDraftMessages([]);
+                    setActiveSessionId(response.sessionId);
+                    const list = await aiChatService.getSessions();
+                    setSessions(list);
+                } else if (targetSessionId) {
+                    setMessagesMap((prev) => ({
+                        ...prev,
+                        [targetSessionId]: [...(prev[targetSessionId] || []), aiMsg],
+                    }));
+                } else {
+                    setDraftMessages((prev) => [...prev, aiMsg]);
+                }
             } catch (err: unknown) {
                 let friendlyMsg = "Sorry, I encountered an issue. Please try again.";
                 if (err instanceof ApiError) {
@@ -182,18 +227,32 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
                     timestamp: new Date(),
                     status: "error",
                 };
-                setMessages((prev) => [...prev, errorAiMsg]);
+                if (activeSessionId) {
+                    setMessagesMap((prev) => ({
+                        ...prev,
+                        [activeSessionId]: [...(prev[activeSessionId] || []), errorAiMsg],
+                    }));
+                } else {
+                    setDraftMessages((prev) => [...prev, errorAiMsg]);
+                }
             } finally {
                 setIsLoading(false);
             }
         },
-        [isLoading, activeSessionId, serviceRequestId]
+        [isLoading, activeSessionId, draftMessages, serviceRequestId]
     );
 
     const clearMessages = useCallback(() => {
-        setMessages([]);
+        if (activeSessionId) {
+            setMessagesMap((prev) => ({
+                ...prev,
+                [activeSessionId]: [],
+            }));
+        } else {
+            setDraftMessages([]);
+        }
         setError(null);
-    }, []);
+    }, [activeSessionId]);
 
     return {
         sessions,
@@ -201,6 +260,7 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
         messages,
         isLoading,
         isLoadingSessions,
+        isHistoryLoading,
         error,
         selectSession,
         createNewSession,
