@@ -7,7 +7,7 @@ interface AiChatSidebarProps {
     activeSessionId: string | null;
     onSelectSession: (id: string) => void;
     onNewChat: () => void;
-    onDeleteSession: (id: string) => void;
+    onDeleteSession: (id: string) => Promise<void> | void;
     isLoading?: boolean;
     isOpen?: boolean;
     onClose?: () => void;
@@ -34,6 +34,18 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
     onClose,
 }) => {
     const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+    const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+    const handleConfirmDelete = async () => {
+        if (!sessionToDelete) return;
+        setIsDeleting(true);
+        try {
+            await onDeleteSession(sessionToDelete);
+            setSessionToDelete(null);
+        } finally {
+            setIsDeleting(false);
+        }
+    };
 
     return (
         <aside className={`ai-chat-sidebar ${isOpen ? "open" : "closed"}`}>
@@ -129,13 +141,13 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                 confirmText="Delete"
                 cancelText="Cancel"
                 isDanger={true}
-                onConfirm={() => {
-                    if (sessionToDelete) {
-                        onDeleteSession(sessionToDelete);
+                isLoading={isDeleting}
+                onConfirm={handleConfirmDelete}
+                onCancel={() => {
+                    if (!isDeleting) {
                         setSessionToDelete(null);
                     }
                 }}
-                onCancel={() => setSessionToDelete(null)}
             />
         </aside>
     );

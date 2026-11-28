@@ -55,6 +55,18 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 }) => {
     const isPage = mode === "page";
     const [showClearConfirm, setShowClearConfirm] = useState(false);
+    const [isClearing, setIsClearing] = useState(false);
+
+    const handleConfirmClear = async () => {
+        if (!onClear) return;
+        setIsClearing(true);
+        try {
+            await onClear();
+            setShowClearConfirm(false);
+        } finally {
+            setIsClearing(false);
+        }
+    };
 
     return (
         <div className={`ai-chat-root ${isPage ? "ai-chat-page-card" : "ai-chat-popup-card"}`}>
@@ -222,11 +234,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 confirmText="Clear"
                 cancelText="Cancel"
                 isDanger={true}
-                onConfirm={() => {
-                    if (onClear) onClear();
-                    setShowClearConfirm(false);
+                isLoading={isClearing}
+                onConfirm={handleConfirmClear}
+                onCancel={() => {
+                    if (!isClearing) {
+                        setShowClearConfirm(false);
+                    }
                 }}
-                onCancel={() => setShowClearConfirm(false)}
             />
         </div>
     );
