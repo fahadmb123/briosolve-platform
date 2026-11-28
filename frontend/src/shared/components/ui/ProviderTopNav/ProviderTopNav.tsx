@@ -300,7 +300,7 @@ export const ProviderTopNav: React.FC = () => {
                         onClick={closeAll}
                       >
                         <div className="prov-item-main">
-                          <i className="fas fa-sparkles"></i>
+                          <i className="fas fa-robot"></i>
                           <span>AI Assistant</span>
                         </div>
                       </Link>
