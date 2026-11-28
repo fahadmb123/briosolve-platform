@@ -11,33 +11,30 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
         private readonly _sessionRepository: IAiChatSessionRepository,
         private readonly _intentClassifier: ITriageIntentClassifier,
         private readonly _processChatMessageUseCase: IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto>
-    ) { }
+    ) {}
 
-    private async resolveSessionId(userId: string, requestedSessionId?: string, initialMessage?: string): Promise<string> {
-        if (requestedSessionId) {
-            const existing = await this._sessionRepository.findById(requestedSessionId);
-            if (existing && existing.userId === userId) {
-                return existing.id;
-            }
+    private async _validateSessionId(userId: string, requestedSessionId?: string): Promise<string | undefined> {
+        if (!requestedSessionId) {
+            return undefined;
         }
-        const cleaned = (initialMessage ?? "").trim().replace(/\s+/g, " ");
-        const title = cleaned.length > 0 ? (cleaned.length > 35 ? cleaned.slice(0, 35) + "..." : cleaned) : "New Chat";
-        const session = await this._sessionRepository.create({
-            userId,
-            title,
-        });
-        return session.id;
+        const existing = await this._sessionRepository.findById(requestedSessionId);
+        if (existing && existing.userId === userId) {
+            return existing.id;
+        }
+        return undefined;
     }
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
         try {
-            const effectiveSessionId = await this.resolveSessionId(input.userId, input.sessionId, input.message);
+            const verifiedSessionId = await this._validateSessionId(input.userId, input.sessionId);
             const enrichedInput: ProcessChatMessageRequestDto = {
                 ...input,
-                sessionId: effectiveSessionId,
+                sessionId: verifiedSessionId,
             };
 
-            const history = await this._chatRepository.findLastMessagesByUserId(input.userId, 15, effectiveSessionId);
+            const history = verifiedSessionId
+                ? await this._chatRepository.findLastMessagesByUserId(input.userId, 15, verifiedSessionId)
+                : [];
 
             let intent: string = "GENERAL_QUERY";
             try {
@@ -49,43 +46,47 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
 
             if (intent === "UNSAFE_OR_MALICIOUS") {
                 const securityMessage = "I cannot fulfill this request due to security restrictions.";
-                await this._chatRepository.save({
-                    userId: input.userId,
-                    role: "user",
-                    content: input.message,
-                    sessionId: effectiveSessionId,
-                });
-                await this._chatRepository.save({
-                    userId: input.userId,
-                    role: "model",
-                    content: securityMessage,
-                    sessionId: effectiveSessionId,
-                });
-                await this._sessionRepository.touch(effectiveSessionId);
+                if (verifiedSessionId) {
+                    await this._chatRepository.save({
+                        userId: input.userId,
+                        role: "user",
+                        content: input.message,
+                        sessionId: verifiedSessionId,
+                    });
+                    await this._chatRepository.save({
+                        userId: input.userId,
+                        role: "model",
+                        content: securityMessage,
+                        sessionId: verifiedSessionId,
+                    });
+                    await this._sessionRepository.touch(verifiedSessionId);
+                }
                 return {
                     message: securityMessage,
-                    sessionId: effectiveSessionId,
+                    sessionId: verifiedSessionId,
                 };
             }
 
             if (intent === "SUPPORT_TICKET") {
                 const supportMessage = "Support requests and ticket inquiries are handled by our dedicated Support Center. Please submit a ticket via the Support section.";
-                await this._chatRepository.save({
-                    userId: input.userId,
-                    role: "user",
-                    content: input.message,
-                    sessionId: effectiveSessionId,
-                });
-                await this._chatRepository.save({
-                    userId: input.userId,
-                    role: "model",
-                    content: supportMessage,
-                    sessionId: effectiveSessionId,
-                });
-                await this._sessionRepository.touch(effectiveSessionId);
+                if (verifiedSessionId) {
+                    await this._chatRepository.save({
+                        userId: input.userId,
+                        role: "user",
+                        content: input.message,
+                        sessionId: verifiedSessionId,
+                    });
+                    await this._chatRepository.save({
+                        userId: input.userId,
+                        role: "model",
+                        content: supportMessage,
+                        sessionId: verifiedSessionId,
+                    });
+                    await this._sessionRepository.touch(verifiedSessionId);
+                }
                 return {
                     message: supportMessage,
-                    sessionId: effectiveSessionId,
+                    sessionId: verifiedSessionId,
                 };
             }
 

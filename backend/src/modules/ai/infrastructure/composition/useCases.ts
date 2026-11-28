@@ -29,12 +29,14 @@ export function createProcessChatMessageUseCase(
     tools: IAgentTool[],
     agentAdapter?: IAgentAdapter,
     chatRepository?: IAiChatRepository,
-    sessionRepository?: IAiChatSessionRepository
+    sessionRepository?: IAiChatSessionRepository,
+    llmAdapter?: ILlmAdapter
 ): ProcessChatMessageUseCase {
     const adapter = agentAdapter || createAgentAdapter();
     const repo = chatRepository || createAiChatRepository();
     const sessionRepo = sessionRepository || createAiChatSessionRepository();
-    return new ProcessChatMessageUseCase(repo, sessionRepo, adapter, tools);
+    const llm = llmAdapter || createLlmAdapter();
+    return new ProcessChatMessageUseCase(repo, sessionRepo, adapter, tools, llm);
 }
 
 export function createTriageRouterUseCase(

@@ -5,57 +5,77 @@ import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
 import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessionRepository";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
+import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
 
 export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto> {
     constructor(
         private readonly _chatRepository: IAiChatRepository,
         private readonly _sessionRepository: IAiChatSessionRepository,
         private readonly _agentAdapter: IAgentAdapter,
-        private readonly _tools: IAgentTool[]
+        private readonly _tools: IAgentTool[],
+        private readonly _llmAdapter: ILlmAdapter
     ) {}
+
+    private async _generateTitle(userMessage: string, assistantReply: string): Promise<string> {
+        try {
+            const systemPrompt = "You are a concise conversation title generator. Output a valid JSON object with a single 'title' field containing a short 2 to 5 word summary of the user inquiry. No punctuation, no quotes.";
+            const userPrompt = `User inquiry: ${userMessage}\nAssistant answer snippet: ${assistantReply.slice(0, 150)}`;
+            const result = await this._llmAdapter.generateJsonResponse<{ title: string }>(systemPrompt, userPrompt);
+            if (result?.title && typeof result.title === "string" && result.title.trim().length > 0) {
+                return result.title.trim().replace(/^["']|["']$/g, "").slice(0, 45);
+            }
+        } catch {
+        }
+        const cleaned = userMessage.trim().replace(/\s+/g, " ");
+        return cleaned.length > 35 ? cleaned.slice(0, 35) + "..." : cleaned;
+    }
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
         try {
-            const history = await this._chatRepository.findLastMessagesByUserId(input.userId, 15, input.sessionId);
-
-            await this._chatRepository.save({
-                userId: input.userId,
-                role: "user",
-                content: input.message,
-                sessionId: input.sessionId,
-            });
+            const history = input.sessionId
+                ? await this._chatRepository.findLastMessagesByUserId(input.userId, 15, input.sessionId)
+                : [];
 
             const executionContext: ToolExecutionContext = {
                 userId: input.userId,
                 serviceRequestId: input.serviceRequestId,
             };
 
-            let responseContent = "I'm sorry, I'm having trouble accessing that information right now. Please try again later.";
-            let toolCalls: any = undefined;
+            const response = await this._agentAdapter.chat(input.message, history, this._tools, executionContext);
+            const responseContent = response.content || "I'm sorry, I'm having trouble accessing that information right now. Please try again later.";
+            const toolCalls = response.toolCalls;
 
-            try {
-                const response = await this._agentAdapter.chat(input.message, history, this._tools, executionContext);
-                responseContent = response.content || responseContent;
-                toolCalls = response.toolCalls;
-            } catch {
-                responseContent = "I'm sorry, I'm having trouble accessing that information right now. Please try again later.";
+            let effectiveSessionId = input.sessionId;
+
+            if (effectiveSessionId) {
+                await this._sessionRepository.touch(effectiveSessionId);
+            } else {
+                const title = await this._generateTitle(input.message, responseContent);
+                const session = await this._sessionRepository.create({
+                    userId: input.userId,
+                    title,
+                });
+                effectiveSessionId = session.id;
             }
+
+            await this._chatRepository.save({
+                userId: input.userId,
+                role: "user",
+                content: input.message,
+                sessionId: effectiveSessionId,
+            });
 
             await this._chatRepository.save({
                 userId: input.userId,
                 role: "model",
                 content: responseContent,
                 toolCalls: toolCalls ?? null,
-                sessionId: input.sessionId,
+                sessionId: effectiveSessionId,
             });
-
-            if (input.sessionId) {
-                await this._sessionRepository.touch(input.sessionId);
-            }
 
             return {
                 message: responseContent,
-                sessionId: input.sessionId,
+                sessionId: effectiveSessionId,
                 toolCalls,
             };
         } catch {

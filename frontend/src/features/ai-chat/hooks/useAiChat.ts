@@ -92,21 +92,11 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string) 
         setError(null);
     }, []);
 
-    const createNewSession = useCallback(async (title?: string) => {
-        if (!user) return null;
-        try {
-            const newSession = await aiChatService.createSession(title);
-            setSessions((prev) => [newSession, ...prev.filter((s) => s.id !== newSession.id)]);
-            setActiveSessionId(newSession.id);
-            setMessages([]);
-            setError(null);
-            return newSession;
-        } catch {
-            setActiveSessionId(null);
-            setMessages([]);
-            return null;
-        }
-    }, [user]);
+    const createNewSession = useCallback(() => {
+        setActiveSessionId(null);
+        setMessages([]);
+        setError(null);
+    }, []);
 
     const deleteSession = useCallback(async (sessionId: string) => {
         try {
