@@ -54,7 +54,7 @@ body.light .ai-chat-container {
   }
 }
 
-.ai-chat-header {
+.ai-chat-container .ai-chat-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -64,8 +64,8 @@ body.light .ai-chat-container {
   flex-shrink: 0;
 }
 
-[data-theme="light"] .ai-chat-header,
-body.light .ai-chat-header {
+[data-theme="light"] .ai-chat-container .ai-chat-header,
+body.light .ai-chat-container .ai-chat-header {
   border-bottom-color: #e4e4e7;
 }
 

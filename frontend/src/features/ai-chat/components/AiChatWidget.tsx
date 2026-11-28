@@ -79,14 +79,17 @@ export const AiChatWidget: React.FC = () => {
                                         <span className="text-[11px] text-white/90">Sign in to start</span>
                                     </div>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsOpen(false)}
-                                    title="Close chat"
-                                    className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
-                                >
-                                    <i className="fas fa-times text-sm" />
-                                </button>
+                                <div className="ai-chat-header-actions">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsOpen(false)}
+                                        title="Close chat"
+                                        className="ai-chat-header-btn"
+                                        aria-label="Close chat"
+                                    >
+                                        <i className="fas fa-times text-sm" />
+                                    </button>
+                                </div>
                             </div>
 
                             <div className="ai-chat-empty-state">

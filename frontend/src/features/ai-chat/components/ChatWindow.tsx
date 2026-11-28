@@ -70,13 +70,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="ai-chat-header-actions">
                     {onNewChat && (
                         <button
                             type="button"
                             onClick={onNewChat}
                             title="Start new chat"
-                            className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            className="ai-chat-header-btn"
                             aria-label="Start new chat"
                         >
                             <i className="fas fa-plus text-xs" />
@@ -87,7 +87,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             type="button"
                             onClick={onClear}
                             title="Clear conversation"
-                            className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            className="ai-chat-header-btn"
                             aria-label="Clear conversation"
                         >
                             <i className="fas fa-trash-alt text-xs" />
@@ -98,7 +98,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             type="button"
                             onClick={onExpand}
                             title="Open full page"
-                            className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            className="ai-chat-header-btn"
                             aria-label="Open full page"
                         >
                             <i className="fas fa-expand-alt text-xs" />
@@ -109,7 +109,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             type="button"
                             onClick={onClose}
                             title="Close chat"
-                            className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+                            className="ai-chat-header-btn"
                             aria-label="Close chat"
                         >
                             <i className="fas fa-times text-sm" />
