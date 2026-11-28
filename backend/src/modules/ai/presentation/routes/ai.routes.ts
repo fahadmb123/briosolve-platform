@@ -10,6 +10,7 @@ import { AiRouteDependencies } from "../types/ai.route.dependencies";
 export function buildAiRoute(deps: AiRouteDependencies): Router {
     const router = Router();
 
+    router.get("/top-providers", deps.ai.getTopProviders);
     router.post("/quotations/compare", authMiddleware, requireRole(["CUSTOMER"]), validate(compareQuotationsSchema), deps.ai.compareQuotations);
     router.post("/chat", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), validate(chatWithAiSchema), deps.ai.chat);
     router.get("/chat/history", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), deps.ai.getHistory);

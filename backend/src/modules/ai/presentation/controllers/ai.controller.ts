@@ -9,6 +9,7 @@ import { GetChatHistoryInputDto } from "../../application/use-cases/getChatHisto
 import { CreateAiChatSessionInputDto } from "../../application/use-cases/createAiChatSession.useCase";
 import { GetUserAiChatSessionsInputDto } from "../../application/use-cases/getUserAiChatSessions.useCase";
 import { DeleteAiChatSessionInputDto } from "../../application/use-cases/deleteAiChatSession.useCase";
+import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
@@ -22,7 +23,8 @@ export class AiController extends BaseController {
         private readonly _getChatHistoryUseCase: IUseCase<GetChatHistoryInputDto, AiChatMessage[]>,
         private readonly _createSessionUseCase: IUseCase<CreateAiChatSessionInputDto, AiChatSession>,
         private readonly _getUserSessionsUseCase: IUseCase<GetUserAiChatSessionsInputDto, AiChatSession[]>,
-        private readonly _deleteSessionUseCase: IUseCase<DeleteAiChatSessionInputDto, void>
+        private readonly _deleteSessionUseCase: IUseCase<DeleteAiChatSessionInputDto, void>,
+        private readonly _getTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>
     ) {
         super();
     }
@@ -133,6 +135,15 @@ export class AiController extends BaseController {
             });
 
             return this.sendSuccess(res, "Chat session deleted successfully", null);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getTopProviders = async (_req: Request, res: Response, next: NextFunction) => {
+        try {
+            const data = await this._getTopProvidersUseCase.execute();
+            return this.sendSuccess(res, "Top providers retrieved successfully", data);
         } catch (error) {
             next(error);
         }

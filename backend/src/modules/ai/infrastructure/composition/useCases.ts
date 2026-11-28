@@ -8,14 +8,17 @@ import { GetChatHistoryUseCase } from "../../application/use-cases/getChatHistor
 import { CreateAiChatSessionUseCase } from "../../application/use-cases/createAiChatSession.useCase";
 import { GetUserAiChatSessionsUseCase } from "../../application/use-cases/getUserAiChatSessions.useCase";
 import { DeleteAiChatSessionUseCase } from "../../application/use-cases/deleteAiChatSession.useCase";
+import { ComputeTopProvidersUseCase } from "../../application/use-cases/computeTopProviders.useCase";
+import { GetTopProvidersUseCase } from "../../application/use-cases/getTopProviders.useCase";
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { IAgentTool } from "../../domain/adapters/IAgentTool";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
 import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessionRepository";
+import { IFeaturedProvidersRepository } from "../../domain/repositories/IFeaturedProvidersRepository";
 import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier } from "./adapters";
-import { createAiChatRepository, createAiChatSessionRepository } from "./repositories";
+import { createAiChatRepository, createAiChatSessionRepository, createFeaturedProvidersRepository } from "./repositories";
 
 export function createCompareQuotationsUseCase(
     getRequestQuotationsUseCase: IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto>,
@@ -77,4 +80,20 @@ export function createDeleteAiChatSessionUseCase(
 ): DeleteAiChatSessionUseCase {
     const repo = sessionRepository || createAiChatSessionRepository();
     return new DeleteAiChatSessionUseCase(repo);
+}
+
+export function createComputeTopProvidersUseCase(
+    repository?: IFeaturedProvidersRepository,
+    llmAdapter?: ILlmAdapter
+): ComputeTopProvidersUseCase {
+    const repo = repository || createFeaturedProvidersRepository();
+    const llm = llmAdapter || createLlmAdapter();
+    return new ComputeTopProvidersUseCase(repo, llm);
+}
+
+export function createGetTopProvidersUseCase(
+    computeTopProvidersUseCase?: ComputeTopProvidersUseCase
+): GetTopProvidersUseCase {
+    const compute = computeTopProvidersUseCase || createComputeTopProvidersUseCase();
+    return new GetTopProvidersUseCase(compute);
 }

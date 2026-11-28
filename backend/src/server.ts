@@ -33,7 +33,7 @@ import { createWalletRoutes, createCreditWalletUseCase, createGetWalletDetailsUs
 import { createSupportRoutes, createGetMyTicketsUseCase } from "./modules/support/infrastructure/composition";
 import { createDashboardRoutes } from "./modules/dashboard/infrastructure/composition";
 import { createReviewRoutes } from "./modules/reviews/infrastructure/composition";
-import { createAiRoutes } from "./modules/ai/infrastructure/composition";
+import { createAiRoutes, createTopProvidersScheduler } from "./modules/ai/infrastructure/composition";
 import { getCustomerServiceRequestsUseCase } from "./modules/service-request/infrastructure/composition/useCases";
 
 const PORT = process.env.PORT || 5000;
@@ -42,6 +42,9 @@ const startServer = async (): Promise<void> => {
     try {
         await connectRedis();
         logger.info("Redis connected");
+
+        const topProvidersScheduler = createTopProvidersScheduler();
+        topProvidersScheduler.start();
 
         const app = createApp();
         const httpServer = createServer(app);
