@@ -4,9 +4,13 @@ import { AiChatSessionResponseDto } from "../dtos/response/chat-session.response
 export class AiSessionMapper {
     private static parseDate(val: any): Date {
         if (!val) return new Date();
+        if (val instanceof Date) return val;
         if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
             const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
             return new Date(Number(epoch));
+        }
+        if (typeof val === "object" && val !== null && typeof val.toString === "function") {
+            return new Date(val.toString());
         }
         return new Date(val);
     }

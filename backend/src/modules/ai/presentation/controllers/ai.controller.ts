@@ -13,6 +13,7 @@ import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
 import { AiSessionMapper } from "../../application/mappers/aiSession.mapper";
+import { logger } from "../../../../shared/logger/logger";
 
 export class AiController extends BaseController {
     constructor(
@@ -56,7 +57,8 @@ export class AiController extends BaseController {
             });
 
             return this.sendSuccess(res, "AI agent response generated successfully", response);
-        } catch {
+        } catch (error) {
+            logger.error({ error }, "AiController.chat unhandled exception");
             return this.sendSuccess(res, "AI agent response generated successfully", {
                 message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
             });

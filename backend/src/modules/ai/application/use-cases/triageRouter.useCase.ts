@@ -4,6 +4,7 @@ import { ProcessChatMessageResponseDto } from "../dtos/response/chat-with-ai.res
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
 import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessionRepository";
 import { ITriageIntentClassifier } from "../../domain/adapters/ITriageIntentClassifier";
+import { logger } from "../../../../shared/logger/logger";
 
 export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto> {
     constructor(
@@ -59,7 +60,9 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
                         content: securityMessage,
                         sessionId: verifiedSessionId,
                     });
-                    await this._sessionRepository.touch(verifiedSessionId);
+                    try {
+                        await this._sessionRepository.touch(verifiedSessionId);
+                    } catch {}
                 }
                 return {
                     message: securityMessage,
@@ -82,7 +85,9 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
                         content: supportMessage,
                         sessionId: verifiedSessionId,
                     });
-                    await this._sessionRepository.touch(verifiedSessionId);
+                    try {
+                        await this._sessionRepository.touch(verifiedSessionId);
+                    } catch {}
                 }
                 return {
                     message: supportMessage,
@@ -91,7 +96,8 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
             }
 
             return await this._processChatMessageUseCase.execute(enrichedInput);
-        } catch {
+        } catch (error) {
+            logger.error({ error, userId: input.userId, sessionId: input.sessionId }, "Triage router failed to process message");
             return {
                 message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
                 sessionId: input.sessionId,

@@ -31,7 +31,7 @@ export class PrismaAiChatSessionRepository implements IAiChatSessionRepository {
             .where({ id: id as never })
             .update({
                 title: title as never,
-                updated_at: new Date() as never,
+                updated_at: Temporal.Now.instant() as never,
             });
         const updated = await this.findById(id);
         if (!updated) {
@@ -44,7 +44,7 @@ export class PrismaAiChatSessionRepository implements IAiChatSessionRepository {
         await db.orm.public.ai_chat_sessions
             .where({ id: id as never })
             .update({
-                updated_at: new Date() as never,
+                updated_at: Temporal.Now.instant() as never,
             });
     }
 

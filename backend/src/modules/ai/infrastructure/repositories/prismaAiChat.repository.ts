@@ -20,7 +20,7 @@ export class PrismaAiChatRepository implements IAiChatRepository {
             .limit(limit)
             .all();
 
-        const domain = records.map((record) => AiMessageMapper.toDomain(record));
+        const domain = records.reverse().map((record) => AiMessageMapper.toDomain(record));
         domain.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
         return domain;
     }

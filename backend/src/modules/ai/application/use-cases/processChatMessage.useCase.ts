@@ -6,6 +6,7 @@ import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessi
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
+import { logger } from "../../../../shared/logger/logger";
 
 export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto> {
     constructor(
@@ -48,7 +49,11 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
             let effectiveSessionId = input.sessionId;
 
             if (effectiveSessionId) {
-                await this._sessionRepository.touch(effectiveSessionId);
+                try {
+                    await this._sessionRepository.touch(effectiveSessionId);
+                } catch (touchError) {
+                    logger.warn({ touchError, sessionId: effectiveSessionId }, "Failed to update session touch timestamp");
+                }
             } else {
                 const title = await this._generateTitle(input.message, responseContent);
                 const session = await this._sessionRepository.create({
@@ -78,7 +83,8 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                 sessionId: effectiveSessionId,
                 toolCalls,
             };
-        } catch {
+        } catch (error) {
+            logger.error({ error, userId: input.userId, sessionId: input.sessionId }, "Failed to process chat message");
             return {
                 message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
                 sessionId: input.sessionId,

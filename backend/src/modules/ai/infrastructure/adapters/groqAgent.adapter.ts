@@ -50,9 +50,11 @@ export class GroqAgentAdapter implements IAgentAdapter {
         ];
 
         for (const msg of history) {
+            const cleanContent = typeof msg.content === "string" ? msg.content.trim() : "";
+            if (!cleanContent) continue;
             messages.push({
                 role: msg.role === "model" ? "assistant" : "user",
-                content: msg.content,
+                content: cleanContent,
             });
         }
 
