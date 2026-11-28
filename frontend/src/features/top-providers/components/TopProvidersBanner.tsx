@@ -93,6 +93,10 @@ export const TopProvidersBanner: React.FC = () => {
 
     return (
         <div className="top-providers-loop-strip">
+            <div className="top-providers-navbar-tag">
+                <i className="fas fa-crown"></i>
+                <span>Top Providers</span>
+            </div>
             <div className="top-providers-loop-viewport">
                 <div className="top-providers-loop-track">
                     {loopItems.map((provider, index) => {
