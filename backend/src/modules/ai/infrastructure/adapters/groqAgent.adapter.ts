@@ -173,14 +173,6 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 finalText = finalText.replace(/(?:(?:\.{3,}|\…|\?)\s*){2,}.*$/is, "").trim();
                 finalText = finalText.replace(/\[\s*$/g, "").trim();
                 finalText = finalText.replace(/Which\s*\?\s*Which(?:\s+the)?\s*\?\s*$/i, "").trim();
-
-                if (/^(\d+\.\s+.+)/m.test(finalText) && !/Which\s+(?:request|booking|one|option)/i.test(finalText) && !/full\s+details/i.test(finalText)) {
-                    if (/service\s*request|request/i.test(finalText)) {
-                        finalText += "\n\nWhich request would you like full details on? (You can reply with the list number or request title)";
-                    } else if (/booking/i.test(finalText)) {
-                        finalText += "\n\nWhich booking would you like full details on? (You can reply with the booking number or list number)";
-                    }
-                }
                 break;
             }
 
