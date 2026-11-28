@@ -12,22 +12,6 @@ interface AiChatSidebarProps {
     onClose?: () => void;
 }
 
-const BADGE_PALETTES = [
-    { icon: "fas fa-comment-alt", bg: "rgba(124, 58, 237, 0.12)", color: "#7C3AED" },
-    { icon: "fas fa-file-alt", bg: "rgba(13, 148, 136, 0.12)", color: "#0D9488" },
-    { icon: "fas fa-atom", bg: "rgba(30, 41, 59, 0.12)", color: "#0EA5E9" },
-    { icon: "fas fa-user", bg: "rgba(139, 92, 246, 0.12)", color: "#8B5CF6" },
-    { icon: "fas fa-sparkles", bg: "rgba(245, 158, 11, 0.12)", color: "#D97706" },
-];
-
-function getSessionVisual(id: string, index: number) {
-    let sum = 0;
-    for (let i = 0; i < id.length; i++) {
-        sum += id.charCodeAt(i);
-    }
-    return BADGE_PALETTES[(sum + index) % BADGE_PALETTES.length];
-}
-
 function formatSessionDate(dateVal: string | Date): string {
     const d = new Date(dateVal);
     if (isNaN(d.getTime())) return "Recently";
@@ -75,7 +59,6 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                     <div className="ai-chat-sidebar-loading" aria-hidden="true">
                         {[1, 2, 3, 4, 5].map((item) => (
                             <div key={item} className="ai-chat-sidebar-skeleton-item">
-                                <div className="ai-chat-skeleton-avatar ai-chat-skeleton-shimmer" />
                                 <div className="ai-chat-skeleton-lines">
                                     <div
                                         className="ai-chat-skeleton-title ai-chat-skeleton-shimmer"
@@ -92,9 +75,8 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                         <p className="text-xs">No conversations yet</p>
                     </div>
                 ) : (
-                    sessions.map((session, index) => {
+                    sessions.map((session) => {
                         const isActive = session.id === activeSessionId;
-                        const visual = getSessionVisual(session.id, index);
 
                         return (
                             <div
@@ -109,16 +91,6 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
                                     }
                                 }}
                             >
-                                <div
-                                    className="ai-chat-session-icon"
-                                    style={{
-                                        backgroundColor: visual.bg,
-                                        color: visual.color,
-                                    }}
-                                >
-                                    <i className={visual.icon} />
-                                </div>
-
                                 <div className="ai-chat-session-info">
                                     <span className="ai-chat-session-title">
                                         {session.title || "Untitled Chat"}
