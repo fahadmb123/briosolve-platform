@@ -17,3 +17,4 @@ export const ProviderBookingDetails = React.lazy(() => import('../../../features
 export const ProviderWallet = React.lazy(() => import('../../../features/wallet/pages/WalletPage/WalletPage'));
 export const ProviderSupport = React.lazy(() => import('../../../features/support/pages/SupportTicketsPage/SupportTicketsPage').then(m => ({ default: m.SupportTicketsPage })));
 export const ProviderReviews = React.lazy(() => import('../../../features/reviews/pages/ProviderReviewsPage/ProviderReviewsPage'));
+export const ProviderAiChat = React.lazy(() => import('../../../features/ai-chat/pages/AiChatPage').then(m => ({ default: m.AiChatPage })));

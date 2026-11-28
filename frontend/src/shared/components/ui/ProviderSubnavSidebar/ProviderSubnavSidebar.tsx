@@ -22,6 +22,11 @@ const WORKSPACE_SUBNAV_ITEMS: SubnavItem[] = [
     icon: "fas fa-search-dollar",
   },
   {
+    label: "AI Assistant",
+    to: "/provider/ai-assistant",
+    icon: "fas fa-sparkles",
+  },
+  {
     label: "Messages",
     to: "/provider/messages",
     icon: "fas fa-comments",

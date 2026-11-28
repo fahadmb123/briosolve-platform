@@ -15,11 +15,17 @@ import { GetWalletBalanceTool } from "../../application/tools/get-wallet-balance
 import { GetMyServiceRequestsTool } from "../../application/tools/get-my-service-requests.tool";
 import { GetMySupportTicketsTool } from "../../application/tools/get-my-support-tickets.tool";
 import { GetAvailableServicesTool } from "../../application/tools/get-available-services.tool";
+import { GetProviderLeadsTool } from "../../application/tools/get-provider-leads.tool";
+import { GetProviderQuotationsTool } from "../../application/tools/get-provider-quotations.tool";
+import { GetProviderBookingsTool } from "../../application/tools/get-provider-bookings.tool";
 import { SearchKnowledgeBaseTool } from "../../application/tools/search-knowledge-base.tool";
 import { createEmbeddingService } from "./adapters";
 import { createKnowledgeBaseRepository } from "./repositories";
 import { quotationRepository } from "../../../quotation-submission/infrastructure/composition/repositories";
 import { categoryRepository } from "../../../service-catalog/infrastructure/composition/respositories";
+import { getProviderServiceRequestsUseCase } from "../../../service-request/infrastructure/composition/useCases";
+import { createGetProviderQuotationsUseCase } from "../../../quotation-submission/infrastructure/composition/useCases";
+import { createGetProviderBookingsUseCase } from "../../../booking/infrastructure/composition/useCases";
 
 export function createAiAgentTools(
     compareQuotationsUseCase: CompareQuotationsUseCase,
@@ -31,6 +37,9 @@ export function createAiAgentTools(
     customCategoryRepository?: ICategoryRepository
 ): IAgentTool[] {
     const activeCategoryRepo = customCategoryRepository || categoryRepository;
+    const providerLeadsUC = getProviderServiceRequestsUseCase;
+    const providerQuotationsUC = createGetProviderQuotationsUseCase();
+    const providerBookingsUC = createGetProviderBookingsUseCase();
 
     return [
         new CompareQuotationsTool(compareQuotationsUseCase),
@@ -39,6 +48,9 @@ export function createAiAgentTools(
         new GetMyServiceRequestsTool(getServiceRequestsUseCase, quotationRepository),
         new GetMySupportTicketsTool(getMyTicketsUseCase),
         new GetAvailableServicesTool(activeCategoryRepo),
+        new GetProviderLeadsTool(providerLeadsUC),
+        new GetProviderQuotationsTool(providerQuotationsUC),
+        new GetProviderBookingsTool(providerBookingsUC),
         new SearchKnowledgeBaseTool(createEmbeddingService(), createKnowledgeBaseRepository()),
     ];
 }

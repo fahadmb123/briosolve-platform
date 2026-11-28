@@ -1,5 +1,6 @@
 export interface ToolExecutionContext {
     userId: string;
+    role?: string;
     serviceRequestId?: string;
 }
 

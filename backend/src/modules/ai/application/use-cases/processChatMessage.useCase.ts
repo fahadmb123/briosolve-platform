@@ -39,6 +39,7 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
 
             const executionContext: ToolExecutionContext = {
                 userId: input.userId,
+                role: input.role,
                 serviceRequestId: input.serviceRequestId,
             };
 

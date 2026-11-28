@@ -13,7 +13,7 @@ import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { envConfig } from "../../../../shared/config/env.config";
 import { logger } from "../../../../shared/logger/logger";
-import { AGENT_SYSTEM_INSTRUCTION } from "../../application/prompts";
+import { AGENT_SYSTEM_INSTRUCTION, PROVIDER_AGENT_SYSTEM_INSTRUCTION } from "../../application/prompts";
 
 export class GeminiAgentAdapter implements IAgentAdapter {
     private readonly _client: GoogleGenAI;
@@ -114,7 +114,9 @@ export class GeminiAgentAdapter implements IAgentAdapter {
                 model,
                 contents,
                 config: {
-                    systemInstruction: AGENT_SYSTEM_INSTRUCTION,
+                    systemInstruction: context?.role === "PROVIDER"
+                        ? PROVIDER_AGENT_SYSTEM_INSTRUCTION
+                        : AGENT_SYSTEM_INSTRUCTION,
                     tools: functionDeclarations.length > 0 ? [callableTool] : undefined,
                     toolConfig: functionDeclarations.length > 0 ? {
                         functionCallingConfig: {

@@ -42,6 +42,7 @@ export const AiChatWidget: React.FC = () => {
 
     if (
         pathname.startsWith("/ai-assistant") ||
+        pathname.startsWith("/provider/ai-assistant") ||
         pathname.startsWith("/admin") ||
         user?.role === "ADMIN"
     ) {
@@ -50,7 +51,8 @@ export const AiChatWidget: React.FC = () => {
 
     const handleExpand = () => {
         setIsOpen(false);
-        navigate("/ai-assistant");
+        const targetRoute = user?.role === "PROVIDER" ? "/provider/ai-assistant" : "/ai-assistant";
+        navigate(targetRoute);
     };
 
     return (

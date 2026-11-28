@@ -47,10 +47,12 @@ export class AiController extends BaseController {
     chat = async (req: Request, res: Response, _next: NextFunction) => {
         try {
             const userId = req.user?.userId;
+            const role = req.user?.role;
             const { message, serviceRequestId, sessionId } = req.body;
 
             const response = await this._chatUseCase.execute({
                 userId: userId!,
+                role,
                 message,
                 serviceRequestId,
                 sessionId,
