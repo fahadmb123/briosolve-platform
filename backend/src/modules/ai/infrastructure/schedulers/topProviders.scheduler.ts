@@ -2,14 +2,10 @@ import cron, { ScheduledTask } from "node-cron";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
+import { ITopProvidersScheduler } from "./ITopProvidersScheduler";
 import { logger } from "../../../../shared/logger/logger";
 
 const DEFAULT_DAILY_CRON = "0 0 * * *";
-
-export interface ITopProvidersScheduler {
-    start(): void;
-    stop(): void;
-}
 
 export class TopProvidersScheduler implements ITopProvidersScheduler {
     private _cronTask: ScheduledTask | null = null;

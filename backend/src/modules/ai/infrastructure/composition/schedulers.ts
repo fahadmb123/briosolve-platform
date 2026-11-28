@@ -1,4 +1,5 @@
-import { TopProvidersScheduler, ITopProvidersScheduler } from "../schedulers/topProviders.scheduler";
+import { TopProvidersScheduler } from "../schedulers/topProviders.scheduler";
+import { ITopProvidersScheduler } from "../schedulers/ITopProvidersScheduler";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";

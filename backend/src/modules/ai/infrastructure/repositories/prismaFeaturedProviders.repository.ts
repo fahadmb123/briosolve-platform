@@ -1,4 +1,5 @@
-import { IFeaturedProvidersRepository, RawProviderCandidate } from "../../domain/repositories/IFeaturedProvidersRepository";
+import { IFeaturedProvidersRepository } from "../../domain/repositories/IFeaturedProvidersRepository";
+import { RawProviderCandidate } from "../../domain/entities/rawProviderCandidate";
 import { db } from "../../../../shared/database/client";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
 

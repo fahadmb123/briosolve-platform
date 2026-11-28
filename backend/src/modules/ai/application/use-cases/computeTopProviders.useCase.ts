@@ -1,5 +1,6 @@
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { IFeaturedProvidersRepository, RawProviderCandidate } from "../../domain/repositories/IFeaturedProvidersRepository";
+import { IFeaturedProvidersRepository } from "../../domain/repositories/IFeaturedProvidersRepository";
+import { RawProviderCandidate } from "../../domain/entities/rawProviderCandidate";
 import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
 import { TopProviderItemDto, TopProvidersCategoryGroupDto, TopProvidersResponseDto } from "../dtos/response/top-providers.response.dto";
