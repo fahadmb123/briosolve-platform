@@ -1,17 +1,23 @@
 import { subscriptionPlanRepository, userSubscriptionRepository, subscriptionPaymentRepository } from "./repositories";
+import { userRepository } from "../../../user-management/infrastructure/composition/repositories";
 import { GetSubscriptionPlansUseCase } from "../../application/use-cases/getSubscriptionPlans.useCase";
 import { UpdateSubscriptionPlanUseCase } from "../../application/use-cases/updateSubscriptionPlan.useCase";
 import { GetSubscribersUseCase } from "../../application/use-cases/getSubscribers.useCase";
 import { CancelSubscriptionUseCase } from "../../application/use-cases/cancelSubscription.useCase";
 import { ExtendSubscriptionPeriodUseCase } from "../../application/use-cases/extendSubscriptionPeriod.useCase";
 import { GetSubscriptionTransactionsUseCase } from "../../application/use-cases/getSubscriptionTransactions.useCase";
+import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
+import { CreateBulkNotificationRequestDto } from "../../../notification/application/dtos/request/create-bulk-notifications.dto";
+import { NotificationResponseDto } from "../../../notification/application/dtos/response/notification-response.dto";
 
 export function createGetSubscriptionPlansUseCase(): GetSubscriptionPlansUseCase {
     return new GetSubscriptionPlansUseCase(subscriptionPlanRepository);
 }
 
-export function createUpdateSubscriptionPlanUseCase(): UpdateSubscriptionPlanUseCase {
-    return new UpdateSubscriptionPlanUseCase(subscriptionPlanRepository);
+export function createUpdateSubscriptionPlanUseCase(
+    bulkNotificationUseCase?: IUseCase<CreateBulkNotificationRequestDto, NotificationResponseDto[]>
+): UpdateSubscriptionPlanUseCase {
+    return new UpdateSubscriptionPlanUseCase(subscriptionPlanRepository, userRepository, bulkNotificationUseCase);
 }
 
 export function createGetSubscribersUseCase(): GetSubscribersUseCase {

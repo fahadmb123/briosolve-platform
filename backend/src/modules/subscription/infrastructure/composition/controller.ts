@@ -7,10 +7,15 @@ import {
     createExtendSubscriptionPeriodUseCase,
     createGetSubscriptionTransactionsUseCase
 } from "./useCases";
+import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
+import { CreateBulkNotificationRequestDto } from "../../../notification/application/dtos/request/create-bulk-notifications.dto";
+import { NotificationResponseDto } from "../../../notification/application/dtos/response/notification-response.dto";
 
-export function createSubscriptionController(): SubscriptionController {
+export function createSubscriptionController(
+    bulkNotificationUseCase?: IUseCase<CreateBulkNotificationRequestDto, NotificationResponseDto[]>
+): SubscriptionController {
     const getSubscriptionPlansUseCase = createGetSubscriptionPlansUseCase();
-    const updateSubscriptionPlanUseCase = createUpdateSubscriptionPlanUseCase();
+    const updateSubscriptionPlanUseCase = createUpdateSubscriptionPlanUseCase(bulkNotificationUseCase);
     const getSubscribersUseCase = createGetSubscribersUseCase();
     const cancelSubscriptionUseCase = createCancelSubscriptionUseCase();
     const extendSubscriptionPeriodUseCase = createExtendSubscriptionPeriodUseCase();

@@ -81,7 +81,7 @@ const startServer = async (): Promise<void> => {
             getMyTicketsUseCase,
             acceptQuotationUseCase
         );
-        const subscriptionRoutes = createSubscriptionRoutes();
+        const subscriptionRoutes = createSubscriptionRoutes(bulkNotificationUseCase);
 
         const rootRouter = createRootRouter({
             authRoutes,
