@@ -287,6 +287,10 @@
     border-color: var(--primary, #FF7900);
 }
 
+.pem-feature-num-input.has-error {
+    border-color: #EF4444 !important;
+}
+
 .pem-feature-unlimited-btn {
     border: 1px solid var(--border, #2c2c34);
     background: var(--surface, #141417);

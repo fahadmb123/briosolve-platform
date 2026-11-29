@@ -1,6 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { AdminModal } from '../../admin/components/AdminModal';
 import type { AdminPlanItem } from '../types/subscription.types';
+import {
+    editSubscriptionPlanSchema,
+    type EditSubscriptionPlanFormData
+} from '../schemas/subscriptionPlan.schema';
 import './AdminPlanEditModal.css';
 
 interface AdminPlanEditModalProps {
@@ -36,107 +42,70 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
     plan,
     onSave
 }) => {
-    const [name, setName] = useState('');
-    const [price, setPrice] = useState<number | string>(0);
-    const [description, setDescription] = useState('');
-    const [features, setFeatures] = useState<AdminPlanItem['features']>([]);
-    const [touched, setTouched] = useState<Record<string, boolean>>({});
     const [isSaving, setIsSaving] = useState(false);
+    const isFreePlan = plan?.tier === 'FREE';
+
+    const {
+        register,
+        handleSubmit,
+        reset,
+        watch,
+        setValue,
+        formState: { errors, isValid, isDirty }
+    } = useForm<EditSubscriptionPlanFormData>({
+        resolver: zodResolver(editSubscriptionPlanSchema) as never,
+        mode: 'onChange',
+        defaultValues: {
+            name: '',
+            price: 0,
+            description: '',
+            isFreePlan: false,
+            features: []
+        }
+    });
 
     useEffect(() => {
         if (plan) {
-            setName(plan.name);
-            setPrice(plan.price);
-            setDescription(plan.description);
-            setFeatures(JSON.parse(JSON.stringify(plan.features)));
-            setTouched({});
+            reset({
+                name: plan.name,
+                price: isFreePlan ? 0 : plan.price,
+                description: plan.description || '',
+                isFreePlan,
+                features: plan.features.map((f) => ({
+                    id: f.id,
+                    code: f.code,
+                    name: f.name,
+                    valueType: f.valueType,
+                    value: f.value
+                }))
+            });
         }
-    }, [plan, isOpen]);
-
-    const isFreePlan = plan?.tier === 'FREE';
-
-    const handleFeatureValueChange = (index: number, val: string) => {
-        const next = [...features];
-        next[index].value = val;
-        setFeatures(next);
-        setTouched((prev) => ({ ...prev, [`feat_${next[index].code}`]: true }));
-    };
-
-    const isDirty = useMemo(() => {
-        if (!plan) return false;
-        if (name.trim() !== plan.name.trim()) return true;
-        if (!isFreePlan && Number(price) !== plan.price) return true;
-        if (description.trim() !== plan.description.trim()) return true;
-        if (features.length !== plan.features.length) return true;
-        for (let i = 0; i < features.length; i++) {
-            if (features[i].value !== plan.features[i].value) return true;
-        }
-        return false;
-    }, [plan, name, price, description, features, isFreePlan]);
-
-    const errors = useMemo(() => {
-        const errs: Record<string, string> = {};
-        if (!plan) return errs;
-
-        const trimmedName = name.trim();
-        if (!trimmedName) {
-            errs.name = 'Plan display name is required.';
-        } else if (trimmedName.length < 3) {
-            errs.name = 'Plan name must be at least 3 characters.';
-        } else if (trimmedName.length > 50) {
-            errs.name = 'Plan name cannot exceed 50 characters.';
-        }
-
-        if (!isFreePlan) {
-            const numPrice = Number(price);
-            if (price === '' || isNaN(numPrice)) {
-                errs.price = 'Please enter a valid price.';
-            } else if (numPrice < 1) {
-                errs.price = 'Price must be at least ₹1.';
-            } else if (numPrice > 500000) {
-                errs.price = 'Price cannot exceed ₹5,00,000.';
-            }
-        }
-
-        const trimmedDesc = description.trim();
-        if (!trimmedDesc) {
-            errs.description = 'Marketing summary is required.';
-        } else if (trimmedDesc.length < 10) {
-            errs.description = 'Summary must be at least 10 characters.';
-        } else if (trimmedDesc.length > 250) {
-            errs.description = 'Summary cannot exceed 250 characters.';
-        }
-
-        for (const f of features) {
-            if (f.valueType === 'NUMERIC') {
-                const val = Number(f.value);
-                if (f.value === '' || isNaN(val)) {
-                    errs[`feat_${f.code}`] = 'Valid number required.';
-                } else if (val < 0 && val !== -1) {
-                    errs[`feat_${f.code}`] = 'Must be ≥ 0 (or -1 for unlimited).';
-                }
-            }
-        }
-
-        return errs;
-    }, [plan, name, price, description, features, isFreePlan]);
-
-    const isValid = Object.keys(errors).length === 0;
+    }, [plan, isOpen, reset, isFreePlan]);
 
     if (!plan) return null;
 
-    const handleSave = async () => {
+    const watchedName = watch('name') || '';
+    const watchedDesc = watch('description') || '';
+    const watchedFeatures = watch('features') || [];
+
+    const onSubmit = async (data: EditSubscriptionPlanFormData) => {
         if (!isDirty || !isValid || isSaving) return;
 
         try {
             setIsSaving(true);
             await onSave({
                 ...plan,
-                name: name.trim(),
-                price: isFreePlan ? 0 : Number(price),
-                description: description.trim(),
+                name: data.name.trim(),
+                price: isFreePlan ? 0 : Number(data.price),
+                description: data.description.trim(),
                 isActive: plan.isActive,
-                features
+                features: data.features.map((f) => ({
+                    id: f.id || '',
+                    code: f.code,
+                    name: f.name,
+                    valueType: f.valueType,
+                    value: f.value
+                }))
             });
             onClose();
         } finally {
@@ -176,7 +145,7 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                             type="button"
                             className="pem-btn-save"
                             disabled={!isDirty || !isValid || isSaving}
-                            onClick={handleSave}
+                            onClick={handleSubmit(onSubmit)}
                         >
                             {isSaving ? 'Saving...' : 'Save Changes'}
                         </button>
@@ -195,20 +164,16 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                         <div className="pem-field">
                             <div className="pem-label-row">
                                 <label className="pem-label">Plan Name</label>
-                                <span className="pem-char-count">{name.length}/50</span>
+                                <span className="pem-char-count">{watchedName.length}/50</span>
                             </div>
                             <input
                                 type="text"
-                                className={`pem-input-text ${touched.name && errors.name ? 'has-error' : ''}`}
-                                value={name}
+                                className={`pem-input-text ${errors.name ? 'has-error' : ''}`}
                                 placeholder="e.g. Plus Tier"
-                                onChange={(e) => {
-                                    setName(e.target.value);
-                                    setTouched((prev) => ({ ...prev, name: true }));
-                                }}
+                                {...register('name')}
                             />
-                            {touched.name && errors.name && (
-                                <span className="pem-error-msg">{errors.name}</span>
+                            {errors.name && (
+                                <span className="pem-error-msg">{errors.name.message}</span>
                             )}
                         </div>
 
@@ -224,37 +189,29 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                                 <input
                                     type="number"
                                     min="0"
-                                    className={`pem-input-text pem-input-with-prefix pem-input-with-suffix ${touched.price && errors.price ? 'has-error' : ''}`}
-                                    value={isFreePlan ? 0 : price}
                                     disabled={isFreePlan}
-                                    onChange={(e) => {
-                                        setPrice(e.target.value);
-                                        setTouched((prev) => ({ ...prev, price: true }));
-                                    }}
+                                    className={`pem-input-text pem-input-with-prefix pem-input-with-suffix ${errors.price ? 'has-error' : ''}`}
+                                    {...register('price', { valueAsNumber: true })}
                                 />
                                 <span className="pem-input-suffix">/ {plan.billingPeriod.toLowerCase()}</span>
                             </div>
-                            {touched.price && errors.price && (
-                                <span className="pem-error-msg">{errors.price}</span>
+                            {errors.price && (
+                                <span className="pem-error-msg">{errors.price.message}</span>
                             )}
                         </div>
 
                         <div className="pem-field">
                             <div className="pem-label-row">
                                 <label className="pem-label">Summary</label>
-                                <span className="pem-char-count">{description.length}/250</span>
+                                <span className="pem-char-count">{watchedDesc.length}/250</span>
                             </div>
                             <textarea
-                                className={`pem-input-text pem-textarea ${touched.description && errors.description ? 'has-error' : ''}`}
-                                value={description}
+                                className={`pem-input-text pem-textarea ${errors.description ? 'has-error' : ''}`}
                                 placeholder="Short marketing description shown on pricing cards..."
-                                onChange={(e) => {
-                                    setDescription(e.target.value);
-                                    setTouched((prev) => ({ ...prev, description: true }));
-                                }}
+                                {...register('description')}
                             />
-                            {touched.description && errors.description && (
-                                <span className="pem-error-msg">{errors.description}</span>
+                            {errors.description && (
+                                <span className="pem-error-msg">{errors.description.message}</span>
                             )}
                         </div>
                     </div>
@@ -262,19 +219,25 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                     <div className="pem-pane">
                         <h4 className="pem-pane-heading">
                             Features & Limits
-                            <span className="badge badge-neutral text-[10px]">{features.length} Items</span>
+                            <span className="badge badge-neutral text-[10px]">{watchedFeatures.length} Items</span>
                         </h4>
 
                         <div className="pem-features-stack">
-                            {features.map((feat, idx) => {
+                            {watchedFeatures.map((feat, idx) => {
                                 const isUnlimited = feat.value === '-1';
                                 const desc = getFeatureDescription(feat.code);
+                                const featError = errors.features?.[idx]?.value?.message;
 
                                 return (
-                                    <div key={feat.code} className="pem-feature-item">
+                                    <div key={feat.code || idx} className="pem-feature-item">
                                         <div className="pem-feature-info">
                                             <span className="pem-feature-title">{feat.name}</span>
                                             {desc && <span className="pem-feature-desc">{desc}</span>}
+                                            {featError && (
+                                                <span className="pem-error-msg" style={{ marginTop: '3px' }}>
+                                                    {featError}
+                                                </span>
+                                            )}
                                         </div>
 
                                         <div className="pem-feature-control">
@@ -284,9 +247,10 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                                                         type="checkbox"
                                                         checked={feat.value === 'true'}
                                                         onChange={(e) => {
-                                                            handleFeatureValueChange(
-                                                                idx,
-                                                                e.target.checked ? 'true' : 'false'
+                                                            setValue(
+                                                                `features.${idx}.value`,
+                                                                e.target.checked ? 'true' : 'false',
+                                                                { shouldValidate: true, shouldDirty: true }
                                                             );
                                                         }}
                                                     />
@@ -302,11 +266,8 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                                                         <input
                                                             type="number"
                                                             min="0"
-                                                            className="pem-feature-num-input"
-                                                            value={feat.value}
-                                                            onChange={(e) => {
-                                                                handleFeatureValueChange(idx, e.target.value);
-                                                            }}
+                                                            className={`pem-feature-num-input ${featError ? 'has-error' : ''}`}
+                                                            {...register(`features.${idx}.value`)}
                                                         />
                                                     )}
                                                     <button
@@ -314,9 +275,10 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                                                         className="btn btn-secondary text-xs"
                                                         style={{ padding: '3px 8px', fontSize: '11px' }}
                                                         onClick={() => {
-                                                            handleFeatureValueChange(
-                                                                idx,
-                                                                isUnlimited ? '10' : '-1'
+                                                            setValue(
+                                                                `features.${idx}.value`,
+                                                                isUnlimited ? '10' : '-1',
+                                                                { shouldValidate: true, shouldDirty: true }
                                                             );
                                                         }}
                                                     >
@@ -328,10 +290,7 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                                                     type="text"
                                                     className="pem-feature-num-input"
                                                     style={{ width: '80px', textAlign: 'center' }}
-                                                    value={feat.value}
-                                                    onChange={(e) => {
-                                                        handleFeatureValueChange(idx, e.target.value);
-                                                    }}
+                                                    {...register(`features.${idx}.value`)}
                                                 />
                                             )}
                                         </div>
