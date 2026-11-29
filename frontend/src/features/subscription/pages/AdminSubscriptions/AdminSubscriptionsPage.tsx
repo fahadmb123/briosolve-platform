@@ -329,11 +329,6 @@ export default function AdminSubscriptionsPage() {
         );
     };
 
-    const activeCount = subscribers.filter((s) => s.status === 'ACTIVE').length;
-    const mrr = subscribers
-        .filter((s) => s.status === 'ACTIVE')
-        .reduce((sum, s) => sum + s.price, 0);
-
     return (
         <div className="app-content">
             <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
@@ -353,55 +348,6 @@ export default function AdminSubscriptionsPage() {
                     >
                         <i className="fas fa-sync-alt mr-1.5"></i> Refresh
                     </button>
-                </div>
-            </div>
-
-            <div className="admin-subscription-kpi-grid">
-                <div className="admin-subscription-kpi-card">
-                    <div className="admin-subscription-kpi-icon primary">
-                        <i className="fas fa-users-crown"></i>
-                    </div>
-                    <div className="admin-subscription-kpi-value">{activeCount}</div>
-                    <div className="admin-subscription-kpi-label">Active Subscribers</div>
-                    <span className="admin-subscription-kpi-badge positive">
-                        <i className="fas fa-arrow-up text-[10px]"></i> +14.2% this month
-                    </span>
-                </div>
-
-                <div className="admin-subscription-kpi-card">
-                    <div className="admin-subscription-kpi-icon emerald">
-                        <i className="fas fa-indian-rupee-sign"></i>
-                    </div>
-                    <div className="admin-subscription-kpi-value">₹{mrr.toLocaleString()}</div>
-                    <div className="admin-subscription-kpi-label">Monthly Recurring Revenue</div>
-                    <span className="admin-subscription-kpi-badge positive">
-                        <i className="fas fa-arrow-up text-[10px]"></i> +18.5% revenue
-                    </span>
-                </div>
-
-                <div className="admin-subscription-kpi-card">
-                    <div className="admin-subscription-kpi-icon indigo">
-                        <i className="fas fa-chart-pie"></i>
-                    </div>
-                    <div className="admin-subscription-kpi-value">
-                        {subscribers.filter((s) => s.role === 'CUSTOMER').length}C /{' '}
-                        {subscribers.filter((s) => s.role === 'PROVIDER').length}P
-                    </div>
-                    <div className="admin-subscription-kpi-label">Customer vs Provider Split</div>
-                    <span className="admin-subscription-kpi-badge neutral">
-                        Balanced ratio
-                    </span>
-                </div>
-
-                <div className="admin-subscription-kpi-card">
-                    <div className="admin-subscription-kpi-icon amber">
-                        <i className="fas fa-shield-alt"></i>
-                    </div>
-                    <div className="admin-subscription-kpi-value">97.8%</div>
-                    <div className="admin-subscription-kpi-label">Retention & Health</div>
-                    <span className="admin-subscription-kpi-badge positive">
-                        Low churn (2.2%)
-                    </span>
                 </div>
             </div>
 
