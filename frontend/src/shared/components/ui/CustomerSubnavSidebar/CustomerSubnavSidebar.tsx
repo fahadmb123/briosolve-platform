@@ -36,6 +36,11 @@ const WORKSPACE_SUBNAV_ITEMS: SubnavItem[] = [
     to: "/notifications",
     icon: "fas fa-bell",
   },
+  {
+    label: "Membership",
+    to: "/subscription",
+    icon: "fas fa-gem",
+  },
 ];
 
 const MORE_SUBNAV_ITEMS: SubnavItem[] = [
@@ -100,6 +105,7 @@ export const CustomerSubnavSidebar: React.FC = () => {
       location.pathname.startsWith("/messages") ||
       location.pathname.startsWith("/chat") ||
       location.pathname.startsWith("/profile") ||
+      location.pathname.startsWith("/subscription") ||
       location.pathname.startsWith("/notifications") ||
       location.pathname.startsWith("/settings"));
 

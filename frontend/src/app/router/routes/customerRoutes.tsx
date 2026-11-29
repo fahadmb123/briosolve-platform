@@ -15,7 +15,9 @@ import {
   CustomerWallet,
   CustomerSupport,
   CustomerReviews,
-  CustomerAiChat
+  CustomerAiChat,
+  CustomerSubscription,
+  CustomerPlanDetail
 } from '../lazy/customer.lazy';
 import ProtectedRoute from '../guards/ProtectedRoute';
 import RoleRoute from '../guards/RoleRoute';
@@ -26,6 +28,8 @@ export const customerRoutes = (
     <Route element={<ProtectedRoute />}>
       <Route element={<RoleRoute allowedRoles={["CUSTOMER"]} />}>
         <Route path="settings" element={<CustomerSettings />} />
+        <Route path="subscription" element={<CustomerSubscription />} />
+        <Route path="subscription/:planId" element={<CustomerPlanDetail />} />
         <Route path="dashboard" element={<Navigate to="/bookings" replace />} />
         <Route path="profile" element={<CustomerProfile />} />
         <Route path="notifications" element={<CustomerNotifications />} />

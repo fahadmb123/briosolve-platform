@@ -14,6 +14,13 @@ interface ApiResponse<T> {
 }
 
 export const subscriptionService = {
+    async getPlans(targetRole?: PlanTargetRole): Promise<AdminPlanItem[]> {
+        const response = await apiClient.get<ApiResponse<AdminPlanItem[]>>("/api/subscription/plans", {
+            params: { targetRole, activeOnly: true }
+        });
+        return response.data.data;
+    },
+
     async getAdminPlans(targetRole?: PlanTargetRole): Promise<AdminPlanItem[]> {
         const response = await apiClient.get<ApiResponse<AdminPlanItem[]>>("/api/subscription/admin/plans", {
             params: targetRole ? { targetRole } : undefined

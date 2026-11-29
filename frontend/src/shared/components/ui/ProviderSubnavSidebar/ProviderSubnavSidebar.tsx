@@ -49,6 +49,11 @@ const SETTINGS_SUBNAV_ITEMS: SubnavItem[] = [
     to: "/provider/notifications",
     icon: "fas fa-bell",
   },
+  {
+    label: "Plan & Membership",
+    to: "/provider/subscription",
+    icon: "fas fa-gem",
+  },
 ];
 
 const MORE_SUBNAV_ITEMS: SubnavItem[] = [
@@ -92,6 +97,7 @@ export const ProviderSubnavSidebar: React.FC = () => {
     location.pathname.startsWith("/provider/profile") ||
     location.pathname.startsWith("/provider/kyc") ||
     location.pathname.startsWith("/provider/notifications") ||
+    location.pathname.startsWith("/provider/subscription") ||
     location.pathname.startsWith("/provider/verification");
 
   const isMoreSection =

@@ -15,7 +15,9 @@ import {
   ProviderWallet,
   ProviderSupport,
   ProviderReviews,
-  ProviderAiChat
+  ProviderAiChat,
+  ProviderSubscription,
+  ProviderPlanDetail
 } from '../lazy/provider.lazy';
 import ProtectedRoute from '../guards/ProtectedRoute';
 import RoleRoute from '../guards/RoleRoute';
@@ -42,6 +44,8 @@ export const providerRoutes = (
       <Route path="kyc" element={<ProviderKyc />} />
       <Route path="verification" element={<Navigate to="/provider/kyc" replace />} />
       <Route path="settings" element={<ProviderSettings />} />
+      <Route path="subscription" element={<ProviderSubscription />} />
+      <Route path="subscription/:planId" element={<ProviderPlanDetail />} />
       <Route path="notifications" element={<ProviderNotifications />} />
       <Route path="support" element={<ProviderSupport />} />
       <Route path="tickets" element={<ProviderSupport />} />
