@@ -37,17 +37,21 @@ export const TopProvidersBanner: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="top-providers-loop-strip">
-                <div className="top-providers-strip-skeleton">
-                    <div className="strip-skeleton-item" />
-                    <div className="strip-skeleton-item" />
-                    <div className="strip-skeleton-item" />
+            <div className="home-top-announcement-bar">
+                <div className="top-providers-loop-strip">
+                    <div className="top-providers-strip-skeleton">
+                        <div className="strip-skeleton-item" />
+                        <div className="strip-skeleton-item" />
+                        <div className="strip-skeleton-item" />
+                    </div>
                 </div>
             </div>
         );
     }
 
-   
+    if (top3Providers.length === 0) {
+        return null;
+    }
 
     const loopItems = [
         ...top3Providers,
@@ -57,12 +61,13 @@ export const TopProvidersBanner: React.FC = () => {
     ];
 
     return (
-        <div className="top-providers-loop-strip">
-            <div className="top-providers-navbar-tag">
-                <i className="fas fa-crown"></i>
-                <span>Top Providers</span>
-            </div>
-            <div className="top-providers-loop-viewport">
+        <div className="home-top-announcement-bar">
+            <div className="top-providers-loop-strip">
+                <div className="top-providers-navbar-tag">
+                    <i className="fas fa-crown"></i>
+                    <span>Top Providers</span>
+                </div>
+                <div className="top-providers-loop-viewport">
                 <div className="top-providers-loop-track">
                     {loopItems.map((provider, index) => {
                         const rankIndex = index % top3Providers.length;
@@ -119,5 +124,6 @@ export const TopProvidersBanner: React.FC = () => {
                 </div>
             </div>
         </div>
+    </div>
     );
 };
