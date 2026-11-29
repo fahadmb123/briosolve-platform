@@ -9,10 +9,10 @@ import type { PlanTargetRole } from '../../types/subscription.types';
 import './PlanDetailPage.css';
 
 const TIER_IMAGES: Record<string, string> = {
-    FREE: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
-    PLUS: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1200&q=80',
-    PRO: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
-    PREMIUM: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80'
+    FREE: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
+    PLUS: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1400&q=80',
+    PRO: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80',
+    PREMIUM: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80'
 };
 
 export const PlanDetailPage: React.FC = () => {
@@ -36,10 +36,11 @@ export const PlanDetailPage: React.FC = () => {
     const plan = availablePlans.find((p) => p.id === planId || p.tier.toLowerCase() === planId?.toLowerCase());
     const isCurrent = mySub && plan && mySub.tier === plan.tier;
 
-    const formatLimitValue = (_code: string, value: string, limitValue?: number | null) => {
-        if (limitValue !== undefined && limitValue !== null) {
-            if (limitValue === -1) return 'Unlimited';
-            return limitValue.toLocaleString();
+    const formatLimitValue = (_code: string, value: string, valueType?: string) => {
+        if (valueType === 'NUMERIC' || (!isNaN(Number(value)) && value.trim() !== '')) {
+            const num = Number(value);
+            if (num === -1) return 'Unlimited';
+            return num.toLocaleString();
         }
         if (value === 'true') return 'Included';
         if (value === 'false') return 'Not Included';
@@ -49,17 +50,66 @@ export const PlanDetailPage: React.FC = () => {
     const getFeatureVal = (code: string) => {
         const feat = plan?.features.find((f) => f.code === code);
         if (!feat) return 'Not Included';
-        return formatLimitValue(feat.code, feat.value);
+        return formatLimitValue(feat.code, feat.value, feat.valueType);
+    };
+
+    const getFeatureDeepDetails = (code: string, name: string, value: string, valueType?: string) => {
+        switch (code) {
+            case 'voice_call_access':
+                return {
+                    title: name || 'Voice & Video Call Access',
+                    description: 'Direct encrypted 1-on-1 audio calling and HD video conferencing with verified platform professionals.',
+                    valueDisplay: value === 'true' ? 'Included' : 'Not Included',
+                    isIncluded: value === 'true'
+                };
+            case 'ai_assistant_access':
+                return {
+                    title: name || 'Smart AI Assistant & Diagnostic Quota',
+                    description: 'High-speed generative AI tokens for automated service scoping, diagnostic breakdown, and assistance.',
+                    valueDisplay: value === '-1' ? 'Unlimited' : `${Number(value || 0).toLocaleString()} Tokens / month`,
+                    isIncluded: value !== '0' && value !== 'false'
+                };
+            case 'ai_sessions_limit':
+                return {
+                    title: name || 'Max Concurrent AI Sessions',
+                    description: 'Number of active parallel conversational chat threads running with separate persistent state.',
+                    valueDisplay: value === '-1' ? 'Unlimited' : `${value} Parallel Sessions`,
+                    isIncluded: value !== '0' && value !== 'false'
+                };
+            case 'ai_context_length':
+                return {
+                    title: name || 'AI Context Memory Retention',
+                    description: 'Historical conversation turns remembered per session for coherent long-running context and accurate answers.',
+                    valueDisplay: `${value} Turns Memory`,
+                    isIncluded: value !== '0' && value !== 'false'
+                };
+            default: {
+                const isInc = value !== 'false' && value !== '0' && value !== '';
+                let valDisp = value;
+                if (valueType === 'BOOLEAN') {
+                    valDisp = isInc ? 'Included' : 'Not Included';
+                } else if (!isNaN(Number(value))) {
+                    const num = Number(value);
+                    valDisp = num === -1 ? 'Unlimited' : num.toLocaleString();
+                }
+                return {
+                    title: name || code.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+                    description: `Full access privilege and platform capability allocated for ${name || code}.`,
+                    valueDisplay: valDisp,
+                    isIncluded: isInc
+                };
+            }
+        }
     };
 
     if (isLoadingPlans || isLoadingSub) {
         return (
             <div className="plan-detail-page">
-                <Skeleton width={120} height={20} borderRadius={6} style={{ marginBottom: '24px' }} />
-                <Skeleton height={360} borderRadius={24} style={{ marginBottom: '36px' }} />
+                <Skeleton width={140} height={42} borderRadius={12} style={{ marginBottom: '24px' }} />
+                <Skeleton height={240} borderRadius={20} style={{ marginBottom: '32px' }} />
                 <div className="plan-detail-metrics-grid">
                     {[1, 2, 3].map((idx) => (
-                        <Skeleton key={idx} height={140} borderRadius={18} />
+                        <Skeleton key={idx} height={130} borderRadius={16} />
                     ))}
                 </div>
             </div>
@@ -74,7 +124,8 @@ export const PlanDetailPage: React.FC = () => {
                     className="plan-detail-back-btn"
                     onClick={() => navigate(basePath)}
                 >
-                    <i className="fas fa-arrow-left" /> Back to Plans
+                    <i className="fas fa-arrow-left" />
+                    <span>Back to Plans</span>
                 </button>
                 <AdminNoData
                     title="Plan Not Found"
@@ -88,13 +139,16 @@ export const PlanDetailPage: React.FC = () => {
 
     return (
         <div className="plan-detail-page">
-            <button
-                type="button"
-                className="plan-detail-back-btn"
-                onClick={() => navigate(basePath)}
-            >
-                <i className="fas fa-arrow-left" /> Back to Plans
-            </button>
+            <div className="plan-detail-nav-bar">
+                <button
+                    type="button"
+                    className="plan-detail-back-btn"
+                    onClick={() => navigate(basePath)}
+                >
+                    <i className="fas fa-arrow-left" />
+                    <span>Back to Plans</span>
+                </button>
+            </div>
 
             <div
                 className="plan-detail-hero-card"
@@ -136,71 +190,76 @@ export const PlanDetailPage: React.FC = () => {
                 </div>
             </div>
 
-            <h2 className="plan-detail-section-title">Smart AI & Entitlement Quota</h2>
-            <p className="plan-detail-section-subtitle">
-                Guaranteed high-speed AI processing limits and concurrent session memory.
-            </p>
+            <div className="plan-detail-section-wrap">
+                <h2 className="plan-detail-section-title">Smart AI & Entitlement Quota</h2>
 
-            <div className="plan-detail-metrics-grid">
-                <div className="plan-detail-metric-card">
-                    <div className="plan-detail-metric-icon-box">
-                        <i className="fas fa-robot" />
-                    </div>
-                    <div>
-                        <div className="plan-detail-metric-label">Monthly AI Tokens</div>
+                <div className="plan-detail-metrics-grid">
+                    <div className="plan-detail-metric-card">
+                        <div className="plan-detail-metric-top">
+                            <div className="plan-detail-metric-icon-box">
+                                <i className="fas fa-robot" />
+                            </div>
+                            <span className="plan-detail-metric-label">Monthly AI Tokens</span>
+                        </div>
                         <div className="plan-detail-metric-value">{getFeatureVal('ai_assistant_access')}</div>
+                        <div className="plan-detail-metric-sub">
+                            High-speed token quota for diagnostics, scoping, and automated smart assistant.
+                        </div>
                     </div>
-                    <div className="plan-detail-metric-sub">
-                        Tokens allocated for smart diagnostics, task breakdowns, and automated chat responses.
-                    </div>
-                </div>
 
-                <div className="plan-detail-metric-card">
-                    <div className="plan-detail-metric-icon-box">
-                        <i className="fas fa-comments" />
-                    </div>
-                    <div>
-                        <div className="plan-detail-metric-label">Max Active Sessions</div>
+                    <div className="plan-detail-metric-card">
+                        <div className="plan-detail-metric-top">
+                            <div className="plan-detail-metric-icon-box">
+                                <i className="fas fa-comments" />
+                            </div>
+                            <span className="plan-detail-metric-label">Max Active Sessions</span>
+                        </div>
                         <div className="plan-detail-metric-value">{getFeatureVal('ai_sessions_limit')}</div>
+                        <div className="plan-detail-metric-sub">
+                            Concurrent parallel chat threads running simultaneously with full context.
+                        </div>
                     </div>
-                    <div className="plan-detail-metric-sub">
-                        Parallel chat threads running simultaneously with persistent context history.
-                    </div>
-                </div>
 
-                <div className="plan-detail-metric-card">
-                    <div className="plan-detail-metric-icon-box">
-                        <i className="fas fa-brain" />
-                    </div>
-                    <div>
-                        <div className="plan-detail-metric-label">Context Memory Retention</div>
+                    <div className="plan-detail-metric-card">
+                        <div className="plan-detail-metric-top">
+                            <div className="plan-detail-metric-icon-box">
+                                <i className="fas fa-brain" />
+                            </div>
+                            <span className="plan-detail-metric-label">Context Memory Retention</span>
+                        </div>
                         <div className="plan-detail-metric-value">{getFeatureVal('ai_context_length')}</div>
-                    </div>
-                    <div className="plan-detail-metric-sub">
-                        Previous conversation turns retained in memory for contextual responses.
+                        <div className="plan-detail-metric-sub">
+                            Previous conversation turns remembered for coherent multi-turn context.
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div className="plan-detail-features-box">
-                <h2 className="plan-detail-section-title" style={{ fontSize: '1.25rem', marginBottom: '6px' }}>
+                <h2 className="plan-detail-section-title" style={{ marginBottom: '24px' }}>
                     Included Features & Platform Benefits
                 </h2>
-                <p className="plan-detail-section-subtitle" style={{ marginBottom: '20px' }}>
-                    Detailed breakdown of services and communication access unlocked with this plan.
-                </p>
 
-                <div className="plan-detail-features-grid">
+                <div className="plan-detail-features-table">
                     {plan.features.map((feat) => {
-                        const isIncluded = feat.value !== 'false' && feat.value !== '0' && feat.value !== '';
+                        const details = getFeatureDeepDetails(feat.code, feat.name, feat.value, feat.valueType);
+
                         return (
-                            <div key={feat.code} className="plan-detail-feat-item">
-                                <div className={`plan-detail-feat-icon ${isIncluded ? '' : 'excluded'}`}>
-                                    <i className={`fas ${isIncluded ? 'fa-check' : 'fa-times'}`} />
+                            <div key={feat.code} className="plan-detail-feature-row">
+                                <div className="plan-detail-feature-key">
+                                    <div className={`plan-detail-feature-status-icon ${details.isIncluded ? 'is-included' : 'is-excluded'}`}>
+                                        <i className={`fas ${details.isIncluded ? 'fa-check' : 'fa-times'}`} />
+                                    </div>
+                                    <div className="plan-detail-feature-text-block">
+                                        <h4 className="plan-detail-feature-title">{details.title}</h4>
+                                        <p className="plan-detail-feature-desc">{details.description}</p>
+                                    </div>
                                 </div>
-                                <div className="plan-detail-feat-text">
-                                    <strong>{feat.name || feat.code}</strong>
-                                    <span>{formatLimitValue(feat.code, feat.value)}</span>
+
+                                <div className="plan-detail-feature-val-wrap">
+                                    <span className={`plan-detail-feature-val-badge ${details.isIncluded ? 'is-included' : 'is-excluded'}`}>
+                                        {details.valueDisplay}
+                                    </span>
                                 </div>
                             </div>
                         );
@@ -214,7 +273,7 @@ export const PlanDetailPage: React.FC = () => {
                     <p>Instant activation upon confirmation. Flexible cancellation with zero locked contracts.</p>
                 </div>
 
-                <div>
+                <div className="plan-detail-footer-right">
                     {isCurrent ? (
                         <div className="plan-detail-current-badge-big">
                             <i className="fas fa-check-circle" />
