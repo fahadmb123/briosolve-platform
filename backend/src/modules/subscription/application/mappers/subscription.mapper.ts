@@ -8,6 +8,7 @@ import { CreateUserSubscriptionData, UpdateUserSubscriptionData } from "../../do
 import { RecordAiUsageParams } from "../../domain/repositories/IAiUsageRepository";
 
 import { SubscriptionPlanResponseDto } from "../dtos/response/subscription-plan-response.dto";
+import { MySubscriptionResponseDto } from "../dtos/response/my-subscription-response.dto";
 
 export class SubscriptionMapper {
     static parseDate(val: unknown): Date {
@@ -165,6 +166,38 @@ export class SubscriptionMapper {
             requests_count: initialRequestsCount as never,
             period_start: params.periodStart as never,
             period_end: params.periodEnd as never
+        };
+    }
+
+    static toMySubscriptionDto(
+        plan: SubscriptionPlan,
+        subscription?: UserSubscription | null
+    ): MySubscriptionResponseDto {
+        const hasActive = Boolean(
+            subscription &&
+            (subscription.status === "ACTIVE" || subscription.status === "TRIALING") &&
+            new Date(subscription.current_period_end) > new Date()
+        );
+
+        return {
+            hasActiveSubscription: hasActive,
+            subscriptionId: subscription?.id ?? null,
+            status: hasActive ? (subscription?.status ?? "ACTIVE") : "FREE",
+            tier: hasActive ? plan.tier : "FREE",
+            planId: plan.id,
+            planName: plan.name,
+            billingPeriod: plan.billing_period,
+            price: hasActive ? plan.price : 0,
+            currency: plan.currency,
+            currentPeriodStart: subscription ? subscription.current_period_start.toISOString() : null,
+            currentPeriodEnd: subscription ? subscription.current_period_end.toISOString() : null,
+            cancelAtPeriodEnd: subscription?.cancel_at_period_end ?? false,
+            features: (plan.features || []).map((f) => ({
+                code: f.feature?.code ?? f.feature_id,
+                name: f.feature?.name ?? f.feature?.code ?? "",
+                value: f.value,
+                limitValue: f.limit_value
+            }))
         };
     }
 }

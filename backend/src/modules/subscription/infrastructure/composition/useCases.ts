@@ -6,6 +6,7 @@ import { GetSubscribersUseCase } from "../../application/use-cases/getSubscriber
 import { CancelSubscriptionUseCase } from "../../application/use-cases/cancelSubscription.useCase";
 import { ExtendSubscriptionPeriodUseCase } from "../../application/use-cases/extendSubscriptionPeriod.useCase";
 import { GetSubscriptionTransactionsUseCase } from "../../application/use-cases/getSubscriptionTransactions.useCase";
+import { GetMySubscriptionUseCase } from "../../application/use-cases/getMySubscription.useCase";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateBulkNotificationRequestDto } from "../../../notification/application/dtos/request/create-bulk-notifications.dto";
 import { NotificationResponseDto } from "../../../notification/application/dtos/response/notification-response.dto";
@@ -34,4 +35,8 @@ export function createExtendSubscriptionPeriodUseCase(): ExtendSubscriptionPerio
 
 export function createGetSubscriptionTransactionsUseCase(): GetSubscriptionTransactionsUseCase {
     return new GetSubscriptionTransactionsUseCase(subscriptionPaymentRepository);
+}
+
+export function createGetMySubscriptionUseCase(): GetMySubscriptionUseCase {
+    return new GetMySubscriptionUseCase(userSubscriptionRepository, subscriptionPlanRepository);
 }

@@ -3,7 +3,8 @@ import type {
     AdminPlanItem,
     AdminSubscriberItem,
     AdminSubscriptionTransaction,
-    PlanTargetRole
+    PlanTargetRole,
+    UserSubscriptionDetail
 } from "../types/subscription.types";
 
 interface ApiResponse<T> {
@@ -73,6 +74,13 @@ export const subscriptionService = {
         const response = await apiClient.get<ApiResponse<AdminSubscriptionTransaction[]>>(
             "/api/subscription/admin/transactions",
             { params }
+        );
+        return response.data.data;
+    },
+
+    async getMySubscription(): Promise<UserSubscriptionDetail> {
+        const response = await apiClient.get<ApiResponse<UserSubscriptionDetail>>(
+            "/api/subscription/me"
         );
         return response.data.data;
     }

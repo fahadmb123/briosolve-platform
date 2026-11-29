@@ -68,6 +68,27 @@ export interface AdminSubscriptionTransaction {
     invoiceUrl?: string;
 }
 
+export interface UserSubscriptionDetail {
+    hasActiveSubscription: boolean;
+    subscriptionId: string | null;
+    status: string;
+    tier: PlanTier;
+    planId: string;
+    planName: string;
+    billingPeriod: string;
+    price: number;
+    currency: string;
+    currentPeriodStart: string | null;
+    currentPeriodEnd: string | null;
+    cancelAtPeriodEnd: boolean;
+    features: {
+        code: string;
+        name: string;
+        value: string;
+        limitValue?: number | null;
+    }[];
+}
+
 export interface SubscriptionKpiMetrics {
     activeSubscribers: number;
     activeSubscribersGrowth: number;

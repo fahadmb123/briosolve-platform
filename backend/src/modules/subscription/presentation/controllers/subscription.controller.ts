@@ -9,6 +9,8 @@ import { ExtendSubscriptionDto } from "../../application/dtos/request/extend-sub
 import { GetSubscriptionTransactionsDto } from "../../application/dtos/request/get-subscription-transactions.dto";
 import { SubscriberResponseDto } from "../../application/dtos/response/subscriber-response.dto";
 import { SubscriptionTransactionResponseDto } from "../../application/dtos/response/subscription-transaction-response.dto";
+import { MySubscriptionResponseDto } from "../../application/dtos/response/my-subscription-response.dto";
+import { GetMySubscriptionInputDto } from "../../application/use-cases/getMySubscription.useCase";
 import { PlanTargetRole } from "../../domain/entities/subscription-plan.entity";
 
 export class SubscriptionController extends BaseController {
@@ -18,7 +20,8 @@ export class SubscriptionController extends BaseController {
         private readonly _getSubscribersUseCase: IUseCase<GetSubscribersDto, SubscriberResponseDto[]>,
         private readonly _cancelSubscriptionUseCase: IUseCase<{ subscriptionId: string }, SubscriberResponseDto | null>,
         private readonly _extendSubscriptionPeriodUseCase: IUseCase<ExtendSubscriptionDto, SubscriberResponseDto | null>,
-        private readonly _getTransactionsUseCase: IUseCase<GetSubscriptionTransactionsDto, SubscriptionTransactionResponseDto[]>
+        private readonly _getTransactionsUseCase: IUseCase<GetSubscriptionTransactionsDto, SubscriptionTransactionResponseDto[]>,
+        private readonly _getMySubscriptionUseCase: IUseCase<GetMySubscriptionInputDto, MySubscriptionResponseDto>
     ) {
         super();
     }
@@ -119,6 +122,20 @@ export class SubscriptionController extends BaseController {
             });
 
             return this.sendSuccess(res, "Subscription transactions retrieved successfully", transactions);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getMySubscription = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const user = req.user!;
+            const mySubscription = await this._getMySubscriptionUseCase.execute({
+                userId: user.userId,
+                userRole: user.role
+            });
+
+            return this.sendSuccess(res, "My subscription details retrieved successfully", mySubscription);
         } catch (error) {
             next(error);
         }
