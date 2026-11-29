@@ -10,6 +10,7 @@ export interface RecordAiUsageParams {
 }
 
 export interface IAiUsageRepository {
-    getUsageCount(userId: string, periodStart: Date, periodEnd: Date, featureCode?: string): Promise<number>;
+    getUsageRecord(userId: string, subscriptionId?: string | null, featureCode?: string): Promise<AiUsageRecord | null>;
+    getUsageCount(userId: string, subscriptionId?: string | null, featureCode?: string): Promise<number>;
     recordUsage(params: RecordAiUsageParams): Promise<AiUsageRecord | null>;
 }

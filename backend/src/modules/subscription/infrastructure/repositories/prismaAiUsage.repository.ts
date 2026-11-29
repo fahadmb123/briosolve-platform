@@ -4,60 +4,63 @@ import { AiUsageRecord } from "../../domain/entities/ai-usage-record.entity";
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 
 export class PrismaAiUsageRepository implements IAiUsageRepository {
-    async getUsageCount(
+    async getUsageRecord(
         userId: string,
-        periodStart: Date,
-        periodEnd: Date,
+        subscriptionId?: string | null,
         featureCode: string = "ai_assistant_access"
-    ): Promise<number> {
-        const records = await db.orm.public.ai_usage_records
-            .where({
-                user_id: userId as never,
-                feature_code: featureCode as never
-            })
-            .all();
+    ): Promise<AiUsageRecord | null> {
+        let query = db.orm.public.ai_usage_records.where({
+            user_id: userId as never,
+            feature_code: featureCode as never
+        });
 
-        const periodStartMs = periodStart.getTime();
-        const periodEndMs = periodEnd.getTime();
-
-        let totalRequests = 0;
-        for (const r of records) {
-            const startMs = SubscriptionMapper.parseDate(r.period_start).getTime();
-            const endMs = SubscriptionMapper.parseDate(r.period_end).getTime();
-
-            if (startMs >= periodStartMs && endMs <= periodEndMs + 86400000) {
-                totalRequests += Number(r.requests_count ?? 1);
-            }
+        if (subscriptionId) {
+            query = query.where({ subscription_id: subscriptionId as never });
         }
 
-        return totalRequests;
+        const record = await query.first();
+        if (!record) return null;
+        return SubscriptionMapper.toAiUsageDomain(record);
+    }
+
+    async getUsageCount(
+        userId: string,
+        subscriptionId?: string | null,
+        featureCode: string = "ai_assistant_access"
+    ): Promise<number> {
+        let query = db.orm.public.ai_usage_records.where({
+            user_id: userId as never,
+            feature_code: featureCode as never
+        });
+
+        if (subscriptionId) {
+            query = query.where({ subscription_id: subscriptionId as never });
+        }
+
+        const record = await query.first();
+        return record ? Number(record.requests_count ?? 0) : 0;
     }
 
     async recordUsage(params: RecordAiUsageParams): Promise<AiUsageRecord | null> {
         const featureCode = params.featureCode || "ai_assistant_access";
         const tokensUsed = params.tokensUsed || 0;
 
-        const records = await db.orm.public.ai_usage_records
-            .where({
-                user_id: params.userId as never,
-                feature_code: featureCode as never
-            })
-            .all();
-
-        const periodStartMs = params.periodStart.getTime();
-        const periodEndMs = params.periodEnd.getTime();
-
-        const existingRecord = records.find((r) => {
-            const startMs = SubscriptionMapper.parseDate(r.period_start).getTime();
-            const endMs = SubscriptionMapper.parseDate(r.period_end).getTime();
-            return Math.abs(startMs - periodStartMs) < 86400000 && Math.abs(endMs - periodEndMs) < 86400000;
+        let query = db.orm.public.ai_usage_records.where({
+            user_id: params.userId as never,
+            feature_code: featureCode as never
         });
+
+        if (params.subscriptionId) {
+            query = query.where({ subscription_id: params.subscriptionId as never });
+        }
+
+        const existingRecord = await query.first();
 
         if (existingRecord) {
             const updated = await db.orm.public.ai_usage_records
                 .where({ id: existingRecord.id as never })
                 .update({
-                    requests_count: (Number(existingRecord.requests_count ?? 1) + 1) as never,
+                    requests_count: (Number(existingRecord.requests_count ?? 0) + 1) as never,
                     tokens_used: (Number(existingRecord.tokens_used ?? 0) + tokensUsed) as never
                 } as never);
 
