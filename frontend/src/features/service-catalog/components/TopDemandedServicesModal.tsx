@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTopDemandedServices } from '../hooks/useTopDemandedServices';
 import { useAddProviderServices } from '../hooks/useTradeService';
@@ -10,16 +10,20 @@ interface TopDemandedServicesModalProps {
     onClose: () => void;
     onServiceAdded?: () => void;
     categories?: { id: string; name: string }[];
+    existingServiceIds?: string[];
 }
 
 export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> = ({
     isOpen,
     onClose,
     onServiceAdded,
-    categories = []
+    categories = [],
+    existingServiceIds = []
 }) => {
     const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
     const [addedServiceIds, setAddedServiceIds] = useState<Set<string>>(new Set());
+
+    const existingIdsSet = useMemo(() => new Set(existingServiceIds), [existingServiceIds]);
 
     const { data: topServicesRes, isLoading, refetch } = useTopDemandedServices(
         selectedCategoryId || undefined,
@@ -112,7 +116,12 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
                         </div>
                     ) : (
                         topServices.map((item, index) => {
-                            const isOffered = item.alreadyOffered || addedServiceIds.has(item.serviceId);
+                            const isOffered = Boolean(
+                                item.isOfferedByProvider ||
+                                item.alreadyOffered ||
+                                existingIdsSet.has(item.serviceId) ||
+                                addedServiceIds.has(item.serviceId)
+                            );
                             const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-other';
 
                             return (
@@ -133,10 +142,19 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
 
                                     <div className="flex-shrink-0">
                                         {isOffered ? (
-                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success/10 text-success border border-success/20">
-                                                <i className="fas fa-check"></i>
-                                                <span>Active</span>
-                                            </span>
+                                            <button
+                                                type="button"
+                                                disabled
+                                                className="btn btn-outline btn-xs flex items-center gap-1.5 cursor-default"
+                                                style={{
+                                                    borderColor: '#10B981',
+                                                    color: '#10B981',
+                                                    backgroundColor: 'rgba(16, 185, 129, 0.08)'
+                                                }}
+                                            >
+                                                <i className="fas fa-check text-xs"></i>
+                                                <span>Added</span>
+                                            </button>
                                         ) : (
                                             <button
                                                 type="button"

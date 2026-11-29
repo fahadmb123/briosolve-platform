@@ -11,7 +11,8 @@ export interface TopDemandedServiceItem {
     requestCount: number;
     completedCount: number;
     averagePrice: number;
-    alreadyOffered: boolean;
+    alreadyOffered?: boolean;
+    isOfferedByProvider?: boolean;
 }
 
 export interface GetTopDemandedServicesResponse {

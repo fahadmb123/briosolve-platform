@@ -10,6 +10,7 @@ export interface TopDemandedServiceItemDto {
     demandLevel: "VERY_HIGH" | "HIGH" | "MODERATE";
     demandScore: number;
     isOfferedByProvider: boolean;
+    alreadyOffered?: boolean;
     recommendationReason: string;
 }
 

@@ -790,6 +790,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                     refetchProviderServices();
                 }}
                 categories={catalogCategories.map((c) => ({ id: c.id, name: c.name }))}
+                existingServiceIds={providerServices.map((ps) => ps.service_id || ps.service?.id).filter(Boolean) as string[]}
             />
         </>
     );

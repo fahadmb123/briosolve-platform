@@ -129,6 +129,7 @@ export class PrismaTopDemandedServicesRepository implements ITopDemandedServices
                 demandLevel,
                 demandScore,
                 isOfferedByProvider,
+                alreadyOffered: isOfferedByProvider,
                 recommendationReason
             });
         }
