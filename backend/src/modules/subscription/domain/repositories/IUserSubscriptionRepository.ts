@@ -26,7 +26,7 @@ export interface UpdateUserSubscriptionData {
 
 export interface IUserSubscriptionRepository {
     findByUserId(userId: string): Promise<UserSubscription | null>;
-    create(data: CreateUserSubscriptionData): Promise<UserSubscription>;
-    update(id: string, data: UpdateUserSubscriptionData): Promise<UserSubscription>;
-    cancel(id: string): Promise<UserSubscription>;
+    create(data: CreateUserSubscriptionData): Promise<UserSubscription | null>;
+    update(id: string, data: UpdateUserSubscriptionData): Promise<UserSubscription | null>;
+    cancel(id: string): Promise<UserSubscription | null>;
 }

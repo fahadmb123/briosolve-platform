@@ -11,5 +11,5 @@ export interface RecordAiUsageParams {
 
 export interface IAiUsageRepository {
     getUsageCount(userId: string, periodStart: Date, periodEnd: Date, featureCode?: string): Promise<number>;
-    recordUsage(params: RecordAiUsageParams): Promise<AiUsageRecord>;
+    recordUsage(params: RecordAiUsageParams): Promise<AiUsageRecord | null>;
 }

@@ -1,8 +1,11 @@
+import { randomUUID } from "crypto";
 import { SubscriptionPlan, PlanTier, PlanBillingPeriod } from "../../domain/entities/subscription-plan.entity";
 import { SubscriptionFeature, FeatureValueType, PlanTargetRole } from "../../domain/entities/subscription-feature.entity";
 import { SubscriptionPlanFeature } from "../../domain/entities/subscription-plan-feature.entity";
 import { UserSubscription, SubscriptionStatus } from "../../domain/entities/user-subscription.entity";
 import { AiUsageRecord } from "../../domain/entities/ai-usage-record.entity";
+import { CreateUserSubscriptionData, UpdateUserSubscriptionData } from "../../domain/repositories/IUserSubscriptionRepository";
+import { RecordAiUsageParams } from "../../domain/repositories/IAiUsageRepository";
 
 export class SubscriptionMapper {
     static parseDate(val: unknown): Date {
@@ -81,6 +84,37 @@ export class SubscriptionMapper {
         );
     }
 
+    static toUserSubscriptionPersistence(data: CreateUserSubscriptionData) {
+        return {
+            id: randomUUID() as never,
+            user_id: data.userId as never,
+            plan_id: data.planId as never,
+            status: data.status as never,
+            current_period_start: data.currentPeriodStart as never,
+            current_period_end: data.currentPeriodEnd as never,
+            cancel_at_period_end: Boolean(data.cancelAtPeriodEnd) as never,
+            gateway_subscription_id: (data.gatewaySubscriptionId ?? null) as never,
+            gateway_customer_id: (data.gatewayCustomerId ?? null) as never,
+            metadata: (data.metadata ? JSON.stringify(data.metadata) : null) as never
+        };
+    }
+
+    static toUserSubscriptionUpdatePersistence(data: UpdateUserSubscriptionData) {
+        const payload: Record<string, unknown> = {};
+
+        if (data.planId) payload.plan_id = data.planId;
+        if (data.status) payload.status = data.status;
+        if (data.currentPeriodStart) payload.current_period_start = data.currentPeriodStart;
+        if (data.currentPeriodEnd) payload.current_period_end = data.currentPeriodEnd;
+        if (data.cancelAtPeriodEnd !== undefined) payload.cancel_at_period_end = data.cancelAtPeriodEnd;
+        if (data.canceledAt !== undefined) payload.canceled_at = data.canceledAt;
+        if (data.gatewaySubscriptionId !== undefined) payload.gateway_subscription_id = data.gatewaySubscriptionId;
+        if (data.gatewayCustomerId !== undefined) payload.gateway_customer_id = data.gatewayCustomerId;
+        if (data.metadata !== undefined) payload.metadata = data.metadata ? JSON.stringify(data.metadata) : null;
+
+        return payload;
+    }
+
     static toAiUsageDomain(record: any): AiUsageRecord {
         return new AiUsageRecord(
             record.id,
@@ -94,5 +128,18 @@ export class SubscriptionMapper {
             this.parseDate(record.created_at),
             this.parseDate(record.updated_at)
         );
+    }
+
+    static toAiUsagePersistence(params: RecordAiUsageParams, initialRequestsCount: number = 1) {
+        return {
+            id: randomUUID() as never,
+            user_id: params.userId as never,
+            subscription_id: (params.subscriptionId ?? null) as never,
+            feature_code: (params.featureCode || "ai_assistant_access") as never,
+            tokens_used: (params.tokensUsed || 0) as never,
+            requests_count: initialRequestsCount as never,
+            period_start: params.periodStart as never,
+            period_end: params.periodEnd as never
+        };
     }
 }

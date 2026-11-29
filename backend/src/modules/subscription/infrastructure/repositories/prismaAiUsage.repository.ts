@@ -1,11 +1,15 @@
-import { randomUUID } from "crypto";
 import { db } from "../../../../shared/database/client";
 import { IAiUsageRepository, RecordAiUsageParams } from "../../domain/repositories/IAiUsageRepository";
 import { AiUsageRecord } from "../../domain/entities/ai-usage-record.entity";
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 
 export class PrismaAiUsageRepository implements IAiUsageRepository {
-    async getUsageCount(userId: string, periodStart: Date, periodEnd: Date, featureCode: string = "ai_assistant_access"): Promise<number> {
+    async getUsageCount(
+        userId: string,
+        periodStart: Date,
+        periodEnd: Date,
+        featureCode: string = "ai_assistant_access"
+    ): Promise<number> {
         const records = await db.orm.public.ai_usage_records
             .where({
                 user_id: userId as never,
@@ -29,7 +33,7 @@ export class PrismaAiUsageRepository implements IAiUsageRepository {
         return totalRequests;
     }
 
-    async recordUsage(params: RecordAiUsageParams): Promise<AiUsageRecord> {
+    async recordUsage(params: RecordAiUsageParams): Promise<AiUsageRecord | null> {
         const featureCode = params.featureCode || "ai_assistant_access";
         const tokensUsed = params.tokensUsed || 0;
 
@@ -57,21 +61,14 @@ export class PrismaAiUsageRepository implements IAiUsageRepository {
                     tokens_used: (Number(existingRecord.tokens_used ?? 0) + tokensUsed) as never
                 } as never);
 
+            if (!updated) return null;
             return SubscriptionMapper.toAiUsageDomain(updated);
         }
 
-        const id = randomUUID();
-        const created = await db.orm.public.ai_usage_records.create({
-            id: id as never,
-            user_id: params.userId as never,
-            subscription_id: (params.subscriptionId ?? null) as never,
-            feature_code: featureCode as never,
-            tokens_used: tokensUsed as never,
-            requests_count: 1 as never,
-            period_start: params.periodStart as never,
-            period_end: params.periodEnd as never
-        } as never);
+        const persistenceData = SubscriptionMapper.toAiUsagePersistence(params);
+        const created = await db.orm.public.ai_usage_records.create(persistenceData as never);
 
+        if (!created) return null;
         return SubscriptionMapper.toAiUsageDomain(created);
     }
 }
