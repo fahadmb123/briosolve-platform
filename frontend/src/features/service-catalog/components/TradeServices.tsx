@@ -11,6 +11,7 @@ import type { PopulatedProviderService } from '../../settings';
 import { useAuthStore } from '../../auth/stores/auth.store';
 import { TradeServicesSkeleton } from './TradeServicesSkeleton';
 import Skeleton from 'react-loading-skeleton';
+import { TopDemandedServicesModal } from './TopDemandedServicesModal';
 import './TradeServices.css';
 
 interface CatalogService {
@@ -44,7 +45,7 @@ interface TradeServicesProps {
 
 const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange }) => {
     const { data: categoriesRes, isLoading: isLoadingCategories } = useGetCategoriesService({ page: 1, limit: 100, filter: 'ACTIVE' });
-    const { data: providerServicesRes, isLoading: isLoadingProviderServices } = useGetProviderServices();
+    const { data: providerServicesRes, isLoading: isLoadingProviderServices, refetch: refetchProviderServices } = useGetProviderServices();
     const addProviderServices = useAddProviderServices();
     const deleteProviderService = useDeleteProviderService();
     const deleteProviderCategory = useDeleteProviderCategory();
@@ -52,6 +53,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
     const [providerServices, setProviderServices] = useState<PopulatedProviderService[]>([]);
 
     const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false);
+    const [isTopDemandedModalOpen, setIsTopDemandedModalOpen] = useState(false);
     const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
 
     const [serviceModalCategory, setServiceModalCategory] = useState<{ id: string; name: string } | null>(null);
@@ -252,14 +254,29 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                         </p>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={handleOpenAddCategoryModal}
-                        disabled={isLoadingCategories}
-                        className="btn btn-primary btn-sm"
-                    >
-                        <i className="fas fa-plus mr-1.5"></i> Add Trade Category
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setIsTopDemandedModalOpen(true)}
+                            className="btn btn-outline btn-sm flex items-center gap-1.5"
+                            style={{
+                                borderColor: 'rgba(255, 121, 0, 0.35)',
+                                color: '#FF7900',
+                                backgroundColor: 'rgba(255, 121, 0, 0.05)'
+                            }}
+                        >
+                            <i className="fas fa-bolt text-warning"></i>
+                            <span>Top Demanded</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleOpenAddCategoryModal}
+                            disabled={isLoadingCategories}
+                            className="btn btn-primary btn-sm"
+                        >
+                            <i className="fas fa-plus mr-1.5"></i> Add Trade Category
+                        </button>
+                    </div>
                 </div>
 
                 {isLoadingProviderServices ? (
@@ -678,6 +695,14 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                     </div>
                 </div>
             )}
+            <TopDemandedServicesModal
+                isOpen={isTopDemandedModalOpen}
+                onClose={() => setIsTopDemandedModalOpen(false)}
+                onServiceAdded={() => {
+                    refetchProviderServices();
+                }}
+                categories={catalogCategories.map((c) => ({ id: c.id, name: c.name }))}
+            />
         </>
     );
 };

@@ -5,6 +5,8 @@ import { CreateAiChatSessionUseCase } from "../../application/use-cases/createAi
 import { GetUserAiChatSessionsUseCase } from "../../application/use-cases/getUserAiChatSessions.useCase";
 import { DeleteAiChatSessionUseCase } from "../../application/use-cases/deleteAiChatSession.useCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
+import { GetTopDemandedServicesInputDto } from "../../application/use-cases/getTopDemandedServices.useCase";
+import { GetTopDemandedServicesResponseDto } from "../../application/dtos/response/top-demanded-services.response.dto";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { ProcessChatMessageRequestDto } from "../../application/dtos/request/chat-with-ai.request.dto";
 import { ProcessChatMessageResponseDto } from "../../application/dtos/response/chat-with-ai.response.dto";
@@ -16,7 +18,8 @@ export function createAiController(
     createSessionUC: CreateAiChatSessionUseCase,
     getUserSessionsUC: GetUserAiChatSessionsUseCase,
     deleteSessionUC: DeleteAiChatSessionUseCase,
-    getTopProvidersUC: IUseCase<void, TopProvidersResponseDto>
+    getTopProvidersUC: IUseCase<void, TopProvidersResponseDto>,
+    getTopDemandedServicesUC: IUseCase<GetTopDemandedServicesInputDto, GetTopDemandedServicesResponseDto>
 ): AiController {
     return new AiController(
         compareQuotationsUC,
@@ -25,6 +28,7 @@ export function createAiController(
         createSessionUC,
         getUserSessionsUC,
         deleteSessionUC,
-        getTopProvidersUC
+        getTopProvidersUC,
+        getTopDemandedServicesUC
     );
 }

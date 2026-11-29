@@ -19,8 +19,10 @@ import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
 import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessionRepository";
 import { IFeaturedProvidersRepository } from "../../domain/repositories/IFeaturedProvidersRepository";
 import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
+import { ITopDemandedServicesRepository } from "../../domain/repositories/ITopDemandedServicesRepository";
+import { GetTopDemandedServicesUseCase } from "../../application/use-cases/getTopDemandedServices.useCase";
 import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier } from "./adapters";
-import { createAiChatRepository, createAiChatSessionRepository, createFeaturedProvidersRepository, createTopProvidersCacheRepository } from "./repositories";
+import { createAiChatRepository, createAiChatSessionRepository, createFeaturedProvidersRepository, createTopProvidersCacheRepository, createTopDemandedServicesRepository } from "./repositories";
 
 export function createCompareQuotationsUseCase(
     getRequestQuotationsUseCase: IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto>,
@@ -102,4 +104,11 @@ export function createGetTopProvidersUseCase(
     const cache = cacheRepository || createTopProvidersCacheRepository();
     const compute = computeTopProvidersUseCase || createComputeTopProvidersUseCase(undefined, undefined, cache);
     return new GetTopProvidersUseCase(cache, compute);
+}
+
+export function createGetTopDemandedServicesUseCase(
+    repository?: ITopDemandedServicesRepository
+): GetTopDemandedServicesUseCase {
+    const repo = repository || createTopDemandedServicesRepository();
+    return new GetTopDemandedServicesUseCase(repo);
 }

@@ -2,8 +2,23 @@ import { apiClient } from "../../../shared/api/Client";
 import type { response } from "../../../shared/types/Dtos";
 import type { PopulatedProviderService } from "../../settings";
 
+export interface TopDemandedServiceItem {
+    serviceId: string;
+    serviceName: string;
+    categoryId: string;
+    categoryName: string;
+    description: string | null;
+    requestCount: number;
+    completedCount: number;
+    averagePrice: number;
+    alreadyOffered: boolean;
+}
 
-
+export interface GetTopDemandedServicesResponse {
+    services: TopDemandedServiceItem[];
+    totalTrackedRequests: number;
+    categoryFilter?: string;
+}
 
 export const getProviderServices = async (): Promise<response<PopulatedProviderService[]>> => {
     const response = await apiClient.get("/api/provider/service");
@@ -27,5 +42,12 @@ export const deleteProviderService = async (id: string): Promise<response<Popula
 
 export const deleteProviderCategory = async (categoryId: string): Promise<response<PopulatedProviderService[]>> => {
     const response = await apiClient.delete(`/api/provider/service/category/${categoryId}`);
+    return response.data;
+}
+
+export const getTopDemandedServices = async (categoryId?: string): Promise<response<GetTopDemandedServicesResponse>> => {
+    const response = await apiClient.get("/api/ai/top-demanded-services", {
+        params: categoryId ? { categoryId } : undefined
+    });
     return response.data;
 }

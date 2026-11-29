@@ -10,6 +10,8 @@ import { CreateAiChatSessionInputDto } from "../../application/use-cases/createA
 import { GetUserAiChatSessionsInputDto } from "../../application/use-cases/getUserAiChatSessions.useCase";
 import { DeleteAiChatSessionInputDto } from "../../application/use-cases/deleteAiChatSession.useCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
+import { GetTopDemandedServicesInputDto } from "../../application/use-cases/getTopDemandedServices.useCase";
+import { GetTopDemandedServicesResponseDto } from "../../application/dtos/response/top-demanded-services.response.dto";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
@@ -24,7 +26,8 @@ export class AiController extends BaseController {
         private readonly _createSessionUseCase: IUseCase<CreateAiChatSessionInputDto, AiChatSession>,
         private readonly _getUserSessionsUseCase: IUseCase<GetUserAiChatSessionsInputDto, AiChatSession[]>,
         private readonly _deleteSessionUseCase: IUseCase<DeleteAiChatSessionInputDto, void>,
-        private readonly _getTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>
+        private readonly _getTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>,
+        private readonly _getTopDemandedServicesUseCase: IUseCase<GetTopDemandedServicesInputDto, GetTopDemandedServicesResponseDto>
     ) {
         super();
     }
@@ -144,6 +147,24 @@ export class AiController extends BaseController {
         try {
             const data = await this._getTopProvidersUseCase.execute();
             return this.sendSuccess(res, "Top providers retrieved successfully", data);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getTopDemandedServices = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const userId = req.user?.userId;
+            const categoryId = req.query.categoryId as string | undefined;
+            const limit = req.query.limit ? Number(req.query.limit) : 10;
+
+            const response = await this._getTopDemandedServicesUseCase.execute({
+                userId,
+                categoryId,
+                limit,
+            });
+
+            return this.sendSuccess(res, "Top demanded services retrieved successfully", response);
         } catch (error) {
             next(error);
         }
