@@ -8,6 +8,7 @@ export interface RequestQuotationProviderDto {
     completedJobs: number;
     phone: string | null;
     email: string | null;
+    isVerifiedPro?: boolean;
 }
 
 export interface RequestQuotationItemDto {

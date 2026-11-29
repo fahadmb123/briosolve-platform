@@ -7,6 +7,7 @@ import { IUserRepository } from "../../../user-management/domain/repositories/IU
 import { GetRequestQuotationsInputDto } from "../dtos/request/get-request-quotations.dto";
 import { RequestQuotationsResponseDto, RequestQuotationItemDto } from "../dtos/response/request-quotations-response.dto";
 import { QuotationMapper } from "../mappers/quotation.mapper";
+import { batchCheckVerifiedProStatus } from "../../../subscription/infrastructure/services/verifiedPro.service";
 
 export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto> {
     constructor(
@@ -29,7 +30,7 @@ export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotation
         const quotations = await this._quotationRepository.findByServiceRequestId(input.serviceRequestId);
 
         let acceptedQuotationId: string | null = null;
-        const quotationDtos: RequestQuotationItemDto[] = await Promise.all(
+        const providerDataList = await Promise.all(
             quotations.map(async (q) => {
                 if (q.status === "ACCEPTED") {
                     acceptedQuotationId = q.id;
@@ -48,9 +49,17 @@ export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotation
                     providerUser = await this._userRepository.findById(q.provider_id);
                 }
 
-                return QuotationMapper.toRequestQuotationItemDto(q, providerProfile, providerUser);
+                const userId = providerProfile?.user_id || providerUser?.id || q.provider_id;
+                return { q, providerProfile, providerUser, userId };
             })
         );
+
+        const verifiedMap = await batchCheckVerifiedProStatus(providerDataList.map((item) => item.userId));
+
+        const quotationDtos: RequestQuotationItemDto[] = providerDataList.map(({ q, providerProfile, providerUser, userId }) => {
+            const isVerified = verifiedMap.get(userId) ?? false;
+            return QuotationMapper.toRequestQuotationItemDto(q, providerProfile, providerUser, isVerified);
+        });
 
         quotationDtos.sort((a, b) => {
             if (a.status === "ACCEPTED") return -1;

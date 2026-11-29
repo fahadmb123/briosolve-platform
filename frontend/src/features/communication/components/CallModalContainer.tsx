@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { toast } from "react-hot-toast";
 import { useCallStore } from "../stores/call.store";
 import { IncomingCallModal } from "./IncomingCallModal";
 import { OutgoingCallModal } from "./OutgoingCallModal";
@@ -162,8 +163,14 @@ export const CallModalContainer: React.FC = () => {
           conversationId: useCallStore.getState().conversationId
         });
       })
-      .catch(() => {
-        if (!isCancelled) endCall();
+      .catch((err: any) => {
+        if (!isCancelled) {
+          endCall();
+          const msg = err?.response?.data?.message || (err?.response?.status === 403 ? "Voice and video calls require a Plus or Premium subscription." : null);
+          if (msg) {
+            toast.error(msg);
+          }
+        }
       });
 
     return () => {

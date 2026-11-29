@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import { createGetMySubscriptionUseCase } from "../../modules/subscription/infrastructure/composition/useCases";
+import { aiUsageRepository } from "../../modules/subscription/infrastructure/composition/repositories";
 
-export const requireSubscriptionFeature = (featureCode: string) => {
+export const requireSubscriptionFeature = (featureCode: string, targetRole?: string | string[]) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
             const user = req.user;
@@ -15,6 +16,13 @@ export const requireSubscriptionFeature = (featureCode: string) => {
 
             if (user.role === "ADMIN") {
                 return next();
+            }
+
+            if (targetRole) {
+                const roles = Array.isArray(targetRole) ? targetRole : [targetRole];
+                if (!roles.includes(user.role)) {
+                    return next();
+                }
             }
 
             const getMySubscriptionUseCase = createGetMySubscriptionUseCase();
@@ -36,6 +44,21 @@ export const requireSubscriptionFeature = (featureCode: string) => {
                     feature: featureCode,
                     currentTier: sub.tier
                 });
+            }
+
+            if (featureCode === "ai_assistant_access" && feature.limitValue && feature.limitValue > 0) {
+                const usage = await aiUsageRepository.getUsageRecord(user.userId, sub.subscriptionId, "ai_assistant_access");
+                if (usage && usage.tokens_used >= feature.limitValue) {
+                    return res.status(403).json({
+                        success: false,
+                        code: "QUOTA_EXCEEDED",
+                        message: `Monthly AI token quota reached (${usage.tokens_used} / ${feature.limitValue} tokens). Upgrade to Premium for unlimited AI access.`,
+                        feature: featureCode,
+                        tokensUsed: usage.tokens_used,
+                        limitValue: feature.limitValue,
+                        currentTier: sub.tier
+                    });
+                }
             }
 
             next();

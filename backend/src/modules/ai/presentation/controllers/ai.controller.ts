@@ -16,6 +16,7 @@ import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
 import { AiSessionMapper } from "../../application/mappers/aiSession.mapper";
+import { aiUsageRepository } from "../../../subscription/infrastructure/composition/repositories";
 import { logger } from "../../../../shared/logger/logger";
 
 export class AiController extends BaseController {
@@ -62,6 +63,20 @@ export class AiController extends BaseController {
                 serviceRequestId,
                 sessionId,
             });
+
+            if (userId) {
+                const usedTokens = Math.max(15, Math.ceil(((message?.length || 0) + (response.message?.length || 0)) / 3));
+                await aiUsageRepository.recordUsage({
+                    userId,
+                    subscriptionId: req.subscription?.subscriptionId,
+                    featureCode: "ai_assistant_access",
+                    tokensUsed: usedTokens,
+                    periodStart: new Date(),
+                    periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                }).catch((err) => {
+                    logger.warn({ err }, "Failed to record AI token usage");
+                });
+            }
 
             return this.sendSuccess(res, "AI agent response generated successfully", response);
         } catch (error) {
@@ -114,6 +129,22 @@ export class AiController extends BaseController {
         try {
             const userId = req.user?.userId;
             const { title } = req.body;
+
+            const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
+            if (sessionsFeature && sessionsFeature.limitValue && sessionsFeature.limitValue > 0) {
+                const existingSessions = await this._getUserSessionsUseCase.execute({
+                    userId: userId!,
+                });
+                if (existingSessions.length >= sessionsFeature.limitValue) {
+                    return res.status(403).json({
+                        success: false,
+                        code: "SESSION_LIMIT_EXCEEDED",
+                        message: `You have reached the maximum allowed AI chat sessions (${sessionsFeature.limitValue}). Please delete an older session or upgrade your plan.`,
+                        limitValue: sessionsFeature.limitValue,
+                        currentCount: existingSessions.length
+                    });
+                }
+            }
 
             const session = await this._createSessionUseCase.execute({
                 userId: userId!,

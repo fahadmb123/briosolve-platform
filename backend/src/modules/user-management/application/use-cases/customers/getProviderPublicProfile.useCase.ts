@@ -7,6 +7,7 @@ import { IProviderAvailabilityRepository } from "../../../domain/repositories/IP
 import { CalculateDistance } from "../../../../../shared/utils/calculate-distance";
 import { Address } from "../../../domain/entities/address.entity";
 import { UserMapper } from "../../mappers/user.mapper";
+import { isProviderVerifiedPro } from "../../../../subscription/infrastructure/services/verifiedPro.service";
 import { GetProviderPublicProfileDto } from "../../dtos/request/customer/get-provider-public-profile.dto";
 import { GetProviderPublicProfileOutputDto } from "../../dtos/response/customer/get-provider-public-profile-output.dto";
 
@@ -70,13 +71,15 @@ export class GetProviderPublicProfileUseCase implements IUseCase<GetProviderPubl
         });
 
         const userDto = UserMapper.toDto(user);
+        const isVerified = await isProviderVerifiedPro(user.id);
 
         return {
             ...userDto,
             provider_profile: profile || userDto.provider_profile,
             distance: calculatedDistance,
             services: servicesList,
-            availability: sortedAvailability
+            availability: sortedAvailability,
+            isVerifiedPro: isVerified
         };
     }
 }

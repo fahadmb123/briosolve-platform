@@ -1,13 +1,19 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAiChat } from "../hooks/useAiChat";
 import { ChatWindow } from "../components/ChatWindow";
 import { AiChatSidebar } from "../components/AiChatSidebar";
+import { useAuthStore } from "../../auth/stores/auth.store";
+import { useSubscription } from "../../subscription/hooks/useSubscription";
 import "../styles/aiChat.css";
 
 export const AiChatPage: React.FC = () => {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const location = useLocation();
+    const navigate = useNavigate();
+    const user = useAuthStore((s) => s.user);
+    const { hasFeature, isLoading: isSubLoading } = useSubscription();
+    const hasAiAccess = hasFeature("ai_assistant_access");
     const serviceRequestId = (location.state as any)?.serviceRequestId;
     const initialPrompt = (location.state as any)?.initialPrompt;
 
@@ -74,6 +80,27 @@ export const AiChatPage: React.FC = () => {
                         messagesEndRef={messagesEndRef}
                         mode="page"
                     />
+                    {!isSubLoading && !hasAiAccess && (
+                        <div className="ai-chat-locked-overlay">
+                            <div className="ai-chat-locked-card">
+                                <div className="ai-chat-locked-icon">
+                                    <i className="fas fa-lock" />
+                                </div>
+                                <h3 className="ai-chat-locked-title">Smart AI Assistant is Locked</h3>
+                                <p className="ai-chat-locked-desc">
+                                    AI-powered bid comparisons, smart pricing breakdowns, and real-time trade assistance require an active Plus, Pro, or Premium subscription plan.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => navigate(user?.role === "PROVIDER" ? "/provider/subscription" : "/subscription")}
+                                    className="ai-chat-locked-btn"
+                                >
+                                    <i className="fas fa-crown" />
+                                    <span>View Subscription Plans</span>
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </main>
             </div>
         </div>

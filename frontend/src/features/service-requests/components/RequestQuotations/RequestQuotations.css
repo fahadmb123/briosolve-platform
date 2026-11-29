@@ -94,6 +94,58 @@ body.light .reqquotes-ai-chat-btn {
   box-shadow: 0 3px 12px rgba(255, 121, 0, 0.2);
 }
 
+.reqquotes-ai-compare-btn.is-locked,
+.reqquotes-ai-chat-btn.is-locked {
+  position: relative;
+  opacity: 0.72;
+  cursor: pointer;
+  background: rgba(241, 245, 249, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #64748b;
+  overflow: visible;
+}
+
+[data-theme="dark"] .reqquotes-ai-compare-btn.is-locked,
+[data-theme="dark"] .reqquotes-ai-chat-btn.is-locked {
+  background: rgba(30, 41, 59, 0.7);
+  border-color: rgba(71, 85, 105, 0.4);
+  color: #94a3b8;
+}
+
+.reqquotes-ai-compare-btn.is-locked:hover,
+.reqquotes-ai-chat-btn.is-locked:hover {
+  opacity: 0.95;
+  border-color: #FF7900;
+  background: rgba(255, 121, 0, 0.1);
+  color: #FF7900;
+  box-shadow: 0 2px 10px rgba(255, 121, 0, 0.2);
+}
+
+.reqquotes-ai-compare-btn.is-locked .reqquotes-btn-inner,
+.reqquotes-ai-chat-btn.is-locked .reqquotes-btn-inner {
+  filter: blur(0.4px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.reqquotes-locked-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #FF7900;
+  color: #ffffff;
+  font-size: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  border: 1.5px solid var(--surface, #ffffff);
+}
+
 .reqquotes-item.ai-winner-highlight {
   border: 2px solid rgba(255, 121, 0, 0.45);
   box-shadow: 0 4px 18px rgba(255, 121, 0, 0.08);
@@ -225,6 +277,25 @@ body.light .reqquotes-ai-chat-btn {
 .reqquotes-verified-badge {
   color: #0284c7;
   font-size: 0.88rem;
+}
+
+.reqquotes-verified-pro-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  background: linear-gradient(135deg, rgba(255, 121, 0, 0.12) 0%, rgba(245, 158, 11, 0.15) 100%);
+  color: #ff7900;
+  border: 1px solid rgba(255, 121, 0, 0.35);
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.reqquotes-verified-pro-tag i {
+  font-size: 0.7rem;
+  color: #ff7900;
 }
 
 .reqquotes-provider-sub {

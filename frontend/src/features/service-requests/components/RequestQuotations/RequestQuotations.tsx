@@ -14,6 +14,7 @@ import {
   useVerifyPayment
 } from "../../../payment/hooks/usePayment";
 import { loadRazorpayScript, resetRazorpay } from "../../../payment/utils/razorpay.utils";
+import { useSubscription } from "../../../subscription/hooks/useSubscription";
 import type { RequestQuotationItem, CompareQuotationsResponse } from "../../../quotations/types/quotation.types";
 import type { CustomerServiceRequestItem } from "../../types/serviceRequest.types";
 import "./RequestQuotations.css";
@@ -33,6 +34,8 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { hasFeature } = useSubscription();
+  const hasAiAccess = hasFeature("ai_assistant_access");
   const { data: responseData, isLoading, error, refetch } = useGetRequestQuotations(requestId);
   const rejectMutation = useRejectQuotation();
   const createOrderMutation = useCreatePaymentOrder();
@@ -120,6 +123,11 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
   };
 
   const handleOpenAiComparison = () => {
+    if (!hasAiAccess) {
+      toast.error("AI bid comparison requires a Plus or Premium subscription. Please upgrade to unlock.");
+      navigate("/subscription");
+      return;
+    }
     setIsAiModalOpen(true);
     if (!aiComparisonData) {
       setAiError(null);
@@ -143,6 +151,11 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
   };
 
   const handleOpenAiAssistant = () => {
+    if (!hasAiAccess) {
+      toast.error("Smart AI Assistant requires a Plus or Premium subscription. Please upgrade to unlock.");
+      navigate("/subscription");
+      return;
+    }
     navigate("/ai-assistant", {
       state: {
         serviceRequestId: requestId,
@@ -447,23 +460,37 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
             {activeQuotations.length > 0 && !acceptedQuoteId && (
               <button
                 type="button"
-                className="reqquotes-ai-chat-btn"
+                className={`reqquotes-ai-chat-btn ${!hasAiAccess ? "is-locked" : ""}`}
                 onClick={handleOpenAiAssistant}
-                title="Chat with Brio AI Assistant about these bids"
+                title={!hasAiAccess ? "AI Assistant is locked on the Free plan. Click to unlock." : "Chat with Brio AI Assistant about these bids"}
               >
-                <i className="fas fa-sparkles" />
-                <span>Ask AI</span>
+                <div className="reqquotes-btn-inner">
+                  <i className="fas fa-sparkles" />
+                  <span>Ask AI</span>
+                </div>
+                {!hasAiAccess && (
+                  <span className="reqquotes-locked-badge" title="Subscription required">
+                    <i className="fas fa-lock" />
+                  </span>
+                )}
               </button>
             )}
             {activeQuotations.length >= 2 && !acceptedQuoteId && (
               <button
                 type="button"
-                className="reqquotes-ai-compare-btn"
+                className={`reqquotes-ai-compare-btn ${!hasAiAccess ? "is-locked" : ""}`}
                 onClick={handleOpenAiComparison}
-                title="Compare all bids with Gemini AI"
+                title={!hasAiAccess ? "AI bid comparison is locked on the Free plan. Click to unlock." : "Compare all bids with Gemini AI"}
               >
-                <i className="fas fa-wand-magic-sparkles" />
-                <span>AI Compare Bids</span>
+                <div className="reqquotes-btn-inner">
+                  <i className="fas fa-wand-magic-sparkles" />
+                  <span>AI Compare Bids</span>
+                </div>
+                {!hasAiAccess && (
+                  <span className="reqquotes-locked-badge" title="Subscription required">
+                    <i className="fas fa-lock" />
+                  </span>
+                )}
               </button>
             )}
             <span className={`reqquotes-count-badge ${acceptedQuoteId ? "has-accepted" : ""}`}>
@@ -558,7 +585,13 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
                           <span className="reqquotes-business-name">
                             {quote.provider.businessName || quote.provider.name}
                           </span>
-                          <i className="fas fa-check-circle reqquotes-verified-badge" title="Verified Provider"></i>
+                          {quote.provider.isVerifiedPro ? (
+                            <span className="reqquotes-verified-pro-tag" title="Verified Pro">
+                              <i className="fas fa-certificate" /> Verified Pro
+                            </span>
+                          ) : (
+                            <i className="fas fa-check-circle reqquotes-verified-badge" title="Verified Provider"></i>
+                          )}
                         </div>
                         <div className="reqquotes-provider-sub">
                           {quote.provider.experience && (
@@ -768,7 +801,13 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
                             <span className="reqquotes-business-name">
                               {quote.provider.businessName || quote.provider.name}
                             </span>
-                            <i className="fas fa-check-circle reqquotes-verified-badge" title="Verified Provider"></i>
+                            {quote.provider.isVerifiedPro ? (
+                              <span className="reqquotes-verified-pro-tag" title="Verified Pro">
+                                <i className="fas fa-certificate" /> Verified Pro
+                              </span>
+                            ) : (
+                              <i className="fas fa-check-circle reqquotes-verified-badge" title="Verified Provider"></i>
+                            )}
                           </div>
                           <div className="reqquotes-provider-sub">
                             {quote.provider.experience && (

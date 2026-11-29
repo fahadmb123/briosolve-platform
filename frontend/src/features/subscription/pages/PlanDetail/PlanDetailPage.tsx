@@ -211,10 +211,25 @@ export const PlanDetailPage: React.FC = () => {
 
     const getFeatureDeepDetails = (code: string, name: string, value: string, valueType?: string) => {
         switch (code) {
+            case 'voice_video_calling':
             case 'voice_call_access':
                 return {
                     title: name || 'Voice & Video Call Access',
                     description: 'Direct encrypted 1-on-1 audio calling and HD video conferencing with verified platform professionals.',
+                    valueDisplay: value === 'true' ? 'Included' : 'Not Included',
+                    isIncluded: value === 'true'
+                };
+            case 'provider_services_limit':
+                return {
+                    title: name || 'Max Services on Profile',
+                    description: 'Maximum number of trade service offerings you can list on your public business profile.',
+                    valueDisplay: value === '-1' ? 'Unlimited' : `${value} Services`,
+                    isIncluded: value !== '0' && value !== 'false'
+                };
+            case 'verified_badge':
+                return {
+                    title: name || 'Verified Pro Badge',
+                    description: 'Trust checkmark displayed on your profile, proposals, and quotation cards to win more jobs.',
                     valueDisplay: value === 'true' ? 'Included' : 'Not Included',
                     isIncluded: value === 'true'
                 };

@@ -12,6 +12,7 @@ import { useAuthStore } from '../../auth/stores/auth.store';
 import { TradeServicesSkeleton } from './TradeServicesSkeleton';
 import Skeleton from 'react-loading-skeleton';
 import { TopDemandedServicesModal } from './TopDemandedServicesModal';
+import { useSubscription } from '../../subscription';
 import './TradeServices.css';
 
 interface CatalogService {
@@ -137,6 +138,8 @@ const TradeServiceCard: React.FC<{
 const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange }) => {
     const { data: categoriesRes, isLoading: isLoadingCategories } = useGetCategoriesService({ page: 1, limit: 100, filter: 'ACTIVE' });
     const { data: providerServicesRes, isLoading: isLoadingProviderServices, refetch: refetchProviderServices } = useGetProviderServices();
+    const { getLimit } = useSubscription();
+    const servicesLimit = getLimit('provider_services_limit') || 3;
     const addProviderServices = useAddProviderServices();
     const deleteProviderService = useDeleteProviderService();
     const deleteProviderCategory = useDeleteProviderCategory();
@@ -238,9 +241,13 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
     }, [serviceModalCategory, catalogCategories, providerServices]);
 
     const handleOpenAddCategoryModal = useCallback(() => {
+        if (servicesLimit !== -1 && providerServices.length >= servicesLimit) {
+            toast.error(`Service limit reached (${servicesLimit}/${servicesLimit}). Upgrade to Pro or Premium to list more services.`);
+            return;
+        }
         setSelectedServiceIds([]);
         setIsAddCategoryModalOpen(true);
-    }, []);
+    }, [servicesLimit, providerServices.length]);
 
     const toggleService = useCallback((serviceId: string) => {
         setSelectedServiceIds((prev) =>
@@ -266,6 +273,11 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
             return;
         }
 
+        if (servicesLimit !== -1 && providerServices.length + selectedServiceIds.length > servicesLimit) {
+            toast.error(`Your plan allows up to ${servicesLimit} services. You currently have ${providerServices.length}. Upgrade your subscription to add more services.`);
+            return;
+        }
+
         addProviderServices.mutate(selectedServiceIds, {
             onSuccess: (res) => {
                 setProviderServices(res.data || []);
@@ -273,14 +285,21 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 setSelectedServiceIds([]);
                 toast.success('Categories and services added successfully');
                 useAuthStore.getState().fetchUser();
+            },
+            onError: (err: any) => {
+                toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });
-    }, [selectedServiceIds, addProviderServices]);
+    }, [selectedServiceIds, addProviderServices, servicesLimit, providerServices.length]);
 
     const handleOpenAddServiceModal = useCallback((cat: { id: string; name: string }) => {
+        if (servicesLimit !== -1 && providerServices.length >= servicesLimit) {
+            toast.error(`Service limit reached (${servicesLimit}/${servicesLimit}). Upgrade to Pro or Premium to list more services.`);
+            return;
+        }
         setServiceModalCategory(cat);
         setSelectedServiceIdsToAdd([]);
-    }, []);
+    }, [servicesLimit, providerServices.length]);
 
     const toggleServiceCheckboxToAdd = useCallback((serviceId: string) => {
         setSelectedServiceIdsToAdd((prev) =>
@@ -297,6 +316,11 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
             return;
         }
 
+        if (servicesLimit !== -1 && providerServices.length + selectedServiceIdsToAdd.length > servicesLimit) {
+            toast.error(`Your plan allows up to ${servicesLimit} services. You currently have ${providerServices.length}. Upgrade your subscription to add more services.`);
+            return;
+        }
+
         addProviderServices.mutate(selectedServiceIdsToAdd, {
             onSuccess: (res) => {
                 setProviderServices(res.data || []);
@@ -304,9 +328,12 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 setSelectedServiceIdsToAdd([]);
                 toast.success('Services added successfully');
                 useAuthStore.getState().fetchUser();
+            },
+            onError: (err: any) => {
+                toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });
-    }, [serviceModalCategory, selectedServiceIdsToAdd, addProviderServices]);
+    }, [serviceModalCategory, selectedServiceIdsToAdd, addProviderServices, servicesLimit, providerServices.length]);
 
     const handleConfirmDeleteService = useCallback(() => {
         if (!serviceToDelete) return;
@@ -341,11 +368,17 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                         <div className="flex items-center gap-2 mb-1">
                             <h2 className="h5 mb-0 font-bold">My Trade &amp; Services</h2>
                             {!isLoadingProviderServices && (
-                                <span className={`badge badge-${activeServicesCount > 0 ? 'success' : 'warning'} text-xs font-semibold px-2 py-0.5`}>
-                                    {activeServicesCount > 0
-                                        ? `${activeServicesCount} Active`
-                                        : (providerServices.length > 0 ? 'Inactive' : 'Action Required')}
-                                </span>
+                                <>
+                                    <span className={`badge badge-${activeServicesCount > 0 ? 'success' : 'warning'} text-xs font-semibold px-2 py-0.5`}>
+                                        {activeServicesCount > 0
+                                            ? `${activeServicesCount} Active`
+                                            : (providerServices.length > 0 ? 'Inactive' : 'Action Required')}
+                                    </span>
+                                    <span className="badge text-xs font-semibold px-2 py-0.5" style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1' }}>
+                                        <i className="fas fa-layer-group mr-1 text-primary"></i>
+                                        {providerServices.length} / {servicesLimit === -1 ? 'Unlimited' : `${servicesLimit} Services`}
+                                    </span>
+                                </>
                             )}
                         </div>
                         <p className="text-xs text-secondary mb-0">

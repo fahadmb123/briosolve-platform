@@ -29,6 +29,7 @@ import { toChatMessage, toChatConversation } from "../../utils/chat.mapper";
 import { useChatSocket } from "../../hooks/useChatSocket";
 import { useChatStore } from "../../stores/chat.store";
 import { useCallStore } from "../../../communication";
+import { useSubscription } from "../../../subscription/hooks/useSubscription";
 import { socket } from "../../../../shared/api/socket-client";
 import "./CustomerChat.css";
 import { playChatRecieveSound, playChatSendSound, playMessageSound } from "../../utils/sound.utils";
@@ -36,6 +37,7 @@ import { playChatRecieveSound, playChatSendSound, playMessageSound } from "../..
 export default function CustomerChat() {
   const currentUser = useAuthStore((state) => state.user);
   const navigate = useNavigate();
+  const { hasFeature } = useSubscription();
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const queryConversationId =
@@ -819,9 +821,15 @@ export default function CustomerChat() {
                 participant={selectedConversation.participant}
                 isInfoOpen={false}
                 isTyping={Boolean(typingMap[selectedConversation.id])}
+                isCallingLocked={!hasFeature("voice_video_calling")}
                 onToggleInfo={handleOpenDetails}
                 onBackToMobileList={() => setIsMobileThreadOpen(false)}
                 onStartAudioCall={() => {
+                  if (!hasFeature("voice_video_calling")) {
+                    toast.error("Voice and video calls require a Plus or Premium subscription. Please upgrade to start calling.");
+                    navigate("/subscription");
+                    return;
+                  }
                   const roomName = `room-${[currentUser?.id, selectedConversation.participant.id].sort().join("-")}`;
                   useCallStore.getState().startOutgoingCall(
                     {
@@ -835,6 +843,11 @@ export default function CustomerChat() {
                   );
                 }}
                 onStartVideoCall={() => {
+                  if (!hasFeature("voice_video_calling")) {
+                    toast.error("Voice and video calls require a Plus or Premium subscription. Please upgrade to start calling.");
+                    navigate("/subscription");
+                    return;
+                  }
                   const roomName = `room-${[currentUser?.id, selectedConversation.participant.id].sort().join("-")}`;
                   useCallStore.getState().startOutgoingCall(
                     {

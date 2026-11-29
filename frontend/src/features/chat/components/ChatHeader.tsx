@@ -8,6 +8,7 @@ interface ChatHeaderProps {
   onBackToMobileList: () => void;
   onStartAudioCall?: () => void;
   onStartVideoCall?: () => void;
+  isCallingLocked?: boolean;
   isTyping?: boolean;
 }
 
@@ -18,6 +19,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onBackToMobileList,
   onStartAudioCall,
   onStartVideoCall,
+  isCallingLocked = false,
   isTyping = false,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
@@ -83,26 +85,40 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         {onStartAudioCall && (
           <button
             type="button"
-            className="chat-action-btn chat-call-btn chat-call-audio-btn"
+            className={`chat-action-btn chat-call-btn chat-call-audio-btn ${isCallingLocked ? "is-locked" : ""}`}
             onClick={onStartAudioCall}
-            title={`Audio call ${participantName}`}
+            title={isCallingLocked ? "Voice calls require Plus or Premium subscription. Click to upgrade." : `Audio call ${participantName}`}
             aria-label={`Audio call ${participantName}`}
           >
-            <i className="fas fa-phone-alt" />
-            <span className="chat-btn-text">Call</span>
+            <div className="chat-call-btn-inner">
+              <i className="fas fa-phone-alt" />
+              <span className="chat-btn-text">Call</span>
+            </div>
+            {isCallingLocked && (
+              <span className="chat-btn-lock-badge" title="Subscription required">
+                <i className="fas fa-lock" />
+              </span>
+            )}
           </button>
         )}
 
         {onStartVideoCall && (
           <button
             type="button"
-            className="chat-action-btn chat-call-btn chat-call-video-btn"
+            className={`chat-action-btn chat-call-btn chat-call-video-btn ${isCallingLocked ? "is-locked" : ""}`}
             onClick={onStartVideoCall}
-            title={`Video call ${participantName}`}
+            title={isCallingLocked ? "Video calls require Plus or Premium subscription. Click to upgrade." : `Video call ${participantName}`}
             aria-label={`Video call ${participantName}`}
           >
-            <i className="fas fa-video" />
-            <span className="chat-btn-text">Video</span>
+            <div className="chat-call-btn-inner">
+              <i className="fas fa-video" />
+              <span className="chat-btn-text">Video</span>
+            </div>
+            {isCallingLocked && (
+              <span className="chat-btn-lock-badge" title="Subscription required">
+                <i className="fas fa-lock" />
+              </span>
+            )}
           </button>
         )}
 

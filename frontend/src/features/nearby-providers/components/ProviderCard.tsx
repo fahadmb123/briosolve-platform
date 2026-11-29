@@ -56,17 +56,26 @@ export const ProviderCard: React.FC<ProviderCardProps> = React.memo(({ provider,
                     alt={provider.name}
                     className="provider-clean-avatar-img"
                 />
-                {isKycApproved && (
+                {Boolean((provider as any).isVerifiedPro) ? (
+                    <span className="provider-clean-verified-pro" title="Verified Pro Subscriber">
+                        <i className="fas fa-certificate" />
+                    </span>
+                ) : isKycApproved ? (
                     <span className="provider-clean-verified" title="Verified Professional">
                         <i className="fas fa-check" />
                     </span>
-                )}
+                ) : null}
             </div>
 
             <div className="provider-clean-info">
-                <h3 className="provider-clean-name" title={provider.name}>
-                    {provider.name}
-                </h3>
+                <div className="provider-clean-header-row">
+                    <h3 className="provider-clean-name" title={provider.name}>
+                        {provider.name}
+                    </h3>
+                    {Boolean((provider as any).isVerifiedPro) && (
+                        <span className="provider-clean-pro-tag">PRO</span>
+                    )}
+                </div>
 
                 <p className="provider-clean-business" title={profile?.business_name || 'Independent Specialist'}>
                     <i className="fas fa-briefcase" />

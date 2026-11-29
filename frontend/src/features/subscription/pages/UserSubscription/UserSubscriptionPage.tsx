@@ -41,7 +41,21 @@ export const UserSubscriptionPage: React.FC = () => {
         return mySub.tier === planTier;
     };
 
-    const formatLimitValue = (_code: string, value: string, limitValue?: number | null) => {
+    const formatLimitValue = (code: string, value: string, limitValue?: number | null) => {
+        if (code === 'provider_services_limit') {
+            if (value === '-1' || limitValue === -1) return 'Unlimited';
+            return `${limitValue ?? value} Services`;
+        }
+        if (code === 'ai_assistant_access') {
+            if (value === '-1' || limitValue === -1) return 'Unlimited Tokens';
+            if (value === '0' || limitValue === 0) return 'Not Included';
+            return `${Number(limitValue ?? value).toLocaleString()} Tokens`;
+        }
+        if (code === 'ai_sessions_limit') {
+            if (value === '-1' || limitValue === -1) return 'Unlimited';
+            if (value === '0' || limitValue === 0) return 'Not Included';
+            return `${limitValue ?? value} Sessions`;
+        }
         if (limitValue !== undefined && limitValue !== null) {
             if (limitValue === -1) return 'Unlimited';
             return limitValue.toLocaleString();
@@ -241,7 +255,7 @@ export const UserSubscriptionPage: React.FC = () => {
                                                         <i className={`fas ${isIncluded ? 'fa-check' : 'fa-times'}`} />
                                                     </span>
                                                     <span>
-                                                        {feat.name || feat.code}: {formatLimitValue(feat.code, feat.value)}
+                                                        {feat.name || feat.code}: {formatLimitValue(feat.code, feat.value, feat.limitValue)}
                                                     </span>
                                                 </div>
                                             );

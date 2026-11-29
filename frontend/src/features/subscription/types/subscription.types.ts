@@ -10,6 +10,7 @@ export interface PlanFeatureItem {
     name: string;
     valueType: 'BOOLEAN' | 'NUMERIC' | 'TEXT';
     value: string;
+    limitValue?: number | null;
     description?: string;
     isHighlight?: boolean;
 }
