@@ -27,6 +27,41 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
         } as never);
     }
 
+    async findUserInvoices(userId: string): Promise<SubscriptionTransactionResponseDto[]> {
+        const [paymentRows, subRows, userRows, plans] = await Promise.all([
+            db.orm.public.subscription_payments.where({ user_id: userId as never }).all(),
+            db.orm.public.subscriptions.where({ user_id: userId as never }).all(),
+            db.orm.public.users.where({ id: userId as never }).all(),
+            this._planRepository.findAll()
+        ]);
+
+        const user = userRows[0];
+        const subMap = new Map(subRows.map((s) => [s.id, s]));
+        const planMap = new Map(plans.map((p) => [p.id, p]));
+
+        return paymentRows.map((p) => {
+            const sub = subMap.get(p.subscription_id);
+            const plan = sub ? planMap.get(sub.plan_id) : undefined;
+
+            return {
+                id: p.id,
+                gatewayPaymentId: p.gateway_payment_id || `pay_${p.id.slice(0, 10)}`,
+                gatewayOrderId: p.gateway_order_id || `order_${p.id.slice(0, 10)}`,
+                userId: p.user_id,
+                userName: user?.name || "Subscriber",
+                userEmail: user?.email || "subscriber@example.com",
+                planName: plan?.name || "Membership Plan",
+                role: plan?.target_role || (user?.role === "PROVIDER" ? "PROVIDER" : "CUSTOMER"),
+                amount: Number(p.amount) || plan?.price || 0,
+                currency: p.currency || "INR",
+                paymentMethod: p.payment_method || "Razorpay Online",
+                status: (p.status as "PAID" | "PENDING" | "FAILED" | "REFUNDED") || "PAID",
+                createdAt: new Date(p.created_at).toISOString(),
+                invoiceUrl: p.invoice_url || "#"
+            };
+        }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+
     async findAllTransactions(filter?: GetSubscriptionTransactionsDto): Promise<SubscriptionTransactionResponseDto[]> {
         const [paymentRows, subRows, userRows, plans] = await Promise.all([
             db.orm.public.subscription_payments.all(),

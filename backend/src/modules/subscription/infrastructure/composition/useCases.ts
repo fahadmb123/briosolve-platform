@@ -11,6 +11,7 @@ import { GetMySubscriptionUseCase } from "../../application/use-cases/getMySubsc
 import { SubscribeFreeUseCase } from "../../application/use-cases/subscribeFree.useCase";
 import { CreateSubscriptionOrderUseCase } from "../../application/use-cases/createSubscriptionOrder.useCase";
 import { VerifySubscriptionPaymentUseCase } from "../../application/use-cases/verifySubscriptionPayment.useCase";
+import { GetUserInvoicesUseCase } from "../../application/use-cases/getUserInvoices.useCase";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateBulkNotificationRequestDto } from "../../../notification/application/dtos/request/create-bulk-notifications.dto";
 import { NotificationResponseDto } from "../../../notification/application/dtos/response/notification-response.dto";
@@ -60,4 +61,8 @@ export function createVerifySubscriptionPaymentUseCase(): VerifySubscriptionPaym
         subscriptionPaymentRepository,
         razorpayService
     );
+}
+
+export function createGetUserInvoicesUseCase(): GetUserInvoicesUseCase {
+    return new GetUserInvoicesUseCase(subscriptionPaymentRepository);
 }

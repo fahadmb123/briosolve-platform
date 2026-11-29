@@ -18,4 +18,5 @@ export interface CreateSubscriptionPaymentData {
 export interface ISubscriptionPaymentRepository {
     findAllTransactions(filter?: GetSubscriptionTransactionsDto): Promise<SubscriptionTransactionResponseDto[]>;
     createPayment(data: CreateSubscriptionPaymentData): Promise<any>;
+    findUserInvoices(userId: string): Promise<SubscriptionTransactionResponseDto[]>;
 }

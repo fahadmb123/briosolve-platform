@@ -28,7 +28,8 @@ export class SubscriptionController extends BaseController {
         private readonly _getMySubscriptionUseCase: IUseCase<GetMySubscriptionInputDto, MySubscriptionResponseDto>,
         private readonly _subscribeFreeUseCase: IUseCase<SubscribeFreeUseCaseDto, MySubscriptionResponseDto>,
         private readonly _createOrderUseCase: IUseCase<CreateSubscriptionOrderUseCaseDto, SubscriptionOrderResponseDto>,
-        private readonly _verifyPaymentUseCase: IUseCase<VerifySubscriptionPaymentUseCaseDto, MySubscriptionResponseDto>
+        private readonly _verifyPaymentUseCase: IUseCase<VerifySubscriptionPaymentUseCaseDto, MySubscriptionResponseDto>,
+        private readonly _getUserInvoicesUseCase: IUseCase<{ userId: string }, SubscriptionTransactionResponseDto[]>
     ) {
         super();
     }
@@ -197,6 +198,17 @@ export class SubscriptionController extends BaseController {
             });
 
             return this.sendSuccess(res, "Subscription payment verified and activated successfully", result);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getInvoices = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const user = req.user!;
+            const invoices = await this._getUserInvoicesUseCase.execute({ userId: user.userId });
+
+            return this.sendSuccess(res, "User subscription invoices retrieved successfully", invoices);
         } catch (error) {
             next(error);
         }

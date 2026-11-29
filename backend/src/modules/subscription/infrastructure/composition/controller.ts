@@ -9,7 +9,8 @@ import {
     createGetMySubscriptionUseCase,
     createSubscribeFreeUseCase,
     createCreateSubscriptionOrderUseCase,
-    createVerifySubscriptionPaymentUseCase
+    createVerifySubscriptionPaymentUseCase,
+    createGetUserInvoicesUseCase
 } from "./useCases";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateBulkNotificationRequestDto } from "../../../notification/application/dtos/request/create-bulk-notifications.dto";
@@ -28,6 +29,7 @@ export function createSubscriptionController(
     const subscribeFreeUseCase = createSubscribeFreeUseCase();
     const createSubscriptionOrderUseCase = createCreateSubscriptionOrderUseCase();
     const verifySubscriptionPaymentUseCase = createVerifySubscriptionPaymentUseCase();
+    const getUserInvoicesUseCase = createGetUserInvoicesUseCase();
 
     return new SubscriptionController(
         getSubscriptionPlansUseCase,
@@ -39,6 +41,7 @@ export function createSubscriptionController(
         getMySubscriptionUseCase,
         subscribeFreeUseCase,
         createSubscriptionOrderUseCase,
-        verifySubscriptionPaymentUseCase
+        verifySubscriptionPaymentUseCase,
+        getUserInvoicesUseCase
     );
 }

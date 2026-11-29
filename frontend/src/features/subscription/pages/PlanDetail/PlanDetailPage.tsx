@@ -394,7 +394,11 @@ export const PlanDetailPage: React.FC = () => {
                             {plan.tier} Tier Membership
                         </div>
                         <h1 className="plan-detail-hero-title">{plan.name}</h1>
-                        <p className="plan-detail-hero-desc">{plan.description}</p>
+                        <p className="plan-detail-hero-desc">
+                            {plan.price > 0
+                                ? 'Subscription cannot be cancelled. No refund.'
+                                : (plan.description || 'Free tier with essential platform features.')}
+                        </p>
                     </div>
 
                     <div className="plan-detail-hero-right">

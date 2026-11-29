@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../../auth/stores/auth.store';
 import { useMySubscription } from '../../hooks/useSubscription';
+import { SubscriptionInvoiceModal } from '../../components/SubscriptionInvoiceModal';
 import './SubscriptionOutcome.css';
 
 interface SubscriptionSuccessLocationState {
@@ -21,6 +22,8 @@ export const SubscriptionSuccessPage: React.FC = () => {
     const navigate = useNavigate();
     const user = useAuthStore((state: any) => state.user);
     const { data: mySub } = useMySubscription();
+
+    const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 
     const state = (location.state as SubscriptionSuccessLocationState) || {};
 
@@ -58,6 +61,21 @@ export const SubscriptionSuccessPage: React.FC = () => {
             month: 'short',
             year: 'numeric'
         });
+    };
+
+    const invoiceData = {
+        id: paymentId !== 'Instant Verification' ? paymentId : `free_${Date.now()}`,
+        planName,
+        tier,
+        amount,
+        currency: 'INR',
+        billingPeriod,
+        paymentId: paymentId !== 'Instant Verification' ? paymentId : undefined,
+        orderId,
+        paymentMethod: isFree ? 'Free Plan Activation' : 'Razorpay Gateway',
+        userName: user?.name,
+        userEmail: user?.email,
+        userRole: user?.role
     };
 
     return (
@@ -134,6 +152,15 @@ export const SubscriptionSuccessPage: React.FC = () => {
                     <button
                         type="button"
                         className="sub-outcome-btn-primary"
+                        onClick={() => setIsInvoiceOpen(true)}
+                    >
+                        <i className="fas fa-file-invoice-dollar" />
+                        <span>View & Print Tax Invoice</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="sub-outcome-btn-secondary"
                         onClick={() => navigate(dashboardPath)}
                     >
                         <i className="fas fa-th-large" />
@@ -151,6 +178,12 @@ export const SubscriptionSuccessPage: React.FC = () => {
                     </Link>
                 </div>
             </div>
+
+            <SubscriptionInvoiceModal
+                isOpen={isInvoiceOpen}
+                onClose={() => setIsInvoiceOpen(false)}
+                invoice={invoiceData}
+            />
         </div>
     );
 };

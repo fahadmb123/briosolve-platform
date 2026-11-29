@@ -253,6 +253,243 @@
     color: #059669;
 }
 
+.user-sub-billing-section {
+    margin-top: 56px;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    padding: 32px 36px;
+}
+
+.user-sub-billing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.user-sub-billing-title {
+    font-size: 1.375rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-sub-billing-title i {
+    color: #2563eb;
+}
+
+.user-sub-billing-subtitle {
+    font-size: 0.9375rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.user-sub-active-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.user-sub-active-tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    margin-bottom: 8px;
+}
+
+.user-sub-active-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+}
+
+.user-sub-active-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.user-sub-active-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.user-sub-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 9999px;
+}
+
+.user-sub-status-chip.is-active {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.user-sub-status-chip.is-cancelling {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.user-sub-active-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-sub-cancel-btn {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #ef4444;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.user-sub-cancel-btn:hover {
+    border-color: #ef4444;
+    background: #fef2f2;
+}
+
+.user-sub-invoices-heading {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-sub-invoices-empty {
+    text-align: center;
+    padding: 40px 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e1;
+}
+
+.user-sub-invoices-empty-icon {
+    font-size: 2.25rem;
+    color: #94a3b8;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.user-sub-invoices-empty h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #334155;
+    margin: 0 0 6px 0;
+}
+
+.user-sub-invoices-empty p {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.user-sub-invoices-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.user-sub-invoices-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+}
+
+.user-sub-invoices-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+}
+
+.user-sub-invoices-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.user-sub-invoices-doc-id {
+    font-family: monospace;
+    font-weight: 600;
+    color: #2563eb;
+}
+
+.user-sub-invoices-amount {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.user-sub-inv-status-paid {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ecfdf5;
+    color: #059669;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+}
+
+.user-sub-view-invoice-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.user-sub-view-invoice-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
 @media (max-width: 900px) {
     .user-sub-page {
         padding: 24px 16px;
@@ -273,5 +510,13 @@
     .user-sub-full-card.is-elevated {
         min-height: 520px !important;
         height: auto;
+    }
+    .user-sub-active-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    .user-sub-active-right {
+        width: 100%;
     }
 }

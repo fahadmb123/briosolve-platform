@@ -94,6 +94,13 @@ export const subscriptionService = {
         return response.data.data;
     },
 
+    async getMyInvoices(): Promise<AdminSubscriptionTransaction[]> {
+        const response = await apiClient.get<ApiResponse<AdminSubscriptionTransaction[]>>(
+            "/api/subscription/invoices"
+        );
+        return response.data.data;
+    },
+
     async subscribeFree(planId: string): Promise<UserSubscriptionDetail> {
         const response = await apiClient.post<ApiResponse<UserSubscriptionDetail>>(
             "/api/subscription/subscribe-free",

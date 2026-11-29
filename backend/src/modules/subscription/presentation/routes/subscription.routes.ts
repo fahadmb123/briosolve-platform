@@ -16,6 +16,7 @@ export function buildSubscriptionRoute(controller: SubscriptionRouteDependencies
 
     router.get("/plans", controller.subscription.getPlans);
     router.get("/me", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), controller.subscription.getMySubscription);
+    router.get("/invoices", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), controller.subscription.getInvoices);
 
     router.post("/subscribe-free", authMiddleware, requireRole(["CUSTOMER", "PROVIDER"]), validate(subscribeFreeSchema), controller.subscription.subscribeFree);
     router.post("/create-order", authMiddleware, requireRole(["CUSTOMER", "PROVIDER"]), validate(createSubscriptionOrderSchema), controller.subscription.createOrder);

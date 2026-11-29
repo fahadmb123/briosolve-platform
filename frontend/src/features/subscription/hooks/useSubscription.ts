@@ -4,6 +4,7 @@ import type {
     PlanTargetRole,
     UserSubscriptionDetail,
     AdminPlanItem,
+    AdminSubscriptionTransaction,
     VerifySubscriptionPaymentPayload
 } from "../types/subscription.types";
 
@@ -25,12 +26,22 @@ export const useSubscriptionPlans = (targetRole?: PlanTargetRole, options?: { en
     });
 };
 
+export const useMyInvoices = (options?: { enabled?: boolean }) => {
+    return useQuery<AdminSubscriptionTransaction[]>({
+        queryKey: ["mySubscriptionInvoices"],
+        queryFn: () => subscriptionService.getMyInvoices(),
+        enabled: options?.enabled ?? true,
+        staleTime: 1000 * 60 * 5
+    });
+};
+
 export const useSubscribeFree = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (planId: string) => subscriptionService.subscribeFree(planId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["mySubscription"] });
+            queryClient.invalidateQueries({ queryKey: ["mySubscriptionInvoices"] });
         }
     });
 };
@@ -47,6 +58,7 @@ export const useVerifySubscriptionPayment = () => {
         mutationFn: (payload: VerifySubscriptionPaymentPayload) => subscriptionService.verifySubscriptionPayment(payload),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["mySubscription"] });
+            queryClient.invalidateQueries({ queryKey: ["mySubscriptionInvoices"] });
         }
     });
 };

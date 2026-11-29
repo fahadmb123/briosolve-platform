@@ -1,10 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import { useAuthStore } from '../../../auth/stores/auth.store';
-import { useMySubscription, useSubscriptionPlans } from '../../hooks/useSubscription';
+import {
+    useMySubscription,
+    useSubscriptionPlans,
+    useMyInvoices
+} from '../../hooks/useSubscription';
 import { AdminNoData } from '../../../../shared/components/ui/AdminNoData/AdminNoData';
+import {
+    SubscriptionInvoiceModal,
+    type SubscriptionInvoiceData
+} from '../../components/SubscriptionInvoiceModal';
 import type { PlanTargetRole } from '../../types/subscription.types';
 import './UserSubscriptionPage.css';
 
@@ -17,18 +25,16 @@ const TIER_IMAGES: Record<string, string> = {
 
 export const UserSubscriptionPage: React.FC = () => {
     const navigate = useNavigate();
-    const user = useAuthStore((state) => state.user);
+    const user = useAuthStore((state: any) => state.user);
     const targetRole: PlanTargetRole = user?.role === 'PROVIDER' ? 'PROVIDER' : 'CUSTOMER';
     const basePath = user?.role === 'PROVIDER' ? '/provider/subscription' : '/subscription';
 
-    const {
-        data: mySub
-    } = useMySubscription();
+    const { data: mySub } = useMySubscription();
+    const { data: availablePlans = [], isLoading: isLoadingPlans } = useSubscriptionPlans(targetRole);
+    const { data: invoices = [], isLoading: isLoadingInvoices } = useMyInvoices();
 
-    const {
-        data: availablePlans = [],
-        isLoading: isLoadingPlans
-    } = useSubscriptionPlans(targetRole);
+    const [selectedInvoice, setSelectedInvoice] = useState<SubscriptionInvoiceData | null>(null);
+    const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 
     const isCurrentPlan = (planTier: string) => {
         if (!mySub) return planTier === 'FREE';
@@ -59,6 +65,33 @@ export const UserSubscriptionPage: React.FC = () => {
                 return `${tier} plan`;
         }
     };
+
+    const handleViewInvoice = (inv: any) => {
+        setSelectedInvoice({
+            id: inv.id,
+            planName: inv.planName,
+            tier: inv.planName?.split(' ')[0]?.toUpperCase() || 'PRO',
+            amount: inv.amount,
+            currency: inv.currency || 'INR',
+            billingPeriod: 'Monthly',
+            createdAt: inv.createdAt,
+            paymentId: inv.gatewayPaymentId,
+            orderId: inv.gatewayOrderId,
+            paymentMethod: inv.paymentMethod || 'RAZORPAY',
+            userName: inv.userName || user?.name || 'Customer',
+            userEmail: inv.userEmail || user?.email || '',
+            userRole: inv.role || user?.role || 'CUSTOMER'
+        });
+        setIsInvoiceOpen(true);
+    };
+
+    const currentPeriodEndDate = mySub?.currentPeriodEnd
+        ? new Date(mySub.currentPeriodEnd).toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+          })
+        : null;
 
     return (
         <div className="user-sub-page">
@@ -192,7 +225,11 @@ export const UserSubscriptionPage: React.FC = () => {
                                                 /{plan.billingPeriod.toLowerCase() === 'yearly' ? 'year' : 'month'}
                                             </span>
                                         </div>
-                                        <p className="user-sub-full-desc">{plan.description}</p>
+                                        <p className="user-sub-full-desc">
+                                            {plan.price > 0
+                                                ? 'Subscription cannot be cancelled. No refund.'
+                                                : (plan.description || 'Free tier with essential platform features.')}
+                                        </p>
                                     </div>
 
                                     <div className="user-sub-full-features">
@@ -231,6 +268,132 @@ export const UserSubscriptionPage: React.FC = () => {
                     })}
                 </div>
             )}
+
+            <div className="user-sub-billing-section">
+                <div className="user-sub-billing-header">
+                    <div>
+                        <h2 className="user-sub-billing-title">
+                            <i className="fas fa-file-invoice-dollar" />
+                            Billing & Invoices
+                        </h2>
+                        <p className="user-sub-billing-subtitle">
+                            View active membership details and download official tax invoices.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="user-sub-active-card">
+                    <div className="user-sub-active-left">
+                        <span className="user-sub-active-tier-badge">
+                            <i className="fas fa-shield-alt" />
+                            {mySub?.tier || 'FREE'} PLAN
+                        </span>
+                        <h4 className="user-sub-active-name">
+                            {mySub?.planName || 'Free Starter Membership'}
+                        </h4>
+                        <div className="user-sub-active-meta">
+                            <span>
+                                <i className="fas fa-wallet" />
+                                {mySub && mySub.price > 0 ? `₹${mySub.price} / ${mySub.billingPeriod.toLowerCase()}` : 'Free of Charge'}
+                            </span>
+                            {currentPeriodEndDate && (
+                                <span>
+                                    <i className="far fa-calendar-alt" />
+                                    Valid until {currentPeriodEndDate}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="user-sub-active-right">
+                        <span className="user-sub-status-chip is-active">
+                            <i className="fas fa-check-circle" />
+                            Active Membership
+                        </span>
+                    </div>
+                </div>
+
+                <div className="user-sub-invoices-container">
+                    <h3 className="user-sub-invoices-heading">
+                        <i className="fas fa-receipt" />
+                        Tax Invoices
+                    </h3>
+
+                    {isLoadingInvoices ? (
+                        <div className="user-sub-invoices-skeleton">
+                            <Skeleton height={48} count={3} borderRadius={8} />
+                        </div>
+                    ) : invoices.length === 0 ? (
+                        <div className="user-sub-invoices-empty">
+                            <i className="fas fa-receipt user-sub-invoices-empty-icon" />
+                            <h4>No Invoices Yet</h4>
+                            <p>Official GST tax invoices will be generated here upon your subscription payments.</p>
+                        </div>
+                    ) : (
+                        <div className="user-sub-invoices-table-wrap">
+                            <table className="user-sub-invoices-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Invoice #</th>
+                                        <th>Plan</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {invoices.map((inv) => {
+                                        const dateStr = inv.createdAt
+                                            ? new Date(inv.createdAt).toLocaleDateString('en-IN', {
+                                                  day: 'numeric',
+                                                  month: 'short',
+                                                  year: 'numeric'
+                                              })
+                                            : '—';
+                                        const docId = `INV-SUB-${inv.id.slice(0, 8).toUpperCase()}`;
+
+                                        return (
+                                            <tr key={inv.id}>
+                                                <td>{dateStr}</td>
+                                                <td className="user-sub-invoices-doc-id">{docId}</td>
+                                                <td>
+                                                    <strong>{inv.planName}</strong>
+                                                </td>
+                                                <td className="user-sub-invoices-amount">
+                                                    ₹{inv.amount.toLocaleString()}
+                                                </td>
+                                                <td>
+                                                    <span className="user-sub-inv-status-paid">
+                                                        <i className="fas fa-check" />
+                                                        {inv.status}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        className="user-sub-view-invoice-btn"
+                                                        onClick={() => handleViewInvoice(inv)}
+                                                    >
+                                                        <i className="fas fa-file-invoice-dollar" />
+                                                        View Invoice
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <SubscriptionInvoiceModal
+                isOpen={isInvoiceOpen}
+                onClose={() => setIsInvoiceOpen(false)}
+                invoice={selectedInvoice}
+            />
         </div>
     );
 };
