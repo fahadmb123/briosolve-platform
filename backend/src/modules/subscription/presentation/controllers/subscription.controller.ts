@@ -11,6 +11,10 @@ import { SubscriberResponseDto } from "../../application/dtos/response/subscribe
 import { SubscriptionTransactionResponseDto } from "../../application/dtos/response/subscription-transaction-response.dto";
 import { MySubscriptionResponseDto } from "../../application/dtos/response/my-subscription-response.dto";
 import { GetMySubscriptionInputDto } from "../../application/use-cases/getMySubscription.useCase";
+import { SubscribeFreeUseCaseDto } from "../../application/dtos/request/subscribe-free.dto";
+import { CreateSubscriptionOrderUseCaseDto } from "../../application/dtos/request/create-subscription-order.dto";
+import { SubscriptionOrderResponseDto } from "../../application/dtos/response/subscription-order-response.dto";
+import { VerifySubscriptionPaymentUseCaseDto } from "../../application/dtos/request/verify-subscription-payment.dto";
 import { PlanTargetRole } from "../../domain/entities/subscription-plan.entity";
 
 export class SubscriptionController extends BaseController {
@@ -21,7 +25,10 @@ export class SubscriptionController extends BaseController {
         private readonly _cancelSubscriptionUseCase: IUseCase<{ subscriptionId: string }, SubscriberResponseDto | null>,
         private readonly _extendSubscriptionPeriodUseCase: IUseCase<ExtendSubscriptionDto, SubscriberResponseDto | null>,
         private readonly _getTransactionsUseCase: IUseCase<GetSubscriptionTransactionsDto, SubscriptionTransactionResponseDto[]>,
-        private readonly _getMySubscriptionUseCase: IUseCase<GetMySubscriptionInputDto, MySubscriptionResponseDto>
+        private readonly _getMySubscriptionUseCase: IUseCase<GetMySubscriptionInputDto, MySubscriptionResponseDto>,
+        private readonly _subscribeFreeUseCase: IUseCase<SubscribeFreeUseCaseDto, MySubscriptionResponseDto>,
+        private readonly _createOrderUseCase: IUseCase<CreateSubscriptionOrderUseCaseDto, SubscriptionOrderResponseDto>,
+        private readonly _verifyPaymentUseCase: IUseCase<VerifySubscriptionPaymentUseCaseDto, MySubscriptionResponseDto>
     ) {
         super();
     }
@@ -136,6 +143,60 @@ export class SubscriptionController extends BaseController {
             });
 
             return this.sendSuccess(res, "My subscription details retrieved successfully", mySubscription);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    subscribeFree = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const user = req.user!;
+            const { planId } = req.body;
+
+            const result = await this._subscribeFreeUseCase.execute({
+                userId: user.userId,
+                userRole: user.role,
+                planId
+            });
+
+            return this.sendSuccess(res, "Subscribed to free plan successfully", result);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createOrder = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const user = req.user!;
+            const { planId } = req.body;
+
+            const order = await this._createOrderUseCase.execute({
+                userId: user.userId,
+                userRole: user.role,
+                planId
+            });
+
+            return this.sendSuccess(res, "Subscription order generated successfully", order);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    verifyPayment = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const user = req.user!;
+            const { planId, razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body;
+
+            const result = await this._verifyPaymentUseCase.execute({
+                userId: user.userId,
+                userRole: user.role,
+                planId,
+                razorpayOrderId,
+                razorpayPaymentId,
+                razorpaySignature
+            });
+
+            return this.sendSuccess(res, "Subscription payment verified and activated successfully", result);
         } catch (error) {
             next(error);
         }

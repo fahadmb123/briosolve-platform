@@ -1,6 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { subscriptionService } from "../services/subscription.service";
-import type { PlanTargetRole, UserSubscriptionDetail, AdminPlanItem } from "../types/subscription.types";
+import type {
+    PlanTargetRole,
+    UserSubscriptionDetail,
+    AdminPlanItem,
+    VerifySubscriptionPaymentPayload
+} from "../types/subscription.types";
 
 export const useMySubscription = (options?: { enabled?: boolean }) => {
     return useQuery<UserSubscriptionDetail>({
@@ -17,6 +22,32 @@ export const useSubscriptionPlans = (targetRole?: PlanTargetRole, options?: { en
         queryFn: () => subscriptionService.getPlans(targetRole),
         enabled: options?.enabled ?? true,
         staleTime: 1000 * 60 * 10
+    });
+};
+
+export const useSubscribeFree = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (planId: string) => subscriptionService.subscribeFree(planId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["mySubscription"] });
+        }
+    });
+};
+
+export const useCreateSubscriptionOrder = () => {
+    return useMutation({
+        mutationFn: (planId: string) => subscriptionService.createSubscriptionOrder(planId)
+    });
+};
+
+export const useVerifySubscriptionPayment = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (payload: VerifySubscriptionPaymentPayload) => subscriptionService.verifySubscriptionPayment(payload),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["mySubscription"] });
+        }
     });
 };
 

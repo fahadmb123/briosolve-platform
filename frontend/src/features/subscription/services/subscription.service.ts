@@ -4,7 +4,9 @@ import type {
     AdminSubscriberItem,
     AdminSubscriptionTransaction,
     PlanTargetRole,
-    UserSubscriptionDetail
+    UserSubscriptionDetail,
+    SubscriptionOrderResponse,
+    VerifySubscriptionPaymentPayload
 } from "../types/subscription.types";
 
 interface ApiResponse<T> {
@@ -88,6 +90,30 @@ export const subscriptionService = {
     async getMySubscription(): Promise<UserSubscriptionDetail> {
         const response = await apiClient.get<ApiResponse<UserSubscriptionDetail>>(
             "/api/subscription/me"
+        );
+        return response.data.data;
+    },
+
+    async subscribeFree(planId: string): Promise<UserSubscriptionDetail> {
+        const response = await apiClient.post<ApiResponse<UserSubscriptionDetail>>(
+            "/api/subscription/subscribe-free",
+            { planId }
+        );
+        return response.data.data;
+    },
+
+    async createSubscriptionOrder(planId: string): Promise<SubscriptionOrderResponse> {
+        const response = await apiClient.post<ApiResponse<SubscriptionOrderResponse>>(
+            "/api/subscription/create-order",
+            { planId }
+        );
+        return response.data.data;
+    },
+
+    async verifySubscriptionPayment(payload: VerifySubscriptionPaymentPayload): Promise<UserSubscriptionDetail> {
+        const response = await apiClient.post<ApiResponse<UserSubscriptionDetail>>(
+            "/api/subscription/verify-payment",
+            payload
         );
         return response.data.data;
     }

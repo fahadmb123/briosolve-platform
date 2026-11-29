@@ -98,3 +98,19 @@ export interface SubscriptionKpiMetrics {
     providerSubscribersCount: number;
     churnRatePercentage: number;
 }
+
+export interface SubscriptionOrderResponse {
+    orderId: string;
+    amount: number;
+    currency: string;
+    keyId: string;
+    planId: string;
+    planName: string;
+}
+
+export interface VerifySubscriptionPaymentPayload {
+    planId: string;
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+}

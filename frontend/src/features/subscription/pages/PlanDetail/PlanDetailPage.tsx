@@ -1,9 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import { useAuthStore } from '../../../auth/stores/auth.store';
-import { useMySubscription, useSubscriptionPlans } from '../../hooks/useSubscription';
+import {
+    useMySubscription,
+    useSubscriptionPlans,
+    useSubscribeFree,
+    useCreateSubscriptionOrder,
+    useVerifySubscriptionPayment
+} from '../../hooks/useSubscription';
+import { loadRazorpayScript, resetRazorpay } from '../../../payment/utils/razorpay.utils';
 import { AdminNoData } from '../../../../shared/components/ui/AdminNoData/AdminNoData';
 import type { PlanTargetRole } from '../../types/subscription.types';
 import './PlanDetailPage.css';
@@ -18,10 +26,11 @@ const TIER_IMAGES: Record<string, string> = {
 export const PlanDetailPage: React.FC = () => {
     const { planId } = useParams<{ planId: string }>();
     const navigate = useNavigate();
-    const user = useAuthStore((state) => state.user);
+    const user = useAuthStore((state: any) => state.user);
     const targetRole: PlanTargetRole = user?.role === 'PROVIDER' ? 'PROVIDER' : 'CUSTOMER';
-
     const basePath = user?.role === 'PROVIDER' ? '/provider/subscription' : '/subscription';
+
+    const [isProcessing, setIsProcessing] = useState(false);
 
     const {
         data: mySub,
@@ -33,8 +42,150 @@ export const PlanDetailPage: React.FC = () => {
         isLoading: isLoadingPlans
     } = useSubscriptionPlans(targetRole);
 
+    const subscribeFreeMutation = useSubscribeFree();
+    const createOrderMutation = useCreateSubscriptionOrder();
+    const verifyPaymentMutation = useVerifySubscriptionPayment();
+
     const plan = availablePlans.find((p) => p.id === planId || p.tier.toLowerCase() === planId?.toLowerCase());
-    const isCurrent = mySub && plan && mySub.tier === plan.tier;
+    const isCurrent = Boolean(mySub && plan && mySub.tier === plan.tier && mySub.hasActiveSubscription);
+
+    const handleSubscribe = async () => {
+        if (!plan || isCurrent || isProcessing) return;
+        setIsProcessing(true);
+
+        if (plan.price === 0) {
+            try {
+                const updatedSub = await subscribeFreeMutation.mutateAsync(plan.id);
+                toast.success(`Successfully activated ${plan.name}!`);
+                navigate(`${basePath}/success`, {
+                    state: {
+                        planId: plan.id,
+                        planName: plan.name,
+                        tier: plan.tier,
+                        amount: 0,
+                        billingPeriod: plan.billingPeriod,
+                        isFree: true,
+                        currentPeriodEnd: updatedSub?.currentPeriodEnd ?? undefined
+                    }
+                });
+            } catch (err: any) {
+                toast.error(err?.response?.data?.message || err?.message || 'Failed to activate plan');
+            } finally {
+                setIsProcessing(false);
+            }
+            return;
+        }
+
+        resetRazorpay();
+        const isLoaded = await loadRazorpayScript(true);
+        if (!isLoaded) {
+            toast.error('Unable to load Razorpay payment gateway. Please check your internet connection.');
+            setIsProcessing(false);
+            return;
+        }
+
+        try {
+            const orderData = await createOrderMutation.mutateAsync(plan.id);
+            if (!orderData || !orderData.orderId) {
+                toast.error('Failed to initiate payment order');
+                setIsProcessing(false);
+                return;
+            }
+
+            let rzp: any = null;
+            let cancelHandled = false;
+
+            const cleanupRazorpayModal = () => {
+                if (rzp && typeof rzp.close === 'function') {
+                    try {
+                        rzp.close();
+                    } catch {}
+                }
+                resetRazorpay();
+            };
+
+            const handlePaymentCancellation = (customMessage?: string) => {
+                if (cancelHandled) return;
+                cancelHandled = true;
+
+                cleanupRazorpayModal();
+                setIsProcessing(false);
+
+                navigate(`${basePath}/cancelled`, {
+                    state: {
+                        planId: plan.id,
+                        planName: plan.name,
+                        tier: plan.tier,
+                        amount: plan.price,
+                        reason: customMessage || 'Payment process was cancelled. Your account status remains unchanged.'
+                    }
+                });
+            };
+
+            const options = {
+                key: orderData.keyId,
+                amount: Math.round(orderData.amount * 100),
+                currency: orderData.currency || 'INR',
+                name: 'Platform Membership',
+                description: `${plan.name} Tier (${plan.billingPeriod})`,
+                order_id: orderData.orderId,
+                retry: {
+                    enabled: false
+                },
+                prefill: {
+                    name: user?.name || '',
+                    email: user?.email || '',
+                    contact: (user as any)?.phone || ''
+                },
+                theme: {
+                    color: '#2563eb'
+                },
+                modal: {
+                    ondismiss: () => {
+                        handlePaymentCancellation('Transaction window was closed before completion.');
+                    }
+                },
+                handler: async (response: any) => {
+                    cleanupRazorpayModal();
+                    try {
+                        const verifiedSub = await verifyPaymentMutation.mutateAsync({
+                            planId: plan.id,
+                            razorpayOrderId: response.razorpay_order_id,
+                            razorpayPaymentId: response.razorpay_payment_id,
+                            razorpaySignature: response.razorpay_signature
+                        });
+                        toast.success(`Welcome to ${plan.name}! Membership activated successfully.`);
+                        navigate(`${basePath}/success`, {
+                            state: {
+                                planId: plan.id,
+                                planName: plan.name,
+                                tier: plan.tier,
+                                amount: plan.price,
+                                billingPeriod: plan.billingPeriod,
+                                paymentId: response.razorpay_payment_id,
+                                orderId: response.razorpay_order_id,
+                                isFree: false,
+                                currentPeriodEnd: verifiedSub?.currentPeriodEnd ?? undefined
+                            }
+                        });
+                    } catch (err: any) {
+                        toast.error(err?.response?.data?.message || err?.message || 'Payment verification failed');
+                    } finally {
+                        setIsProcessing(false);
+                    }
+                }
+            };
+
+            rzp = new (window as any).Razorpay(options);
+            rzp.on('payment.failed', (res: any) => {
+                handlePaymentCancellation(res?.error?.description || 'Payment failed or was declined by the bank.');
+            });
+            rzp.open();
+        } catch (err: any) {
+            toast.error(err?.response?.data?.message || err?.message || 'Failed to create subscription order');
+            setIsProcessing(false);
+        }
+    };
 
     const formatLimitValue = (_code: string, value: string, valueType?: string) => {
         if (valueType === 'NUMERIC' || (!isNaN(Number(value)) && value.trim() !== '')) {
@@ -262,9 +413,20 @@ export const PlanDetailPage: React.FC = () => {
                                 Current Active Plan
                             </div>
                         ) : (
-                            <button type="button" className="plan-detail-cta-btn-big">
-                                <span>{plan.price === 0 ? 'Activate Plan' : `Upgrade to ${plan.name}`}</span>
-                                <i className="fas fa-arrow-right" />
+                            <button
+                                type="button"
+                                className="plan-detail-cta-btn-big"
+                                onClick={handleSubscribe}
+                                disabled={isProcessing}
+                            >
+                                <span>
+                                    {isProcessing
+                                        ? 'Processing...'
+                                        : plan.price === 0
+                                        ? 'Activate Plan'
+                                        : `Upgrade to ${plan.name}`}
+                                </span>
+                                <i className={isProcessing ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-right'} />
                             </button>
                         )}
                     </div>
@@ -361,9 +523,20 @@ export const PlanDetailPage: React.FC = () => {
                             Current Active Plan
                         </div>
                     ) : (
-                        <button type="button" className="plan-detail-cta-btn-big">
-                            <span>{plan.price === 0 ? 'Activate Plan' : `Subscribe for ₹${plan.price}/mo`}</span>
-                            <i className="fas fa-arrow-right" />
+                        <button
+                            type="button"
+                            className="plan-detail-cta-btn-big"
+                            onClick={handleSubscribe}
+                            disabled={isProcessing}
+                        >
+                            <span>
+                                {isProcessing
+                                    ? 'Processing...'
+                                    : plan.price === 0
+                                    ? 'Activate Plan'
+                                    : `Subscribe for ₹${plan.price}/mo`}
+                            </span>
+                            <i className={isProcessing ? 'fas fa-spinner fa-spin' : 'fas fa-arrow-right'} />
                         </button>
                     )}
                 </div>

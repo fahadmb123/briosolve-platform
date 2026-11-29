@@ -175,6 +175,13 @@
     background: linear-gradient(135deg, #1d4ed8, #1e40af);
 }
 
+.plan-detail-cta-btn-big:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 .plan-detail-current-badge-big {
     background: rgba(16, 185, 129, 0.2);
     color: #6ee7b7;

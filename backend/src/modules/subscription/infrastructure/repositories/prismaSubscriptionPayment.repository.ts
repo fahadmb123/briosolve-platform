@@ -1,5 +1,5 @@
 import { db } from "../../../../shared/database/client";
-import { ISubscriptionPaymentRepository } from "../../domain/repositories/ISubscriptionPaymentRepository";
+import { ISubscriptionPaymentRepository, CreateSubscriptionPaymentData } from "../../domain/repositories/ISubscriptionPaymentRepository";
 import { ISubscriptionPlanRepository } from "../../domain/repositories/ISubscriptionPlanRepository";
 import { GetSubscriptionTransactionsDto } from "../../application/dtos/request/get-subscription-transactions.dto";
 import { SubscriptionTransactionResponseDto } from "../../application/dtos/response/subscription-transaction-response.dto";
@@ -7,6 +7,25 @@ import { randomUUID } from "crypto";
 
 export class PrismaSubscriptionPaymentRepository implements ISubscriptionPaymentRepository {
     constructor(private readonly _planRepository: ISubscriptionPlanRepository) {}
+
+    async createPayment(data: CreateSubscriptionPaymentData): Promise<any> {
+        const payId = randomUUID();
+        return db.orm.public.subscription_payments.create({
+            id: payId as never,
+            subscription_id: data.subscriptionId as never,
+            user_id: data.userId as never,
+            amount: data.amount as never,
+            currency: (data.currency || "INR") as never,
+            status: data.status as never,
+            gateway_payment_id: (data.gatewayPaymentId ?? null) as never,
+            gateway_order_id: (data.gatewayOrderId ?? null) as never,
+            gateway_signature: (data.gatewaySignature ?? null) as never,
+            invoice_url: (data.invoiceUrl ?? "#") as never,
+            payment_method: (data.paymentMethod ?? "Razorpay Online") as never,
+            failure_reason: (data.failureReason ?? null) as never,
+            created_at: new Date() as never
+        } as never);
+    }
 
     async findAllTransactions(filter?: GetSubscriptionTransactionsDto): Promise<SubscriptionTransactionResponseDto[]> {
         const [paymentRows, subRows, userRows, plans] = await Promise.all([

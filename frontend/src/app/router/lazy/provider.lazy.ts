@@ -20,3 +20,5 @@ export const ProviderReviews = React.lazy(() => import('../../../features/review
 export const ProviderAiChat = React.lazy(() => import('../../../features/ai-chat/pages/AiChatPage').then(m => ({ default: m.AiChatPage })));
 export const ProviderSubscription = React.lazy(() => import('../../../features/subscription/pages/UserSubscription/UserSubscriptionPage').then(m => ({ default: m.UserSubscriptionPage })));
 export const ProviderPlanDetail = React.lazy(() => import('../../../features/subscription/pages/PlanDetail/PlanDetailPage').then(m => ({ default: m.PlanDetailPage })));
+export const ProviderSubscriptionSuccess = React.lazy(() => import('../../../features/subscription/pages/Outcome/SubscriptionSuccessPage').then(m => ({ default: m.SubscriptionSuccessPage })));
+export const ProviderSubscriptionCancelled = React.lazy(() => import('../../../features/subscription/pages/Outcome/SubscriptionCancelledPage').then(m => ({ default: m.SubscriptionCancelledPage })));

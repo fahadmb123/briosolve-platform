@@ -34,3 +34,24 @@ export const extendSubscriptionSchema = z.object({
 });
 
 export type ExtendSubscriptionInput = z.infer<typeof extendSubscriptionSchema>;
+
+export const subscribeFreeSchema = z.object({
+    planId: z.string().uuid("Invalid plan ID")
+});
+
+export type SubscribeFreeInput = z.infer<typeof subscribeFreeSchema>;
+
+export const createSubscriptionOrderSchema = z.object({
+    planId: z.string().uuid("Invalid plan ID")
+});
+
+export type CreateSubscriptionOrderInput = z.infer<typeof createSubscriptionOrderSchema>;
+
+export const verifySubscriptionPaymentSchema = z.object({
+    planId: z.string().uuid("Invalid plan ID"),
+    razorpayOrderId: z.string().min(1, "Razorpay order ID is required"),
+    razorpayPaymentId: z.string().min(1, "Razorpay payment ID is required"),
+    razorpaySignature: z.string().min(1, "Razorpay signature is required")
+});
+
+export type VerifySubscriptionPaymentInput = z.infer<typeof verifySubscriptionPaymentSchema>;
