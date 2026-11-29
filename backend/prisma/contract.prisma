@@ -63,6 +63,9 @@ model users {
   reviews                        reviews[]                       @relation("CustomerReviews")
   ai_chat_messages               ai_chat_messages[]
   ai_chat_sessions               ai_chat_sessions[]
+  subscriptions                  subscriptions[]
+  subscription_payments          subscription_payments[]
+  ai_usage_records               ai_usage_records[]
 }
 
 enum weekday {
@@ -778,4 +781,170 @@ model knowledge_base {
   id         Uuid     @id @default(uuid())
   content    String
   created_at DateTime @default(now())
+}
+
+enum plan_target_role {
+  CUSTOMER
+  PROVIDER
+}
+
+enum plan_tier {
+  FREE
+  PLUS
+  PRO
+  PREMIUM
+}
+
+enum plan_billing_period {
+  MONTHLY
+  YEARLY
+}
+
+enum subscription_status {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+  INCOMPLETE
+}
+
+enum subscription_payment_status {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum feature_value_type {
+  BOOLEAN
+  NUMERIC
+  TEXT
+}
+
+model subscription_plans {
+  id             Uuid                         @id @default(uuid())
+  name           VarChar(100)
+  description    VarChar(500)?
+  target_role    plan_target_role
+  tier           plan_tier
+  billing_period plan_billing_period          @default(MONTHLY)
+  price          Numeric(12, 2)
+  currency       VarChar(10)                  @default("INR")
+  is_active      Boolean                      @default(true)
+  is_popular     Boolean                      @default(false)
+  trial_days     Int                          @default(0)
+  created_at     DateTime                     @default(now())
+  updated_at     temporal.updatedAt()
+
+  plan_features  subscription_plan_features[]
+  subscriptions  subscriptions[]
+
+  @@unique([target_role, tier, billing_period])
+  @@index([target_role])
+  @@index([is_active])
+}
+
+model subscription_features {
+  id            Uuid                         @id @default(uuid())
+  code          VarChar(100)                 @unique
+  name          VarChar(150)
+  description   VarChar(500)?
+  target_role   plan_target_role?
+  value_type    feature_value_type           @default(BOOLEAN)
+  is_active     Boolean                      @default(true)
+  created_at    DateTime                     @default(now())
+  updated_at    temporal.updatedAt()
+
+  plan_features subscription_plan_features[]
+
+  @@index([target_role])
+  @@index([is_active])
+}
+
+model subscription_plan_features {
+  id          Uuid                  @id @default(uuid())
+  plan_id     Uuid
+  feature_id  Uuid
+  value       VarChar(255)
+  limit_value Int?
+  created_at  DateTime              @default(now())
+  updated_at  temporal.updatedAt()
+
+  plan        subscription_plans    @relation(fields:[plan_id], references:[id], onDelete: Cascade)
+  feature     subscription_features @relation(fields:[feature_id], references:[id], onDelete: Cascade)
+
+  @@unique([plan_id, feature_id])
+  @@index([plan_id])
+  @@index([feature_id])
+}
+
+model subscriptions {
+  id                      Uuid                    @id @default(uuid())
+  user_id                 Uuid
+  plan_id                 Uuid
+  status                  subscription_status     @default(ACTIVE)
+  current_period_start    DateTime
+  current_period_end      DateTime
+  cancel_at_period_end    Boolean                 @default(false)
+  canceled_at             DateTime?
+  gateway_customer_id     VarChar(255)?
+  gateway_subscription_id VarChar(255)?
+  metadata                Json?
+  created_at              DateTime                @default(now())
+  updated_at              temporal.updatedAt()
+
+  user                    users                   @relation(fields:[user_id], references:[id], onDelete: Cascade)
+  plan                    subscription_plans      @relation(fields:[plan_id], references:[id])
+  payments                subscription_payments[]
+  ai_usage_records        ai_usage_records[]
+
+  @@index([user_id])
+  @@index([plan_id])
+  @@index([status])
+}
+
+model subscription_payments {
+  id                 Uuid                        @id @default(uuid())
+  subscription_id    Uuid
+  user_id            Uuid
+  amount             Numeric(12, 2)
+  currency           VarChar(10)                 @default("INR")
+  status             subscription_payment_status @default(PENDING)
+  gateway_payment_id VarChar(255)?
+  gateway_order_id   VarChar(255)?
+  gateway_signature  VarChar(500)?
+  invoice_url        VarChar(500)?
+  payment_method     VarChar(100)?
+  failure_reason     VarChar(500)?
+  created_at         DateTime                    @default(now())
+  updated_at         temporal.updatedAt()
+
+  subscription       subscriptions               @relation(fields:[subscription_id], references:[id], onDelete: Cascade)
+  user               users                       @relation(fields:[user_id], references:[id], onDelete: Cascade)
+
+  @@index([subscription_id])
+  @@index([user_id])
+  @@index([status])
+}
+
+model ai_usage_records {
+  id              Uuid           @id @default(uuid())
+  user_id         Uuid
+  subscription_id Uuid?
+  feature_code    VarChar(100)
+  tokens_used     Int            @default(0)
+  requests_count  Int            @default(1)
+  period_start    DateTime
+  period_end      DateTime
+  created_at      DateTime       @default(now())
+  updated_at      temporal.updatedAt()
+
+  user            users          @relation(fields:[user_id], references:[id], onDelete: Cascade)
+  subscription    subscriptions? @relation(fields:[subscription_id], references:[id], onDelete: SetNull)
+
+  @@index([user_id])
+  @@index([subscription_id])
+  @@index([period_start, period_end])
+  @@index([feature_code])
 }

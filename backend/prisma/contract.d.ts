@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2d7ef808e971a5996c722224e56c0ff928c7e5f47d7248528b65ab2605e0d8cf'>;
+  StorageHashBase<'22e0dc9d8b31dfa12f1d59c377d3de51015a62b470e86916be45e18eedf67a17'>;
 export type ExecutionHash =
-  ExecutionHashBase<'27cbacd1dfdfe3fd53b06b897b0d53ccefe34bf16b35651e3447c8af0b5cc1ee'>;
+  ExecutionHashBase<'2d4dbaa844a4ecbcb691f7408445a7070a24c410da3d5a027ad7bef71d68a24f'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -286,6 +286,18 @@ export type FieldOutputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly ai_usage_records: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly user_id: CodecTypes['pg/uuid@1']['output'];
+      readonly subscription_id: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly feature_code: Varchar<100>;
+      readonly tokens_used: CodecTypes['pg/int4@1']['output'];
+      readonly requests_count: CodecTypes['pg/int4@1']['output'];
+      readonly period_start: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly period_end: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
     readonly bookings: {
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly booking_number: Varchar<50>;
@@ -524,6 +536,72 @@ export type FieldOutputTypes = {
       readonly image: Varchar<500> | null;
       readonly status: 'ACTIVE' | 'INACTIVE';
       readonly questions: CodecTypes['pg/json@1']['output'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly subscription_features: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly code: Varchar<100>;
+      readonly name: Varchar<150>;
+      readonly description: Varchar<500> | null;
+      readonly target_role: 'CUSTOMER' | 'PROVIDER' | null;
+      readonly value_type: 'BOOLEAN' | 'NUMERIC' | 'TEXT';
+      readonly is_active: CodecTypes['pg/bool@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly subscription_payments: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly subscription_id: CodecTypes['pg/uuid@1']['output'];
+      readonly user_id: CodecTypes['pg/uuid@1']['output'];
+      readonly amount: Numeric<12, 2>;
+      readonly currency: Varchar<10>;
+      readonly status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+      readonly gateway_payment_id: Varchar<255> | null;
+      readonly gateway_order_id: Varchar<255> | null;
+      readonly gateway_signature: Varchar<500> | null;
+      readonly invoice_url: Varchar<500> | null;
+      readonly payment_method: Varchar<100> | null;
+      readonly failure_reason: Varchar<500> | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly subscription_plan_features: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly plan_id: CodecTypes['pg/uuid@1']['output'];
+      readonly feature_id: CodecTypes['pg/uuid@1']['output'];
+      readonly value: Varchar<255>;
+      readonly limit_value: CodecTypes['pg/int4@1']['output'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly subscription_plans: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly name: Varchar<100>;
+      readonly description: Varchar<500> | null;
+      readonly target_role: 'CUSTOMER' | 'PROVIDER';
+      readonly tier: 'FREE' | 'PLUS' | 'PRO' | 'PREMIUM';
+      readonly billing_period: 'MONTHLY' | 'YEARLY';
+      readonly price: Numeric<12, 2>;
+      readonly currency: Varchar<10>;
+      readonly is_active: CodecTypes['pg/bool@1']['output'];
+      readonly is_popular: CodecTypes['pg/bool@1']['output'];
+      readonly trial_days: CodecTypes['pg/int4@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly subscriptions: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly user_id: CodecTypes['pg/uuid@1']['output'];
+      readonly plan_id: CodecTypes['pg/uuid@1']['output'];
+      readonly status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED' | 'INCOMPLETE';
+      readonly current_period_start: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly current_period_end: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly cancel_at_period_end: CodecTypes['pg/bool@1']['output'];
+      readonly canceled_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly gateway_customer_id: Varchar<255> | null;
+      readonly gateway_subscription_id: Varchar<255> | null;
+      readonly metadata: CodecTypes['pg/json@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
@@ -650,6 +728,18 @@ export type FieldInputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
+    readonly ai_usage_records: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly user_id: CodecTypes['pg/uuid@1']['input'];
+      readonly subscription_id: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly feature_code: CodecTypes['sql/varchar@1']['input'];
+      readonly tokens_used: CodecTypes['pg/int4@1']['input'];
+      readonly requests_count: CodecTypes['pg/int4@1']['input'];
+      readonly period_start: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly period_end: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
     readonly bookings: {
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly booking_number: CodecTypes['sql/varchar@1']['input'];
@@ -891,6 +981,72 @@ export type FieldInputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
+    readonly subscription_features: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly code: CodecTypes['sql/varchar@1']['input'];
+      readonly name: CodecTypes['sql/varchar@1']['input'];
+      readonly description: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly target_role: 'CUSTOMER' | 'PROVIDER' | null;
+      readonly value_type: 'BOOLEAN' | 'NUMERIC' | 'TEXT';
+      readonly is_active: CodecTypes['pg/bool@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly subscription_payments: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly subscription_id: CodecTypes['pg/uuid@1']['input'];
+      readonly user_id: CodecTypes['pg/uuid@1']['input'];
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly currency: CodecTypes['sql/varchar@1']['input'];
+      readonly status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+      readonly gateway_payment_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly gateway_order_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly gateway_signature: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly invoice_url: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly payment_method: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly failure_reason: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly subscription_plan_features: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly plan_id: CodecTypes['pg/uuid@1']['input'];
+      readonly feature_id: CodecTypes['pg/uuid@1']['input'];
+      readonly value: CodecTypes['sql/varchar@1']['input'];
+      readonly limit_value: CodecTypes['pg/int4@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly subscription_plans: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly name: CodecTypes['sql/varchar@1']['input'];
+      readonly description: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly target_role: 'CUSTOMER' | 'PROVIDER';
+      readonly tier: 'FREE' | 'PLUS' | 'PRO' | 'PREMIUM';
+      readonly billing_period: 'MONTHLY' | 'YEARLY';
+      readonly price: CodecTypes['pg/numeric@1']['input'];
+      readonly currency: CodecTypes['sql/varchar@1']['input'];
+      readonly is_active: CodecTypes['pg/bool@1']['input'];
+      readonly is_popular: CodecTypes['pg/bool@1']['input'];
+      readonly trial_days: CodecTypes['pg/int4@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly subscriptions: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly user_id: CodecTypes['pg/uuid@1']['input'];
+      readonly plan_id: CodecTypes['pg/uuid@1']['input'];
+      readonly status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED' | 'INCOMPLETE';
+      readonly current_period_start: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly current_period_end: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly cancel_at_period_end: CodecTypes['pg/bool@1']['input'];
+      readonly canceled_at: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly gateway_customer_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly gateway_subscription_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly metadata: CodecTypes['pg/json@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
     readonly support_ticket_messages: {
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly ticket_id: CodecTypes['pg/uuid@1']['input'];
@@ -1011,6 +1167,18 @@ export type StorageColumnTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly user_id: CodecTypes['pg/uuid@1']['output'];
+    };
+    readonly ai_usage_records: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly feature_code: Varchar<100>;
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly period_end: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly period_start: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly requests_count: CodecTypes['pg/int4@1']['output'];
+      readonly subscription_id: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly tokens_used: CodecTypes['pg/int4@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly user_id: CodecTypes['pg/uuid@1']['output'];
     };
@@ -1255,6 +1423,72 @@ export type StorageColumnTypes = {
       readonly status: 'ACTIVE' | 'INACTIVE';
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly subscription_features: {
+      readonly code: Varchar<100>;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly description: Varchar<500> | null;
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly is_active: CodecTypes['pg/bool@1']['output'];
+      readonly name: Varchar<150>;
+      readonly target_role: 'CUSTOMER' | 'PROVIDER' | null;
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly value_type: 'BOOLEAN' | 'NUMERIC' | 'TEXT';
+    };
+    readonly subscription_payments: {
+      readonly amount: Numeric<12, 2>;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly currency: Varchar<10>;
+      readonly failure_reason: Varchar<500> | null;
+      readonly gateway_order_id: Varchar<255> | null;
+      readonly gateway_payment_id: Varchar<255> | null;
+      readonly gateway_signature: Varchar<500> | null;
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly invoice_url: Varchar<500> | null;
+      readonly payment_method: Varchar<100> | null;
+      readonly status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+      readonly subscription_id: CodecTypes['pg/uuid@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly user_id: CodecTypes['pg/uuid@1']['output'];
+    };
+    readonly subscription_plan_features: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly feature_id: CodecTypes['pg/uuid@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly limit_value: CodecTypes['pg/int4@1']['output'] | null;
+      readonly plan_id: CodecTypes['pg/uuid@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly value: Varchar<255>;
+    };
+    readonly subscription_plans: {
+      readonly billing_period: 'MONTHLY' | 'YEARLY';
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly currency: Varchar<10>;
+      readonly description: Varchar<500> | null;
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly is_active: CodecTypes['pg/bool@1']['output'];
+      readonly is_popular: CodecTypes['pg/bool@1']['output'];
+      readonly name: Varchar<100>;
+      readonly price: Numeric<12, 2>;
+      readonly target_role: 'CUSTOMER' | 'PROVIDER';
+      readonly tier: 'FREE' | 'PLUS' | 'PRO' | 'PREMIUM';
+      readonly trial_days: CodecTypes['pg/int4@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly subscriptions: {
+      readonly cancel_at_period_end: CodecTypes['pg/bool@1']['output'];
+      readonly canceled_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly current_period_end: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly current_period_start: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly gateway_customer_id: Varchar<255> | null;
+      readonly gateway_subscription_id: Varchar<255> | null;
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly metadata: CodecTypes['pg/json@1']['output'] | null;
+      readonly plan_id: CodecTypes['pg/uuid@1']['output'];
+      readonly status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED' | 'INCOMPLETE';
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly user_id: CodecTypes['pg/uuid@1']['output'];
+    };
     readonly support_ticket_messages: {
       readonly author_id: CodecTypes['pg/uuid@1']['output'] | null;
       readonly author_name: Varchar<150>;
@@ -1375,6 +1609,18 @@ export type StorageColumnInputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly user_id: CodecTypes['pg/uuid@1']['input'];
+    };
+    readonly ai_usage_records: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly feature_code: CodecTypes['sql/varchar@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly period_end: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly period_start: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly requests_count: CodecTypes['pg/int4@1']['input'];
+      readonly subscription_id: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly tokens_used: CodecTypes['pg/int4@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly user_id: CodecTypes['pg/uuid@1']['input'];
     };
@@ -1619,6 +1865,72 @@ export type StorageColumnInputTypes = {
       readonly status: 'ACTIVE' | 'INACTIVE';
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
+    readonly subscription_features: {
+      readonly code: CodecTypes['sql/varchar@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly description: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly is_active: CodecTypes['pg/bool@1']['input'];
+      readonly name: CodecTypes['sql/varchar@1']['input'];
+      readonly target_role: 'CUSTOMER' | 'PROVIDER' | null;
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly value_type: 'BOOLEAN' | 'NUMERIC' | 'TEXT';
+    };
+    readonly subscription_payments: {
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly currency: CodecTypes['sql/varchar@1']['input'];
+      readonly failure_reason: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly gateway_order_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly gateway_payment_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly gateway_signature: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly invoice_url: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly payment_method: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+      readonly subscription_id: CodecTypes['pg/uuid@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly user_id: CodecTypes['pg/uuid@1']['input'];
+    };
+    readonly subscription_plan_features: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly feature_id: CodecTypes['pg/uuid@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly limit_value: CodecTypes['pg/int4@1']['input'] | null;
+      readonly plan_id: CodecTypes['pg/uuid@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly value: CodecTypes['sql/varchar@1']['input'];
+    };
+    readonly subscription_plans: {
+      readonly billing_period: 'MONTHLY' | 'YEARLY';
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly currency: CodecTypes['sql/varchar@1']['input'];
+      readonly description: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly is_active: CodecTypes['pg/bool@1']['input'];
+      readonly is_popular: CodecTypes['pg/bool@1']['input'];
+      readonly name: CodecTypes['sql/varchar@1']['input'];
+      readonly price: CodecTypes['pg/numeric@1']['input'];
+      readonly target_role: 'CUSTOMER' | 'PROVIDER';
+      readonly tier: 'FREE' | 'PLUS' | 'PRO' | 'PREMIUM';
+      readonly trial_days: CodecTypes['pg/int4@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly subscriptions: {
+      readonly cancel_at_period_end: CodecTypes['pg/bool@1']['input'];
+      readonly canceled_at: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly current_period_end: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly current_period_start: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly gateway_customer_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly gateway_subscription_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly metadata: CodecTypes['pg/json@1']['input'] | null;
+      readonly plan_id: CodecTypes['pg/uuid@1']['input'];
+      readonly status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED' | 'INCOMPLETE';
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly user_id: CodecTypes['pg/uuid@1']['input'];
+    };
     readonly support_ticket_messages: {
       readonly author_id: CodecTypes['pg/uuid@1']['input'] | null;
       readonly author_name: CodecTypes['sql/varchar@1']['input'];
@@ -1714,6 +2026,7 @@ export namespace Models {
     addresses: public_addresses[];
     ai_chat_messages: public_ai_chat_messages[];
     ai_chat_sessions: public_ai_chat_sessions[];
+    ai_usage_records: public_ai_usage_records[];
     blocked_by_admin: public_user_account_blocks[];
     blocked_records: public_user_account_blocks[];
     bookings: public_bookings[];
@@ -1728,12 +2041,15 @@ export namespace Models {
     reviewed_reactivation_requests: public_account_reactivation_requests[];
     reviews: public_reviews[];
     service_requests: public_service_requests[];
+    subscription_payments: public_subscription_payments[];
+    subscriptions: public_subscriptions[];
     support_tickets: public_support_tickets[];
     wallet: public_wallets | null;
     readonly [RelationKeys]?:
       | 'addresses'
       | 'ai_chat_messages'
       | 'ai_chat_sessions'
+      | 'ai_usage_records'
       | 'blocked_by_admin'
       | 'blocked_records'
       | 'bookings'
@@ -1748,6 +2064,8 @@ export namespace Models {
       | 'reviewed_reactivation_requests'
       | 'reviews'
       | 'service_requests'
+      | 'subscription_payments'
+      | 'subscriptions'
       | 'support_tickets'
       | 'wallet';
   };
@@ -2216,6 +2534,103 @@ export namespace Models {
     created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
     readonly [RelationKeys]?: never;
   };
+  export type public_subscription_plans = {
+    id: CodecTypes['pg/uuid@1']['output'];
+    name: Varchar<100>;
+    description: Varchar<500> | null;
+    target_role: 'CUSTOMER' | 'PROVIDER';
+    tier: 'FREE' | 'PLUS' | 'PRO' | 'PREMIUM';
+    billing_period: 'MONTHLY' | 'YEARLY';
+    price: Numeric<12, 2>;
+    currency: Varchar<10>;
+    is_active: CodecTypes['pg/bool@1']['output'];
+    is_popular: CodecTypes['pg/bool@1']['output'];
+    trial_days: CodecTypes['pg/int4@1']['output'];
+    created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    plan_features: public_subscription_plan_features[];
+    subscriptions: public_subscriptions[];
+    readonly [RelationKeys]?: 'plan_features' | 'subscriptions';
+  };
+  export type public_subscription_features = {
+    id: CodecTypes['pg/uuid@1']['output'];
+    code: Varchar<100>;
+    name: Varchar<150>;
+    description: Varchar<500> | null;
+    target_role: 'CUSTOMER' | 'PROVIDER' | null;
+    value_type: 'BOOLEAN' | 'NUMERIC' | 'TEXT';
+    is_active: CodecTypes['pg/bool@1']['output'];
+    created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    plan_features: public_subscription_plan_features[];
+    readonly [RelationKeys]?: 'plan_features';
+  };
+  export type public_subscription_plan_features = {
+    id: CodecTypes['pg/uuid@1']['output'];
+    plan_id: CodecTypes['pg/uuid@1']['output'];
+    feature_id: CodecTypes['pg/uuid@1']['output'];
+    value: Varchar<255>;
+    limit_value: CodecTypes['pg/int4@1']['output'] | null;
+    created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    feature: public_subscription_features;
+    plan: public_subscription_plans;
+    readonly [RelationKeys]?: 'feature' | 'plan';
+  };
+  export type public_subscriptions = {
+    id: CodecTypes['pg/uuid@1']['output'];
+    user_id: CodecTypes['pg/uuid@1']['output'];
+    plan_id: CodecTypes['pg/uuid@1']['output'];
+    status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED' | 'INCOMPLETE';
+    current_period_start: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    current_period_end: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    cancel_at_period_end: CodecTypes['pg/bool@1']['output'];
+    canceled_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    gateway_customer_id: Varchar<255> | null;
+    gateway_subscription_id: Varchar<255> | null;
+    metadata: CodecTypes['pg/json@1']['output'] | null;
+    created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    ai_usage_records: public_ai_usage_records[];
+    payments: public_subscription_payments[];
+    plan: public_subscription_plans;
+    user: public_users;
+    readonly [RelationKeys]?: 'ai_usage_records' | 'payments' | 'plan' | 'user';
+  };
+  export type public_subscription_payments = {
+    id: CodecTypes['pg/uuid@1']['output'];
+    subscription_id: CodecTypes['pg/uuid@1']['output'];
+    user_id: CodecTypes['pg/uuid@1']['output'];
+    amount: Numeric<12, 2>;
+    currency: Varchar<10>;
+    status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+    gateway_payment_id: Varchar<255> | null;
+    gateway_order_id: Varchar<255> | null;
+    gateway_signature: Varchar<500> | null;
+    invoice_url: Varchar<500> | null;
+    payment_method: Varchar<100> | null;
+    failure_reason: Varchar<500> | null;
+    created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    subscription: public_subscriptions;
+    user: public_users;
+    readonly [RelationKeys]?: 'subscription' | 'user';
+  };
+  export type public_ai_usage_records = {
+    id: CodecTypes['pg/uuid@1']['output'];
+    user_id: CodecTypes['pg/uuid@1']['output'];
+    subscription_id: CodecTypes['pg/uuid@1']['output'] | null;
+    feature_code: Varchar<100>;
+    tokens_used: CodecTypes['pg/int4@1']['output'];
+    requests_count: CodecTypes['pg/int4@1']['output'];
+    period_start: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    period_end: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    subscription: public_subscriptions | null;
+    user: public_users;
+    readonly [RelationKeys]?: 'subscription' | 'user';
+  };
 }
 
 export declare const models: {
@@ -2251,6 +2666,12 @@ export declare const models: {
     ai_chat_sessions: Models.public_ai_chat_sessions;
     ai_chat_messages: Models.public_ai_chat_messages;
     knowledge_base: Models.public_knowledge_base;
+    subscription_plans: Models.public_subscription_plans;
+    subscription_features: Models.public_subscription_features;
+    subscription_plan_features: Models.public_subscription_plan_features;
+    subscriptions: Models.public_subscriptions;
+    subscription_payments: Models.public_subscription_payments;
+    ai_usage_records: Models.public_ai_usage_records;
   };
 };
 
@@ -2646,6 +3067,124 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ai_usage_records: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly user_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly subscription_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                };
+                readonly feature_code: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 100 };
+                };
+                readonly tokens_used: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly requests_count: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                };
+                readonly period_start: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly period_end: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ai_usage_records_user_id_idx_6c952402';
+                  readonly prefix: 'ai_usage_records_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ai_usage_records_subscription_id_idx_1e74615f';
+                  readonly prefix: 'ai_usage_records_subscription_id_idx';
+                  readonly columns: readonly ['subscription_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ai_usage_records_period_start_period_end_idx_1b2e1fc4';
+                  readonly prefix: 'ai_usage_records_period_start_period_end_idx';
+                  readonly columns: readonly ['period_start', 'period_end'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ai_usage_records_feature_code_idx_9d9df97a';
+                  readonly prefix: 'ai_usage_records_feature_code_idx';
+                  readonly columns: readonly ['feature_code'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ai_usage_records';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ai_usage_records';
+                    readonly columns: readonly ['subscription_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscriptions';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -4505,6 +5044,547 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly subscription_features: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly code: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 100 };
+                };
+                readonly name: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 150 };
+                };
+                readonly description: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 500 };
+                };
+                readonly target_role: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly value_type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'BOOLEAN'>;
+                  };
+                };
+                readonly is_active: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['code'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'subscription_features_target_role_idx_9e57f972';
+                  readonly prefix: 'subscription_features_target_role_idx';
+                  readonly columns: readonly ['target_role'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'subscription_features_is_active_idx_68cfa343';
+                  readonly prefix: 'subscription_features_is_active_idx';
+                  readonly columns: readonly ['is_active'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly subscription_payments: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly subscription_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly user_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly amount: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+                readonly currency: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'INR'>;
+                  };
+                  readonly typeParams: { readonly length: 10 };
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                };
+                readonly gateway_payment_id: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 255 };
+                };
+                readonly gateway_order_id: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 255 };
+                };
+                readonly gateway_signature: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 500 };
+                };
+                readonly invoice_url: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 500 };
+                };
+                readonly payment_method: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 100 };
+                };
+                readonly failure_reason: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 500 };
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'subscription_payments_subscription_id_idx_1e74615f';
+                  readonly prefix: 'subscription_payments_subscription_id_idx';
+                  readonly columns: readonly ['subscription_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'subscription_payments_user_id_idx_6c952402';
+                  readonly prefix: 'subscription_payments_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'subscription_payments_status_idx_e98638ab';
+                  readonly prefix: 'subscription_payments_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscription_payments';
+                    readonly columns: readonly ['subscription_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscriptions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscription_payments';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly subscription_plan_features: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly plan_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly feature_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly value: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 255 };
+                };
+                readonly limit_value: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['plan_id', 'feature_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'subscription_plan_features_plan_id_idx_f8e0a1e0';
+                  readonly prefix: 'subscription_plan_features_plan_id_idx';
+                  readonly columns: readonly ['plan_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'subscription_plan_features_feature_id_idx_652e89a5';
+                  readonly prefix: 'subscription_plan_features_feature_id_idx';
+                  readonly columns: readonly ['feature_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscription_plan_features';
+                    readonly columns: readonly ['plan_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscription_plans';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscription_plan_features';
+                    readonly columns: readonly ['feature_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscription_features';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly subscription_plans: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly name: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 100 };
+                };
+                readonly description: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 500 };
+                };
+                readonly target_role: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly tier: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly billing_period: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'MONTHLY'>;
+                  };
+                };
+                readonly price: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+                readonly currency: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'INR'>;
+                  };
+                  readonly typeParams: { readonly length: 10 };
+                };
+                readonly is_active: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
+                readonly is_popular: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly trial_days: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['target_role', 'tier', 'billing_period'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'subscription_plans_target_role_idx_9e57f972';
+                  readonly prefix: 'subscription_plans_target_role_idx';
+                  readonly columns: readonly ['target_role'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'subscription_plans_is_active_idx_68cfa343';
+                  readonly prefix: 'subscription_plans_is_active_idx';
+                  readonly columns: readonly ['is_active'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly subscriptions: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly user_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly plan_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                };
+                readonly current_period_start: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly current_period_end: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly cancel_at_period_end: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly canceled_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly gateway_customer_id: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 255 };
+                };
+                readonly gateway_subscription_id: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 255 };
+                };
+                readonly metadata: {
+                  readonly nativeType: 'json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'subscriptions_user_id_idx_6c952402';
+                  readonly prefix: 'subscriptions_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'subscriptions_plan_id_idx_f8e0a1e0';
+                  readonly prefix: 'subscriptions_plan_id_idx';
+                  readonly columns: readonly ['plan_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'subscriptions_status_idx_e98638ab';
+                  readonly prefix: 'subscriptions_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscriptions';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscriptions';
+                    readonly columns: readonly ['plan_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscription_plans';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly support_ticket_messages: {
               columns: {
                 readonly id: {
@@ -5151,6 +6231,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DIRECT', 'GROUP'];
             };
+            readonly feature_value_type: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['BOOLEAN', 'NUMERIC', 'TEXT'];
+            };
             readonly kyc_status: {
               readonly kind: 'valueSet';
               readonly values: readonly ['NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'];
@@ -5158,6 +6242,18 @@ type ContractBase = Omit<
             readonly message_type: {
               readonly kind: 'valueSet';
               readonly values: readonly ['TEXT', 'IMAGE', 'FILE'];
+            };
+            readonly plan_billing_period: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['MONTHLY', 'YEARLY'];
+            };
+            readonly plan_target_role: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['CUSTOMER', 'PROVIDER'];
+            };
+            readonly plan_tier: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['FREE', 'PLUS', 'PRO', 'PREMIUM'];
             };
             readonly quotation_status: {
               readonly kind: 'valueSet';
@@ -5194,6 +6290,21 @@ type ContractBase = Omit<
                 'CANCELLED',
                 'EXPIRED',
                 'CLOSED',
+              ];
+            };
+            readonly subscription_payment_status: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'COMPLETED', 'FAILED', 'REFUNDED'];
+            };
+            readonly subscription_status: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'TRIALING',
+                'ACTIVE',
+                'PAST_DUE',
+                'CANCELED',
+                'EXPIRED',
+                'INCOMPLETE',
               ];
             };
             readonly ticket_creator_role: {
@@ -5363,6 +6474,30 @@ type ContractBase = Omit<
     readonly knowledge_base: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'knowledge_base';
+    };
+    readonly subscription_plans: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'subscription_plans';
+    };
+    readonly subscription_features: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'subscription_features';
+    };
+    readonly subscription_plan_features: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'subscription_plan_features';
+    };
+    readonly subscriptions: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'subscriptions';
+    };
+    readonly subscription_payments: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'subscription_payments';
+    };
+    readonly ai_usage_records: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ai_usage_records';
     };
   };
   readonly domain: {
@@ -5781,6 +6916,108 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly user_id: { readonly column: 'user_id' };
                 readonly title: { readonly column: 'title' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly ai_usage_records: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly user_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly subscription_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly feature_code: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 100 };
+                };
+              };
+              readonly tokens_used: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly requests_count: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly period_start: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly period_end: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly subscription: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscriptions';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['subscription_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'users';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['user_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ai_usage_records';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly user_id: { readonly column: 'user_id' };
+                readonly subscription_id: { readonly column: 'subscription_id' };
+                readonly feature_code: { readonly column: 'feature_code' };
+                readonly tokens_used: { readonly column: 'tokens_used' };
+                readonly requests_count: { readonly column: 'requests_count' };
+                readonly period_start: { readonly column: 'period_start' };
+                readonly period_end: { readonly column: 'period_end' };
                 readonly created_at: { readonly column: 'created_at' };
                 readonly updated_at: { readonly column: 'updated_at' };
               };
@@ -7868,6 +9105,584 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly subscription_features: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly code: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 100 };
+                };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 150 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+              readonly target_role: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly value_type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly is_active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly plan_features: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscription_plan_features';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['feature_id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'subscription_features';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly code: { readonly column: 'code' };
+                readonly name: { readonly column: 'name' };
+                readonly description: { readonly column: 'description' };
+                readonly target_role: { readonly column: 'target_role' };
+                readonly value_type: { readonly column: 'value_type' };
+                readonly is_active: { readonly column: 'is_active' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly subscription_payments: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly subscription_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly user_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly gateway_payment_id: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 255 };
+                };
+              };
+              readonly gateway_order_id: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 255 };
+                };
+              };
+              readonly gateway_signature: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+              readonly invoice_url: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+              readonly payment_method: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 100 };
+                };
+              };
+              readonly failure_reason: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly subscription: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscriptions';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['subscription_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'users';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['user_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'subscription_payments';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly subscription_id: { readonly column: 'subscription_id' };
+                readonly user_id: { readonly column: 'user_id' };
+                readonly amount: { readonly column: 'amount' };
+                readonly currency: { readonly column: 'currency' };
+                readonly status: { readonly column: 'status' };
+                readonly gateway_payment_id: { readonly column: 'gateway_payment_id' };
+                readonly gateway_order_id: { readonly column: 'gateway_order_id' };
+                readonly gateway_signature: { readonly column: 'gateway_signature' };
+                readonly invoice_url: { readonly column: 'invoice_url' };
+                readonly payment_method: { readonly column: 'payment_method' };
+                readonly failure_reason: { readonly column: 'failure_reason' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly subscription_plan_features: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly plan_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly feature_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 255 };
+                };
+              };
+              readonly limit_value: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly feature: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscription_features';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['feature_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly plan: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscription_plans';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['plan_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'subscription_plan_features';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly plan_id: { readonly column: 'plan_id' };
+                readonly feature_id: { readonly column: 'feature_id' };
+                readonly value: { readonly column: 'value' };
+                readonly limit_value: { readonly column: 'limit_value' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly subscription_plans: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 100 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+              readonly target_role: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tier: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly billing_period: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly price: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly is_active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly is_popular: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly trial_days: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly plan_features: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscription_plan_features';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['plan_id'];
+                };
+              };
+              readonly subscriptions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscriptions';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['plan_id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'subscription_plans';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly description: { readonly column: 'description' };
+                readonly target_role: { readonly column: 'target_role' };
+                readonly tier: { readonly column: 'tier' };
+                readonly billing_period: { readonly column: 'billing_period' };
+                readonly price: { readonly column: 'price' };
+                readonly currency: { readonly column: 'currency' };
+                readonly is_active: { readonly column: 'is_active' };
+                readonly is_popular: { readonly column: 'is_popular' };
+                readonly trial_days: { readonly column: 'trial_days' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly subscriptions: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly user_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly plan_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly current_period_start: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly current_period_end: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly cancel_at_period_end: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly canceled_at: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly gateway_customer_id: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 255 };
+                };
+              };
+              readonly gateway_subscription_id: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 255 };
+                };
+              };
+              readonly metadata: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly ai_usage_records: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ai_usage_records';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['subscription_id'];
+                };
+              };
+              readonly payments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscription_payments';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['subscription_id'];
+                };
+              };
+              readonly plan: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscription_plans';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['plan_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'users';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['user_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'subscriptions';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly user_id: { readonly column: 'user_id' };
+                readonly plan_id: { readonly column: 'plan_id' };
+                readonly status: { readonly column: 'status' };
+                readonly current_period_start: { readonly column: 'current_period_start' };
+                readonly current_period_end: { readonly column: 'current_period_end' };
+                readonly cancel_at_period_end: { readonly column: 'cancel_at_period_end' };
+                readonly canceled_at: { readonly column: 'canceled_at' };
+                readonly gateway_customer_id: { readonly column: 'gateway_customer_id' };
+                readonly gateway_subscription_id: { readonly column: 'gateway_subscription_id' };
+                readonly metadata: { readonly column: 'metadata' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly support_ticket_messages: {
             readonly fields: {
               readonly id: {
@@ -8337,6 +10152,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['user_id'];
                 };
               };
+              readonly ai_usage_records: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ai_usage_records';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['user_id'];
+                };
+              };
               readonly blocked_by_admin: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -8492,6 +10318,28 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['customer_id'];
+                };
+              };
+              readonly subscription_payments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscription_payments';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['user_id'];
+                };
+              };
+              readonly subscriptions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'subscriptions';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['user_id'];
                 };
               };
               readonly support_tickets: {
@@ -8949,6 +10797,57 @@ type ContractBase = Omit<
               { readonly name: 'model'; readonly value: 'model' },
             ];
           };
+          readonly plan_target_role: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'CUSTOMER'; readonly value: 'CUSTOMER' },
+              { readonly name: 'PROVIDER'; readonly value: 'PROVIDER' },
+            ];
+          };
+          readonly plan_tier: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'FREE'; readonly value: 'FREE' },
+              { readonly name: 'PLUS'; readonly value: 'PLUS' },
+              { readonly name: 'PRO'; readonly value: 'PRO' },
+              { readonly name: 'PREMIUM'; readonly value: 'PREMIUM' },
+            ];
+          };
+          readonly plan_billing_period: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'MONTHLY'; readonly value: 'MONTHLY' },
+              { readonly name: 'YEARLY'; readonly value: 'YEARLY' },
+            ];
+          };
+          readonly subscription_status: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'TRIALING'; readonly value: 'TRIALING' },
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'PAST_DUE'; readonly value: 'PAST_DUE' },
+              { readonly name: 'CANCELED'; readonly value: 'CANCELED' },
+              { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
+              { readonly name: 'INCOMPLETE'; readonly value: 'INCOMPLETE' },
+            ];
+          };
+          readonly subscription_payment_status: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+              { readonly name: 'FAILED'; readonly value: 'FAILED' },
+              { readonly name: 'REFUNDED'; readonly value: 'REFUNDED' },
+            ];
+          };
+          readonly feature_value_type: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'BOOLEAN'; readonly value: 'BOOLEAN' },
+              { readonly name: 'NUMERIC'; readonly value: 'NUMERIC' },
+              { readonly name: 'TEXT'; readonly value: 'TEXT' },
+            ];
+          };
         };
       };
     };
@@ -9025,6 +10924,23 @@ type ContractBase = Omit<
             readonly column: 'id';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'ai_usage_records';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'ai_usage_records';
+            readonly column: 'updated_at';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
         },
         {
           readonly ref: {
@@ -9306,6 +11222,91 @@ type ContractBase = Omit<
           readonly ref: {
             readonly namespace: 'public';
             readonly table: 'services';
+            readonly column: 'updated_at';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_features';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_features';
+            readonly column: 'updated_at';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_payments';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_payments';
+            readonly column: 'updated_at';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_plan_features';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_plan_features';
+            readonly column: 'updated_at';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_plans';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscription_plans';
+            readonly column: 'updated_at';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscriptions';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'subscriptions';
             readonly column: 'updated_at';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
