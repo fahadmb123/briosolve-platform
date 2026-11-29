@@ -10,6 +10,27 @@ interface AdminPlanEditModalProps {
     onSave: (updatedPlan: AdminPlanItem) => void;
 }
 
+const getFeatureDescription = (code: string, targetRole: string): string => {
+    switch (code) {
+        case 'cold_provider_messaging':
+            return 'Unlocks voice and video calls (Free users can only use text chat)';
+        case 'ai_assistant_access':
+            return targetRole === 'PROVIDER'
+                ? 'Monthly tokens for AI market insights and high-demand job trends'
+                : 'Monthly tokens for AI problem diagnosis and repair guidance';
+        case 'provider_services_limit':
+            return 'Maximum services provider can list on their public profile';
+        case 'commission_rate':
+            return 'Platform commission fee deducted per completed booking';
+        case 'verified_badge':
+            return 'Display a blue verified checkmark on provider profile';
+        case 'featured_listing':
+            return 'Pin provider profile to the top of customer search results';
+        default:
+            return '';
+    }
+};
+
 export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
     isOpen,
     onClose,
@@ -263,10 +284,14 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                         <div className="pem-features-stack">
                             {features.map((feat, idx) => {
                                 const isUnlimited = feat.value === '-1';
+                                const desc = getFeatureDescription(feat.code, plan.targetRole);
 
                                 return (
                                     <div key={feat.code} className="pem-feature-item">
-                                        <span className="pem-feature-title">{feat.name}</span>
+                                        <div className="pem-feature-info">
+                                            <span className="pem-feature-title">{feat.name}</span>
+                                            {desc && <span className="pem-feature-desc">{desc}</span>}
+                                        </div>
 
                                         <div className="pem-feature-control">
                                             {feat.valueType === 'BOOLEAN' ? (

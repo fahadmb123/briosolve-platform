@@ -244,11 +244,23 @@
     border-color: var(--border-light, #3c3c46);
 }
 
+.pem-feature-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
 .pem-feature-title {
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--text, #ffffff);
-    flex: 1;
+}
+
+.pem-feature-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted, #71717a);
+    line-height: 1.3;
 }
 
 .pem-feature-control {
