@@ -441,3 +441,37 @@
     font-size: 0.8125rem;
 }
 
+.admin-sub-plan-modal {
+    max-width: 900px !important;
+    width: 92vw !important;
+}
+
+.admin-sub-modal-2col {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (max-width: 768px) {
+    .admin-sub-modal-2col {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-sub-modal-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.admin-sub-features-panel {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
