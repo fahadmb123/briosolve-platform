@@ -7,7 +7,7 @@
 }
 
 .user-sub-header {
-    margin-bottom: 40px;
+    margin-bottom: 24px;
     text-align: center;
 }
 
@@ -23,28 +23,17 @@
 .user-sub-cards-gallery {
     display: flex;
     flex-direction: row;
-    align-items: stretch;
+    align-items: flex-start;
     justify-content: center;
     gap: 32px;
     width: 100%;
-}
-
-@media (max-width: 900px) {
-    .user-sub-page {
-        padding: 24px 16px;
-    }
-    .user-sub-cards-gallery {
-        flex-direction: column;
-    }
-    .user-sub-full-card {
-        min-height: 480px !important;
-    }
+    padding-top: 24px;
 }
 
 .user-sub-full-card {
     flex: 1 1 0;
-    max-width: 540px;
-    min-height: 580px;
+    max-width: 440px;
+    min-height: 640px;
     border-radius: 24px;
     overflow: hidden;
     position: relative;
@@ -58,9 +47,26 @@
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.user-sub-full-card:hover {
+.user-sub-full-card.is-side {
+    margin-top: 60px;
+}
+
+.user-sub-full-card.is-elevated {
+    margin-top: 0;
+    min-height: 640px;
+    box-shadow: 0 20px 48px -6px rgba(37, 70, 240, 0.28), 0 12px 36px -6px rgba(15, 23, 42, 0.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    z-index: 2;
+}
+
+.user-sub-full-card.is-side:hover {
     transform: translateY(-6px);
     box-shadow: 0 24px 48px -8px rgba(15, 23, 42, 0.24);
+}
+
+.user-sub-full-card.is-elevated:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 28px 56px -6px rgba(37, 70, 240, 0.35), 0 16px 40px -8px rgba(15, 23, 42, 0.26);
 }
 
 .user-sub-full-card-overlay {
@@ -236,10 +242,40 @@
 
 .user-sub-skeleton-full {
     flex: 1 1 0;
-    max-width: 540px;
-    min-height: 580px;
+    max-width: 440px;
+    min-height: 640px;
     border-radius: 24px;
     overflow: hidden;
     background: #ffffff;
     border: 1px solid #e2e8f0;
+}
+
+.user-sub-skeleton-full.is-side {
+    margin-top: 60px;
+}
+
+.user-sub-skeleton-full.is-elevated {
+    margin-top: 0;
+    min-height: 640px;
+}
+
+@media (max-width: 900px) {
+    .user-sub-page {
+        padding: 24px 16px;
+    }
+    .user-sub-cards-gallery {
+        flex-direction: column;
+        align-items: center;
+    }
+    .user-sub-full-card {
+        min-height: 520px !important;
+        max-width: 100%;
+        width: 100%;
+    }
+    .user-sub-full-card.is-side {
+        margin-top: 0;
+    }
+    .user-sub-full-card.is-elevated {
+        min-height: 520px !important;
+    }
 }

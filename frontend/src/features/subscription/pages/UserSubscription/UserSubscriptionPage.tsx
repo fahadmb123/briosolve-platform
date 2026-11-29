@@ -68,8 +68,8 @@ export const UserSubscriptionPage: React.FC = () => {
 
             {isLoadingPlans ? (
                 <div className="user-sub-cards-gallery">
-                    {[1, 2].map((idx) => (
-                        <div key={idx} className="user-sub-skeleton-full">
+                    {[1, 2, 3].map((idx) => (
+                        <div key={idx} className={`user-sub-skeleton-full ${idx === 2 ? 'is-elevated' : 'is-side'}`}>
                             <Skeleton height="100%" borderRadius={24} />
                         </div>
                     ))}
@@ -81,14 +81,20 @@ export const UserSubscriptionPage: React.FC = () => {
                 />
             ) : (
                 <div className="user-sub-cards-gallery">
-                    {availablePlans.map((plan) => {
+                    {availablePlans.map((plan, index) => {
                         const isCurrent = isCurrentPlan(plan.tier);
                         const heroImage = TIER_IMAGES[plan.tier] || TIER_IMAGES.FREE;
+                        const isElevated =
+                            availablePlans.length === 3
+                                ? index === 1
+                                : availablePlans.length > 1
+                                ? index === Math.floor(availablePlans.length / 2)
+                                : false;
 
                         return (
                             <div
                                 key={plan.id}
-                                className="user-sub-full-card"
+                                className={`user-sub-full-card ${isElevated ? 'is-elevated' : 'is-side'}`}
                                 style={{ backgroundImage: `url(${heroImage})` }}
                             >
                                 <div className="user-sub-full-card-overlay" />
