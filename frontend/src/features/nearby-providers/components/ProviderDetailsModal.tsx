@@ -205,11 +205,19 @@ export const ProviderDetailsModal: React.FC<ProviderDetailsModalProps> = React.m
                     {onChat && (
                         <button
                             type="button"
-                            onClick={onChat}
-                            className="btn btn-outline-primary btn-sm"
+                            onClick={() => {
+                                if (isContactLocked) {
+                                    toast.error("Messaging specialists directly requires a Plus or Premium subscription. Please upgrade to start messaging.");
+                                    navigate("/subscription");
+                                    return;
+                                }
+                                onChat();
+                            }}
+                            className={`btn btn-outline-primary btn-sm ${isContactLocked ? 'opacity-80' : ''}`}
+                            title={isContactLocked ? "Subscription required" : "Chat with provider"}
                         >
-                            <i className="fas fa-comment-dots mr-1" />
-                            Chat
+                            <i className={isContactLocked ? "fas fa-lock mr-1" : "fas fa-comment-dots mr-1"} />
+                            Chat {isContactLocked && "(Locked)"}
                         </button>
                     )}
                     {onViewFullProfile && (

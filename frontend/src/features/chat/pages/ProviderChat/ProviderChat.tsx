@@ -813,14 +813,12 @@ export default function ProviderChat() {
                 isTyping={Boolean(typingMap[selectedConversation.id])}
                 isCallingLocked={!hasFeature("voice_video_calling")}
                 onLockedCallClick={() => {
-                  toast.error("Voice and video calls require a Pro or Premium subscription. Please upgrade to start calling.");
                   navigate("/provider/subscription");
                 }}
                 onToggleInfo={() => setIsInfoOpen((prev) => !prev)}
                 onBackToMobileList={() => setIsMobileThreadOpen(false)}
                 onStartAudioCall={() => {
                   if (!hasFeature("voice_video_calling")) {
-                    toast.error("Voice and video calls require a Pro or Premium subscription. Please upgrade to start calling.");
                     navigate("/provider/subscription");
                     return;
                   }
@@ -838,7 +836,6 @@ export default function ProviderChat() {
                 }}
                 onStartVideoCall={() => {
                   if (!hasFeature("voice_video_calling")) {
-                    toast.error("Voice and video calls require a Pro or Premium subscription. Please upgrade to start calling.");
                     navigate("/provider/subscription");
                     return;
                   }

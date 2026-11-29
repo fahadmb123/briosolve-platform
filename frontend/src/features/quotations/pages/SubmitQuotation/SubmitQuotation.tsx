@@ -7,6 +7,7 @@ import { QuotationForm } from "../../components/QuotationForm";
 import { RequestBriefCard } from "../../components/RequestBriefCard";
 import type { QuotationFormData, ProviderQuotationItem } from "../../types/quotation.types";
 import { useSubmitQuotation, useUpdateQuotation, useGetMyQuotations } from "../../hooks/useQuotationMutations";
+import { useSubscription } from "../../../subscription";
 import "./SubmitQuotation.css";
 
 export default function SubmitQuotation() {
@@ -33,6 +34,10 @@ export default function SubmitQuotation() {
 
   const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
 
+  const { tier } = useSubscription();
+  const isAccepted = quotationToEdit?.status === "ACCEPTED" || (request as any)?.my_quotation?.status === "ACCEPTED" || request?.status === "ACCEPTED";
+  const isChatLocked = tier === "FREE" && !isAccepted;
+
   const { data: requestsRes } = useGetProviderServiceRequests({ page: 1, limit: 50 });
   const { data: quotationsRes } = useGetMyQuotations({ page: 1, limit: 50 });
   const submitQuotationMutation = useSubmitQuotation();
@@ -57,6 +62,11 @@ export default function SubmitQuotation() {
   }, [requestId, locationState?.isEditing, quotationToEdit, quotationsRes]);
 
   const handleChatClick = () => {
+    if (isChatLocked) {
+      navigate("/provider/subscription");
+      return;
+    }
+
     if (!request?.customer_id) {
       toast.error("Customer details not available for this request");
       return;
@@ -332,6 +342,7 @@ export default function SubmitQuotation() {
               isSubmitting={submitQuotationMutation.isPending || updateQuotationMutation.isPending}
               onCancel={handleBack}
               onChat={handleChatClick}
+              isChatLocked={isChatLocked}
             />
           )}
         </div>
@@ -341,6 +352,7 @@ export default function SubmitQuotation() {
             request={request}
             onSelectPhoto={setLightboxPhoto}
             onChat={handleChatClick}
+            isChatLocked={isChatLocked}
           />
         </div>
       </div>

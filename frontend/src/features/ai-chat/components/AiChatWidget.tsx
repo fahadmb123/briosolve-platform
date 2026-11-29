@@ -18,7 +18,7 @@ export const AiChatWidget: React.FC = () => {
     const user = useAuthStore((state) => state.user);
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
     const [isOpen, setIsOpen] = useState(false);
-    const { hasFeature } = useSubscription();
+    const { hasFeature, tier } = useSubscription();
     const hasAiAccess = hasFeature("ai_assistant_access");
 
     const {
@@ -50,7 +50,9 @@ export const AiChatWidget: React.FC = () => {
         pathname.startsWith("/ai-assistant") ||
         pathname.startsWith("/provider/ai-assistant") ||
         pathname.startsWith("/admin") ||
-        user?.role === "ADMIN"
+        user?.role === "ADMIN" ||
+        tier === "FREE" ||
+        !hasAiAccess
     ) {
         return null;
     }

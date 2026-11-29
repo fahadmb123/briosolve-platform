@@ -7,6 +7,7 @@ import { ActiveCallModal } from "./ActiveCallModal";
 import { socket } from "../../../shared/api/socket-client";
 import { fetchCallToken, recordCallMessage } from "../services/call.service";
 import { useAuthStore } from "../../auth/stores/auth.store";
+import { useSubscription } from "../../subscription/hooks/useSubscription";
 import {
   startCallingSound,
   startIncomingRingSound,
@@ -32,6 +33,7 @@ export const CallModalContainer: React.FC = () => {
   } = useCallStore();
 
   const currentUser = useAuthStore((state) => state.user);
+  const { hasFeature } = useSubscription();
   const pendingTokenRef = useRef<{ serverUrl?: string; token?: string }>({});
   const prevStatusRef = useRef(status);
   const connectedAtRef = useRef<number | null>(null);
@@ -58,6 +60,10 @@ export const CallModalContainer: React.FC = () => {
     };
 
     const handleAccepted = async (data?: { roomName?: string }) => {
+      if (!hasFeature("voice_video_calling")) {
+        endCall();
+        return;
+      }
       if (pendingTokenRef.current.token && pendingTokenRef.current.serverUrl) {
         acceptCall(pendingTokenRef.current.serverUrl, pendingTokenRef.current.token);
       } else {
@@ -147,6 +153,11 @@ export const CallModalContainer: React.FC = () => {
   useEffect(() => {
     if (status !== "calling" || !participant || !roomName) return;
 
+    if (!hasFeature("voice_video_calling")) {
+      endCall();
+      return;
+    }
+
     let isCancelled = false;
 
     fetchCallToken(roomName, callType, currentUser?.name)
@@ -166,7 +177,7 @@ export const CallModalContainer: React.FC = () => {
       .catch((err: any) => {
         if (!isCancelled) {
           endCall();
-          const msg = err?.response?.data?.message || (err?.response?.status === 403 ? "Voice and video calls require a Plus or Premium subscription." : null);
+          const msg = err?.response?.status === 403 ? null : (err?.response?.data?.message || null);
           if (msg) {
             toast.error(msg);
           }
@@ -176,10 +187,15 @@ export const CallModalContainer: React.FC = () => {
     return () => {
       isCancelled = true;
     };
-  }, [status, participant, roomName, callType, currentUser, endCall]);
+  }, [status, participant, roomName, callType, currentUser, endCall, hasFeature]);
 
   const handleAcceptIncoming = async () => {
     if (!roomName || !participant) return;
+    if (!hasFeature("voice_video_calling")) {
+      toast.error("Voice and video calls require a subscription. Please upgrade to accept calls.");
+      endCall();
+      return;
+    }
     try {
       const res = await fetchCallToken(roomName, callType, currentUser?.name);
       socket.emit("call:accept", {

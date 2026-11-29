@@ -19,6 +19,7 @@ interface QuotationFormProps {
   onCancel?: () => void;
   onFormChange?: (data: Partial<QuotationFormData>) => void;
   onChat?: () => void;
+  isChatLocked?: boolean;
 }
 
 const getTodayIso = (): string => {
@@ -129,7 +130,8 @@ export const QuotationForm: FC<QuotationFormProps> = ({
   isSubmitting = false,
   onCancel,
   onFormChange,
-  onChat
+  onChat,
+  isChatLocked = false
 }) => {
   const [includedInput, setIncludedInput] = useState("");
   const [excludedInput, setExcludedInput] = useState("");
@@ -898,11 +900,17 @@ export const QuotationForm: FC<QuotationFormProps> = ({
             {onChat && (
               <button
                 type="button"
-                className="quote-btn-chat"
+                className={`quote-btn-chat ${isChatLocked ? "is-locked" : ""}`}
                 onClick={onChat}
+                title={isChatLocked ? "Chatting prior to quote acceptance requires Pro or Premium. Click to upgrade." : "Chat with Customer"}
               >
-                <i className="fas fa-comment-dots"></i>
+                <i className={`fas ${isChatLocked ? "fa-lock" : "fa-comment-dots"}`}></i>
                 <span>Chat with Customer</span>
+                {isChatLocked && (
+                  <span className="quote-chat-lock-tag">
+                    <i className="fas fa-lock text-xs"></i> Locked
+                  </span>
+                )}
               </button>
             )}
           </div>

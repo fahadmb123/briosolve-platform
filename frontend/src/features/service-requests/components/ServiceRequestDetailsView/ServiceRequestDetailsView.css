@@ -1158,3 +1158,24 @@
 .srdetails-btn-refund-receipt:hover {
     background: #dcfce7;
 }
+
+.srdetails-btn-chat-top.is-locked,
+.srdetails-btn-chat-primary.is-locked {
+    border-color: rgba(255, 121, 0, 0.45);
+    background: rgba(255, 121, 0, 0.08);
+    color: #FF7900;
+    cursor: pointer;
+}
+
+.srdetails-chat-lock-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: rgba(255, 121, 0, 0.2);
+    color: #FF7900;
+    padding: 0.1rem 0.45rem;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    margin-left: 0.35rem;
+}

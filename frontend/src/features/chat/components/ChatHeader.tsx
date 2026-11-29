@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { toast } from "react-hot-toast";
 import type { ChatParticipant } from "../types/chat.types";
 
 interface ChatHeaderProps {
@@ -31,11 +30,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const handleAudioClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isCallingLocked) {
-      if (onLockedCallClick) {
-        onLockedCallClick();
-      } else {
-        toast.error("Voice and video calls require a subscription. Please upgrade to start calling.");
-      }
+      onLockedCallClick?.();
       return;
     }
     onStartAudioCall?.();
@@ -44,11 +39,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const handleVideoClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isCallingLocked) {
-      if (onLockedCallClick) {
-        onLockedCallClick();
-      } else {
-        toast.error("Voice and video calls require a subscription. Please upgrade to start calling.");
-      }
+      onLockedCallClick?.();
       return;
     }
     onStartVideoCall?.();

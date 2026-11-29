@@ -7,6 +7,7 @@ import { ProviderRequestCard, ProviderRequestDetailsModal } from "../../componen
 import { ServiceRequestCardSkeleton } from "../../components/ServiceRequestCardSkeleton";
 import { useAuthStore } from "../../../auth/stores/auth.store";
 import { VerificationRequiredCard } from "../../../../shared/components/ui/VerificationRequiredCard/VerificationRequiredCard";
+import { useSubscription } from "../../../subscription";
 import "./ProviderServiceRequests.css";
 
 const STATUS_TABS: { id: string; label: string }[] = [
@@ -19,6 +20,7 @@ const STATUS_TABS: { id: string; label: string }[] = [
 
 export default function ProviderServiceRequests() {
   const navigate = useNavigate();
+  const { tier } = useSubscription();
   const verifications = useAuthStore((state) => state.verifications);
   const isVerified =
     verifications !== null && Object.values(verifications).every(Boolean);
@@ -238,6 +240,12 @@ export default function ProviderServiceRequests() {
   };
 
   const handleChatClick = (req: CustomerServiceRequestItem) => {
+    const isAccepted = req.status === "ACCEPTED" || (req as any)?.my_quotation?.status === "ACCEPTED";
+    if (tier === "FREE" && !isAccepted) {
+      navigate("/provider/subscription");
+      return;
+    }
+
     if (!req.customer_id) {
       toast.error("Customer details not available for this request");
       return;
@@ -405,6 +413,7 @@ export default function ProviderServiceRequests() {
                 onQuote={handleQuoteClick}
                 onViewQuotation={handleViewQuotationClick}
                 onChat={handleChatClick}
+                isChatLocked={tier === "FREE" && !(request.status === "ACCEPTED" || (request as any)?.my_quotation?.status === "ACCEPTED")}
               />
             ))}
             {isLoadingMore &&
@@ -431,6 +440,7 @@ export default function ProviderServiceRequests() {
         onViewQuotation={handleViewQuotationClick}
         onSelectPhoto={setLightboxPhoto}
         onChat={handleChatClick}
+        isChatLocked={Boolean(currentSelectedRequest && tier === "FREE" && !(currentSelectedRequest.status === "ACCEPTED" || (currentSelectedRequest as any)?.my_quotation?.status === "ACCEPTED"))}
       />
 
       {lightboxPhoto && (

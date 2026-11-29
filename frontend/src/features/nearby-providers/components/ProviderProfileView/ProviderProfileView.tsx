@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
 import Skeleton from 'react-loading-skeleton';
 import type { User } from '../../../../shared/types/Dtos';
 import type { Address } from '../../../addresses';
@@ -104,6 +103,10 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
     const avatarUrl = profile?.profile_image || `https://ui-avatars.com/api/?name=${encodeURIComponent(activeProviderName)}&background=FF7900&color=fff&size=240&bold=true`;
 
     const handleStartChat = () => {
+        if (isContactLocked) {
+            navigate("/subscription");
+            return;
+        }
         if (!targetId) return;
         navigate(`/messages?recipientId=${targetId}`, {
             state: { recipientId: targetId, providerId: targetId }
@@ -267,10 +270,16 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                         <button
                             type="button"
                             onClick={handleStartChat}
-                            className="provider-profile-btn-primary"
+                            className={`provider-profile-btn-primary ${isContactLocked ? 'is-locked' : ''}`}
+                            title={isContactLocked ? "Plus or Premium subscription required to message specialists directly" : "Send direct message"}
                         >
-                            <i className="fas fa-comment-dots" />
+                            <i className={isContactLocked ? "fas fa-lock" : "fas fa-comment-dots"} />
                             <span>Message</span>
+                            {isContactLocked && (
+                                <span className="provider-btn-lock-pill">
+                                    <i className="fas fa-lock" /> Locked
+                                </span>
+                            )}
                         </button>
                     </div>
                 </div>
@@ -336,18 +345,71 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                         </p>
                     </div>
 
-                    <div className="provider-info-card">
+                    <div className={`provider-info-card ${isContactLocked ? 'is-locked-card' : ''}`}>
                         <div className="provider-info-header">
                             <div className="provider-info-header-title">
                                 <i className="fas fa-layer-group" />
                                 <h3>Specialist Offered Services</h3>
                             </div>
-                            <span className="text-xs font-semibold text-secondary">
-                                {servicesList.length} services available
-                            </span>
+                            {isContactLocked ? (
+                                <span className="provider-contact-lock-badge" title="Subscription required">
+                                    <i className="fas fa-lock" /> Locked
+                                </span>
+                            ) : (
+                                <span className="text-xs font-semibold text-secondary">
+                                    {servicesList.length} services available
+                                </span>
+                            )}
                         </div>
 
-                        {servicesList.length > 0 ? (
+                        {isContactLocked ? (
+                            <div className="ppv-card-locked-body">
+                                <div className="ppv-card-blurred-content">
+                                    <div className="ppv-cat-accordion is-open">
+                                        <div className="ppv-cat-accordion-body">
+                                            <div className="provider-services-grid">
+                                                <div className="provider-service-card-item">
+                                                    <h4 className="provider-service-item-title">Custom Trade Diagnostic & Service</h4>
+                                                    <p className="provider-service-item-desc">Comprehensive on-site inspection, diagnostics, and transparent quotes.</p>
+                                                </div>
+                                                <div className="provider-service-card-item">
+                                                    <h4 className="provider-service-item-title">Installation & Preventive Maintenance</h4>
+                                                    <p className="provider-service-item-desc">Certified technician delivery with verified parts and work warranty.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    className="ppv-card-lock-overlay"
+                                    onClick={() => {
+                                        navigate("/subscription");
+                                    }}
+                                    role="button"
+                                    tabIndex={0}
+                                    title="Click to view subscription plans"
+                                >
+                                    <div className="ppv-card-lock-emblem">
+                                        <i className="fas fa-lock" />
+                                    </div>
+                                    <h4 className="ppv-card-lock-title">Specialist Services Locked</h4>
+                                    <p className="ppv-card-lock-desc">
+                                        Upgrade to Plus or Premium to explore all detailed service offerings, pricing, and catalog packages.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        className="ppv-card-lock-btn"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate("/subscription");
+                                        }}
+                                    >
+                                        <span>Upgrade to Unlock</span>
+                                        <i className="fas fa-arrow-right" />
+                                    </button>
+                                </div>
+                            </div>
+                        ) : servicesList.length > 0 ? (
                             <div className="ppv-cat-accordion-list">
                                 {Array.from(
                                     servicesList.reduce((map, item) => {
@@ -551,33 +613,88 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                 </div>
 
                 <div className="provider-profile-side-col">
-                    <div className="provider-info-card">
+                    <div className={`provider-info-card ${isContactLocked ? 'is-locked-card' : ''}`}>
                         <div className="provider-info-header">
                             <div className="provider-info-header-title">
                                 <i className="fas fa-calendar-week" />
                                 <h3>Weekly Working Hours</h3>
                             </div>
+                            {isContactLocked && (
+                                <span className="provider-contact-lock-badge" title="Subscription required">
+                                    <i className="fas fa-lock" /> Locked
+                                </span>
+                            )}
                         </div>
-                        <div className="provider-schedule-list">
-                            {formattedSchedule.map((sched, idx) => (
-                                <div key={idx} className={`schedule-day-row ${sched.isToday ? 'is-today' : ''}`}>
-                                    <div className="schedule-day-name-box">
-                                        <span>{sched.dayName}</span>
-                                        {sched.isToday && <span className="schedule-today-tag">Today</span>}
-                                    </div>
-                                    <div className={`schedule-time-badge ${!sched.isOpen ? 'is-closed' : ''}`}>
-                                        {sched.isOpen ? (
-                                            <>
-                                                <i className="fas fa-clock text-xs" style={{ color: '#10B981' }} />
-                                                <span>{sched.timeRange}</span>
-                                            </>
-                                        ) : (
-                                            <span>Unavailable</span>
-                                        )}
+
+                        {isContactLocked ? (
+                            <div className="ppv-card-locked-body">
+                                <div className="ppv-card-blurred-content">
+                                    <div className="provider-schedule-list">
+                                        <div className="schedule-day-row">
+                                            <div className="schedule-day-name-box"><span>Monday</span></div>
+                                            <div className="schedule-time-badge"><span>09:00 - 18:00</span></div>
+                                        </div>
+                                        <div className="schedule-day-row">
+                                            <div className="schedule-day-name-box"><span>Tuesday</span></div>
+                                            <div className="schedule-time-badge"><span>09:00 - 18:00</span></div>
+                                        </div>
+                                        <div className="schedule-day-row">
+                                            <div className="schedule-day-name-box"><span>Wednesday</span></div>
+                                            <div className="schedule-time-badge"><span>09:00 - 18:00</span></div>
+                                        </div>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
+                                <div
+                                    className="ppv-card-lock-overlay"
+                                    onClick={() => {
+                                        navigate("/subscription");
+                                    }}
+                                    role="button"
+                                    tabIndex={0}
+                                    title="Click to view subscription plans"
+                                >
+                                    <div className="ppv-card-lock-emblem">
+                                        <i className="fas fa-lock" />
+                                    </div>
+                                    <h4 className="ppv-card-lock-title">Working Hours Locked</h4>
+                                    <p className="ppv-card-lock-desc">
+                                        Upgrade to Plus or Premium to view specialist weekly availability and direct schedule booking.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        className="ppv-card-lock-btn"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate("/subscription");
+                                        }}
+                                    >
+                                        <span>Upgrade to Unlock</span>
+                                        <i className="fas fa-arrow-right" />
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="provider-schedule-list">
+                                {formattedSchedule.map((sched, idx) => (
+                                    <div key={idx} className={`schedule-day-row ${sched.isToday ? 'is-today' : ''}`}>
+                                        <div className="schedule-day-name-box">
+                                            <span>{sched.dayName}</span>
+                                            {sched.isToday && <span className="schedule-today-tag">Today</span>}
+                                        </div>
+                                        <div className={`schedule-time-badge ${!sched.isOpen ? 'is-closed' : ''}`}>
+                                            {sched.isOpen ? (
+                                                <>
+                                                    <i className="fas fa-clock text-xs" style={{ color: '#10B981' }} />
+                                                    <span>{sched.timeRange}</span>
+                                                </>
+                                            ) : (
+                                                <span>Unavailable</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     <div className="provider-info-card">
@@ -621,7 +738,7 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                         </div>
                     </div>
 
-                    <div className="provider-info-card">
+                    <div className={`provider-info-card ${isContactLocked ? 'is-locked-card' : ''}`}>
                         <div className="provider-info-header">
                             <div className="provider-info-header-title">
                                 <i className="fas fa-address-card" />
@@ -635,43 +752,38 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                         </div>
 
                         {isContactLocked ? (
-                            <div
-                                className="provider-contact-locked-box"
-                                onClick={() => {
-                                    toast.error("Direct phone & email access is reserved for Plus and Premium subscribers. Upgrade to view contact info.");
-                                    navigate("/subscription");
-                                }}
-                                role="button"
-                                tabIndex={0}
-                                title="Click to view subscription plans"
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter" || e.key === " ") {
-                                        e.preventDefault();
-                                        navigate("/subscription");
-                                    }
-                                }}
-                            >
-                                <div className="provider-contact-blurred-list">
-                                    <div className="contact-row">
-                                        <i className="fas fa-envelope" />
-                                        <span>contact••••••@••••••.com</span>
-                                    </div>
-                                    <div className="contact-row">
-                                        <i className="fas fa-phone" />
-                                        <span>+91 ••••• •••••</span>
+                            <div className="ppv-card-locked-body">
+                                <div className="ppv-card-blurred-content">
+                                    <div className="provider-contact-list">
+                                        <div className="contact-row">
+                                            <i className="fas fa-envelope" />
+                                            <span>contact••••••@••••••.com</span>
+                                        </div>
+                                        <div className="contact-row">
+                                            <i className="fas fa-phone" />
+                                            <span>+91 ••••• •••••</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div className="provider-contact-locked-overlay">
-                                    <div className="provider-contact-locked-emblem">
+                                <div
+                                    className="ppv-card-lock-overlay"
+                                    onClick={() => {
+                                        navigate("/subscription");
+                                    }}
+                                    role="button"
+                                    tabIndex={0}
+                                    title="Click to view subscription plans"
+                                >
+                                    <div className="ppv-card-lock-emblem">
                                         <i className="fas fa-lock" />
                                     </div>
-                                    <div className="provider-contact-locked-text">
-                                        <strong>Direct Contact Locked</strong>
-                                        <span>Upgrade to Plus or Premium to unlock phone & email, or use in-app messaging below.</span>
-                                    </div>
+                                    <h4 className="ppv-card-lock-title">Direct Contact Locked</h4>
+                                    <p className="ppv-card-lock-desc">
+                                        Upgrade to Plus or Premium to unlock phone & email, or use in-app messaging below.
+                                    </p>
                                     <button
                                         type="button"
-                                        className="provider-contact-upgrade-btn"
+                                        className="ppv-card-lock-btn"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             navigate("/subscription");
@@ -712,10 +824,16 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                     <button
                         type="button"
                         onClick={handleStartChat}
-                        className="provider-profile-btn-primary"
+                        className={`provider-profile-btn-primary ${isContactLocked ? 'is-locked' : ''}`}
+                        title={isContactLocked ? "Plus or Premium subscription required to message specialists directly" : "Send direct message"}
                     >
-                        <i className="fas fa-comment-dots" />
+                        <i className={isContactLocked ? "fas fa-lock" : "fas fa-comment-dots"} />
                         <span>Send Message</span>
+                        {isContactLocked && (
+                            <span className="provider-btn-lock-pill">
+                                <i className="fas fa-lock" /> Locked
+                            </span>
+                        )}
                     </button>
                 </div>
             </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useGetCategoriesService } from '../hooks/useCategory';
 import {
@@ -136,9 +137,11 @@ const TradeServiceCard: React.FC<{
 };
 
 const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange }) => {
+    const navigate = useNavigate();
     const { data: categoriesRes, isLoading: isLoadingCategories } = useGetCategoriesService({ page: 1, limit: 100, filter: 'ACTIVE' });
     const { data: providerServicesRes, isLoading: isLoadingProviderServices, refetch: refetchProviderServices } = useGetProviderServices();
-    const { getLimit } = useSubscription();
+    const { getLimit, tier } = useSubscription();
+    const isTopDemandedLocked = tier === 'FREE';
     const servicesLimit = getLimit('provider_services_limit') || 3;
     const addProviderServices = useAddProviderServices();
     const deleteProviderService = useDeleteProviderService();
@@ -389,16 +392,28 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
-                            onClick={() => setIsTopDemandedModalOpen(true)}
-                            className="btn btn-outline btn-sm flex items-center gap-1.5"
-                            style={{
-                                borderColor: 'rgba(255, 121, 0, 0.35)',
-                                color: '#FF7900',
-                                backgroundColor: 'rgba(255, 121, 0, 0.05)'
+                            onClick={() => {
+                                if (isTopDemandedLocked) {
+                                    navigate('/provider/subscription');
+                                    return;
+                                }
+                                setIsTopDemandedModalOpen(true);
                             }}
+                            className={`btn btn-outline btn-sm flex items-center gap-1.5 ${isTopDemandedLocked ? 'trade-services-locked-btn' : ''}`}
+                            style={{
+                                borderColor: isTopDemandedLocked ? 'rgba(255, 121, 0, 0.45)' : 'rgba(255, 121, 0, 0.35)',
+                                color: '#FF7900',
+                                backgroundColor: isTopDemandedLocked ? 'rgba(255, 121, 0, 0.08)' : 'rgba(255, 121, 0, 0.05)'
+                            }}
+                            title={isTopDemandedLocked ? "AI Top Demanded Services insights require Pro or Premium subscription. Click to upgrade." : "View Top Demanded Services"}
                         >
-                            <i className="fas fa-bolt text-warning"></i>
+                            <i className={`fas ${isTopDemandedLocked ? 'fa-lock' : 'fa-bolt'} text-warning`}></i>
                             <span>Top Demanded</span>
+                            {isTopDemandedLocked && (
+                                <span className="trade-services-lock-tag">
+                                    <i className="fas fa-lock text-xs"></i> Locked
+                                </span>
+                            )}
                         </button>
                         <button
                             type="button"

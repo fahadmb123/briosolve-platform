@@ -6,6 +6,7 @@ import { useGetProviderServiceRequests } from "../../hooks/useServiceRequestMuta
 import { useAuthStore } from "../../../auth/stores/auth.store";
 import { calculateDistanceKm } from "../../utils/distance.utils";
 import { ServiceRequestDetailsView } from "../../components/ServiceRequestDetailsView/ServiceRequestDetailsView";
+import { useSubscription } from "../../../subscription";
 
 export default function ProviderServiceRequestDetails() {
   const { requestId } = useParams<{ requestId: string }>();
@@ -19,7 +20,11 @@ export default function ProviderServiceRequestDetails() {
   );
 
   const user = useAuthStore((s) => s.user);
+  const { tier } = useSubscription();
   const { data: requestsRes } = useGetProviderServiceRequests({ page: 1, limit: 100 });
+
+  const isAccepted = request?.status === "ACCEPTED" || (request as any)?.my_quotation?.status === "ACCEPTED";
+  const isChatLocked = tier === "FREE" && !isAccepted;
 
   useEffect(() => {
     if (!request && requestId && requestsRes?.data?.requests) {
@@ -87,6 +92,11 @@ export default function ProviderServiceRequestDetails() {
   };
 
   const handleChatClick = () => {
+    if (isChatLocked) {
+      navigate("/provider/subscription");
+      return;
+    }
+
     if (!request?.customer_id) {
       toast.error("Customer details not available");
       return;
@@ -120,6 +130,7 @@ export default function ProviderServiceRequestDetails() {
       onQuote={handleQuoteClick}
       onViewQuotation={handleViewQuotationClick}
       onChat={handleChatClick}
+      isChatLocked={isChatLocked}
       distanceKm={computedDistance}
       serviceRadiusKm={serviceRadiusKm}
       isWithinRadius={isWithinRadius}

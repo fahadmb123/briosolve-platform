@@ -823,14 +823,12 @@ export default function CustomerChat() {
                 isTyping={Boolean(typingMap[selectedConversation.id])}
                 isCallingLocked={!hasFeature("voice_video_calling")}
                 onLockedCallClick={() => {
-                  toast.error("Voice and video calls require a Plus or Premium subscription. Please upgrade to start calling.");
                   navigate("/subscription");
                 }}
                 onToggleInfo={handleOpenDetails}
                 onBackToMobileList={() => setIsMobileThreadOpen(false)}
                 onStartAudioCall={() => {
                   if (!hasFeature("voice_video_calling")) {
-                    toast.error("Voice and video calls require a Plus or Premium subscription. Please upgrade to start calling.");
                     navigate("/subscription");
                     return;
                   }
@@ -848,7 +846,6 @@ export default function CustomerChat() {
                 }}
                 onStartVideoCall={() => {
                   if (!hasFeature("voice_video_calling")) {
-                    toast.error("Voice and video calls require a Plus or Premium subscription. Please upgrade to start calling.");
                     navigate("/subscription");
                     return;
                   }

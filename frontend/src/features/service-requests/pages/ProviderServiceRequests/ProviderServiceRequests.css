@@ -709,6 +709,11 @@
     background: rgba(255, 121, 0, 0.18);
 }
 
+.provreq-action-chat-btn.is-locked {
+    background: rgba(255, 121, 0, 0.12);
+    border: 1px dashed rgba(255, 121, 0, 0.4);
+}
+
 .provreq-action-link {
     background: transparent;
     border: none;
@@ -1595,6 +1600,14 @@
 .provreq-btn-chat:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+.provreq-btn-chat.is-locked,
+.provreq-customer-chat-btn.is-locked {
+    background: rgba(255, 121, 0, 0.08);
+    border-style: dashed;
+    border-color: rgba(255, 121, 0, 0.45);
+    color: #FF7900 !important;
 }
 
 .provreq-btn-chat-card {
