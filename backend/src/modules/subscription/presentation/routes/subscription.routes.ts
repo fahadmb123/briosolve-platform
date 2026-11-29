@@ -10,7 +10,6 @@ export function buildSubscriptionRoute(controller: SubscriptionRouteDependencies
 
     router.get("/plans", controller.subscription.getPlans);
     router.get("/me", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), controller.subscription.getMySubscription);
-    router.get("/my-subscription", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), controller.subscription.getMySubscription);
     router.get("/admin/plans", authMiddleware, requireRole(["ADMIN"]), controller.subscription.getPlans);
     router.put("/admin/plans/:id", authMiddleware, requireRole(["ADMIN"]), validate(updateSubscriptionPlanSchema), controller.subscription.updatePlan);
 
