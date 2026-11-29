@@ -31,6 +31,12 @@ export class GetMySubscriptionUseCase implements IUseCase<GetMySubscriptionInput
             new Date(sub.current_period_end) > now
         );
 
+        if (sub && (sub.status === "ACTIVE" || sub.status === "TRIALING") && new Date(sub.current_period_end) <= now) {
+            await this._subscriptionRepository.update(sub.id, {
+                status: "EXPIRED"
+            });
+        }
+
         if (hasValidSubscription && sub) {
             const plan = sub.plan || (await this._planRepository.findById(sub.plan_id));
             if (plan) {

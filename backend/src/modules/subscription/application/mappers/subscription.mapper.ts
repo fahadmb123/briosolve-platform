@@ -173,16 +173,23 @@ export class SubscriptionMapper {
         plan: SubscriptionPlan,
         subscription?: UserSubscription | null
     ): MySubscriptionResponseDto {
+        const now = new Date();
         const hasActive = Boolean(
             subscription &&
             (subscription.status === "ACTIVE" || subscription.status === "TRIALING") &&
-            new Date(subscription.current_period_end) > new Date()
+            new Date(subscription.current_period_end) > now
+        );
+
+        const isExpired = Boolean(
+            subscription &&
+            subscription.plan?.tier !== "FREE" &&
+            (subscription.status === "EXPIRED" || new Date(subscription.current_period_end) <= now)
         );
 
         return {
             hasActiveSubscription: hasActive,
             subscriptionId: subscription?.id ?? null,
-            status: hasActive ? (subscription?.status ?? "ACTIVE") : "FREE",
+            status: hasActive ? (subscription?.status ?? "ACTIVE") : (isExpired ? "EXPIRED" : "FREE"),
             tier: hasActive ? plan.tier : "FREE",
             planId: plan.id,
             planName: plan.name,

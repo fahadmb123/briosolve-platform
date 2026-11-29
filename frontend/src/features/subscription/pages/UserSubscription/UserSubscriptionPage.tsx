@@ -37,7 +37,7 @@ export const UserSubscriptionPage: React.FC = () => {
     const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 
     const isCurrentPlan = (planTier: string) => {
-        if (!mySub) return planTier === 'FREE';
+        if (!mySub || !mySub.hasActiveSubscription) return planTier === 'FREE';
         return mySub.tier === planTier;
     };
 
@@ -286,30 +286,46 @@ export const UserSubscriptionPage: React.FC = () => {
                     <div className="user-sub-active-left">
                         <span className="user-sub-active-tier-badge">
                             <i className="fas fa-shield-alt" />
-                            {mySub?.tier || 'FREE'} PLAN
+                            {mySub?.hasActiveSubscription && mySub?.tier !== 'FREE' ? `${mySub.tier} PLAN` : 'FREE PLAN'}
                         </span>
                         <h4 className="user-sub-active-name">
-                            {mySub?.planName || 'Free Starter Membership'}
+                            {mySub?.hasActiveSubscription && mySub?.tier !== 'FREE'
+                                ? mySub.planName
+                                : mySub?.status === 'EXPIRED'
+                                ? 'Free Plan (Previous Plan Expired)'
+                                : (mySub?.planName || 'Free Starter Membership')}
                         </h4>
                         <div className="user-sub-active-meta">
                             <span>
                                 <i className="fas fa-wallet" />
-                                {mySub && mySub.price > 0 ? `₹${mySub.price} / ${mySub.billingPeriod.toLowerCase()}` : 'Free of Charge'}
+                                {mySub && mySub.hasActiveSubscription && mySub.price > 0 ? `₹${mySub.price} / ${mySub.billingPeriod.toLowerCase()}` : 'Free of Charge'}
                             </span>
                             {currentPeriodEndDate && (
                                 <span>
                                     <i className="far fa-calendar-alt" />
-                                    Valid until {currentPeriodEndDate}
+                                    {mySub?.hasActiveSubscription ? `Valid until ${currentPeriodEndDate}` : `Expired on ${currentPeriodEndDate}`}
                                 </span>
                             )}
                         </div>
                     </div>
 
                     <div className="user-sub-active-right">
-                        <span className="user-sub-status-chip is-active">
-                            <i className="fas fa-check-circle" />
-                            Active Membership
-                        </span>
+                        {mySub?.hasActiveSubscription && mySub.tier !== 'FREE' ? (
+                            <span className="user-sub-status-chip is-active">
+                                <i className="fas fa-check-circle" />
+                                Active Membership
+                            </span>
+                        ) : mySub?.status === 'EXPIRED' ? (
+                            <span className="user-sub-status-chip is-expired">
+                                <i className="fas fa-exclamation-circle" />
+                                Plan Expired
+                            </span>
+                        ) : (
+                            <span className="user-sub-status-chip is-active">
+                                <i className="fas fa-check-circle" />
+                                Free Plan
+                            </span>
+                        )}
                     </div>
                 </div>
 

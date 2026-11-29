@@ -47,7 +47,12 @@ export const PlanDetailPage: React.FC = () => {
     const verifyPaymentMutation = useVerifySubscriptionPayment();
 
     const plan = availablePlans.find((p) => p.id === planId || p.tier.toLowerCase() === planId?.toLowerCase());
-    const isCurrent = Boolean(mySub && plan && mySub.tier === plan.tier && mySub.hasActiveSubscription);
+    const isCurrent = Boolean(
+        mySub && plan && (
+            (mySub.hasActiveSubscription && mySub.tier === plan.tier) ||
+            (!mySub.hasActiveSubscription && plan.tier === 'FREE')
+        )
+    );
 
     const handleSubscribe = async () => {
         if (!plan || isCurrent || isProcessing) return;

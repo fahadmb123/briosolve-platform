@@ -350,32 +350,9 @@
     color: #059669;
 }
 
-.user-sub-status-chip.is-cancelling {
-    background: #fffbeb;
-    color: #d97706;
-}
-
-.user-sub-active-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.user-sub-cancel-btn {
-    background: transparent;
-    border: 1px solid #cbd5e1;
-    color: #ef4444;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.user-sub-cancel-btn:hover {
-    border-color: #ef4444;
+.user-sub-status-chip.is-expired {
     background: #fef2f2;
+    color: #ef4444;
 }
 
 .user-sub-invoices-heading {

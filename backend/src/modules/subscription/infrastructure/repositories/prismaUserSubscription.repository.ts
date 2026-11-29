@@ -18,7 +18,16 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
 
         if (records.length === 0) return null;
 
-        const activeSub = records.find((r) => r.status === "ACTIVE" || r.status === "TRIALING") || records[0];
+        const now = new Date();
+        const activeSub = records.find((r) => (r.status === "ACTIVE" || r.status === "TRIALING") && new Date(r.current_period_end) > now) || records[0];
+
+        if ((activeSub.status === "ACTIVE" || activeSub.status === "TRIALING") && new Date(activeSub.current_period_end) <= now) {
+            await db.orm.public.subscriptions
+                .where({ id: activeSub.id as never })
+                .update({ status: "EXPIRED" as never } as never);
+            activeSub.status = "EXPIRED";
+        }
+
         const plan = await this._planRepository.findById(activeSub.plan_id);
 
         return SubscriptionMapper.toUserSubscriptionDomain(activeSub, plan);
@@ -81,9 +90,20 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
             }
         }
 
+        const now = new Date();
         let list: SubscriberResponseDto[] = subRows.map((sub) => {
             const user = userMap.get(sub.user_id);
             const plan = planMap.get(sub.plan_id);
+
+            const isExpired = (sub.status === "ACTIVE" || sub.status === "TRIALING") && new Date(sub.current_period_end) <= now;
+            const computedStatus = isExpired ? ("EXPIRED" as SubscriptionStatus) : (sub.status as SubscriptionStatus);
+
+            if (isExpired && sub.status !== "EXPIRED") {
+                db.orm.public.subscriptions
+                    .where({ id: sub.id as never })
+                    .update({ status: "EXPIRED" as never } as never)
+                    .catch(() => {});
+            }
 
             const tokenFeat = plan?.features.find((f) => f.feature?.code === "ai_assistant_access");
             const tokensLimit = tokenFeat ? (tokenFeat.limit_value ?? Number(tokenFeat.value)) : 0;
@@ -98,7 +118,7 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
                 planId: sub.plan_id,
                 planName: plan?.name || "Free Tier",
                 planTier: plan?.tier || "FREE",
-                status: sub.status as SubscriptionStatus,
+                status: computedStatus,
                 billingPeriod: plan?.billing_period || "MONTHLY",
                 price: plan?.price || 0,
                 currentPeriodStart: new Date(sub.current_period_start).toISOString(),
@@ -154,7 +174,8 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
         if (!existing) return null;
 
         const currentEnd = new Date(existing.current_period_end).getTime();
-        const nextEnd = new Date(currentEnd + days * 86400000);
+        const baseTime = currentEnd > Date.now() ? currentEnd : Date.now();
+        const nextEnd = new Date(baseTime + days * 86400000);
 
         await db.orm.public.subscriptions
             .where({ id: id as never })
