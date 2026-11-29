@@ -12,6 +12,7 @@ interface AdminPlanEditModalProps {
 
 const getFeatureDescription = (code: string, targetRole: string): string => {
     switch (code) {
+        case 'voice_video_calling':
         case 'cold_provider_messaging':
             return 'Unlocks voice and video calls (Free users can only use text chat)';
         case 'ai_assistant_access':

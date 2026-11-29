@@ -27,7 +27,7 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         isActive: true,
         features: [
             { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Allowance', valueType: 'NUMERIC', value: '0' },
-            { id: 'f2', code: 'cold_provider_messaging', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'false' }
+            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'false' }
         ]
     },
     {
@@ -42,7 +42,7 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         isActive: true,
         features: [
             { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Allowance', valueType: 'NUMERIC', value: '50000' },
-            { id: 'f2', code: 'cold_provider_messaging', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' }
         ]
     },
     {
@@ -57,7 +57,7 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         isActive: true,
         features: [
             { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Allowance', valueType: 'NUMERIC', value: '-1' },
-            { id: 'f2', code: 'cold_provider_messaging', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' }
         ]
     },
     {

@@ -1,7 +1,7 @@
-import { PlanTargetRole } from "./subscription-feature.entity";
+import type { PlanTargetRole } from "./subscription-feature.entity";
 import { SubscriptionPlanFeature } from "./subscription-plan-feature.entity";
 
-export { PlanTargetRole } from "./subscription-feature.entity";
+export type { PlanTargetRole } from "./subscription-feature.entity";
 export type PlanTier = "FREE" | "PLUS" | "PRO" | "PREMIUM";
 export type PlanBillingPeriod = "MONTHLY" | "YEARLY";
 

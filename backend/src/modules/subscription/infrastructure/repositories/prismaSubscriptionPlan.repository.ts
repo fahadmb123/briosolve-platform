@@ -7,8 +7,8 @@ import { SubscriptionFeature } from "../../domain/entities/subscription-feature.
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 
 const DEFAULT_FEATURES = [
-    { code: "ai_assistant_access", name: "AI Assistant Monthly Allowance", description: "Monthly AI token quota for smart assistant", value_type: "NUMERIC" as const },
-    { code: "cold_provider_messaging", name: "Voice & Video Call Access", description: "Voice and video call access with connected providers", target_role: "CUSTOMER" as const, value_type: "BOOLEAN" as const },
+    { code: "ai_assistant_access", name: "AI Smart Assistant", description: "Monthly AI token allowance for smart assistant chat", value_type: "NUMERIC" as const },
+    { code: "voice_video_calling", name: "Voice & Video Call Access", description: "Voice and video call access with connected providers (Chat messaging is free)", target_role: "CUSTOMER" as const, value_type: "BOOLEAN" as const },
     { code: "provider_services_limit", name: "Max Services on Profile", description: "Maximum number of service offerings listed on profile", target_role: "PROVIDER" as const, value_type: "NUMERIC" as const },
     { code: "commission_rate", name: "Platform Commission Fee", description: "Marketplace platform commission percentage", target_role: "PROVIDER" as const, value_type: "TEXT" as const },
     { code: "verified_badge", name: "Verified Pro Badge", description: "Verified checkmark displayed on profile and proposals", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const },
@@ -27,7 +27,7 @@ const DEFAULT_PLANS = [
         is_active: true,
         features: [
             { code: "ai_assistant_access", value: "0", limit_value: 0 },
-            { code: "cold_provider_messaging", value: "false", limit_value: null }
+            { code: "voice_video_calling", value: "false", limit_value: null }
         ]
     },
     {
@@ -41,7 +41,7 @@ const DEFAULT_PLANS = [
         is_active: true,
         features: [
             { code: "ai_assistant_access", value: "50000", limit_value: 50000 },
-            { code: "cold_provider_messaging", value: "true", limit_value: null }
+            { code: "voice_video_calling", value: "true", limit_value: null }
         ]
     },
     {
@@ -55,7 +55,7 @@ const DEFAULT_PLANS = [
         is_active: true,
         features: [
             { code: "ai_assistant_access", value: "-1", limit_value: -1 },
-            { code: "cold_provider_messaging", value: "true", limit_value: null }
+            { code: "voice_video_calling", value: "true", limit_value: null }
         ]
     },
     {
