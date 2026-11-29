@@ -15,6 +15,7 @@ export const AiChatWidget: React.FC = () => {
 
     const navigate = useNavigate();
     const user = useAuthStore((state) => state.user);
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
     const [isOpen, setIsOpen] = useState(false);
 
     const {
@@ -41,6 +42,8 @@ export const AiChatWidget: React.FC = () => {
     }, [isOpen]);
 
     if (
+        !isAuthenticated ||
+        !user ||
         pathname.startsWith("/ai-assistant") ||
         pathname.startsWith("/provider/ai-assistant") ||
         pathname.startsWith("/admin") ||
