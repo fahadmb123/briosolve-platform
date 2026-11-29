@@ -31,7 +31,6 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
     if (!isOpen) return null;
 
     const topServices = topServicesRes?.data?.services || [];
-    const totalRequests = topServicesRes?.data?.totalTrackedRequests || 0;
 
     const handleAddService = (serviceId: string, serviceName: string) => {
         addProviderServices.mutate([serviceId], {
@@ -65,7 +64,7 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
                                 <span className="top-demanded-category-pill">AI Market Insights</span>
                             </div>
                             <p className="text-xs text-secondary mb-0">
-                                Real database statistics on requested services. Add high-demand services to win more jobs.
+                                Most requested services in your market. Add them to receive direct job requests.
                             </p>
                         </div>
                     </div>
@@ -78,9 +77,9 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
                     </button>
                 </div>
 
-                <div className="px-6 py-3 border-bottom flex items-center justify-between flex-wrap gap-3" style={{ backgroundColor: 'var(--surface-elevated)' }}>
+                <div className="px-6 py-2.5 border-bottom flex items-center justify-between flex-wrap gap-3" style={{ backgroundColor: 'var(--surface-elevated)' }}>
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-secondary font-medium">Filter by category:</span>
+                        <span className="text-xs text-secondary font-medium">Category:</span>
                         <select
                             value={selectedCategoryId}
                             onChange={(e) => setSelectedCategoryId(e.target.value)}
@@ -95,24 +94,20 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
                             ))}
                         </select>
                     </div>
-
-                    <div className="text-xs text-secondary">
-                        <span className="font-semibold text-text">{totalRequests}</span> total market requests analyzed
-                    </div>
                 </div>
 
                 <div className="top-demanded-body">
                     {isLoading ? (
                         <div className="text-center py-12">
                             <i className="fas fa-circle-notch fa-spin text-2xl text-primary mb-3"></i>
-                            <p className="text-xs text-secondary">Analyzing market request trends...</p>
+                            <p className="text-xs text-secondary">Loading market demand...</p>
                         </div>
                     ) : topServices.length === 0 ? (
                         <div className="text-center py-12 px-4 border border-dashed rounded-xl" style={{ borderColor: 'var(--border)' }}>
                             <i className="fas fa-chart-line text-3xl text-secondary mb-3"></i>
                             <p className="font-semibold text-text text-sm mb-1">No Demand Data Yet</p>
                             <p className="text-xs text-secondary mb-0">
-                                As customer service requests and quotations are submitted, top trends will appear here.
+                                As customer service requests are created, top services will appear here.
                             </p>
                         </div>
                     ) : (
@@ -122,40 +117,17 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
 
                             return (
                                 <div key={item.serviceId} className="top-demanded-card">
-                                    <div className="flex items-start gap-3.5">
+                                    <div className="flex items-center gap-3 min-w-0">
                                         <div className={`top-demanded-rank ${rankClass}`}>
                                             #{index + 1}
                                         </div>
-                                        <div>
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                                <span className="font-bold text-sm text-text">
-                                                    {item.serviceName}
-                                                </span>
-                                                <span className="top-demanded-category-pill">
-                                                    {item.categoryName}
-                                                </span>
-                                            </div>
-                                            {item.description && (
-                                                <p className="text-xs text-secondary mt-1 mb-0 line-clamp-1">
-                                                    {item.description}
-                                                </p>
-                                            )}
-                                            <div className="top-demanded-metrics">
-                                                <span className="top-demanded-metric-pill">
-                                                    <i className="fas fa-file-invoice text-primary"></i>
-                                                    {item.requestCount} Request{item.requestCount !== 1 ? 's' : ''}
-                                                </span>
-                                                <span className="top-demanded-metric-pill">
-                                                    <i className="fas fa-check-circle text-success"></i>
-                                                    {item.completedCount} Completed
-                                                </span>
-                                                {item.averagePrice > 0 && (
-                                                    <span className="top-demanded-metric-pill">
-                                                        <i className="fas fa-tag text-warning"></i>
-                                                        ${item.averagePrice.toFixed(0)} avg
-                                                    </span>
-                                                )}
-                                            </div>
+                                        <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                            <span className="font-bold text-sm text-text truncate">
+                                                {item.serviceName}
+                                            </span>
+                                            <span className="top-demanded-category-pill">
+                                                {item.categoryName}
+                                            </span>
                                         </div>
                                     </div>
 
@@ -163,7 +135,7 @@ export const TopDemandedServicesModal: React.FC<TopDemandedServicesModalProps> =
                                         {isOffered ? (
                                             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success/10 text-success border border-success/20">
                                                 <i className="fas fa-check"></i>
-                                                <span>Active in Profile</span>
+                                                <span>Active</span>
                                             </span>
                                         ) : (
                                             <button
