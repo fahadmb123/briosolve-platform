@@ -9,10 +9,10 @@ import type { PlanTargetRole } from '../../types/subscription.types';
 import './UserSubscriptionPage.css';
 
 const TIER_IMAGES: Record<string, string> = {
-    FREE: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
-    PLUS: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=900&q=80',
-    PRO: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
-    PREMIUM: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80'
+    FREE: 'https://res.cloudinary.com/zjhxcdmi/image/upload/v1795977631/photo-1507525428034-b723cf961d3e.avif',
+    PLUS: 'https://res.cloudinary.com/zjhxcdmi/image/upload/v1795977731/photo-1509316975850-ff9c5deb0cd9.avif',
+    PRO: 'https://res.cloudinary.com/zjhxcdmi/image/upload/v1795977847/photo-1506744038136-46273834b3fb.avif',
+    PREMIUM: 'https://res.cloudinary.com/zjhxcdmi/image/upload/v1795977862/photo-1519681393784-d120267933ba.avif'
 };
 
 export const UserSubscriptionPage: React.FC = () => {
@@ -68,11 +68,88 @@ export const UserSubscriptionPage: React.FC = () => {
 
             {isLoadingPlans ? (
                 <div className="user-sub-cards-gallery">
-                    {[1, 2, 3].map((idx) => (
-                        <div key={idx} className={`user-sub-skeleton-full ${idx === 2 ? 'is-elevated' : 'is-side'}`}>
-                            <Skeleton height="100%" borderRadius={24} />
-                        </div>
-                    ))}
+                    {[1, 2, 3].map((idx) => {
+                        const isElevated = idx === 2;
+                        return (
+                            <div
+                                key={idx}
+                                className={`user-sub-full-card is-skeleton ${isElevated ? 'is-elevated' : 'is-side'}`}
+                            >
+                                <div className="user-sub-full-card-content">
+                                    <div className="user-sub-full-top">
+                                        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+                                            <Skeleton
+                                                width={90}
+                                                height={24}
+                                                borderRadius={9999}
+                                                baseColor="rgba(255, 255, 255, 0.12)"
+                                                highlightColor="rgba(255, 255, 255, 0.24)"
+                                            />
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
+                                            <Skeleton
+                                                width={200}
+                                                height={36}
+                                                borderRadius={8}
+                                                baseColor="rgba(255, 255, 255, 0.12)"
+                                                highlightColor="rgba(255, 255, 255, 0.24)"
+                                            />
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
+                                            <Skeleton
+                                                width={140}
+                                                height={42}
+                                                borderRadius={8}
+                                                baseColor="rgba(255, 255, 255, 0.12)"
+                                                highlightColor="rgba(255, 255, 255, 0.24)"
+                                            />
+                                        </div>
+                                        <div style={{ maxWidth: '85%', margin: '0 auto 24px auto' }}>
+                                            <Skeleton
+                                                height={14}
+                                                count={2}
+                                                borderRadius={4}
+                                                baseColor="rgba(255, 255, 255, 0.1)"
+                                                highlightColor="rgba(255, 255, 255, 0.2)"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="user-sub-full-features">
+                                        {[1, 2, 3, 4, 5].map((fIdx) => (
+                                            <div key={fIdx} className="user-sub-full-feature-item">
+                                                <Skeleton
+                                                    circle
+                                                    width={20}
+                                                    height={20}
+                                                    baseColor="rgba(255, 255, 255, 0.12)"
+                                                    highlightColor="rgba(255, 255, 255, 0.24)"
+                                                    style={{ flexShrink: 0 }}
+                                                />
+                                                <Skeleton
+                                                    width="78%"
+                                                    height={16}
+                                                    borderRadius={4}
+                                                    baseColor="rgba(255, 255, 255, 0.1)"
+                                                    highlightColor="rgba(255, 255, 255, 0.2)"
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="user-sub-full-bottom">
+                                        <Skeleton
+                                            width={160}
+                                            height={46}
+                                            borderRadius={9999}
+                                            baseColor="rgba(37, 99, 235, 0.55)"
+                                            highlightColor="rgba(37, 99, 235, 0.85)"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             ) : availablePlans.length === 0 ? (
                 <AdminNoData

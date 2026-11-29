@@ -105,12 +105,93 @@ export const PlanDetailPage: React.FC = () => {
     if (isLoadingPlans || isLoadingSub) {
         return (
             <div className="plan-detail-page">
-                <Skeleton width={140} height={42} borderRadius={12} style={{ marginBottom: '24px' }} />
-                <Skeleton height={240} borderRadius={20} style={{ marginBottom: '32px' }} />
-                <div className="plan-detail-metrics-grid">
-                    {[1, 2, 3].map((idx) => (
-                        <Skeleton key={idx} height={130} borderRadius={16} />
-                    ))}
+                <div className="plan-detail-nav-bar">
+                    <Skeleton width={150} height={42} borderRadius={12} />
+                </div>
+
+                <div className="plan-detail-hero-card is-skeleton">
+                    <div className="plan-detail-hero-content">
+                        <div className="plan-detail-hero-left">
+                            <Skeleton
+                                width={150}
+                                height={26}
+                                borderRadius={9999}
+                                baseColor="rgba(255, 255, 255, 0.15)"
+                                highlightColor="rgba(255, 255, 255, 0.25)"
+                                style={{ marginBottom: '14px' }}
+                            />
+                            <Skeleton
+                                width={320}
+                                height={42}
+                                borderRadius={8}
+                                baseColor="rgba(255, 255, 255, 0.15)"
+                                highlightColor="rgba(255, 255, 255, 0.25)"
+                                style={{ marginBottom: '12px' }}
+                            />
+                            <div style={{ maxWidth: '85%' }}>
+                                <Skeleton
+                                    height={16}
+                                    count={2}
+                                    borderRadius={4}
+                                    baseColor="rgba(255, 255, 255, 0.1)"
+                                    highlightColor="rgba(255, 255, 255, 0.2)"
+                                />
+                            </div>
+                        </div>
+                        <div className="plan-detail-hero-right">
+                            <Skeleton
+                                width={160}
+                                height={48}
+                                borderRadius={8}
+                                baseColor="rgba(255, 255, 255, 0.15)"
+                                highlightColor="rgba(255, 255, 255, 0.25)"
+                                style={{ marginBottom: '16px' }}
+                            />
+                            <Skeleton
+                                width={220}
+                                height={50}
+                                borderRadius={14}
+                                baseColor="rgba(37, 99, 235, 0.6)"
+                                highlightColor="rgba(37, 99, 235, 0.85)"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="plan-detail-section-wrap">
+                    <Skeleton width={260} height={28} borderRadius={6} style={{ marginBottom: '20px' }} />
+                    <div className="plan-detail-metrics-grid">
+                        {[1, 2, 3].map((idx) => (
+                            <div key={idx} className="plan-detail-metric-card">
+                                <div className="plan-detail-metric-top">
+                                    <Skeleton width={36} height={36} borderRadius={10} />
+                                    <Skeleton width={140} height={16} borderRadius={4} />
+                                </div>
+                                <Skeleton width={120} height={34} borderRadius={6} style={{ margin: '4px 0' }} />
+                                <Skeleton width="95%" height={14} count={2} borderRadius={4} />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="plan-detail-features-box">
+                    <Skeleton width={320} height={28} borderRadius={6} style={{ marginBottom: '24px' }} />
+                    <div className="plan-detail-features-table">
+                        {[1, 2, 3, 4].map((idx) => (
+                            <div key={idx} className="plan-detail-feature-row">
+                                <div className="plan-detail-feature-key">
+                                    <Skeleton circle width={32} height={32} style={{ flexShrink: 0, marginTop: '2px' }} />
+                                    <div className="plan-detail-feature-text-block">
+                                        <Skeleton width={220} height={20} borderRadius={4} style={{ marginBottom: '6px' }} />
+                                        <Skeleton width="90%" height={14} borderRadius={4} />
+                                    </div>
+                                </div>
+                                <div className="plan-detail-feature-val-wrap">
+                                    <Skeleton width={110} height={32} borderRadius={9999} />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
         );

@@ -34,6 +34,7 @@
     flex: 1 1 0;
     max-width: 440px;
     min-height: 640px;
+    height: 640px;
     border-radius: 24px;
     overflow: hidden;
     position: relative;
@@ -54,6 +55,7 @@
 .user-sub-full-card.is-elevated {
     margin-top: 0;
     min-height: 640px;
+    height: 640px;
     box-shadow: 0 20px 48px -6px rgba(37, 70, 240, 0.28), 0 12px 36px -6px rgba(15, 23, 42, 0.2);
     border: 1.5px solid rgba(255, 255, 255, 0.35);
     z-index: 2;
@@ -67,6 +69,16 @@
 .user-sub-full-card.is-elevated:hover {
     transform: translateY(-6px);
     box-shadow: 0 28px 56px -6px rgba(37, 70, 240, 0.35), 0 16px 40px -8px rgba(15, 23, 42, 0.26);
+}
+
+.user-sub-full-card.is-skeleton {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.user-sub-full-card.is-skeleton.is-elevated {
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 20px 48px -6px rgba(37, 70, 240, 0.28), 0 12px 36px -6px rgba(15, 23, 42, 0.2);
 }
 
 .user-sub-full-card-overlay {
@@ -85,6 +97,7 @@
     height: 100%;
     padding: 36px 32px;
     color: #ffffff;
+    box-sizing: border-box;
 }
 
 .user-sub-full-top {
@@ -240,25 +253,6 @@
     color: #059669;
 }
 
-.user-sub-skeleton-full {
-    flex: 1 1 0;
-    max-width: 440px;
-    min-height: 640px;
-    border-radius: 24px;
-    overflow: hidden;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-}
-
-.user-sub-skeleton-full.is-side {
-    margin-top: 60px;
-}
-
-.user-sub-skeleton-full.is-elevated {
-    margin-top: 0;
-    min-height: 640px;
-}
-
 @media (max-width: 900px) {
     .user-sub-page {
         padding: 24px 16px;
@@ -269,6 +263,7 @@
     }
     .user-sub-full-card {
         min-height: 520px !important;
+        height: auto;
         max-width: 100%;
         width: 100%;
     }
@@ -277,5 +272,6 @@
     }
     .user-sub-full-card.is-elevated {
         min-height: 520px !important;
+        height: auto;
     }
 }
