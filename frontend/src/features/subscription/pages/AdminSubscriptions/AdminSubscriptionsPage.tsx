@@ -27,8 +27,10 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Standard quote requests and text chat. Voice and video calls are locked until upgraded.',
         isActive: true,
         features: [
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Allowance', valueType: 'NUMERIC', value: '0' },
-            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'false' }
+            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'false' },
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Monthly Tokens', valueType: 'NUMERIC', value: '0' },
+            { id: 'f3', code: 'ai_sessions_limit', name: 'AI Max Chat Sessions', valueType: 'NUMERIC', value: '0' },
+            { id: 'f4', code: 'ai_context_length', name: 'AI Context Memory Length', valueType: 'NUMERIC', value: '0' }
         ]
     },
     {
@@ -42,8 +44,10 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Unlocks voice and video calls with providers, plus 50,000 monthly AI assistant tokens.',
         isActive: true,
         features: [
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Allowance', valueType: 'NUMERIC', value: '50000' },
-            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' },
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Monthly Tokens', valueType: 'NUMERIC', value: '50000' },
+            { id: 'f3', code: 'ai_sessions_limit', name: 'AI Max Chat Sessions', valueType: 'NUMERIC', value: '10' },
+            { id: 'f4', code: 'ai_context_length', name: 'AI Context Memory Length', valueType: 'NUMERIC', value: '10' }
         ]
     },
     {
@@ -57,8 +61,10 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Unlimited voice and video calls, unlimited AI assistant tokens, and dedicated priority support.',
         isActive: true,
         features: [
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Allowance', valueType: 'NUMERIC', value: '-1' },
-            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f2', code: 'voice_video_calling', name: 'Voice & Video Call Access', valueType: 'BOOLEAN', value: 'true' },
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Monthly Tokens', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f3', code: 'ai_sessions_limit', name: 'AI Max Chat Sessions', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f4', code: 'ai_context_length', name: 'AI Context Memory Length', valueType: 'NUMERIC', value: '30' }
         ]
     },
     {
@@ -72,9 +78,11 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Starter tier for new trade specialists with basic directory catalog listing (up to 3 services).',
         isActive: true,
         features: [
-            { id: 'f4', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '3' },
+            { id: 'f5', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '3' },
             { id: 'f6', code: 'verified_badge', name: 'Verified Pro Badge', valueType: 'BOOLEAN', value: 'false' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant', valueType: 'NUMERIC', value: '0' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Monthly Tokens', valueType: 'NUMERIC', value: '0' },
+            { id: 'f3', code: 'ai_sessions_limit', name: 'AI Max Chat Sessions', valueType: 'NUMERIC', value: '0' },
+            { id: 'f4', code: 'ai_context_length', name: 'AI Context Memory Length', valueType: 'NUMERIC', value: '0' }
         ]
     },
     {
@@ -88,9 +96,11 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Accelerate your trade business with AI insights, verified trust badge, and 15 catalog services.',
         isActive: true,
         features: [
-            { id: 'f4', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '15' },
+            { id: 'f5', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '15' },
             { id: 'f6', code: 'verified_badge', name: 'Verified Pro Badge', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant', valueType: 'NUMERIC', value: '50000' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Monthly Tokens', valueType: 'NUMERIC', value: '50000' },
+            { id: 'f3', code: 'ai_sessions_limit', name: 'AI Max Chat Sessions', valueType: 'NUMERIC', value: '15' },
+            { id: 'f4', code: 'ai_context_length', name: 'AI Context Memory Length', valueType: 'NUMERIC', value: '15' }
         ]
     },
     {
@@ -104,9 +114,11 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Ultimate power tools for enterprise agencies: unlimited services, verified badge, and unlimited AI assistant.',
         isActive: true,
         features: [
-            { id: 'f4', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f5', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '-1' },
             { id: 'f6', code: 'verified_badge', name: 'Verified Pro Badge', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant', valueType: 'NUMERIC', value: '-1' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Monthly Tokens', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f3', code: 'ai_sessions_limit', name: 'AI Max Chat Sessions', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f4', code: 'ai_context_length', name: 'AI Context Memory Length', valueType: 'NUMERIC', value: '30' }
         ]
     }
 ];
@@ -307,7 +319,7 @@ export default function AdminSubscriptionsPage() {
                     setPlans(data);
                 }
             })
-            .catch(() => {})
+            .catch(() => { })
             .finally(() => {
                 if (isMounted) setIsLoadingPlans(false);
             });

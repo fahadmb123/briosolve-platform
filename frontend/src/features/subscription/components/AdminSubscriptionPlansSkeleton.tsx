@@ -45,7 +45,7 @@ export const AdminSubscriptionPlansSkeleton: React.FC = () => {
                                     <Skeleton width={120} height={14} borderRadius={4} />
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
-                                    {[1, 2, 3].map((fIdx) => (
+                                    {[1, 2, 3, 4].map((fIdx) => (
                                         <div
                                             key={fIdx}
                                             style={{

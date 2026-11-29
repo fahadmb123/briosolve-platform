@@ -10,15 +10,17 @@ interface AdminPlanEditModalProps {
     onSave: (updatedPlan: AdminPlanItem) => Promise<void> | void;
 }
 
-const getFeatureDescription = (code: string, targetRole: string): string => {
+const getFeatureDescription = (code: string): string => {
     switch (code) {
         case 'voice_video_calling':
         case 'cold_provider_messaging':
             return 'Unlocks voice and video calls (Free users can only use text chat)';
         case 'ai_assistant_access':
-            return targetRole === 'PROVIDER'
-                ? 'Monthly tokens for AI market insights and high-demand job trends'
-                : 'Monthly tokens for AI problem diagnosis and repair guidance';
+            return 'Monthly AI token allowance for conversations and diagnostics';
+        case 'ai_sessions_limit':
+            return 'Maximum concurrent active AI chat sessions';
+        case 'ai_context_length':
+            return 'Number of previous messages remembered per AI conversation';
         case 'provider_services_limit':
             return 'Maximum services provider can list on their public profile';
         case 'verified_badge':
@@ -266,7 +268,7 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                         <div className="pem-features-stack">
                             {features.map((feat, idx) => {
                                 const isUnlimited = feat.value === '-1';
-                                const desc = getFeatureDescription(feat.code, plan.targetRole);
+                                const desc = getFeatureDescription(feat.code);
 
                                 return (
                                     <div key={feat.code} className="pem-feature-item">

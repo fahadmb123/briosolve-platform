@@ -7,10 +7,12 @@ import { SubscriptionFeature } from "../../domain/entities/subscription-feature.
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 
 const DEFAULT_FEATURES = [
-    { code: "ai_assistant_access", name: "AI Smart Assistant", description: "Monthly AI token allowance for smart assistant chat", value_type: "NUMERIC" as const },
     { code: "voice_video_calling", name: "Voice & Video Call Access", description: "Voice and video call access with connected providers (Chat messaging is free)", target_role: "CUSTOMER" as const, value_type: "BOOLEAN" as const },
     { code: "provider_services_limit", name: "Max Services on Profile", description: "Maximum number of service offerings listed on profile", target_role: "PROVIDER" as const, value_type: "NUMERIC" as const },
-    { code: "verified_badge", name: "Verified Pro Badge", description: "Verified checkmark displayed on profile and proposals", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const }
+    { code: "verified_badge", name: "Verified Pro Badge", description: "Verified checkmark displayed on profile and proposals", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const },
+    { code: "ai_assistant_access", name: "AI Monthly Tokens", description: "Monthly AI token allowance for smart assistant conversations", value_type: "NUMERIC" as const },
+    { code: "ai_sessions_limit", name: "AI Max Chat Sessions", description: "Maximum active concurrent AI chat conversations", value_type: "NUMERIC" as const },
+    { code: "ai_context_length", name: "AI Context Memory Length", description: "Number of past messages remembered per AI conversation", value_type: "NUMERIC" as const }
 ];
 
 const DEFAULT_PLANS = [
@@ -24,8 +26,10 @@ const DEFAULT_PLANS = [
         description: "Standard quote requests and text chat. Voice and video calls are locked until upgraded.",
         is_active: true,
         features: [
+            { code: "voice_video_calling", value: "false", limit_value: null },
             { code: "ai_assistant_access", value: "0", limit_value: 0 },
-            { code: "voice_video_calling", value: "false", limit_value: null }
+            { code: "ai_sessions_limit", value: "0", limit_value: 0 },
+            { code: "ai_context_length", value: "0", limit_value: 0 }
         ]
     },
     {
@@ -38,8 +42,10 @@ const DEFAULT_PLANS = [
         description: "Unlocks voice and video calls with providers, plus 50,000 monthly AI assistant tokens.",
         is_active: true,
         features: [
+            { code: "voice_video_calling", value: "true", limit_value: null },
             { code: "ai_assistant_access", value: "50000", limit_value: 50000 },
-            { code: "voice_video_calling", value: "true", limit_value: null }
+            { code: "ai_sessions_limit", value: "10", limit_value: 10 },
+            { code: "ai_context_length", value: "10", limit_value: 10 }
         ]
     },
     {
@@ -52,8 +58,10 @@ const DEFAULT_PLANS = [
         description: "Unlimited voice and video calls, unlimited AI assistant tokens, and dedicated priority support.",
         is_active: true,
         features: [
+            { code: "voice_video_calling", value: "true", limit_value: null },
             { code: "ai_assistant_access", value: "-1", limit_value: -1 },
-            { code: "voice_video_calling", value: "true", limit_value: null }
+            { code: "ai_sessions_limit", value: "-1", limit_value: -1 },
+            { code: "ai_context_length", value: "30", limit_value: 30 }
         ]
     },
     {
@@ -68,7 +76,9 @@ const DEFAULT_PLANS = [
         features: [
             { code: "provider_services_limit", value: "3", limit_value: 3 },
             { code: "verified_badge", value: "false", limit_value: null },
-            { code: "ai_assistant_access", value: "0", limit_value: 0 }
+            { code: "ai_assistant_access", value: "0", limit_value: 0 },
+            { code: "ai_sessions_limit", value: "0", limit_value: 0 },
+            { code: "ai_context_length", value: "0", limit_value: 0 }
         ]
     },
     {
@@ -83,7 +93,9 @@ const DEFAULT_PLANS = [
         features: [
             { code: "provider_services_limit", value: "15", limit_value: 15 },
             { code: "verified_badge", value: "true", limit_value: null },
-            { code: "ai_assistant_access", value: "50000", limit_value: 50000 }
+            { code: "ai_assistant_access", value: "50000", limit_value: 50000 },
+            { code: "ai_sessions_limit", value: "15", limit_value: 15 },
+            { code: "ai_context_length", value: "15", limit_value: 15 }
         ]
     },
     {
@@ -98,7 +110,9 @@ const DEFAULT_PLANS = [
         features: [
             { code: "provider_services_limit", value: "-1", limit_value: -1 },
             { code: "verified_badge", value: "true", limit_value: null },
-            { code: "ai_assistant_access", value: "-1", limit_value: -1 }
+            { code: "ai_assistant_access", value: "-1", limit_value: -1 },
+            { code: "ai_sessions_limit", value: "-1", limit_value: -1 },
+            { code: "ai_context_length", value: "30", limit_value: 30 }
         ]
     }
 ];
