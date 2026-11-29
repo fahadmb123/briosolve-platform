@@ -69,7 +69,7 @@ export const SubscriptionCancelledPage: React.FC = () => {
 
                     <div className="sub-outcome-detail-row">
                         <span className="sub-outcome-detail-label">Notice</span>
-                        <span className="sub-outcome-detail-val" style={{ color: '#94a3b8', fontSize: '0.875rem' }}>
+                        <span className="sub-outcome-detail-val" style={{ color: '#475569', fontSize: '0.875rem' }}>
                             {reason}
                         </span>
                     </div>
