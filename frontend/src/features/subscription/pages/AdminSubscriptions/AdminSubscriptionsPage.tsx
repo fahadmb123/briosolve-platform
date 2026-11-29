@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminSubscriptionsSubnav from '../../components/AdminSubscriptionsSubnav';
 import { AdminSubscriptionPlans } from '../../components/AdminSubscriptionPlans';
+import { AdminSubscriptionPlansSkeleton } from '../../components/AdminSubscriptionPlansSkeleton';
 import { AdminSubscribersList } from '../../components/AdminSubscribersList';
 import { AdminSubscriptionTransactions } from '../../components/AdminSubscriptionTransactions';
 import { AdminPlanEditModal } from '../../components/AdminPlanEditModal';
@@ -385,10 +386,7 @@ export default function AdminSubscriptionsPage() {
 
             {activeTab === 'plans' && (
                 isLoadingPlans ? (
-                    <div style={{ padding: '3.5rem 1rem', textAlign: 'center', color: 'var(--text-secondary, #a1a1aa)' }}>
-                        <i className="fas fa-circle-notch fa-spin text-2xl mb-2" style={{ color: 'var(--primary, #FF7900)' }}></i>
-                        <p style={{ fontSize: '0.875rem' }}>Loading subscription plans from server...</p>
-                    </div>
+                    <AdminSubscriptionPlansSkeleton />
                 ) : (
                     <AdminSubscriptionPlans plans={plans} onEditPlan={(p) => setEditingPlan(p)} />
                 )
@@ -397,12 +395,16 @@ export default function AdminSubscriptionsPage() {
             {activeTab === 'subscribers' && (
                 <AdminSubscribersList
                     subscribers={subscribers}
+                    isLoading={isLoadingPlans}
                     onSelectSubscriber={(s) => setSelectedSubscriber(s)}
                 />
             )}
 
             {activeTab === 'transactions' && (
-                <AdminSubscriptionTransactions transactions={transactions} />
+                <AdminSubscriptionTransactions
+                    transactions={transactions}
+                    isLoading={isLoadingPlans}
+                />
             )}
 
             <AdminPlanEditModal

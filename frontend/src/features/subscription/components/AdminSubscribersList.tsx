@@ -5,11 +5,13 @@ import type { AdminSubscriberItem } from '../types/subscription.types';
 interface AdminSubscribersListProps {
     subscribers: AdminSubscriberItem[];
     onSelectSubscriber: (subscriber: AdminSubscriberItem) => void;
+    isLoading?: boolean;
 }
 
 export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
     subscribers,
-    onSelectSubscriber
+    onSelectSubscriber,
+    isLoading = false
 }) => {
     const [search, setSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState<string>('ALL');
@@ -233,7 +235,7 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
             <AdminTable
                 columns={columns}
                 data={filteredSubscribers}
-                isLoading={false}
+                isLoading={isLoading}
                 keyExtractor={(item) => item.id}
                 emptyMessage="No subscribers found matching the selected filters."
             />

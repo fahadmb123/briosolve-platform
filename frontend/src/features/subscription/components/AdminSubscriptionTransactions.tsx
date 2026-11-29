@@ -4,10 +4,12 @@ import type { AdminSubscriptionTransaction } from '../types/subscription.types';
 
 interface AdminSubscriptionTransactionsProps {
     transactions: AdminSubscriptionTransaction[];
+    isLoading?: boolean;
 }
 
 export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactionsProps> = ({
-    transactions
+    transactions,
+    isLoading = false
 }) => {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -200,7 +202,7 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             <AdminTable
                 columns={columns}
                 data={filteredTransactions}
-                isLoading={false}
+                isLoading={isLoading}
                 keyExtractor={(item) => item.id}
                 emptyMessage="No billing transactions found."
             />
