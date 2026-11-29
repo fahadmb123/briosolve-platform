@@ -124,7 +124,6 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 
   const handleOpenAiComparison = () => {
     if (!hasAiAccess) {
-      toast.error("AI bid comparison requires a Plus or Premium subscription. Please upgrade to unlock.");
       navigate("/subscription");
       return;
     }
@@ -152,7 +151,6 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 
   const handleOpenAiAssistant = () => {
     if (!hasAiAccess) {
-      toast.error("Smart AI Assistant requires a Plus or Premium subscription. Please upgrade to unlock.");
       navigate("/subscription");
       return;
     }

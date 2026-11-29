@@ -1,5 +1,8 @@
+import { useEffect, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { subscriptionService } from "../services/subscription.service";
+import { useSubscriptionStore } from "../stores/subscription.store";
+import { useAuthStore } from "../../auth/stores/auth.store";
 import type {
     PlanTargetRole,
     UserSubscriptionDetail,
@@ -11,9 +14,15 @@ import type {
 export const useMySubscription = (options?: { enabled?: boolean }) => {
     return useQuery<UserSubscriptionDetail>({
         queryKey: ["mySubscription"],
-        queryFn: () => subscriptionService.getMySubscription(),
+        queryFn: async () => {
+            const data = await subscriptionService.getMySubscription();
+            useSubscriptionStore.getState().setSubscription(data);
+            return data;
+        },
         enabled: options?.enabled ?? true,
-        staleTime: 1000 * 60 * 5
+        staleTime: 1000 * 60 * 15,
+        gcTime: 1000 * 60 * 30,
+        refetchOnWindowFocus: false
     });
 };
 
@@ -40,6 +49,7 @@ export const useSubscribeFree = () => {
     return useMutation({
         mutationFn: (planId: string) => subscriptionService.subscribeFree(planId),
         onSuccess: () => {
+            useSubscriptionStore.getState().fetchSubscription(true);
             queryClient.invalidateQueries({ queryKey: ["mySubscription"] });
             queryClient.invalidateQueries({ queryKey: ["mySubscriptionInvoices"] });
         }
@@ -57,6 +67,7 @@ export const useVerifySubscriptionPayment = () => {
     return useMutation({
         mutationFn: (payload: VerifySubscriptionPaymentPayload) => subscriptionService.verifySubscriptionPayment(payload),
         onSuccess: () => {
+            useSubscriptionStore.getState().fetchSubscription(true);
             queryClient.invalidateQueries({ queryKey: ["mySubscription"] });
             queryClient.invalidateQueries({ queryKey: ["mySubscriptionInvoices"] });
         }
@@ -64,19 +75,30 @@ export const useVerifySubscriptionPayment = () => {
 };
 
 export const useSubscription = () => {
-    const { data: subscription, isLoading, isError, refetch } = useMySubscription();
+    const subscription = useSubscriptionStore((state) => state.subscription);
+    const isLoading = useSubscriptionStore((state) => state.isLoading);
+    const isError = useSubscriptionStore((state) => state.isError);
+    const hasLoaded = useSubscriptionStore((state) => state.hasLoaded);
+    const fetchSubscription = useSubscriptionStore((state) => state.fetchSubscription);
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-    const hasFeature = (code: string): boolean => {
+    useEffect(() => {
+        if (isAuthenticated && !hasLoaded && !isLoading) {
+            fetchSubscription();
+        }
+    }, [isAuthenticated, hasLoaded, isLoading, fetchSubscription]);
+
+    const hasFeature = useCallback((code: string): boolean => {
         if (!subscription?.features) return false;
         const feat = subscription.features.find((f) => f.code === code);
         return Boolean(feat && feat.value !== "false" && feat.value !== "0" && feat.value !== "");
-    };
+    }, [subscription]);
 
-    const getLimit = (code: string): number => {
+    const getLimit = useCallback((code: string): number => {
         if (!subscription?.features) return 0;
         const feat = subscription.features.find((f) => f.code === code);
         return feat?.limitValue ?? (feat?.value ? Number(feat.value) : 0) ?? 0;
-    };
+    }, [subscription]);
 
     return {
         subscription,
@@ -87,6 +109,6 @@ export const useSubscription = () => {
         getLimit,
         isLoading,
         isError,
-        refetch
+        refetch: () => fetchSubscription(true)
     };
 };

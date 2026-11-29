@@ -3,6 +3,7 @@ import { getMe } from "../services/auth.service";
 import type { Address } from "../../addresses";
 import type { CustomerProfile, ProviderProfile } from "../../profiles";
 import { UserStatus } from "../../../shared/constants/auth.constants";
+import { useSubscriptionStore } from "../../subscription/stores/subscription.store";
 
 export type UserRole =
     | "CUSTOMER"
@@ -97,6 +98,9 @@ export const useAuthStore = create<IAuthState>()((set) => ({
             isAuthenticated: !isBlocked,
             isSuspended: isBlocked,
         });
+        if (!isBlocked) {
+            useSubscriptionStore.getState().fetchSubscription();
+        }
     },
         
     setProfile: (profile: CustomerProfile | ProviderProfile | null) =>
@@ -104,14 +108,16 @@ export const useAuthStore = create<IAuthState>()((set) => ({
             profile,
         }),
 
-    clearAuth: () =>
+    clearAuth: () => {
+        useSubscriptionStore.getState().clearSubscription();
         set({
             user: null,
             profile: null,
             verifications: null,
             isAuthenticated: false,
             isSuspended: false,
-        }),
+        });
+    },
     fetchUser: async () => {
         try {
             const response = await getMe();
@@ -144,6 +150,9 @@ export const useAuthStore = create<IAuthState>()((set) => ({
                 isAuthenticated: !isBlocked,
                 isSuspended: isBlocked,
             });
+            if (!isBlocked) {
+                useSubscriptionStore.getState().fetchSubscription();
+            }
         } catch (err: any) {
             const isBlocked =
                 err?.response?.data?.code === "BLOCKED_ACCOUNT" ||
