@@ -1,7 +1,11 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import type { User } from '../../../shared/types/Dtos';
 import type { Address } from '../../addresses';
 import type { ProviderPublicProfileData } from '../services/nearbyProviders.service';
+import { useAuthStore } from '../../auth/stores/auth.store';
+import { useSubscription } from '../../subscription/hooks/useSubscription';
 
 interface ProviderDetailsModalProps {
     provider: (User | ProviderPublicProfileData) | null;
@@ -12,6 +16,11 @@ interface ProviderDetailsModalProps {
 
 export const ProviderDetailsModal: React.FC<ProviderDetailsModalProps> = React.memo(({ provider, onClose, onChat, onViewFullProfile }) => {
     if (!provider) return null;
+
+    const navigate = useNavigate();
+    const currentUser = useAuthStore((s) => s.user);
+    const { hasFeature, tier } = useSubscription();
+    const isContactLocked = currentUser?.role === 'CUSTOMER' && (tier === 'FREE' || !hasFeature("voice_video_calling"));
 
     const profile = provider.provider_profile;
     const address = typeof provider.current_address_id === 'object' ? (provider.current_address_id as Address | null) : null;
@@ -107,28 +116,75 @@ export const ProviderDetailsModal: React.FC<ProviderDetailsModalProps> = React.m
                         </span>
                     </div>
 
-                    {provider.email && (
-                        <div className="p-3 bg-surface rounded border">
-                            <span className="text-xs text-secondary block mb-1">
-                                <i className="fas fa-envelope text-primary mr-1" />
-                                Email
-                            </span>
-                            <span className="text-sm font-medium text-text text-truncate block">
-                                {provider.email}
-                            </span>
+                    {isContactLocked ? (
+                        <div
+                            className="p-3 bg-surface rounded border sm:col-span-2 cursor-pointer"
+                            style={{ position: 'relative', overflow: 'hidden', minHeight: '68px' }}
+                            onClick={() => {
+                                toast.error("Direct phone & email access is reserved for Plus and Premium subscribers. Upgrade to view contact info.");
+                                navigate("/subscription");
+                            }}
+                            role="button"
+                            tabIndex={0}
+                            title="Click to view subscription plans"
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    navigate("/subscription");
+                                }
+                            }}
+                        >
+                            <div style={{ filter: 'blur(4px)', opacity: 0.5, userSelect: 'none' }}>
+                                <span className="text-xs text-secondary block mb-1">
+                                    <i className="fas fa-lock text-primary mr-1" />
+                                    Contact & Email
+                                </span>
+                                <span className="text-sm font-medium text-text">
+                                    contact••••••@••••••.com · +91 ••••• •••••
+                                </span>
+                            </div>
+                            <div style={{
+                                position: 'absolute',
+                                inset: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px',
+                                background: 'rgba(255, 121, 0, 0.08)',
+                                color: '#FF7900',
+                                fontWeight: 700,
+                                fontSize: '0.85rem'
+                            }}>
+                                <i className="fas fa-lock" />
+                                <span>Contact Details Locked (Plus/Premium)</span>
+                            </div>
                         </div>
-                    )}
+                    ) : (
+                        <>
+                            {provider.email && (
+                                <div className="p-3 bg-surface rounded border">
+                                    <span className="text-xs text-secondary block mb-1">
+                                        <i className="fas fa-envelope text-primary mr-1" />
+                                        Email
+                                    </span>
+                                    <span className="text-sm font-medium text-text text-truncate block">
+                                        {provider.email}
+                                    </span>
+                                </div>
+                            )}
 
-                    {provider.phone && (
-                        <div className="p-3 bg-surface rounded border">
-                            <span className="text-xs text-secondary block mb-1">
-                                <i className="fas fa-phone text-primary mr-1" />
-                                Contact
-                            </span>
-                            <span className="text-sm font-medium text-text">
-                                {provider.phone}
-                            </span>
-                        </div>
+                            {provider.phone && (
+                                <div className="p-3 bg-surface rounded border">
+                                    <span className="text-xs text-secondary block mb-1">
+                                        <i className="fas fa-phone text-primary mr-1" />
+                                        Contact
+                                    </span>
+                                    <span className="text-sm font-medium text-text">
+                                        {provider.phone}
+                                    </span>
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
 

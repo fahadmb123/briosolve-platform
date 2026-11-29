@@ -13,7 +13,7 @@ export function buildCommunicationRoutes(controller: CommunicationRouteDependenc
     router.post(
         "/call/token",
         validate(generateCallTokenSchema),
-        requireSubscriptionFeature("voice_video_calling", "CUSTOMER"),
+        requireSubscriptionFeature("voice_video_calling"),
         controller.communication.generateCallToken
     );
 

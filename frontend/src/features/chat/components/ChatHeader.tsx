@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { toast } from "react-hot-toast";
 import type { ChatParticipant } from "../types/chat.types";
 
 interface ChatHeaderProps {
@@ -9,6 +10,7 @@ interface ChatHeaderProps {
   onStartAudioCall?: () => void;
   onStartVideoCall?: () => void;
   isCallingLocked?: boolean;
+  onLockedCallClick?: () => void;
   isTyping?: boolean;
 }
 
@@ -20,10 +22,37 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onStartAudioCall,
   onStartVideoCall,
   isCallingLocked = false,
+  onLockedCallClick,
   isTyping = false,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const participantName = participant?.name || "User";
+
+  const handleAudioClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isCallingLocked) {
+      if (onLockedCallClick) {
+        onLockedCallClick();
+      } else {
+        toast.error("Voice and video calls require a subscription. Please upgrade to start calling.");
+      }
+      return;
+    }
+    onStartAudioCall?.();
+  };
+
+  const handleVideoClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isCallingLocked) {
+      if (onLockedCallClick) {
+        onLockedCallClick();
+      } else {
+        toast.error("Voice and video calls require a subscription. Please upgrade to start calling.");
+      }
+      return;
+    }
+    onStartVideoCall?.();
+  };
 
   return (
     <header className="chat-main-header">
@@ -86,8 +115,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <button
             type="button"
             className={`chat-action-btn chat-call-btn chat-call-audio-btn ${isCallingLocked ? "is-locked" : ""}`}
-            onClick={onStartAudioCall}
-            title={isCallingLocked ? "Voice calls require Plus or Premium subscription. Click to upgrade." : `Audio call ${participantName}`}
+            onClick={handleAudioClick}
+            title={isCallingLocked ? "Voice calls require a subscription. Click to upgrade." : `Audio call ${participantName}`}
             aria-label={`Audio call ${participantName}`}
           >
             <div className="chat-call-btn-inner">
@@ -106,8 +135,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <button
             type="button"
             className={`chat-action-btn chat-call-btn chat-call-video-btn ${isCallingLocked ? "is-locked" : ""}`}
-            onClick={onStartVideoCall}
-            title={isCallingLocked ? "Video calls require Plus or Premium subscription. Click to upgrade." : `Video call ${participantName}`}
+            onClick={handleVideoClick}
+            title={isCallingLocked ? "Video calls require a subscription. Click to upgrade." : `Video call ${participantName}`}
             aria-label={`Video call ${participantName}`}
           >
             <div className="chat-call-btn-inner">

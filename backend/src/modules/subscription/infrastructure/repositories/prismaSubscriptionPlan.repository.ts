@@ -7,7 +7,7 @@ import { SubscriptionFeature } from "../../domain/entities/subscription-feature.
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 
 const DEFAULT_FEATURES = [
-    { code: "voice_video_calling", name: "Voice & Video Call Access", description: "Voice and video call access with connected providers (Chat messaging is free)", target_role: "CUSTOMER" as const, value_type: "BOOLEAN" as const },
+    { code: "voice_video_calling", name: "Voice & Video Call Access", description: "Voice and video call access with connected contacts (Chat messaging is free)", value_type: "BOOLEAN" as const },
     { code: "provider_services_limit", name: "Max Services on Profile", description: "Maximum number of service offerings listed on profile", target_role: "PROVIDER" as const, value_type: "NUMERIC" as const },
     { code: "verified_badge", name: "Verified Pro Badge", description: "Verified checkmark displayed on profile and proposals", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const },
     { code: "ai_assistant_access", name: "AI Monthly Tokens", description: "Monthly AI token allowance for smart assistant conversations", value_type: "NUMERIC" as const },
@@ -74,6 +74,7 @@ const DEFAULT_PLANS = [
         description: "Starter tier for new trade specialists with basic directory catalog listing (up to 3 services).",
         is_active: true,
         features: [
+            { code: "voice_video_calling", value: "false", limit_value: null },
             { code: "provider_services_limit", value: "3", limit_value: 3 },
             { code: "verified_badge", value: "false", limit_value: null },
             { code: "ai_assistant_access", value: "0", limit_value: 0 },
@@ -91,6 +92,7 @@ const DEFAULT_PLANS = [
         description: "Accelerate your trade business with AI insights, verified trust badge, and 15 catalog services.",
         is_active: true,
         features: [
+            { code: "voice_video_calling", value: "true", limit_value: null },
             { code: "provider_services_limit", value: "15", limit_value: 15 },
             { code: "verified_badge", value: "true", limit_value: null },
             { code: "ai_assistant_access", value: "50000", limit_value: 50000 },
@@ -108,6 +110,7 @@ const DEFAULT_PLANS = [
         description: "Ultimate power tools for enterprise agencies: unlimited services, verified badge, and unlimited AI assistant.",
         is_active: true,
         features: [
+            { code: "voice_video_calling", value: "true", limit_value: null },
             { code: "provider_services_limit", value: "-1", limit_value: -1 },
             { code: "verified_badge", value: "true", limit_value: null },
             { code: "ai_assistant_access", value: "-1", limit_value: -1 },
@@ -146,9 +149,6 @@ export class PrismaSubscriptionPlanRepository implements ISubscriptionPlanReposi
     }
 
     async seedDefaultsIfEmpty(): Promise<void> {
-        const existingPlans = await db.orm.public.subscription_plans.all();
-        if (existingPlans.length > 0) return;
-
         const featureIdMap = new Map<string, string>();
         const existingFeatures = await db.orm.public.subscription_features.all();
         for (const f of existingFeatures) {
@@ -163,7 +163,7 @@ export class PrismaSubscriptionPlanRepository implements ISubscriptionPlanReposi
                     code: df.code as never,
                     name: df.name as never,
                     description: df.description as never,
-                    target_role: (df.target_role ?? null) as never,
+                    target_role: ((df as any).target_role ?? null) as never,
                     value_type: df.value_type as never,
                     is_active: true as never
                 } as never);
@@ -171,32 +171,63 @@ export class PrismaSubscriptionPlanRepository implements ISubscriptionPlanReposi
             }
         }
 
-        for (const dp of DEFAULT_PLANS) {
-            const planId = randomUUID();
-            await db.orm.public.subscription_plans.create({
-                id: planId as never,
-                name: dp.name as never,
-                description: dp.description as never,
-                target_role: dp.target_role as never,
-                tier: dp.tier as never,
-                billing_period: dp.billing_period as never,
-                price: dp.price as never,
-                currency: dp.currency as never,
-                is_active: dp.is_active as never,
-                is_popular: false as never,
-                trial_days: 0 as never
-            } as never);
+        const existingPlans = await db.orm.public.subscription_plans.all();
+        if (existingPlans.length === 0) {
+            for (const dp of DEFAULT_PLANS) {
+                const planId = randomUUID();
+                await db.orm.public.subscription_plans.create({
+                    id: planId as never,
+                    name: dp.name as never,
+                    description: dp.description as never,
+                    target_role: dp.target_role as never,
+                    tier: dp.tier as never,
+                    billing_period: dp.billing_period as never,
+                    price: dp.price as never,
+                    currency: dp.currency as never,
+                    is_active: dp.is_active as never,
+                    is_popular: false as never,
+                    trial_days: 0 as never
+                } as never);
 
-            for (const pf of dp.features) {
-                const featId = featureIdMap.get(pf.code);
-                if (featId) {
+                for (const pf of dp.features) {
+                    const featId = featureIdMap.get(pf.code);
+                    if (featId) {
+                        await db.orm.public.subscription_plan_features.create({
+                            id: randomUUID() as never,
+                            plan_id: planId as never,
+                            feature_id: featId as never,
+                            value: pf.value as never,
+                            limit_value: (pf.limit_value ?? null) as never
+                        } as never);
+                    }
+                }
+            }
+            return;
+        }
+
+        const existingPlanFeatures = await db.orm.public.subscription_plan_features.all();
+        const planFeatureKeySet = new Set<string>();
+        for (const epf of existingPlanFeatures) {
+            planFeatureKeySet.add(`${epf.plan_id}:${epf.feature_id}`);
+        }
+
+        for (const plan of existingPlans) {
+            const matchingDefaultPlan = DEFAULT_PLANS.find(
+                (dp) => dp.target_role === plan.target_role && dp.tier === plan.tier
+            );
+            if (!matchingDefaultPlan) continue;
+
+            for (const feat of matchingDefaultPlan.features) {
+                const featId = featureIdMap.get(feat.code);
+                if (featId && !planFeatureKeySet.has(`${plan.id}:${featId}`)) {
                     await db.orm.public.subscription_plan_features.create({
                         id: randomUUID() as never,
-                        plan_id: planId as never,
+                        plan_id: plan.id as never,
                         feature_id: featId as never,
-                        value: pf.value as never,
-                        limit_value: (pf.limit_value ?? null) as never
+                        value: feat.value as never,
+                        limit_value: (feat.limit_value ?? null) as never
                     } as never);
+                    planFeatureKeySet.add(`${plan.id}:${featId}`);
                 }
             }
         }

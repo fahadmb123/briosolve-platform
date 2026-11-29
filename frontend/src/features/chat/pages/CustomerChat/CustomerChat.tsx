@@ -822,6 +822,10 @@ export default function CustomerChat() {
                 isInfoOpen={false}
                 isTyping={Boolean(typingMap[selectedConversation.id])}
                 isCallingLocked={!hasFeature("voice_video_calling")}
+                onLockedCallClick={() => {
+                  toast.error("Voice and video calls require a Plus or Premium subscription. Please upgrade to start calling.");
+                  navigate("/subscription");
+                }}
                 onToggleInfo={handleOpenDetails}
                 onBackToMobileList={() => setIsMobileThreadOpen(false)}
                 onStartAudioCall={() => {

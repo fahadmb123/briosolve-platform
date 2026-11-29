@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import Skeleton from 'react-loading-skeleton';
 import type { User } from '../../../../shared/types/Dtos';
 import type { Address } from '../../../addresses';
 import { useGetProviderPublicProfile } from '../../hooks/mutations/useGetProviderPublicProfile';
 import type { ProviderPublicProfileData } from '../../services/nearbyProviders.service';
 import { useProviderReviewsQuery } from '../../../reviews';
+import { useAuthStore } from '../../../auth/stores/auth.store';
+import { useSubscription } from '../../../subscription/hooks/useSubscription';
 import './ProviderProfileView.css';
 
 interface ProviderProfileViewProps {
@@ -35,6 +38,9 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const currentUser = useAuthStore((s) => s.user);
+    const { hasFeature, tier } = useSubscription();
+    const isContactLocked = currentUser?.role === 'CUSTOMER' && (tier === 'FREE' || !hasFeature("voice_video_calling"));
 
     const targetId = providerId || initialProvider?.id;
     const [profileData, setProfileData] = useState<ProviderPublicProfileData | null>(null);
@@ -621,22 +627,78 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                                 <i className="fas fa-address-card" />
                                 <h3>Contact Details</h3>
                             </div>
-                        </div>
-                        <div className="provider-contact-list">
-                            {(profileData?.email || initialProvider?.email) && (
-                                <div className="contact-row" title={profileData?.email || initialProvider?.email}>
-                                    <i className="fas fa-envelope" />
-                                    <span className="text-truncate">{profileData?.email || initialProvider?.email}</span>
-                                </div>
+                            {isContactLocked && (
+                                <span className="provider-contact-lock-badge" title="Subscription required">
+                                    <i className="fas fa-lock" /> Locked
+                                </span>
                             )}
+                        </div>
 
-                            {(profileData?.phone || initialProvider?.phone) && (
-                                <div className="contact-row">
-                                    <i className="fas fa-phone" />
-                                    <span>{profileData?.phone || initialProvider?.phone}</span>
+                        {isContactLocked ? (
+                            <div
+                                className="provider-contact-locked-box"
+                                onClick={() => {
+                                    toast.error("Direct phone & email access is reserved for Plus and Premium subscribers. Upgrade to view contact info.");
+                                    navigate("/subscription");
+                                }}
+                                role="button"
+                                tabIndex={0}
+                                title="Click to view subscription plans"
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        navigate("/subscription");
+                                    }
+                                }}
+                            >
+                                <div className="provider-contact-blurred-list">
+                                    <div className="contact-row">
+                                        <i className="fas fa-envelope" />
+                                        <span>contact••••••@••••••.com</span>
+                                    </div>
+                                    <div className="contact-row">
+                                        <i className="fas fa-phone" />
+                                        <span>+91 ••••• •••••</span>
+                                    </div>
                                 </div>
-                            )}
-                        </div>
+                                <div className="provider-contact-locked-overlay">
+                                    <div className="provider-contact-locked-emblem">
+                                        <i className="fas fa-lock" />
+                                    </div>
+                                    <div className="provider-contact-locked-text">
+                                        <strong>Direct Contact Locked</strong>
+                                        <span>Upgrade to Plus or Premium to unlock phone & email, or use in-app messaging below.</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="provider-contact-upgrade-btn"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate("/subscription");
+                                        }}
+                                    >
+                                        <span>Upgrade to Unlock</span>
+                                        <i className="fas fa-arrow-right" />
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="provider-contact-list">
+                                {(profileData?.email || initialProvider?.email) && (
+                                    <div className="contact-row" title={profileData?.email || initialProvider?.email}>
+                                        <i className="fas fa-envelope" />
+                                        <span className="text-truncate">{profileData?.email || initialProvider?.email}</span>
+                                    </div>
+                                )}
+
+                                {(profileData?.phone || initialProvider?.phone) && (
+                                    <div className="contact-row">
+                                        <i className="fas fa-phone" />
+                                        <span>{profileData?.phone || initialProvider?.phone}</span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

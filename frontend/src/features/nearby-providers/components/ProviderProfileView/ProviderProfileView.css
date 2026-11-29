@@ -954,3 +954,112 @@
     padding: 1rem 1.1rem 1.1rem 1.1rem;
     border-top: 1px solid var(--border);
 }
+
+.provider-contact-lock-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #FF7900;
+    background: rgba(255, 121, 0, 0.12);
+    border: 1px solid rgba(255, 121, 0, 0.28);
+    border-radius: 9999px;
+    padding: 0.2rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.provider-contact-locked-box {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px dashed rgba(255, 121, 0, 0.35);
+    background: rgba(255, 121, 0, 0.03);
+    transition: all 0.25s ease;
+}
+
+.provider-contact-locked-box:hover {
+    border-color: #FF7900;
+    background: rgba(255, 121, 0, 0.06);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(255, 121, 0, 0.12);
+}
+
+.provider-contact-blurred-list {
+    filter: blur(5px);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.provider-contact-locked-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.25rem 1.5rem;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    gap: 0.65rem;
+    z-index: 2;
+}
+
+.provider-contact-locked-emblem {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF7900 0%, #ea580c 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(255, 121, 0, 0.4);
+}
+
+.provider-contact-locked-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.provider-contact-locked-text strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #fff;
+}
+
+.provider-contact-locked-text span {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.82);
+    max-width: 280px;
+    line-height: 1.35;
+}
+
+.provider-contact-upgrade-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #FF7900;
+    color: #fff;
+    border: none;
+    border-radius: 9999px;
+    padding: 0.45rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(255, 121, 0, 0.35);
+}
+
+.provider-contact-upgrade-btn:hover {
+    background: #ea580c;
+    transform: scale(1.03);
+}
