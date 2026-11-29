@@ -19,7 +19,7 @@ export class GetTopDemandedServicesUseCase implements IUseCase<GetTopDemandedSer
             limit
         );
 
-        const categoryName = services.length > 0 ? services[0].categoryName : undefined;
+        const categoryName = input.categoryId && services.length > 0 ? services[0].categoryName : undefined;
 
         return {
             categoryName,

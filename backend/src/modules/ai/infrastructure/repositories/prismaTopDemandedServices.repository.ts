@@ -41,13 +41,6 @@ export class PrismaTopDemandedServicesRepository implements ITopDemandedServices
                 for (const ms of myServices) {
                     offeredServiceIds.add(ms.service_id);
                 }
-
-                if (!targetCategoryId && myServices.length > 0) {
-                    const firstService = services.find((s) => s.id === myServices[0].service_id);
-                    if (firstService?.category_id) {
-                        targetCategoryId = firstService.category_id;
-                    }
-                }
             }
         }
 
