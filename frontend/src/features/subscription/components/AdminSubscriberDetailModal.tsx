@@ -45,64 +45,87 @@ export const AdminSubscriberDetailModal: React.FC<AdminSubscriberDetailModalProp
             icon="fas fa-id-badge"
             maxWidth="max-w-2xl"
             footer={
-                <div className="flex justify-between items-center w-full">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                     <div>
                         {subscriber.status === 'ACTIVE' && (
                             <button
                                 type="button"
                                 className="btn btn-danger text-xs"
+                                style={{ padding: '0.45rem 0.85rem' }}
                                 onClick={() => {
                                     onCancelSubscription(subscriber.id);
                                     onClose();
                                 }}
                             >
-                                <i className="fas fa-ban mr-1.5"></i> Revoke / Cancel Subscription
+                                <i className="fas fa-ban" style={{ marginRight: '6px' }}></i> Cancel Subscription
                             </button>
                         )}
                     </div>
-                    <div className="flex gap-2">
+                    <div style={{ display: 'flex', gap: '8px' }}>
                         <button
                             type="button"
                             className="btn btn-secondary text-xs"
+                            style={{ padding: '0.45rem 0.85rem' }}
                             onClick={() => {
                                 onExtendPeriod(subscriber.id, 30);
                                 onClose();
                             }}
                         >
-                            <i className="fas fa-calendar-plus mr-1.5"></i> Extend +30 Days
+                            <i className="fas fa-calendar-plus" style={{ marginRight: '6px' }}></i> Extend +30 Days
                         </button>
-                        <button type="button" className="btn btn-primary text-xs" onClick={onClose}>
+                        <button
+                            type="button"
+                            className="btn btn-primary text-xs"
+                            style={{ padding: '0.45rem 0.85rem' }}
+                            onClick={onClose}
+                        >
                             Done
                         </button>
                     </div>
                 </div>
             }
         >
-            <div className="space-y-4 text-left">
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-surface-elevated">
-                    <div className="w-12 h-12 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-base border border-primary/30">
+            <div className="admin-sub-modal-content">
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        padding: '12px',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border)',
+                        backgroundColor: 'var(--surface-elevated)'
+                    }}
+                >
+                    <div className="admin-sub-user-avatar" style={{ width: '48px', height: '48px', fontSize: '1rem' }}>
                         {subscriber.userName.slice(0, 2).toUpperCase()}
                     </div>
-                    <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                            <span className="font-bold text-text text-base">{subscriber.userName}</span>
-                            <span className="badge badge-neutral text-xs font-mono">{subscriber.role}</span>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--text)' }}>
+                                {subscriber.userName}
+                            </span>
+                            <span className="badge badge-neutral text-xs" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                                {subscriber.role}
+                            </span>
                         </div>
-                        <span className="text-xs text-text-secondary block">{subscriber.userEmail}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', fontFamily: 'monospace' }}>
+                            {subscriber.userEmail}
+                        </span>
                     </div>
-                    <div className="text-right">
-                        <span className="badge badge-verified text-xs block mb-1">
+                    <div style={{ textAlign: 'right' }}>
+                        <span className="badge badge-verified text-xs" style={{ display: 'inline-block', marginBottom: '4px' }}>
                             {subscriber.planName}
                         </span>
-                        <span className="text-xs text-text-muted">
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>
                             ₹{subscriber.price} / {subscriber.billingPeriod.toLowerCase()}
                         </span>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    <div className="p-3 rounded-lg border border-border bg-surface">
-                        <span className="text-[11px] text-text-muted uppercase font-semibold block mb-0.5">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                    <div style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface)' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '2px' }}>
                             Status
                         </span>
                         <span
@@ -117,56 +140,61 @@ export const AdminSubscriberDetailModal: React.FC<AdminSubscriberDetailModalProp
                             {subscriber.status}
                         </span>
                     </div>
-                    <div className="p-3 rounded-lg border border-border bg-surface">
-                        <span className="text-[11px] text-text-muted uppercase font-semibold block mb-0.5">
+                    <div style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface)' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '2px' }}>
                             Cycle Started
                         </span>
-                        <span className="text-xs font-medium text-text">{startDate}</span>
+                        <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text)' }}>{startDate}</span>
                     </div>
-                    <div className="p-3 rounded-lg border border-border bg-surface">
-                        <span className="text-[11px] text-text-muted uppercase font-semibold block mb-0.5">
+                    <div style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface)' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '2px' }}>
                             Next Renewal
                         </span>
-                        <span className="text-xs font-medium text-text">{endDate}</span>
+                        <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text)' }}>{endDate}</span>
                     </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg border border-border bg-surface">
-                    <div className="flex justify-between items-center mb-1.5">
-                        <span className="text-xs font-semibold text-text flex items-center gap-1.5">
-                            <i className="fas fa-brain text-primary text-xs"></i> AI Monthly Token Utilization
+                <div style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <i className="fas fa-brain" style={{ color: 'var(--primary)', fontSize: '12px' }}></i> AI Monthly Token Utilization
                         </span>
-                        <span className="text-xs font-mono text-text-secondary">
+                        <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: 'var(--text-secondary)' }}>
                             {subscriber.tokensUsed.toLocaleString()} /{' '}
                             {subscriber.tokensLimit > 0 ? subscriber.tokensLimit.toLocaleString() : 'Unlimited'}
                         </span>
                     </div>
-                    <div className="w-full bg-surface-elevated rounded-full h-2.5 overflow-hidden border border-border-light">
+                    <div style={{ width: '100%', height: '8px', borderRadius: '9999px', background: 'var(--surface-elevated)', border: '1px solid var(--border)', overflow: 'hidden' }}>
                         <div
-                            className="bg-primary h-2.5 rounded-full transition-all duration-300"
-                            style={{ width: `${tokenPercentage}%` }}
+                            style={{
+                                width: `${tokenPercentage}%`,
+                                height: '100%',
+                                backgroundColor: 'var(--primary)',
+                                borderRadius: '9999px',
+                                transition: 'width 0.3s ease'
+                            }}
                         ></div>
                     </div>
-                    <div className="flex justify-between items-center text-[11px] text-text-muted mt-1.5">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
                         <span>{subscriber.requestsCount} total prompts dispatched</span>
                         <span>{tokenPercentage}% quota consumed</span>
                     </div>
                 </div>
 
-                <div className="p-3 rounded-lg border border-border bg-surface text-xs space-y-1.5">
-                    <div className="flex justify-between">
-                        <span className="text-text-secondary">Gateway Subscription ID:</span>
-                        <span className="font-mono text-text">
+                <div style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface)', fontSize: '0.75rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-secondary)' }}>Gateway Subscription ID:</span>
+                        <span style={{ fontFamily: 'monospace', color: 'var(--text)', fontWeight: 600 }}>
                             {subscriber.gatewaySubscriptionId || 'sub_manual_override'}
                         </span>
                     </div>
-                    <div className="flex justify-between">
-                        <span className="text-text-secondary">Cancel At Period End:</span>
-                        <span className="text-text">{subscriber.cancelAtPeriodEnd ? 'Yes (Scheduled)' : 'No'}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-secondary)' }}>Cancel At Period End:</span>
+                        <span style={{ color: 'var(--text)' }}>{subscriber.cancelAtPeriodEnd ? 'Yes (Scheduled)' : 'No'}</span>
                     </div>
-                    <div className="flex justify-between">
-                        <span className="text-text-secondary">Member Since:</span>
-                        <span className="text-text">{new Date(subscriber.createdAt).toLocaleDateString()}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-secondary)' }}>Member Since:</span>
+                        <span style={{ color: 'var(--text)' }}>{new Date(subscriber.createdAt).toLocaleDateString()}</span>
                     </div>
                 </div>
             </div>

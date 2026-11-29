@@ -43,18 +43,18 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
             key: 'user',
             header: 'Subscriber',
             render: (item) => (
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0 border border-primary/30">
+                <div className="admin-sub-user-cell">
+                    <div className="admin-sub-user-avatar">
                         {item.userName.slice(0, 2).toUpperCase()}
                     </div>
                     <div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-text text-sm">{item.userName}</span>
-                            <span className="badge badge-neutral text-[10px] py-0 px-1.5 font-mono">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="admin-sub-user-name">{item.userName}</span>
+                            <span className="badge badge-neutral text-xs" style={{ fontSize: '10px', padding: '1px 6px' }}>
                                 {item.role}
                             </span>
                         </div>
-                        <span className="text-xs text-text-secondary block font-mono">{item.userEmail}</span>
+                        <span className="admin-sub-user-email">{item.userEmail}</span>
                     </div>
                 </div>
             )
@@ -75,7 +75,7 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
                     >
                         {item.planName}
                     </span>
-                    <span className="text-[11px] text-text-muted block mt-0.5">
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
                         ₹{item.price.toLocaleString()} / {item.billingPeriod.toLowerCase()}
                     </span>
                 </div>
@@ -106,17 +106,15 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
                 const daysLeft = Math.ceil((end.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
                 return (
                     <div>
-                        <span className="text-xs text-text block">
+                        <span style={{ fontSize: '0.8125rem', color: 'var(--text)', display: 'block' }}>
                             Renews {end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                         <span
-                            className={`text-[11px] ${
-                                daysLeft > 5
-                                    ? 'text-text-muted'
-                                    : daysLeft >= 0
-                                    ? 'text-amber-500 font-semibold'
-                                    : 'text-rose-500 font-semibold'
-                            }`}
+                            style={{
+                                fontSize: '11px',
+                                fontWeight: 600,
+                                color: daysLeft > 5 ? 'var(--text-muted)' : daysLeft >= 0 ? '#F59E0B' : '#EF4444'
+                            }}
                         >
                             {daysLeft > 0 ? `${daysLeft} days remaining` : 'Expired'}
                         </span>
@@ -135,20 +133,20 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
                         ? 10
                         : 0;
 
+                const barColor = percentage > 85 ? '#EF4444' : percentage > 60 ? '#F59E0B' : 'var(--primary)';
+
                 return (
-                    <div className="w-36">
-                        <div className="flex justify-between items-center text-[11px] mb-1">
-                            <span className="font-mono text-text">{item.tokensUsed.toLocaleString()}</span>
-                            <span className="text-text-muted font-mono">
+                    <div className="admin-sub-token-bar-container">
+                        <div className="admin-sub-token-bar-labels">
+                            <span style={{ color: 'var(--text)' }}>{item.tokensUsed.toLocaleString()}</span>
+                            <span style={{ color: 'var(--text-muted)' }}>
                                 {item.tokensLimit > 0 ? item.tokensLimit.toLocaleString() : '∞'}
                             </span>
                         </div>
-                        <div className="w-full bg-surface-elevated rounded-full h-1.5 overflow-hidden border border-border">
+                        <div className="admin-sub-token-bar-bg">
                             <div
-                                className={`h-1.5 rounded-full ${
-                                    percentage > 85 ? 'bg-rose-500' : percentage > 60 ? 'bg-amber-500' : 'bg-primary'
-                                }`}
-                                style={{ width: `${percentage}%` }}
+                                className="admin-sub-token-bar-fill"
+                                style={{ width: `${percentage}%`, backgroundColor: barColor }}
                             ></div>
                         </div>
                     </div>
@@ -161,32 +159,33 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
             render: (item) => (
                 <button
                     type="button"
-                    className="btn btn-secondary text-xs py-1 px-3"
+                    className="btn btn-secondary text-xs"
+                    style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem' }}
                     onClick={() => onSelectSubscriber(item)}
                 >
-                    <i className="fas fa-sliders-h mr-1"></i> Manage
+                    <i className="fas fa-sliders-h" style={{ marginRight: '4px' }}></i> Manage
                 </button>
             )
         }
     ];
 
     return (
-        <div className="space-y-4">
-            <div className="admin-filter-bar flex flex-wrap items-center gap-3 p-3 rounded-xl border border-border bg-surface">
-                <div className="admin-search-input flex-1 min-w-[220px] relative">
-                    <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-xs"></i>
+        <div>
+            <div className="admin-sub-filter-row">
+                <div className="admin-sub-search-wrap">
+                    <i className="fas fa-search admin-sub-search-icon"></i>
                     <input
                         type="text"
-                        className="input-field w-full text-xs pl-8 py-2"
+                        className="admin-sub-search-input"
                         placeholder="Search subscriber name or email..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                     <select
-                        className="input-field text-xs py-2 px-3"
+                        className="admin-sub-filter-select"
                         value={roleFilter}
                         onChange={(e) => setRoleFilter(e.target.value)}
                     >
@@ -196,7 +195,7 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
                     </select>
 
                     <select
-                        className="input-field text-xs py-2 px-3"
+                        className="admin-sub-filter-select"
                         value={tierFilter}
                         onChange={(e) => setTierFilter(e.target.value)}
                     >
@@ -208,7 +207,7 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
                     </select>
 
                     <select
-                        className="input-field text-xs py-2 px-3"
+                        className="admin-sub-filter-select"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
                     >
@@ -221,10 +220,11 @@ export const AdminSubscribersList: React.FC<AdminSubscribersListProps> = ({
                     {(search || roleFilter !== 'ALL' || tierFilter !== 'ALL' || statusFilter !== 'ALL') && (
                         <button
                             type="button"
-                            className="btn btn-secondary text-xs py-2 px-3"
+                            className="btn btn-secondary text-xs"
+                            style={{ padding: '0.55rem 0.85rem' }}
                             onClick={handleReset}
                         >
-                            <i className="fas fa-undo mr-1"></i> Reset
+                            <i className="fas fa-undo" style={{ marginRight: '4px' }}></i> Reset
                         </button>
                     )}
                 </div>

@@ -32,11 +32,21 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             header: 'Gateway Reference',
             render: (item) => (
                 <div>
-                    <span className="font-mono text-xs font-semibold text-text block flex items-center gap-1.5">
-                        <i className="fas fa-fingerprint text-primary text-[11px]"></i>
+                    <span
+                        style={{
+                            fontFamily: 'monospace',
+                            fontSize: '0.8125rem',
+                            fontWeight: 700,
+                            color: 'var(--text)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                        }}
+                    >
+                        <i className="fas fa-fingerprint" style={{ color: 'var(--primary)', fontSize: '11px' }}></i>
                         {item.gatewayPaymentId}
                     </span>
-                    <span className="font-mono text-[11px] text-text-muted block">
+                    <span style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>
                         {item.gatewayOrderId}
                     </span>
                 </div>
@@ -47,13 +57,17 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             header: 'Billed To',
             render: (item) => (
                 <div>
-                    <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-text text-sm">{item.userName}</span>
-                        <span className="badge badge-neutral text-[10px] py-0 px-1 font-mono">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text)' }}>
+                            {item.userName}
+                        </span>
+                        <span className="badge badge-neutral text-xs" style={{ fontSize: '10px', padding: '1px 6px' }}>
                             {item.role}
                         </span>
                     </div>
-                    <span className="text-xs text-text-secondary block font-mono">{item.userEmail}</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace', display: 'block' }}>
+                        {item.userEmail}
+                    </span>
                 </div>
             )
         },
@@ -68,7 +82,7 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             key: 'amount',
             header: 'Amount Paid',
             render: (item) => (
-                <span className="font-bold text-text text-sm font-mono">
+                <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text)', fontFamily: 'monospace' }}>
                     ₹{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </span>
             )
@@ -77,8 +91,8 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             key: 'method',
             header: 'Method',
             render: (item) => (
-                <span className="text-xs text-text-secondary flex items-center gap-1.5">
-                    <i className="fas fa-credit-card text-text-muted text-[11px]"></i>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <i className="fas fa-credit-card" style={{ color: 'var(--text-muted)', fontSize: '11px' }}></i>
                     {item.paymentMethod}
                 </span>
             )
@@ -105,14 +119,14 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             header: 'Timestamp',
             render: (item) => (
                 <div>
-                    <span className="text-xs text-text block">
+                    <span style={{ fontSize: '0.8125rem', color: 'var(--text)', display: 'block' }}>
                         {new Date(item.createdAt).toLocaleDateString(undefined, {
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric'
                         })}
                     </span>
-                    <span className="text-[11px] text-text-muted block">
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>
                         {new Date(item.createdAt).toLocaleTimeString(undefined, {
                             hour: '2-digit',
                             minute: '2-digit'
@@ -127,35 +141,36 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             render: (item) => (
                 <button
                     type="button"
-                    className="btn btn-secondary text-xs py-1 px-2.5"
+                    className="btn btn-secondary text-xs"
+                    style={{ padding: '0.35rem 0.65rem' }}
                     title="Download Tax Invoice"
                     onClick={() => {
                         window.open(item.invoiceUrl || '#', '_blank');
                     }}
                 >
-                    <i className="fas fa-download mr-1"></i> PDF
+                    <i className="fas fa-download" style={{ marginRight: '4px' }}></i> PDF
                 </button>
             )
         }
     ];
 
     return (
-        <div className="space-y-4">
-            <div className="admin-filter-bar flex flex-wrap items-center gap-3 p-3 rounded-xl border border-border bg-surface">
-                <div className="admin-search-input flex-1 min-w-[220px] relative">
-                    <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-xs"></i>
+        <div>
+            <div className="admin-sub-filter-row">
+                <div className="admin-sub-search-wrap">
+                    <i className="fas fa-search admin-sub-search-icon"></i>
                     <input
                         type="text"
-                        className="input-field w-full text-xs pl-8 py-2"
+                        className="admin-sub-search-input"
                         placeholder="Search by Payment ID, Order ID, or user..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <select
-                        className="input-field text-xs py-2 px-3"
+                        className="admin-sub-filter-select"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
                     >
@@ -169,13 +184,14 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
                     {(search || statusFilter !== 'ALL') && (
                         <button
                             type="button"
-                            className="btn btn-secondary text-xs py-2 px-3"
+                            className="btn btn-secondary text-xs"
+                            style={{ padding: '0.55rem 0.85rem' }}
                             onClick={() => {
                                 setSearch('');
                                 setStatusFilter('ALL');
                             }}
                         >
-                            <i className="fas fa-undo mr-1"></i> Reset
+                            <i className="fas fa-undo" style={{ marginRight: '4px' }}></i> Reset
                         </button>
                     )}
                 </div>

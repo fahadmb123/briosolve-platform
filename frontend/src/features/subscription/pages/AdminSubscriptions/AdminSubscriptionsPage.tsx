@@ -330,23 +330,23 @@ export default function AdminSubscriptionsPage() {
     };
 
     return (
-        <div className="app-content">
-            <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
+        <div className="app-content admin-subscription-container">
+            <div className="admin-sub-page-header">
                 <div>
-                    <h1 className="font-extrabold tracking-tight mb-1" style={{ fontSize: '2rem' }}>
+                    <h1 className="admin-sub-title">
                         Subscription Management
                     </h1>
-                    <p className="text-secondary text-sm mb-0">
+                    <p className="admin-sub-description">
                         Oversee marketplace subscription tiers, configure feature limits, manage active memberships, and audit payment receipts.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <button
                         type="button"
                         className="btn btn-secondary text-xs"
                         onClick={() => window.location.reload()}
                     >
-                        <i className="fas fa-sync-alt mr-1.5"></i> Refresh
+                        <i className="fas fa-sync-alt" style={{ marginRight: '6px' }}></i> Refresh
                     </button>
                 </div>
             </div>
