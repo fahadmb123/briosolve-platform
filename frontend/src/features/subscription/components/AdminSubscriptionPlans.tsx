@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AdminNoData } from '../../../shared/components/ui/AdminNoData';
 import type { AdminPlanItem, PlanTargetRole } from '../types/subscription.types';
 
 interface AdminSubscriptionPlansProps {
@@ -12,6 +13,8 @@ export const AdminSubscriptionPlans: React.FC<AdminSubscriptionPlansProps> = ({
 }) => {
     const [selectedRole, setSelectedRole] = useState<PlanTargetRole>('CUSTOMER');
 
+    const customerPlansCount = plans.filter((p) => p.targetRole === 'CUSTOMER').length;
+    const providerPlansCount = plans.filter((p) => p.targetRole === 'PROVIDER').length;
     const filteredPlans = plans.filter((p) => p.targetRole === selectedRole);
 
     return (
@@ -29,19 +32,27 @@ export const AdminSubscriptionPlans: React.FC<AdminSubscriptionPlansProps> = ({
                         className={`admin-sub-role-btn ${selectedRole === 'CUSTOMER' ? 'active' : ''}`}
                         onClick={() => setSelectedRole('CUSTOMER')}
                     >
-                        <i className="fas fa-user"></i> Customer Plans (3)
+                        <i className="fas fa-user"></i> Customer Plans ({customerPlansCount})
                     </button>
                     <button
                         type="button"
                         className={`admin-sub-role-btn ${selectedRole === 'PROVIDER' ? 'active' : ''}`}
                         onClick={() => setSelectedRole('PROVIDER')}
                     >
-                        <i className="fas fa-user-tie"></i> Provider Plans (3)
+                        <i className="fas fa-user-tie"></i> Provider Plans ({providerPlansCount})
                     </button>
                 </div>
             </div>
 
-            <div className="admin-sub-cards-grid">
+            {filteredPlans.length === 0 ? (
+                <div className="admin-table-card" style={{ position: 'relative', overflow: 'hidden' }}>
+                    <AdminNoData
+                        title={`No ${selectedRole === 'CUSTOMER' ? 'Customer' : 'Provider'} Plans Found`}
+                        description={`There are currently no subscription tiers configured for ${selectedRole.toLowerCase()}s.`}
+                    />
+                </div>
+            ) : (
+                <div className="admin-sub-cards-grid">
                 {filteredPlans.map((plan) => {
                     const isPremium = plan.tier === 'PREMIUM';
 
@@ -159,7 +170,8 @@ export const AdminSubscriptionPlans: React.FC<AdminSubscriptionPlansProps> = ({
                         </div>
                     );
                 })}
-            </div>
+                </div>
+            )}
         </div>
     );
 };

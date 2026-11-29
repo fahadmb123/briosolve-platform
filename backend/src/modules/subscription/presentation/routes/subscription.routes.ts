@@ -10,5 +10,11 @@ export function buildSubscriptionRoute(controller: SubscriptionRouteDependencies
     router.get("/admin/plans", authMiddleware, requireRole(["ADMIN"]), controller.subscription.getPlans);
     router.put("/admin/plans/:id", authMiddleware, requireRole(["ADMIN"]), controller.subscription.updatePlan);
 
+    router.get("/admin/subscribers", authMiddleware, requireRole(["ADMIN"]), controller.subscription.getSubscribers);
+    router.patch("/admin/subscribers/:id/cancel", authMiddleware, requireRole(["ADMIN"]), controller.subscription.cancelSubscription);
+    router.patch("/admin/subscribers/:id/extend", authMiddleware, requireRole(["ADMIN"]), controller.subscription.extendSubscription);
+
+    router.get("/admin/transactions", authMiddleware, requireRole(["ADMIN"]), controller.subscription.getTransactions);
+
     return router;
 }

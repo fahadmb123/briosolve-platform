@@ -1,4 +1,6 @@
 import { SubscriptionStatus, UserSubscription } from "../entities/user-subscription.entity";
+import { GetSubscribersDto } from "../../application/dtos/request/get-subscribers.dto";
+import { SubscriberResponseDto } from "../../application/dtos/response/subscriber-response.dto";
 
 export interface CreateUserSubscriptionData {
     userId: string;
@@ -29,4 +31,7 @@ export interface IUserSubscriptionRepository {
     create(data: CreateUserSubscriptionData): Promise<UserSubscription | null>;
     update(id: string, data: UpdateUserSubscriptionData): Promise<UserSubscription | null>;
     cancel(id: string): Promise<UserSubscription | null>;
+    findAllSubscribers(filter?: GetSubscribersDto): Promise<SubscriberResponseDto[]>;
+    cancelSubscriber(id: string): Promise<SubscriberResponseDto | null>;
+    extendPeriod(id: string, days: number): Promise<SubscriberResponseDto | null>;
 }

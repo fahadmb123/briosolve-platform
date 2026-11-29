@@ -4,12 +4,21 @@ import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetSubscriptionPlansDto } from "../../application/dtos/request/get-subscription-plans.dto";
 import { UpdateSubscriptionPlanUseCaseDto } from "../../application/dtos/request/update-subscription-plan.dto";
 import { SubscriptionPlanResponseDto } from "../../application/dtos/response/subscription-plan-response.dto";
+import { GetSubscribersDto } from "../../application/dtos/request/get-subscribers.dto";
+import { ExtendSubscriptionDto } from "../../application/dtos/request/extend-subscription.dto";
+import { GetSubscriptionTransactionsDto } from "../../application/dtos/request/get-subscription-transactions.dto";
+import { SubscriberResponseDto } from "../../application/dtos/response/subscriber-response.dto";
+import { SubscriptionTransactionResponseDto } from "../../application/dtos/response/subscription-transaction-response.dto";
 import { PlanTargetRole } from "../../domain/entities/subscription-plan.entity";
 
 export class SubscriptionController extends BaseController {
     constructor(
         private readonly _getPlansUseCase: IUseCase<GetSubscriptionPlansDto, SubscriptionPlanResponseDto[]>,
-        private readonly _updatePlanUseCase: IUseCase<UpdateSubscriptionPlanUseCaseDto, SubscriptionPlanResponseDto>
+        private readonly _updatePlanUseCase: IUseCase<UpdateSubscriptionPlanUseCaseDto, SubscriptionPlanResponseDto>,
+        private readonly _getSubscribersUseCase: IUseCase<GetSubscribersDto, SubscriberResponseDto[]>,
+        private readonly _cancelSubscriptionUseCase: IUseCase<{ subscriptionId: string }, SubscriberResponseDto | null>,
+        private readonly _extendSubscriptionPeriodUseCase: IUseCase<ExtendSubscriptionDto, SubscriberResponseDto | null>,
+        private readonly _getTransactionsUseCase: IUseCase<GetSubscriptionTransactionsDto, SubscriptionTransactionResponseDto[]>
     ) {
         super();
     }
@@ -47,6 +56,69 @@ export class SubscriptionController extends BaseController {
             });
 
             return this.sendSuccess(res, "Subscription plan updated successfully", updated);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getSubscribers = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const search = req.query.search as string | undefined;
+            const role = req.query.role as string | undefined;
+            const tier = req.query.tier as string | undefined;
+            const status = req.query.status as string | undefined;
+
+            const subscribers = await this._getSubscribersUseCase.execute({
+                search,
+                role,
+                tier,
+                status
+            });
+
+            return this.sendSuccess(res, "Subscribers retrieved successfully", subscribers);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    cancelSubscription = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const subscriptionId = req.params.id as string;
+            const canceled = await this._cancelSubscriptionUseCase.execute({ subscriptionId });
+
+            return this.sendSuccess(res, "Subscription canceled successfully", canceled);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    extendSubscription = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const subscriptionId = req.params.id as string;
+            const days = Number(req.body.days) || 30;
+
+            const extended = await this._extendSubscriptionPeriodUseCase.execute({
+                subscriptionId,
+                days
+            });
+
+            return this.sendSuccess(res, "Subscription period extended successfully", extended);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getTransactions = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const search = req.query.search as string | undefined;
+            const status = req.query.status as string | undefined;
+
+            const transactions = await this._getTransactionsUseCase.execute({
+                search,
+                status
+            });
+
+            return this.sendSuccess(res, "Subscription transactions retrieved successfully", transactions);
         } catch (error) {
             next(error);
         }

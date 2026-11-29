@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import AdminSubscriptionsSubnav from '../../components/AdminSubscriptionsSubnav';
 import { AdminSubscriptionPlans } from '../../components/AdminSubscriptionPlans';
 import { AdminSubscriptionPlansSkeleton } from '../../components/AdminSubscriptionPlansSkeleton';
@@ -7,6 +8,7 @@ import { AdminSubscribersList } from '../../components/AdminSubscribersList';
 import { AdminSubscriptionTransactions } from '../../components/AdminSubscriptionTransactions';
 import { AdminPlanEditModal } from '../../components/AdminPlanEditModal';
 import { AdminSubscriberDetailModal } from '../../components/AdminSubscriberDetailModal';
+import { AdminNoData } from '../../../../shared/components/ui/AdminNoData';
 import { subscriptionService } from '../../services/subscription.service';
 import type {
     AdminPlanItem,
@@ -305,29 +307,61 @@ export default function AdminSubscriptionsPage() {
     const [plans, setPlans] = useState<AdminPlanItem[]>(INITIAL_PLANS);
     const [isLoadingPlans, setIsLoadingPlans] = useState(false);
     const [subscribers, setSubscribers] = useState<AdminSubscriberItem[]>(INITIAL_SUBSCRIBERS);
-    const [transactions] = useState<AdminSubscriptionTransaction[]>(INITIAL_TRANSACTIONS);
+    const [isLoadingSubscribers, setIsLoadingSubscribers] = useState(false);
+    const [transactions, setTransactions] = useState<AdminSubscriptionTransaction[]>(INITIAL_TRANSACTIONS);
+    const [isLoadingTransactions, setIsLoadingTransactions] = useState(false);
 
     const [editingPlan, setEditingPlan] = useState<AdminPlanItem | null>(null);
     const [selectedSubscriber, setSelectedSubscriber] = useState<AdminSubscriberItem | null>(null);
 
-    useEffect(() => {
-        let isMounted = true;
+    const loadPlans = useCallback(async () => {
         setIsLoadingPlans(true);
-        subscriptionService.getAdminPlans()
-            .then((data) => {
-                if (isMounted && Array.isArray(data) && data.length > 0) {
-                    setPlans(data);
-                }
-            })
-            .catch(() => { })
-            .finally(() => {
-                if (isMounted) setIsLoadingPlans(false);
-            });
-
-        return () => {
-            isMounted = false;
-        };
+        try {
+            const data = await subscriptionService.getAdminPlans();
+            if (Array.isArray(data) && data.length > 0) {
+                setPlans(data);
+            }
+        } catch {
+        } finally {
+            setIsLoadingPlans(false);
+        }
     }, []);
+
+    const loadSubscribers = useCallback(async () => {
+        setIsLoadingSubscribers(true);
+        try {
+            const data = await subscriptionService.getAdminSubscribers();
+            if (Array.isArray(data)) {
+                setSubscribers(data);
+            }
+        } catch {
+        } finally {
+            setIsLoadingSubscribers(false);
+        }
+    }, []);
+
+    const loadTransactions = useCallback(async () => {
+        setIsLoadingTransactions(true);
+        try {
+            const data = await subscriptionService.getAdminTransactions();
+            if (Array.isArray(data)) {
+                setTransactions(data);
+            }
+        } catch {
+        } finally {
+            setIsLoadingTransactions(false);
+        }
+    }, []);
+
+    const loadAll = useCallback(() => {
+        loadPlans();
+        loadSubscribers();
+        loadTransactions();
+    }, [loadPlans, loadSubscribers, loadTransactions]);
+
+    useEffect(() => {
+        loadAll();
+    }, [loadAll]);
 
     const handleTabChange = (tab: 'plans' | 'subscribers' | 'transactions') => {
         setSearchParams({ tab });
@@ -337,27 +371,49 @@ export default function AdminSubscriptionsPage() {
         try {
             const saved = await subscriptionService.updateAdminPlan(updated);
             setPlans((prev) => prev.map((p) => (p.id === saved.id ? saved : p)));
+            toast.success('Subscription plan updated successfully');
         } catch {
             setPlans((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+            toast.error('Failed to update subscription plan');
         }
     };
 
-    const handleCancelSubscription = (subId: string) => {
-        setSubscribers((prev) =>
-            prev.map((s) => (s.id === subId ? { ...s, status: 'CANCELED', cancelAtPeriodEnd: true } : s))
-        );
+    const handleCancelSubscription = async (subId: string) => {
+        try {
+            const updated = await subscriptionService.cancelAdminSubscription(subId);
+            setSubscribers((prev) =>
+                prev.map((s) => (s.id === subId ? (updated || { ...s, status: 'CANCELED', cancelAtPeriodEnd: true }) : s))
+            );
+            toast.success('Subscription canceled successfully');
+        } catch {
+            setSubscribers((prev) =>
+                prev.map((s) => (s.id === subId ? { ...s, status: 'CANCELED', cancelAtPeriodEnd: true } : s))
+            );
+            toast.error('Failed to cancel subscription on server');
+        }
     };
 
-    const handleExtendPeriod = (subId: string, days: number) => {
-        setSubscribers((prev) =>
-            prev.map((s) => {
-                if (s.id !== subId) return s;
-                const currentEnd = new Date(s.currentPeriodEnd).getTime();
-                const nextEnd = new Date(currentEnd + days * 86400000).toISOString();
-                return { ...s, currentPeriodEnd: nextEnd, status: 'ACTIVE' };
-            })
-        );
+    const handleExtendPeriod = async (subId: string, days: number) => {
+        try {
+            const updated = await subscriptionService.extendAdminSubscription(subId, days);
+            setSubscribers((prev) =>
+                prev.map((s) => (s.id === subId ? (updated || { ...s, status: 'ACTIVE' }) : s))
+            );
+            toast.success(`Subscription extended by ${days} days`);
+        } catch {
+            setSubscribers((prev) =>
+                prev.map((s) => {
+                    if (s.id !== subId) return s;
+                    const currentEnd = new Date(s.currentPeriodEnd).getTime();
+                    const nextEnd = new Date(currentEnd + days * 86400000).toISOString();
+                    return { ...s, currentPeriodEnd: nextEnd, status: 'ACTIVE' };
+                })
+            );
+            toast.error('Failed to extend subscription on server');
+        }
     };
+
+    const isRefreshing = isLoadingPlans || isLoadingSubscribers || isLoadingTransactions;
 
     return (
         <div className="app-content admin-subscription-container">
@@ -374,16 +430,9 @@ export default function AdminSubscriptionsPage() {
                     <button
                         type="button"
                         className="btn btn-secondary text-xs"
-                        onClick={() => {
-                            setIsLoadingPlans(true);
-                            subscriptionService.getAdminPlans()
-                                .then((data) => {
-                                    if (Array.isArray(data) && data.length > 0) setPlans(data);
-                                })
-                                .finally(() => setIsLoadingPlans(false));
-                        }}
+                        onClick={loadAll}
                     >
-                        <i className={`fas fa-sync-alt ${isLoadingPlans ? 'fa-spin' : ''}`} style={{ marginRight: '6px' }}></i> Refresh
+                        <i className={`fas fa-sync-alt ${isRefreshing ? 'fa-spin' : ''}`} style={{ marginRight: '6px' }}></i> Refresh
                     </button>
                 </div>
             </div>
@@ -399,6 +448,13 @@ export default function AdminSubscriptionsPage() {
             {activeTab === 'plans' && (
                 isLoadingPlans ? (
                     <AdminSubscriptionPlansSkeleton />
+                ) : plans.length === 0 ? (
+                    <div className="admin-table-card" style={{ position: 'relative', overflow: 'hidden' }}>
+                        <AdminNoData
+                            title="No Subscription Plans Found"
+                            description="There are currently no active or configured subscription plans in the system."
+                        />
+                    </div>
                 ) : (
                     <AdminSubscriptionPlans plans={plans} onEditPlan={(p) => setEditingPlan(p)} />
                 )
@@ -407,7 +463,7 @@ export default function AdminSubscriptionsPage() {
             {activeTab === 'subscribers' && (
                 <AdminSubscribersList
                     subscribers={subscribers}
-                    isLoading={isLoadingPlans}
+                    isLoading={isLoadingSubscribers}
                     onSelectSubscriber={(s) => setSelectedSubscriber(s)}
                 />
             )}
@@ -415,7 +471,7 @@ export default function AdminSubscriptionsPage() {
             {activeTab === 'transactions' && (
                 <AdminSubscriptionTransactions
                     transactions={transactions}
-                    isLoading={isLoadingPlans}
+                    isLoading={isLoadingTransactions}
                 />
             )}
 

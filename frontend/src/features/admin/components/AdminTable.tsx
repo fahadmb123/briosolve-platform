@@ -61,9 +61,9 @@ function AdminTableComponent<T>({
               </tr>
             ) : (
               Array.from({ length: skeletonRowCount }).map((_, rowIndex) => (
-                <tr key={`skeleton-row-${rowIndex}`} className="skeleton-row">
+                <tr key={`skeleton-row-${rowIndex}`} className="skeleton-row" style={{ opacity: 1 - rowIndex * 0.08 }}>
                   {columns.map((col, colIndex) => (
-                    <td key={`skeleton-cell-${rowIndex}-${col.key || colIndex}`} className="align-middle">
+                    <td key={`skeleton-cell-${rowIndex}-${col.key || colIndex}`} className="skeleton-shimmer-cell align-middle">
                       <Skeleton
                         height={18}
                         width={colIndex === 0 ? '75%' : colIndex === columns.length - 1 ? '45%' : '85%'}

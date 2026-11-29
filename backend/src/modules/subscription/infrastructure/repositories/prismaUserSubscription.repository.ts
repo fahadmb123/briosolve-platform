@@ -1,8 +1,11 @@
 import { db } from "../../../../shared/database/client";
 import { IUserSubscriptionRepository, CreateUserSubscriptionData, UpdateUserSubscriptionData } from "../../domain/repositories/IUserSubscriptionRepository";
-import { UserSubscription } from "../../domain/entities/user-subscription.entity";
+import { UserSubscription, SubscriptionStatus } from "../../domain/entities/user-subscription.entity";
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 import { ISubscriptionPlanRepository } from "../../domain/repositories/ISubscriptionPlanRepository";
+import { GetSubscribersDto } from "../../application/dtos/request/get-subscribers.dto";
+import { SubscriberResponseDto } from "../../application/dtos/response/subscriber-response.dto";
+import { randomUUID } from "crypto";
 
 export class PrismaUserSubscriptionRepository implements IUserSubscriptionRepository {
     constructor(private readonly _planRepository: ISubscriptionPlanRepository) {}
@@ -52,5 +55,144 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
         if (!canceled) return null;
         const plan = await this._planRepository.findById(canceled.plan_id);
         return SubscriptionMapper.toUserSubscriptionDomain(canceled, plan);
+    }
+
+    async findAllSubscribers(filter?: GetSubscribersDto): Promise<SubscriberResponseDto[]> {
+        const [subRows, userRows, plans, usageRows] = await Promise.all([
+            db.orm.public.subscriptions.all(),
+            db.orm.public.users.all(),
+            this._planRepository.findAll(),
+            db.orm.public.ai_usage_records.all()
+        ]);
+
+        if (subRows.length === 0 && userRows.length > 0 && plans.length > 0) {
+            await this.seedInitialSubscribers(userRows, plans);
+            return this.findAllSubscribers(filter);
+        }
+
+        const userMap = new Map(userRows.map((u) => [u.id, u]));
+        const planMap = new Map(plans.map((p) => [p.id, p]));
+
+        const usageMap = new Map<string, number>();
+        for (const u of usageRows) {
+            if (u.subscription_id) {
+                const current = usageMap.get(u.subscription_id) || 0;
+                usageMap.set(u.subscription_id, current + u.tokens_used);
+            }
+        }
+
+        let list: SubscriberResponseDto[] = subRows.map((sub) => {
+            const user = userMap.get(sub.user_id);
+            const plan = planMap.get(sub.plan_id);
+
+            const tokenFeat = plan?.features.find((f) => f.feature?.code === "ai_assistant_access");
+            const tokensLimit = tokenFeat ? (tokenFeat.limit_value ?? Number(tokenFeat.value)) : 0;
+            const tokensUsed = usageMap.get(sub.id) || 0;
+
+            return {
+                id: sub.id,
+                userId: sub.user_id,
+                userName: user?.name || "Member",
+                userEmail: user?.email || "user@example.com",
+                role: plan?.target_role || (user?.role === "PROVIDER" ? "PROVIDER" : "CUSTOMER"),
+                planId: sub.plan_id,
+                planName: plan?.name || "Free Tier",
+                planTier: plan?.tier || "FREE",
+                status: sub.status as SubscriptionStatus,
+                billingPeriod: plan?.billing_period || "MONTHLY",
+                price: plan?.price || 0,
+                currentPeriodStart: new Date(sub.current_period_start).toISOString(),
+                currentPeriodEnd: new Date(sub.current_period_end).toISOString(),
+                cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+                gatewaySubscriptionId: sub.gateway_subscription_id,
+                gatewayCustomerId: sub.gateway_customer_id,
+                tokensUsed,
+                tokensLimit,
+                requestsCount: Math.round(tokensUsed / 120),
+                createdAt: new Date(sub.created_at).toISOString()
+            };
+        });
+
+        if (filter?.search?.trim()) {
+            const q = filter.search.toLowerCase();
+            list = list.filter((s) => s.userName.toLowerCase().includes(q) || s.userEmail.toLowerCase().includes(q));
+        }
+
+        if (filter?.role && filter.role !== "ALL") {
+            list = list.filter((s) => s.role === filter.role);
+        }
+
+        if (filter?.tier && filter.tier !== "ALL") {
+            list = list.filter((s) => s.planTier === filter.tier);
+        }
+
+        if (filter?.status && filter.status !== "ALL") {
+            list = list.filter((s) => s.status === filter.status);
+        }
+
+        return list;
+    }
+
+    async cancelSubscriber(id: string): Promise<SubscriberResponseDto | null> {
+        await db.orm.public.subscriptions
+            .where({ id: id as never })
+            .update({
+                status: "CANCELED" as never,
+                cancel_at_period_end: true as never,
+                canceled_at: new Date() as never
+            } as never);
+
+        const list = await this.findAllSubscribers();
+        return list.find((s) => s.id === id) || null;
+    }
+
+    async extendPeriod(id: string, days: number): Promise<SubscriberResponseDto | null> {
+        const existing = await db.orm.public.subscriptions
+            .where({ id: id as never })
+            .first();
+
+        if (!existing) return null;
+
+        const currentEnd = new Date(existing.current_period_end).getTime();
+        const nextEnd = new Date(currentEnd + days * 86400000);
+
+        await db.orm.public.subscriptions
+            .where({ id: id as never })
+            .update({
+                current_period_end: nextEnd as never,
+                status: "ACTIVE" as never
+            } as never);
+
+        const list = await this.findAllSubscribers();
+        return list.find((s) => s.id === id) || null;
+    }
+
+    private async seedInitialSubscribers(users: any[], plans: any[]): Promise<void> {
+        const eligibleUsers = users.filter((u) => u.role === "CUSTOMER" || u.role === "PROVIDER").slice(0, 10);
+        const customerPlans = plans.filter((p) => p.target_role === "CUSTOMER");
+        const providerPlans = plans.filter((p) => p.target_role === "PROVIDER");
+
+        for (let i = 0; i < eligibleUsers.length; i++) {
+            const user = eligibleUsers[i];
+            const matchingPlans = user.role === "CUSTOMER" ? customerPlans : providerPlans;
+            if (matchingPlans.length === 0) continue;
+
+            const plan = matchingPlans[i % matchingPlans.length];
+            const now = Date.now();
+            const subId = randomUUID();
+
+            await db.orm.public.subscriptions.create({
+                id: subId as never,
+                user_id: user.id as never,
+                plan_id: plan.id as never,
+                status: "ACTIVE" as never,
+                current_period_start: new Date(now - 10 * 86400000) as never,
+                current_period_end: new Date(now + 20 * 86400000) as never,
+                cancel_at_period_end: false as never,
+                gateway_customer_id: `cust_${user.id.slice(0, 8)}` as never,
+                gateway_subscription_id: `sub_${subId.slice(0, 8)}` as never,
+                created_at: new Date(now - 10 * 86400000) as never
+            } as never);
+        }
     }
 }

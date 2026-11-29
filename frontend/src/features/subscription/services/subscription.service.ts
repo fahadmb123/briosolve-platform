@@ -1,5 +1,10 @@
 import { apiClient } from "../../../shared/api/Client";
-import type { AdminPlanItem, PlanTargetRole } from "../types/subscription.types";
+import type {
+    AdminPlanItem,
+    AdminSubscriberItem,
+    AdminSubscriptionTransaction,
+    PlanTargetRole
+} from "../types/subscription.types";
 
 interface ApiResponse<T> {
     success: boolean;
@@ -29,6 +34,45 @@ export const subscriptionService = {
                     limitValue: f.valueType === "NUMERIC" ? Number(f.value) : null
                 }))
             }
+        );
+        return response.data.data;
+    },
+
+    async getAdminSubscribers(params?: {
+        search?: string;
+        role?: string;
+        tier?: string;
+        status?: string;
+    }): Promise<AdminSubscriberItem[]> {
+        const response = await apiClient.get<ApiResponse<AdminSubscriberItem[]>>(
+            "/api/subscription/admin/subscribers",
+            { params }
+        );
+        return response.data.data;
+    },
+
+    async cancelAdminSubscription(subscriptionId: string): Promise<AdminSubscriberItem> {
+        const response = await apiClient.patch<ApiResponse<AdminSubscriberItem>>(
+            `/api/subscription/admin/subscribers/${subscriptionId}/cancel`
+        );
+        return response.data.data;
+    },
+
+    async extendAdminSubscription(subscriptionId: string, days: number): Promise<AdminSubscriberItem> {
+        const response = await apiClient.patch<ApiResponse<AdminSubscriberItem>>(
+            `/api/subscription/admin/subscribers/${subscriptionId}/extend`,
+            { days }
+        );
+        return response.data.data;
+    },
+
+    async getAdminTransactions(params?: {
+        search?: string;
+        status?: string;
+    }): Promise<AdminSubscriptionTransaction[]> {
+        const response = await apiClient.get<ApiResponse<AdminSubscriptionTransaction[]>>(
+            "/api/subscription/admin/transactions",
+            { params }
         );
         return response.data.data;
     }

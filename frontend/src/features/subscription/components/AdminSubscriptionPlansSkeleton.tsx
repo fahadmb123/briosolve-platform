@@ -6,11 +6,11 @@ export const AdminSubscriptionPlansSkeleton: React.FC = () => {
     return (
         <div>
             <div className="admin-sub-matrix-bar">
-                <div className="admin-sub-matrix-info" style={{ width: '60%' }}>
+                <div className="admin-sub-matrix-info skeleton-shimmer-cell" style={{ width: '60%' }}>
                     <Skeleton width={220} height={22} borderRadius={6} />
                     <Skeleton width="85%" height={14} borderRadius={4} style={{ marginTop: '6px' }} />
                 </div>
-                <div className="admin-sub-role-switcher" style={{ border: 'none', background: 'transparent' }}>
+                <div className="admin-sub-role-switcher skeleton-shimmer-cell" style={{ border: 'none', background: 'transparent' }}>
                     <Skeleton width={160} height={36} borderRadius={8} style={{ marginRight: '6px' }} />
                     <Skeleton width={160} height={36} borderRadius={8} />
                 </div>
@@ -18,7 +18,7 @@ export const AdminSubscriptionPlansSkeleton: React.FC = () => {
 
             <div className="admin-sub-cards-grid">
                 {[1, 2, 3].map((idx) => (
-                    <div key={idx} className="admin-sub-card">
+                    <div key={idx} className="admin-sub-card skeleton-shimmer-cell">
                         <div className="admin-sub-card-header">
                             <div className="admin-sub-card-badges" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
                                 <Skeleton width={64} height={22} borderRadius={9999} />
@@ -48,6 +48,7 @@ export const AdminSubscriptionPlansSkeleton: React.FC = () => {
                                     {[1, 2, 3, 4].map((fIdx) => (
                                         <div
                                             key={fIdx}
+                                            className="skeleton-shimmer-cell"
                                             style={{
                                                 display: 'flex',
                                                 alignItems: 'center',
