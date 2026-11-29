@@ -68,14 +68,12 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         billingPeriod: 'MONTHLY',
         price: 0,
         currency: 'INR',
-        description: 'Starter tier for new trade specialists with basic directory catalog listing.',
+        description: 'Starter tier for new trade specialists with basic directory catalog listing (up to 3 services).',
         isActive: true,
         features: [
             { id: 'f4', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '3' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Market Trends & Demand Reports', valueType: 'NUMERIC', value: '0' },
-            { id: 'f5', code: 'commission_rate', name: 'Platform Commission Fee', valueType: 'TEXT', value: '15%' },
             { id: 'f6', code: 'verified_badge', name: 'Verified Pro Badge', valueType: 'BOOLEAN', value: 'false' },
-            { id: 'f7', code: 'featured_listing', name: 'Top Search Result Ranking', valueType: 'BOOLEAN', value: 'false' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant', valueType: 'NUMERIC', value: '0' }
         ]
     },
     {
@@ -86,14 +84,12 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         billingPeriod: 'MONTHLY',
         price: 1499,
         currency: 'INR',
-        description: 'Accelerate your trade business with AI insights, lower commission, and 15 catalog services.',
+        description: 'Accelerate your trade business with AI insights, verified trust badge, and 15 catalog services.',
         isActive: true,
         features: [
             { id: 'f4', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '15' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Market Trends & Demand Reports', valueType: 'NUMERIC', value: '50000' },
-            { id: 'f5', code: 'commission_rate', name: 'Platform Commission Fee', valueType: 'TEXT', value: '8%' },
             { id: 'f6', code: 'verified_badge', name: 'Verified Pro Badge', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f7', code: 'featured_listing', name: 'Top Search Result Ranking', valueType: 'BOOLEAN', value: 'false' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant', valueType: 'NUMERIC', value: '50000' }
         ]
     },
     {
@@ -104,14 +100,12 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         billingPeriod: 'MONTHLY',
         price: 2999,
         currency: 'INR',
-        description: 'Ultimate power tools for enterprise agencies: unlimited services, top ranking, and lowest 3% fee.',
+        description: 'Ultimate power tools for enterprise agencies: unlimited services, verified badge, and unlimited AI assistant.',
         isActive: true,
         features: [
             { id: 'f4', code: 'provider_services_limit', name: 'Max Services on Profile', valueType: 'NUMERIC', value: '-1' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Market Trends & Demand Reports', valueType: 'NUMERIC', value: '-1' },
-            { id: 'f5', code: 'commission_rate', name: 'Platform Commission Fee', valueType: 'TEXT', value: '3%' },
             { id: 'f6', code: 'verified_badge', name: 'Verified Pro Badge', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f7', code: 'featured_listing', name: 'Top Search Result Ranking', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant', valueType: 'NUMERIC', value: '-1' }
         ]
     }
 ];

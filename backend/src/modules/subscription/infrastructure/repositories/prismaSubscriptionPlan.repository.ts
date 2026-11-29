@@ -10,9 +10,7 @@ const DEFAULT_FEATURES = [
     { code: "ai_assistant_access", name: "AI Smart Assistant", description: "Monthly AI token allowance for smart assistant chat", value_type: "NUMERIC" as const },
     { code: "voice_video_calling", name: "Voice & Video Call Access", description: "Voice and video call access with connected providers (Chat messaging is free)", target_role: "CUSTOMER" as const, value_type: "BOOLEAN" as const },
     { code: "provider_services_limit", name: "Max Services on Profile", description: "Maximum number of service offerings listed on profile", target_role: "PROVIDER" as const, value_type: "NUMERIC" as const },
-    { code: "commission_rate", name: "Platform Commission Fee", description: "Marketplace platform commission percentage", target_role: "PROVIDER" as const, value_type: "TEXT" as const },
-    { code: "verified_badge", name: "Verified Pro Badge", description: "Verified checkmark displayed on profile and proposals", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const },
-    { code: "featured_listing", name: "Top Search Result Ranking", description: "Featured search placement in provider catalog", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const }
+    { code: "verified_badge", name: "Verified Pro Badge", description: "Verified checkmark displayed on profile and proposals", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const }
 ];
 
 const DEFAULT_PLANS = [
@@ -65,14 +63,12 @@ const DEFAULT_PLANS = [
         billing_period: "MONTHLY" as const,
         price: 0,
         currency: "INR",
-        description: "Starter tier for new trade specialists with basic directory catalog listing.",
+        description: "Starter tier for new trade specialists with basic directory catalog listing (up to 3 services).",
         is_active: true,
         features: [
             { code: "provider_services_limit", value: "3", limit_value: 3 },
-            { code: "ai_assistant_access", value: "0", limit_value: 0 },
-            { code: "commission_rate", value: "15%", limit_value: null },
             { code: "verified_badge", value: "false", limit_value: null },
-            { code: "featured_listing", value: "false", limit_value: null }
+            { code: "ai_assistant_access", value: "0", limit_value: 0 }
         ]
     },
     {
@@ -82,14 +78,12 @@ const DEFAULT_PLANS = [
         billing_period: "MONTHLY" as const,
         price: 1499,
         currency: "INR",
-        description: "Accelerate your trade business with AI insights, lower commission, and 15 catalog services.",
+        description: "Accelerate your trade business with AI insights, verified trust badge, and 15 catalog services.",
         is_active: true,
         features: [
             { code: "provider_services_limit", value: "15", limit_value: 15 },
-            { code: "ai_assistant_access", value: "50000", limit_value: 50000 },
-            { code: "commission_rate", value: "8%", limit_value: null },
             { code: "verified_badge", value: "true", limit_value: null },
-            { code: "featured_listing", value: "false", limit_value: null }
+            { code: "ai_assistant_access", value: "50000", limit_value: 50000 }
         ]
     },
     {
@@ -99,14 +93,12 @@ const DEFAULT_PLANS = [
         billing_period: "MONTHLY" as const,
         price: 2999,
         currency: "INR",
-        description: "Ultimate power tools for enterprise agencies: unlimited services, top ranking, and lowest 3% fee.",
+        description: "Ultimate power tools for enterprise agencies: unlimited services, verified badge, and unlimited AI assistant.",
         is_active: true,
         features: [
             { code: "provider_services_limit", value: "-1", limit_value: -1 },
-            { code: "ai_assistant_access", value: "-1", limit_value: -1 },
-            { code: "commission_rate", value: "3%", limit_value: null },
             { code: "verified_badge", value: "true", limit_value: null },
-            { code: "featured_listing", value: "true", limit_value: null }
+            { code: "ai_assistant_access", value: "-1", limit_value: -1 }
         ]
     }
 ];

@@ -21,12 +21,8 @@ const getFeatureDescription = (code: string, targetRole: string): string => {
                 : 'Monthly tokens for AI problem diagnosis and repair guidance';
         case 'provider_services_limit':
             return 'Maximum services provider can list on their public profile';
-        case 'commission_rate':
-            return 'Platform commission fee deducted per completed booking';
         case 'verified_badge':
             return 'Display a blue verified checkmark on provider profile';
-        case 'featured_listing':
-            return 'Pin provider profile to the top of customer search results';
         default:
             return '';
     }
@@ -41,7 +37,6 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
     const [name, setName] = useState('');
     const [price, setPrice] = useState<number | string>(0);
     const [description, setDescription] = useState('');
-    const [isActive, setIsActive] = useState(true);
     const [features, setFeatures] = useState<AdminPlanItem['features']>([]);
     const [touched, setTouched] = useState<Record<string, boolean>>({});
     const [isSaving, setIsSaving] = useState(false);
@@ -51,7 +46,6 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
             setName(plan.name);
             setPrice(plan.price);
             setDescription(plan.description);
-            setIsActive(plan.isActive);
             setFeatures(JSON.parse(JSON.stringify(plan.features)));
             setTouched({});
         }
@@ -71,13 +65,12 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
         if (name.trim() !== plan.name.trim()) return true;
         if (!isFreePlan && Number(price) !== plan.price) return true;
         if (description.trim() !== plan.description.trim()) return true;
-        if (isActive !== plan.isActive) return true;
         if (features.length !== plan.features.length) return true;
         for (let i = 0; i < features.length; i++) {
             if (features[i].value !== plan.features[i].value) return true;
         }
         return false;
-    }, [plan, name, price, description, isActive, features, isFreePlan]);
+    }, [plan, name, price, description, features, isFreePlan]);
 
     const errors = useMemo(() => {
         const errs: Record<string, string> = {};
@@ -140,7 +133,7 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                 name: name.trim(),
                 price: isFreePlan ? 0 : Number(price),
                 description: description.trim(),
-                isActive: isFreePlan ? true : isActive,
+                isActive: plan.isActive,
                 features
             });
             onClose();
@@ -261,24 +254,6 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                             {touched.description && errors.description && (
                                 <span className="pem-error-msg">{errors.description}</span>
                             )}
-                        </div>
-
-                        <div className="pem-switch-row">
-                            <div className="pem-switch-label-group">
-                                <span className="pem-switch-title">Public Availability</span>
-                                <span className="pem-switch-sub">
-                                    {isFreePlan ? 'Default onboarding tier' : 'Allow new user signups'}
-                                </span>
-                            </div>
-                            <label className="pem-toggle-switch">
-                                <input
-                                    type="checkbox"
-                                    checked={isFreePlan ? true : isActive}
-                                    disabled={isFreePlan}
-                                    onChange={(e) => setIsActive(e.target.checked)}
-                                />
-                                <span className="pem-toggle-slider"></span>
-                            </label>
                         </div>
                     </div>
 
