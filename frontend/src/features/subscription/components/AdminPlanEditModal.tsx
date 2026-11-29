@@ -33,6 +33,8 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
 
     if (!plan) return null;
 
+    const isFreePlan = plan.tier === 'FREE';
+
     const handleFeatureValueChange = (index: number, val: string) => {
         const next = [...features];
         next[index].value = val;
@@ -43,9 +45,9 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
         onSave({
             ...plan,
             name,
-            price: Number(price),
+            price: isFreePlan ? 0 : Number(price),
             description,
-            isActive,
+            isActive: isFreePlan ? true : isActive,
             features
         });
         onClose();
@@ -85,12 +87,19 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                     <div className="admin-sub-form-group">
                         <label className="admin-sub-form-label">
                             Price ({plan.currency} / {plan.billingPeriod.toLowerCase()})
+                            {isFreePlan && (
+                                <span style={{ marginLeft: '6px', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 500 }}>
+                                    (Free Tier - Locked at ₹0)
+                                </span>
+                            )}
                         </label>
                         <input
                             type="number"
                             min="0"
                             className="admin-sub-form-input"
-                            value={price}
+                            value={isFreePlan ? 0 : price}
+                            disabled={isFreePlan}
+                            style={isFreePlan ? { opacity: 0.6, cursor: 'not-allowed', backgroundColor: 'var(--surface)' } : undefined}
                             onChange={(e) => setPrice(Number(e.target.value))}
                         />
                     </div>
@@ -115,14 +124,23 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                             Marketplace Availability
                         </span>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block' }}>
-                            Toggle whether users can select and subscribe to this tier.
+                            {isFreePlan
+                                ? 'The default free tier is permanently active as the marketplace fallback.'
+                                : 'Toggle whether users can select and subscribe to this tier.'}
                         </span>
                     </div>
                     <input
                         type="checkbox"
-                        checked={isActive}
+                        checked={isFreePlan ? true : isActive}
+                        disabled={isFreePlan}
                         onChange={(e) => setIsActive(e.target.checked)}
-                        style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--primary)' }}
+                        style={{
+                            width: '18px',
+                            height: '18px',
+                            cursor: isFreePlan ? 'not-allowed' : 'pointer',
+                            accentColor: 'var(--primary)',
+                            opacity: isFreePlan ? 0.6 : 1
+                        }}
                     />
                 </div>
 
