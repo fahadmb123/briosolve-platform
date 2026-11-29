@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminSubscriptionsSubnav from '../../components/AdminSubscriptionsSubnav';
 import { AdminSubscriptionPlans } from '../../components/AdminSubscriptionPlans';
@@ -6,6 +6,7 @@ import { AdminSubscribersList } from '../../components/AdminSubscribersList';
 import { AdminSubscriptionTransactions } from '../../components/AdminSubscriptionTransactions';
 import { AdminPlanEditModal } from '../../components/AdminPlanEditModal';
 import { AdminSubscriberDetailModal } from '../../components/AdminSubscriberDetailModal';
+import { subscriptionService } from '../../services/subscription.service';
 import type {
     AdminPlanItem,
     AdminSubscriberItem,
@@ -295,18 +296,43 @@ export default function AdminSubscriptionsPage() {
     const activeTab = (searchParams.get('tab') as 'plans' | 'subscribers' | 'transactions') || 'plans';
 
     const [plans, setPlans] = useState<AdminPlanItem[]>(INITIAL_PLANS);
+    const [isLoadingPlans, setIsLoadingPlans] = useState(false);
     const [subscribers, setSubscribers] = useState<AdminSubscriberItem[]>(INITIAL_SUBSCRIBERS);
     const [transactions] = useState<AdminSubscriptionTransaction[]>(INITIAL_TRANSACTIONS);
 
     const [editingPlan, setEditingPlan] = useState<AdminPlanItem | null>(null);
     const [selectedSubscriber, setSelectedSubscriber] = useState<AdminSubscriberItem | null>(null);
 
+    useEffect(() => {
+        let isMounted = true;
+        setIsLoadingPlans(true);
+        subscriptionService.getAdminPlans()
+            .then((data) => {
+                if (isMounted && Array.isArray(data) && data.length > 0) {
+                    setPlans(data);
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (isMounted) setIsLoadingPlans(false);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
     const handleTabChange = (tab: 'plans' | 'subscribers' | 'transactions') => {
         setSearchParams({ tab });
     };
 
-    const handleSavePlan = (updated: AdminPlanItem) => {
-        setPlans((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    const handleSavePlan = async (updated: AdminPlanItem) => {
+        try {
+            const saved = await subscriptionService.updateAdminPlan(updated);
+            setPlans((prev) => prev.map((p) => (p.id === saved.id ? saved : p)));
+        } catch {
+            setPlans((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+        }
     };
 
     const handleCancelSubscription = (subId: string) => {
@@ -341,9 +367,16 @@ export default function AdminSubscriptionsPage() {
                     <button
                         type="button"
                         className="btn btn-secondary text-xs"
-                        onClick={() => window.location.reload()}
+                        onClick={() => {
+                            setIsLoadingPlans(true);
+                            subscriptionService.getAdminPlans()
+                                .then((data) => {
+                                    if (Array.isArray(data) && data.length > 0) setPlans(data);
+                                })
+                                .finally(() => setIsLoadingPlans(false));
+                        }}
                     >
-                        <i className="fas fa-sync-alt" style={{ marginRight: '6px' }}></i> Refresh
+                        <i className={`fas fa-sync-alt ${isLoadingPlans ? 'fa-spin' : ''}`} style={{ marginRight: '6px' }}></i> Refresh
                     </button>
                 </div>
             </div>
@@ -357,7 +390,14 @@ export default function AdminSubscriptionsPage() {
             />
 
             {activeTab === 'plans' && (
-                <AdminSubscriptionPlans plans={plans} onEditPlan={(p) => setEditingPlan(p)} />
+                isLoadingPlans ? (
+                    <div style={{ padding: '3.5rem 1rem', textAlign: 'center', color: 'var(--text-secondary, #a1a1aa)' }}>
+                        <i className="fas fa-circle-notch fa-spin text-2xl mb-2" style={{ color: 'var(--primary, #FF7900)' }}></i>
+                        <p style={{ fontSize: '0.875rem' }}>Loading subscription plans from server...</p>
+                    </div>
+                ) : (
+                    <AdminSubscriptionPlans plans={plans} onEditPlan={(p) => setEditingPlan(p)} />
+                )
             )}
 
             {activeTab === 'subscribers' && (

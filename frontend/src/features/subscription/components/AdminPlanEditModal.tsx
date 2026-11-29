@@ -7,7 +7,7 @@ interface AdminPlanEditModalProps {
     isOpen: boolean;
     onClose: () => void;
     plan: AdminPlanItem | null;
-    onSave: (updatedPlan: AdminPlanItem) => void;
+    onSave: (updatedPlan: AdminPlanItem) => Promise<void> | void;
 }
 
 const getFeatureDescription = (code: string, targetRole: string): string => {
@@ -43,6 +43,7 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
     const [isActive, setIsActive] = useState(true);
     const [features, setFeatures] = useState<AdminPlanItem['features']>([]);
     const [touched, setTouched] = useState<Record<string, boolean>>({});
+    const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
         if (plan) {
@@ -128,18 +129,23 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
 
     if (!plan) return null;
 
-    const handleSave = () => {
-        if (!isDirty || !isValid) return;
+    const handleSave = async () => {
+        if (!isDirty || !isValid || isSaving) return;
 
-        onSave({
-            ...plan,
-            name: name.trim(),
-            price: isFreePlan ? 0 : Number(price),
-            description: description.trim(),
-            isActive: isFreePlan ? true : isActive,
-            features
-        });
-        onClose();
+        try {
+            setIsSaving(true);
+            await onSave({
+                ...plan,
+                name: name.trim(),
+                price: isFreePlan ? 0 : Number(price),
+                description: description.trim(),
+                isActive: isFreePlan ? true : isActive,
+                features
+            });
+            onClose();
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     return (
@@ -173,10 +179,10 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
                         <button
                             type="button"
                             className="pem-btn-save"
-                            disabled={!isDirty || !isValid}
+                            disabled={!isDirty || !isValid || isSaving}
                             onClick={handleSave}
                         >
-                            Save Changes
+                            {isSaving ? 'Saving...' : 'Save Changes'}
                         </button>
                     </div>
                 </div>

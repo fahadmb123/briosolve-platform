@@ -22,4 +22,5 @@ export interface RootRouterDependencies {
     dashboardRoutes: ExpressRouter;
     reviewRoutes: ExpressRouter;
     aiRoutes: ExpressRouter;
+    subscriptionRoutes: ExpressRouter;
 }

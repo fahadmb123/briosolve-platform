@@ -7,6 +7,8 @@ import { AiUsageRecord } from "../../domain/entities/ai-usage-record.entity";
 import { CreateUserSubscriptionData, UpdateUserSubscriptionData } from "../../domain/repositories/IUserSubscriptionRepository";
 import { RecordAiUsageParams } from "../../domain/repositories/IAiUsageRepository";
 
+import { SubscriptionPlanResponseDto } from "../dtos/response/subscription-plan-response.dto";
+
 export class SubscriptionMapper {
     static parseDate(val: unknown): Date {
         if (!val) return new Date();
@@ -61,6 +63,29 @@ export class SubscriptionMapper {
             this.parseDate(record.updated_at),
             features
         );
+    }
+
+    static toPlanResponseDto(plan: SubscriptionPlan): SubscriptionPlanResponseDto {
+        return {
+            id: plan.id,
+            name: plan.name,
+            tier: plan.tier,
+            targetRole: plan.target_role,
+            billingPeriod: plan.billing_period,
+            price: plan.price,
+            currency: plan.currency,
+            description: plan.description ?? "",
+            isActive: plan.is_active,
+            features: plan.features.map((pf) => ({
+                id: pf.id,
+                code: pf.feature?.code ?? pf.feature_id,
+                name: pf.feature?.name ?? pf.feature?.code ?? "",
+                valueType: pf.feature?.value_type ?? "BOOLEAN",
+                value: pf.value,
+                limitValue: pf.limit_value,
+                description: pf.feature?.description ?? undefined
+            }))
+        };
     }
 
     static toUserSubscriptionDomain(record: any, plan?: SubscriptionPlan | null): UserSubscription {

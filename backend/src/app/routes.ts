@@ -25,7 +25,8 @@ export function createRootRouter(route: RootRouterDependencies) {
     router.use("/support", route.supportRoutes);
     router.use("/dashboard", route.dashboardRoutes);
     router.use("/reviews", route.reviewRoutes);
-    router.use("/ai", route.aiRoutes)
+    router.use("/ai", route.aiRoutes);
+    router.use("/subscription", route.subscriptionRoutes);
 
     return router;
 }

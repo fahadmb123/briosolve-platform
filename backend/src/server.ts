@@ -35,6 +35,7 @@ import { createDashboardRoutes } from "./modules/dashboard/infrastructure/compos
 import { createReviewRoutes } from "./modules/reviews/infrastructure/composition";
 import { createAiRoutes, createTopProvidersScheduler } from "./modules/ai/infrastructure/composition";
 import { getCustomerServiceRequestsUseCase } from "./modules/service-request/infrastructure/composition/useCases";
+import { createSubscriptionRoutes } from "./modules/subscription/infrastructure/composition";
 
 const PORT = process.env.PORT || 5000;
 
@@ -80,6 +81,7 @@ const startServer = async (): Promise<void> => {
             getMyTicketsUseCase,
             acceptQuotationUseCase
         );
+        const subscriptionRoutes = createSubscriptionRoutes();
 
         const rootRouter = createRootRouter({
             authRoutes,
@@ -102,7 +104,8 @@ const startServer = async (): Promise<void> => {
             supportRoutes,
             dashboardRoutes,
             reviewRoutes,
-            aiRoutes
+            aiRoutes,
+            subscriptionRoutes
         });
 
         app.use("/api", rootRouter);
