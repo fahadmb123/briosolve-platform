@@ -25,9 +25,9 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Standard access to request quotes and book verified service providers.',
         isActive: true,
         features: [
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant Access', valueType: 'NUMERIC', value: '0' },
-            { id: 'f2', code: 'cold_provider_messaging', name: 'Direct Provider Outreach', valueType: 'BOOLEAN', value: 'false' },
-            { id: 'f3', code: 'emergency_requests', name: 'Emergency Urgent Dispatch', valueType: 'BOOLEAN', value: 'false' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Token Quota', valueType: 'NUMERIC', value: '0' },
+            { id: 'f2', code: 'cold_provider_messaging', name: 'Direct Message & Call Providers', valueType: 'BOOLEAN', value: 'false' },
+            { id: 'f3', code: 'emergency_requests', name: 'Urgent Emergency Service Requests', valueType: 'BOOLEAN', value: 'false' }
         ]
     },
     {
@@ -41,9 +41,9 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Enhanced tier with AI diagnostics, direct provider calling, and priority matching.',
         isActive: true,
         features: [
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant Access', valueType: 'NUMERIC', value: '50000' },
-            { id: 'f2', code: 'cold_provider_messaging', name: 'Direct Provider Outreach', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f3', code: 'emergency_requests', name: 'Emergency Urgent Dispatch', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Token Quota', valueType: 'NUMERIC', value: '50000' },
+            { id: 'f2', code: 'cold_provider_messaging', name: 'Direct Message & Call Providers', valueType: 'BOOLEAN', value: 'true' },
+            { id: 'f3', code: 'emergency_requests', name: 'Urgent Emergency Service Requests', valueType: 'BOOLEAN', value: 'true' }
         ]
     },
     {
@@ -57,9 +57,9 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'VIP marketplace experience with unlimited AI, dedicated concierge, and zero booking fees.',
         isActive: true,
         features: [
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Smart Assistant Access', valueType: 'NUMERIC', value: '-1' },
-            { id: 'f2', code: 'cold_provider_messaging', name: 'Direct Provider Outreach', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f3', code: 'emergency_requests', name: 'Emergency Urgent Dispatch', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Assistant Monthly Token Quota', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f2', code: 'cold_provider_messaging', name: 'Direct Message & Call Providers', valueType: 'BOOLEAN', value: 'true' },
+            { id: 'f3', code: 'emergency_requests', name: 'Urgent Emergency Service Requests', valueType: 'BOOLEAN', value: 'true' }
         ]
     },
     {
@@ -73,11 +73,11 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Starter tier for new trade specialists with basic directory catalog listing.',
         isActive: true,
         features: [
-            { id: 'f4', code: 'provider_services_limit', name: 'Max Services Offered', valueType: 'NUMERIC', value: '3' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Demanded Services & Insights', valueType: 'NUMERIC', value: '0' },
-            { id: 'f5', code: 'commission_rate', name: 'Marketplace Platform Commission', valueType: 'TEXT', value: '15%' },
-            { id: 'f6', code: 'verified_badge', name: 'Verified Pro Seal Badge', valueType: 'BOOLEAN', value: 'false' },
-            { id: 'f7', code: 'featured_listing', name: 'Top Ranked Directory Placement', valueType: 'BOOLEAN', value: 'false' }
+            { id: 'f4', code: 'provider_services_limit', name: 'Maximum Services Limit', valueType: 'NUMERIC', value: '3' },
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Market Insights & Demand Data', valueType: 'NUMERIC', value: '0' },
+            { id: 'f5', code: 'commission_rate', name: 'Platform Commission Rate', valueType: 'TEXT', value: '15%' },
+            { id: 'f6', code: 'verified_badge', name: 'Verified Pro Profile Badge', valueType: 'BOOLEAN', value: 'false' },
+            { id: 'f7', code: 'featured_listing', name: 'Featured Top Search Placement', valueType: 'BOOLEAN', value: 'false' }
         ]
     },
     {
@@ -91,11 +91,11 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Accelerate your trade business with AI insights, lower commission, and 15 catalog services.',
         isActive: true,
         features: [
-            { id: 'f4', code: 'provider_services_limit', name: 'Max Services Offered', valueType: 'NUMERIC', value: '15' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Demanded Services & Insights', valueType: 'NUMERIC', value: '50000' },
-            { id: 'f5', code: 'commission_rate', name: 'Marketplace Platform Commission', valueType: 'TEXT', value: '8%' },
-            { id: 'f6', code: 'verified_badge', name: 'Verified Pro Seal Badge', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f7', code: 'featured_listing', name: 'Top Ranked Directory Placement', valueType: 'BOOLEAN', value: 'false' }
+            { id: 'f4', code: 'provider_services_limit', name: 'Maximum Services Limit', valueType: 'NUMERIC', value: '15' },
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Market Insights & Demand Data', valueType: 'NUMERIC', value: '50000' },
+            { id: 'f5', code: 'commission_rate', name: 'Platform Commission Rate', valueType: 'TEXT', value: '8%' },
+            { id: 'f6', code: 'verified_badge', name: 'Verified Pro Profile Badge', valueType: 'BOOLEAN', value: 'true' },
+            { id: 'f7', code: 'featured_listing', name: 'Featured Top Search Placement', valueType: 'BOOLEAN', value: 'false' }
         ]
     },
     {
@@ -109,11 +109,11 @@ const INITIAL_PLANS: AdminPlanItem[] = [
         description: 'Ultimate power tools for enterprise agencies: unlimited services, top ranking, and lowest 3% fee.',
         isActive: true,
         features: [
-            { id: 'f4', code: 'provider_services_limit', name: 'Max Services Offered', valueType: 'NUMERIC', value: '-1' },
-            { id: 'f1', code: 'ai_assistant_access', name: 'AI Demanded Services & Insights', valueType: 'NUMERIC', value: '-1' },
-            { id: 'f5', code: 'commission_rate', name: 'Marketplace Platform Commission', valueType: 'TEXT', value: '3%' },
-            { id: 'f6', code: 'verified_badge', name: 'Verified Pro Seal Badge', valueType: 'BOOLEAN', value: 'true' },
-            { id: 'f7', code: 'featured_listing', name: 'Top Ranked Directory Placement', valueType: 'BOOLEAN', value: 'true' }
+            { id: 'f4', code: 'provider_services_limit', name: 'Maximum Services Limit', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f1', code: 'ai_assistant_access', name: 'AI Market Insights & Demand Data', valueType: 'NUMERIC', value: '-1' },
+            { id: 'f5', code: 'commission_rate', name: 'Platform Commission Rate', valueType: 'TEXT', value: '3%' },
+            { id: 'f6', code: 'verified_badge', name: 'Verified Pro Profile Badge', valueType: 'BOOLEAN', value: 'true' },
+            { id: 'f7', code: 'featured_listing', name: 'Featured Top Search Placement', valueType: 'BOOLEAN', value: 'true' }
         ]
     }
 ];

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { AdminModal } from '../../admin/components/AdminModal';
 import type { AdminPlanItem } from '../types/subscription.types';
+import './AdminPlanEditModal.css';
 
 interface AdminPlanEditModalProps {
     isOpen: boolean;
@@ -16,10 +17,11 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
     onSave
 }) => {
     const [name, setName] = useState('');
-    const [price, setPrice] = useState(0);
+    const [price, setPrice] = useState<number | string>(0);
     const [description, setDescription] = useState('');
     const [isActive, setIsActive] = useState(true);
     const [features, setFeatures] = useState<AdminPlanItem['features']>([]);
+    const [touched, setTouched] = useState<Record<string, boolean>>({});
 
     useEffect(() => {
         if (plan) {
@@ -28,25 +30,91 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
             setDescription(plan.description);
             setIsActive(plan.isActive);
             setFeatures(JSON.parse(JSON.stringify(plan.features)));
+            setTouched({});
         }
-    }, [plan]);
+    }, [plan, isOpen]);
 
-    if (!plan) return null;
-
-    const isFreePlan = plan.tier === 'FREE';
+    const isFreePlan = plan?.tier === 'FREE';
 
     const handleFeatureValueChange = (index: number, val: string) => {
         const next = [...features];
         next[index].value = val;
         setFeatures(next);
+        setTouched((prev) => ({ ...prev, [`feat_${next[index].code}`]: true }));
     };
 
+    const isDirty = useMemo(() => {
+        if (!plan) return false;
+        if (name.trim() !== plan.name.trim()) return true;
+        if (!isFreePlan && Number(price) !== plan.price) return true;
+        if (description.trim() !== plan.description.trim()) return true;
+        if (isActive !== plan.isActive) return true;
+        if (features.length !== plan.features.length) return true;
+        for (let i = 0; i < features.length; i++) {
+            if (features[i].value !== plan.features[i].value) return true;
+        }
+        return false;
+    }, [plan, name, price, description, isActive, features, isFreePlan]);
+
+    const errors = useMemo(() => {
+        const errs: Record<string, string> = {};
+        if (!plan) return errs;
+
+        const trimmedName = name.trim();
+        if (!trimmedName) {
+            errs.name = 'Plan display name is required.';
+        } else if (trimmedName.length < 3) {
+            errs.name = 'Plan name must be at least 3 characters.';
+        } else if (trimmedName.length > 50) {
+            errs.name = 'Plan name cannot exceed 50 characters.';
+        }
+
+        if (!isFreePlan) {
+            const numPrice = Number(price);
+            if (price === '' || isNaN(numPrice)) {
+                errs.price = 'Please enter a valid price.';
+            } else if (numPrice < 1) {
+                errs.price = 'Price must be at least ₹1.';
+            } else if (numPrice > 500000) {
+                errs.price = 'Price cannot exceed ₹5,00,000.';
+            }
+        }
+
+        const trimmedDesc = description.trim();
+        if (!trimmedDesc) {
+            errs.description = 'Marketing summary is required.';
+        } else if (trimmedDesc.length < 10) {
+            errs.description = 'Summary must be at least 10 characters.';
+        } else if (trimmedDesc.length > 250) {
+            errs.description = 'Summary cannot exceed 250 characters.';
+        }
+
+        for (const f of features) {
+            if (f.valueType === 'NUMERIC') {
+                const val = Number(f.value);
+                if (f.value === '' || isNaN(val)) {
+                    errs[`feat_${f.code}`] = 'Valid number required.';
+                } else if (val < 0 && val !== -1) {
+                    errs[`feat_${f.code}`] = 'Must be ≥ 0 (or -1 for unlimited).';
+                }
+            }
+        }
+
+        return errs;
+    }, [plan, name, price, description, features, isFreePlan]);
+
+    const isValid = Object.keys(errors).length === 0;
+
+    if (!plan) return null;
+
     const handleSave = () => {
+        if (!isDirty || !isValid) return;
+
         onSave({
             ...plan,
-            name,
+            name: name.trim(),
             price: isFreePlan ? 0 : Number(price),
-            description,
+            description: description.trim(),
             isActive: isFreePlan ? true : isActive,
             features
         });
@@ -57,134 +125,210 @@ export const AdminPlanEditModal: React.FC<AdminPlanEditModalProps> = ({
         <AdminModal
             isOpen={isOpen}
             onClose={onClose}
-            title={`Configure ${plan.name} (${plan.targetRole})`}
+            title={`Edit ${plan.name}`}
             icon="fas fa-sliders-h"
-            className="admin-sub-plan-modal"
+            className="pem-modal-root"
             footer={
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', width: '100%' }}>
-                    <button type="button" className="btn btn-secondary text-xs" onClick={onClose}>
-                        Cancel
-                    </button>
-                    <button type="button" className="btn btn-primary text-xs" onClick={handleSave}>
-                        <i className="fas fa-check" style={{ marginRight: '6px' }}></i> Save Plan Config
-                    </button>
+                <div className="pem-footer-bar">
+                    <div className="pem-footer-status">
+                        {isDirty ? (
+                            isValid ? (
+                                <span style={{ color: '#F59E0B' }}>
+                                    <i className="fas fa-circle text-[8px] mr-1"></i> Unsaved changes
+                                </span>
+                            ) : (
+                                <span style={{ color: '#EF4444' }}>
+                                    <i className="fas fa-exclamation-circle mr-1"></i> Fix errors to save
+                                </span>
+                            )
+                        ) : (
+                            <span>No changes made</span>
+                        )}
+                    </div>
+                    <div className="pem-footer-btns">
+                        <button type="button" className="btn btn-secondary text-xs" onClick={onClose}>
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            className="pem-btn-save"
+                            disabled={!isDirty || !isValid}
+                            onClick={handleSave}
+                        >
+                            Save Changes
+                        </button>
+                    </div>
                 </div>
             }
         >
-            <div className="admin-sub-modal-2col">
-                <div className="admin-sub-modal-col">
-                    <div className="admin-sub-form-group">
-                        <label className="admin-sub-form-label">Plan Display Name</label>
-                        <input
-                            type="text"
-                            className="admin-sub-form-input"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                        />
-                    </div>
+            <div className="pem-content">
+                <div className="pem-layout-grid">
+                    <div className="pem-pane">
+                        <h4 className="pem-pane-heading">
+                            Plan Details
+                            <span className="badge badge-neutral text-[10px]">{plan.targetRole}</span>
+                        </h4>
 
-                    <div className="admin-sub-form-group">
-                        <label className="admin-sub-form-label">
-                            Price ({plan.currency} / {plan.billingPeriod.toLowerCase()})
-                            {isFreePlan && (
-                                <span style={{ marginLeft: '6px', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 500 }}>
-                                    (Free - Locked at ₹0)
-                                </span>
+                        <div className="pem-field">
+                            <div className="pem-label-row">
+                                <label className="pem-label">Plan Name</label>
+                                <span className="pem-char-count">{name.length}/50</span>
+                            </div>
+                            <input
+                                type="text"
+                                className={`pem-input-text ${touched.name && errors.name ? 'has-error' : ''}`}
+                                value={name}
+                                placeholder="e.g. Plus Tier"
+                                onChange={(e) => {
+                                    setName(e.target.value);
+                                    setTouched((prev) => ({ ...prev, name: true }));
+                                }}
+                            />
+                            {touched.name && errors.name && (
+                                <span className="pem-error-msg">{errors.name}</span>
                             )}
-                        </label>
-                        <input
-                            type="number"
-                            min="0"
-                            className="admin-sub-form-input"
-                            value={isFreePlan ? 0 : price}
-                            disabled={isFreePlan}
-                            style={isFreePlan ? { opacity: 0.6, cursor: 'not-allowed', backgroundColor: 'var(--surface)' } : undefined}
-                            onChange={(e) => setPrice(Number(e.target.value))}
-                        />
-                    </div>
-
-                    <div className="admin-sub-form-group">
-                        <label className="admin-sub-form-label">Marketing Tagline / Summary</label>
-                        <textarea
-                            rows={3}
-                            className="admin-sub-form-input"
-                            style={{ resize: 'none' }}
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                        />
-                    </div>
-
-                    <div className="admin-sub-toggle-card">
-                        <div>
-                            <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text)', display: 'block' }}>
-                                Marketplace Availability
-                            </span>
-                            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block' }}>
-                                {isFreePlan
-                                    ? 'Default tier is permanently active.'
-                                    : 'Toggle visibility for new subscriptions.'}
-                            </span>
                         </div>
-                        <input
-                            type="checkbox"
-                            checked={isFreePlan ? true : isActive}
-                            disabled={isFreePlan}
-                            onChange={(e) => setIsActive(e.target.checked)}
-                            style={{
-                                width: '18px',
-                                height: '18px',
-                                cursor: isFreePlan ? 'not-allowed' : 'pointer',
-                                accentColor: 'var(--primary)',
-                                opacity: isFreePlan ? 0.6 : 1
-                            }}
-                        />
-                    </div>
-                </div>
 
-                <div className="admin-sub-modal-col">
-                    <div className="admin-sub-features-panel">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <h4 className="admin-sub-form-label" style={{ margin: 0 }}>
-                                Entitlements & Feature Limits
-                            </h4>
-                            <span className="badge badge-neutral text-xs" style={{ fontSize: '10px' }}>
-                                {features.length} Features
-                            </span>
+                        <div className="pem-field">
+                            <div className="pem-label-row">
+                                <label className="pem-label">Price</label>
+                                {isFreePlan && (
+                                    <span className="badge badge-neutral text-[10px]">Free Tier (₹0)</span>
+                                )}
+                            </div>
+                            <div className="pem-input-wrapper">
+                                <span className="pem-input-prefix">₹</span>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    className={`pem-input-text pem-input-with-prefix pem-input-with-suffix ${touched.price && errors.price ? 'has-error' : ''}`}
+                                    value={isFreePlan ? 0 : price}
+                                    disabled={isFreePlan}
+                                    onChange={(e) => {
+                                        setPrice(e.target.value);
+                                        setTouched((prev) => ({ ...prev, price: true }));
+                                    }}
+                                />
+                                <span className="pem-input-suffix">/ {plan.billingPeriod.toLowerCase()}</span>
+                            </div>
+                            {touched.price && errors.price && (
+                                <span className="pem-error-msg">{errors.price}</span>
+                            )}
                         </div>
-                        <div className="admin-sub-features-editor-list" style={{ maxHeight: '290px' }}>
-                            {features.map((feat, idx) => (
-                                <div key={feat.code} className="admin-sub-feature-edit-row">
-                                    <div style={{ paddingRight: '12px', flex: 1 }}>
-                                        <span style={{ fontWeight: 600, color: 'var(--text)', display: 'block', fontSize: '0.8125rem' }}>
-                                            {feat.name}
-                                        </span>
-                                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                                            {feat.code}
-                                        </span>
+
+                        <div className="pem-field">
+                            <div className="pem-label-row">
+                                <label className="pem-label">Summary</label>
+                                <span className="pem-char-count">{description.length}/250</span>
+                            </div>
+                            <textarea
+                                className={`pem-input-text pem-textarea ${touched.description && errors.description ? 'has-error' : ''}`}
+                                value={description}
+                                placeholder="Short marketing description shown on pricing cards..."
+                                onChange={(e) => {
+                                    setDescription(e.target.value);
+                                    setTouched((prev) => ({ ...prev, description: true }));
+                                }}
+                            />
+                            {touched.description && errors.description && (
+                                <span className="pem-error-msg">{errors.description}</span>
+                            )}
+                        </div>
+
+                        <div className="pem-switch-row">
+                            <div className="pem-switch-label-group">
+                                <span className="pem-switch-title">Public Availability</span>
+                                <span className="pem-switch-sub">
+                                    {isFreePlan ? 'Default onboarding tier' : 'Allow new user signups'}
+                                </span>
+                            </div>
+                            <label className="pem-toggle-switch">
+                                <input
+                                    type="checkbox"
+                                    checked={isFreePlan ? true : isActive}
+                                    disabled={isFreePlan}
+                                    onChange={(e) => setIsActive(e.target.checked)}
+                                />
+                                <span className="pem-toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div className="pem-pane">
+                        <h4 className="pem-pane-heading">
+                            Features & Limits
+                            <span className="badge badge-neutral text-[10px]">{features.length} Items</span>
+                        </h4>
+
+                        <div className="pem-features-stack">
+                            {features.map((feat, idx) => {
+                                const isUnlimited = feat.value === '-1';
+
+                                return (
+                                    <div key={feat.code} className="pem-feature-item">
+                                        <span className="pem-feature-title">{feat.name}</span>
+
+                                        <div className="pem-feature-control">
+                                            {feat.valueType === 'BOOLEAN' ? (
+                                                <label className="pem-toggle-switch">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={feat.value === 'true'}
+                                                        onChange={(e) => {
+                                                            handleFeatureValueChange(
+                                                                idx,
+                                                                e.target.checked ? 'true' : 'false'
+                                                            );
+                                                        }}
+                                                    />
+                                                    <span className="pem-toggle-slider"></span>
+                                                </label>
+                                            ) : feat.valueType === 'NUMERIC' ? (
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    {isUnlimited ? (
+                                                        <span className="badge badge-verified text-xs" style={{ padding: '4px 8px' }}>
+                                                            Unlimited
+                                                        </span>
+                                                    ) : (
+                                                        <input
+                                                            type="number"
+                                                            min="0"
+                                                            className="pem-feature-num-input"
+                                                            value={feat.value}
+                                                            onChange={(e) => {
+                                                                handleFeatureValueChange(idx, e.target.value);
+                                                            }}
+                                                        />
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-secondary text-xs"
+                                                        style={{ padding: '3px 8px', fontSize: '11px' }}
+                                                        onClick={() => {
+                                                            handleFeatureValueChange(
+                                                                idx,
+                                                                isUnlimited ? '10' : '-1'
+                                                            );
+                                                        }}
+                                                    >
+                                                        {isUnlimited ? 'Set Limit' : 'Make Unlimited'}
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <input
+                                                    type="text"
+                                                    className="pem-feature-num-input"
+                                                    style={{ width: '80px', textAlign: 'center' }}
+                                                    value={feat.value}
+                                                    onChange={(e) => {
+                                                        handleFeatureValueChange(idx, e.target.value);
+                                                    }}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
-                                    <div style={{ width: '110px', flexShrink: 0 }}>
-                                        {feat.valueType === 'BOOLEAN' ? (
-                                            <select
-                                                className="admin-sub-form-input"
-                                                style={{ padding: '0.35rem 0.5rem', fontSize: '0.75rem' }}
-                                                value={feat.value}
-                                                onChange={(e) => handleFeatureValueChange(idx, e.target.value)}
-                                            >
-                                                <option value="true">Enabled</option>
-                                                <option value="false">Disabled</option>
-                                            </select>
-                                        ) : (
-                                            <input
-                                                type={feat.valueType === 'NUMERIC' ? 'number' : 'text'}
-                                                className="admin-sub-form-input"
-                                                style={{ padding: '0.35rem 0.5rem', fontSize: '0.75rem' }}
-                                                value={feat.value}
-                                                onChange={(e) => handleFeatureValueChange(idx, e.target.value)}
-                                            />
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
