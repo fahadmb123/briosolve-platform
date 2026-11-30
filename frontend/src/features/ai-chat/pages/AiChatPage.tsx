@@ -12,8 +12,9 @@ export const AiChatPage: React.FC = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const user = useAuthStore((s) => s.user);
-    const { hasFeature, isLoading: isSubLoading } = useSubscription();
+    const { hasFeature, getLimit, isLoading: isSubLoading } = useSubscription();
     const hasAiAccess = hasFeature("ai_assistant_access");
+
     const serviceRequestId = (location.state as any)?.serviceRequestId;
     const initialPrompt = (location.state as any)?.initialPrompt;
 
@@ -35,6 +36,38 @@ export const AiChatPage: React.FC = () => {
         messagesEndRef,
     } = useAiChat(serviceRequestId);
 
+    // ── Session limit ────────────────────────────────────────────────────────
+    // -1 = unlimited, 0 = no access (blocked upstream), >0 = hard cap
+    const sessionLimitValue = getLimit("ai_sessions_limit");
+    const sessionLimitReached =
+        sessionLimitValue > 0 && sessions.length >= sessionLimitValue;
+
+    // ── Token limit ──────────────────────────────────────────────────────────
+    // Detected reactively: when the AI replies with a QUOTA_EXCEEDED message
+    // (the backend 403 is caught by useAiChat and surfaced as an error message)
+    const tokenLimitValue = getLimit("ai_assistant_access");
+    const [tokenLimitReached, setTokenLimitReached] = useState(false);
+
+    useEffect(() => {
+        const lastMsg = messages[messages.length - 1];
+        if (!lastMsg) return;
+        if (lastMsg.role === "assistant" && lastMsg.status === "error") {
+            const content = (lastMsg.content || "").toLowerCase();
+            if (content.includes("quota") || content.includes("token quota")) {
+                setTokenLimitReached(true);
+            }
+        } else if (lastMsg.role === "assistant" && lastMsg.status === "sent") {
+            // Successful reply means quota is fine
+            setTokenLimitReached(false);
+        }
+    }, [messages]);
+
+    const tokenUsageLabel =
+        tokenLimitValue > 0
+            ? `You've reached your monthly AI token limit (${tokenLimitValue.toLocaleString()} tokens). Upgrade to Pro or Premium for unlimited access.`
+            : undefined;
+
+    // ── Initial prompt from navigation state ─────────────────────────────────
     const initialSentRef = useRef(false);
     useEffect(() => {
         if (initialPrompt && !initialSentRef.current && !isLoadingSessions) {
@@ -56,6 +89,7 @@ export const AiChatPage: React.FC = () => {
                     isLoading={isLoadingSessions}
                     isOpen={sidebarOpen}
                     onClose={() => setSidebarOpen(false)}
+                    sessionLimit={sessionLimitValue}
                 />
                 <main className="ai-chat-main-content">
                     {!sidebarOpen && (
@@ -79,6 +113,9 @@ export const AiChatPage: React.FC = () => {
                         onClear={clearMessages}
                         messagesEndRef={messagesEndRef}
                         mode="page"
+                        tokenLimitReached={tokenLimitReached}
+                        tokenUsageLabel={tokenUsageLabel}
+                        sessionLimitReached={sessionLimitReached}
                     />
                     {!isSubLoading && !hasAiAccess && (
                         <div className="ai-chat-locked-overlay">

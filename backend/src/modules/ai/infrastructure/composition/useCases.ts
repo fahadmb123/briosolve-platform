@@ -23,6 +23,8 @@ import { ITopDemandedServicesRepository } from "../../domain/repositories/ITopDe
 import { GetTopDemandedServicesUseCase } from "../../application/use-cases/getTopDemandedServices.useCase";
 import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier } from "./adapters";
 import { createAiChatRepository, createAiChatSessionRepository, createFeaturedProvidersRepository, createTopProvidersCacheRepository, createTopDemandedServicesRepository } from "./repositories";
+import { aiUsageRepository } from "../../../subscription/infrastructure/composition/repositories";
+import { IAiUsageRepository } from "../../../subscription/domain/repositories/IAiUsageRepository";
 
 export function createCompareQuotationsUseCase(
     getRequestQuotationsUseCase: IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto>,
@@ -37,13 +39,15 @@ export function createProcessChatMessageUseCase(
     agentAdapter?: IAgentAdapter,
     chatRepository?: IAiChatRepository,
     sessionRepository?: IAiChatSessionRepository,
-    llmAdapter?: ILlmAdapter
+    llmAdapter?: ILlmAdapter,
+    usageRepository?: IAiUsageRepository
 ): ProcessChatMessageUseCase {
     const adapter = agentAdapter || createAgentAdapter();
     const repo = chatRepository || createAiChatRepository();
     const sessionRepo = sessionRepository || createAiChatSessionRepository();
     const llm = llmAdapter || createLlmAdapter();
-    return new ProcessChatMessageUseCase(repo, sessionRepo, adapter, tools, llm);
+    const usageRepo = usageRepository || aiUsageRepository;
+    return new ProcessChatMessageUseCase(repo, sessionRepo, adapter, tools, llm, usageRepo);
 }
 
 export function createTriageRouterUseCase(

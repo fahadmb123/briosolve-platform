@@ -874,6 +874,7 @@
 .ai-chat-sidebar-new-btn {
   flex: 1;
   height: 44px;
+  padding: 0 1.25rem;
   border-radius: 9999px;
   background: linear-gradient(135deg, #FF7900 0%, #FFA042 100%);
   color: #FFFFFF;
@@ -889,15 +890,44 @@
   transition: all 0.2s ease;
 }
 
-.ai-chat-sidebar-new-btn:hover {
+.ai-chat-sidebar-new-btn:hover:not(:disabled) {
   background: linear-gradient(135deg, #FFA042 0%, #FF7900 100%);
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(255, 121, 0, 0.45);
 }
 
-.ai-chat-sidebar-new-btn:active {
+.ai-chat-sidebar-new-btn:active:not(:disabled) {
   transform: translateY(0);
 }
+
+/* Disabled state: no hover lift, keep orange but dimmed */
+.ai-chat-sidebar-new-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.ai-chat-sidebar-limit-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #FFFFFF;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.25rem;
+  letter-spacing: 0.02em;
+}
+
+.ai-chat-sidebar-limit-badge.limit-reached {
+  background: rgba(220, 38, 38, 0.92);
+  color: #FFFFFF;
+}
+
 
 .ai-chat-sidebar-close-btn {
   display: none;

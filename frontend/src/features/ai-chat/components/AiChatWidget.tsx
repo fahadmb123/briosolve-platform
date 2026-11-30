@@ -5,7 +5,6 @@ import { ChatWindow } from "./ChatWindow";
 import { useAuthStore } from "../../auth/stores/auth.store";
 import { useSubscription } from "../../subscription/hooks/useSubscription";
 import "../styles/aiChat.css";
-
 export const AiChatWidget: React.FC = () => {
     let pathname = "";
     try {
@@ -18,10 +17,11 @@ export const AiChatWidget: React.FC = () => {
     const user = useAuthStore((state) => state.user);
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
     const [isOpen, setIsOpen] = useState(false);
-    const { hasFeature, tier } = useSubscription();
+    const { hasFeature, getLimit, tier } = useSubscription();
     const hasAiAccess = hasFeature("ai_assistant_access");
 
     const {
+        sessions,
         messages,
         isLoading,
         isHistoryLoading,
@@ -33,6 +33,32 @@ export const AiChatWidget: React.FC = () => {
         clearMessages,
         messagesEndRef,
     } = useAiChat(undefined, undefined, isOpen);
+
+    // Session limit enforcement
+    const sessionLimitValue = getLimit("ai_sessions_limit");
+    const sessionLimitReached =
+        sessionLimitValue > 0 && sessions.length >= sessionLimitValue;
+
+    // Token-limit: detect QUOTA_EXCEEDED error messages reactively
+    const [tokenLimitReached, setTokenLimitReached] = useState(false);
+    useEffect(() => {
+        const lastMsg = messages[messages.length - 1];
+        if (!lastMsg) return;
+        if (lastMsg.role === "assistant" && lastMsg.status === "error") {
+            const content = (lastMsg.content || "").toLowerCase();
+            if (content.includes("quota") || content.includes("token quota")) {
+                setTokenLimitReached(true);
+            }
+        } else if (lastMsg.role === "assistant" && lastMsg.status === "sent") {
+            setTokenLimitReached(false);
+        }
+    }, [messages]);
+
+    const tokenLimitValue = getLimit("ai_assistant_access");
+    const tokenUsageLabel =
+        tokenLimitValue > 0
+            ? `You've reached your monthly AI token limit. Upgrade to Pro or Premium for unlimited access.`
+            : undefined;
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -125,10 +151,13 @@ export const AiChatWidget: React.FC = () => {
                             onSendMessage={sendMessage}
                             onClose={() => setIsOpen(false)}
                             onClear={clearMessages}
-                            onNewChat={createNewSession}
+                            onNewChat={sessionLimitReached ? undefined : createNewSession}
                             onExpand={handleExpand}
                             messagesEndRef={messagesEndRef}
                             mode="popup"
+                            tokenLimitReached={tokenLimitReached}
+                            tokenUsageLabel={tokenUsageLabel}
+                            sessionLimitReached={sessionLimitReached}
                         />
                     ) : (
                         <div className="ai-chat-popup-card">

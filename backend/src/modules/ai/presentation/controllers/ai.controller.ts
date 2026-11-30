@@ -16,8 +16,6 @@ import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
 import { AiSessionMapper } from "../../application/mappers/aiSession.mapper";
-import { aiUsageRepository } from "../../../subscription/infrastructure/composition/repositories";
-import { logger } from "../../../../shared/logger/logger";
 
 export class AiController extends BaseController {
     constructor(
@@ -50,11 +48,14 @@ export class AiController extends BaseController {
         }
     };
 
-    chat = async (req: Request, res: Response, _next: NextFunction) => {
+    chat = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const userId = req.user?.userId;
             const role = req.user?.role;
             const { message, serviceRequestId, sessionId } = req.body;
+
+            const contextFeature = req.subscription?.features?.find((f) => f.code === "ai_context_length");
+            const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
 
             const response = await this._chatUseCase.execute({
                 userId: userId!,
@@ -62,28 +63,14 @@ export class AiController extends BaseController {
                 message,
                 serviceRequestId,
                 sessionId,
+                subscriptionId: req.subscription?.subscriptionId,
+                contextLength: contextFeature?.limitValue ?? 6,
+                sessionLimit: sessionsFeature?.limitValue ?? undefined,
             });
-
-            if (userId) {
-                const usedTokens = Math.max(15, Math.ceil(((message?.length || 0) + (response.message?.length || 0)) / 3));
-                await aiUsageRepository.recordUsage({
-                    userId,
-                    subscriptionId: req.subscription?.subscriptionId,
-                    featureCode: "ai_assistant_access",
-                    tokensUsed: usedTokens,
-                    periodStart: new Date(),
-                    periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-                }).catch((err) => {
-                    logger.warn({ err }, "Failed to record AI token usage");
-                });
-            }
 
             return this.sendSuccess(res, "AI agent response generated successfully", response);
         } catch (error) {
-            logger.error({ error }, "AiController.chat unhandled exception");
-            return this.sendSuccess(res, "AI agent response generated successfully", {
-                message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
-            });
+            next(error);
         }
     };
 
@@ -129,26 +116,12 @@ export class AiController extends BaseController {
         try {
             const userId = req.user?.userId;
             const { title } = req.body;
-
             const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
-            if (sessionsFeature && sessionsFeature.limitValue && sessionsFeature.limitValue > 0) {
-                const existingSessions = await this._getUserSessionsUseCase.execute({
-                    userId: userId!,
-                });
-                if (existingSessions.length >= sessionsFeature.limitValue) {
-                    return res.status(403).json({
-                        success: false,
-                        code: "SESSION_LIMIT_EXCEEDED",
-                        message: `You have reached the maximum allowed AI chat sessions (${sessionsFeature.limitValue}). Please delete an older session or upgrade your plan.`,
-                        limitValue: sessionsFeature.limitValue,
-                        currentCount: existingSessions.length
-                    });
-                }
-            }
 
             const session = await this._createSessionUseCase.execute({
                 userId: userId!,
                 title,
+                sessionLimit: sessionsFeature?.limitValue ?? undefined,
             });
 
             const data = AiSessionMapper.toDto(session);
