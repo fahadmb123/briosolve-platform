@@ -58,7 +58,7 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
             .where({ id: id as never })
             .update({
                 cancel_at_period_end: true as never,
-                canceled_at: new Date() as never
+                canceled_at: SubscriptionMapper.toTemporalInstant(new Date()) as never
             } as never);
 
         if (!canceled) return null;
@@ -159,7 +159,7 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
             .update({
                 status: "CANCELED" as never,
                 cancel_at_period_end: true as never,
-                canceled_at: new Date() as never
+                canceled_at: SubscriptionMapper.toTemporalInstant(new Date()) as never
             } as never);
 
         const list = await this.findAllSubscribers();
@@ -180,7 +180,7 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
         await db.orm.public.subscriptions
             .where({ id: id as never })
             .update({
-                current_period_end: nextEnd as never,
+                current_period_end: SubscriptionMapper.toTemporalInstant(nextEnd) as never,
                 status: "ACTIVE" as never
             } as never);
 
@@ -207,12 +207,12 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
                 user_id: user.id as never,
                 plan_id: plan.id as never,
                 status: "ACTIVE" as never,
-                current_period_start: new Date(now - 10 * 86400000) as never,
-                current_period_end: new Date(now + 20 * 86400000) as never,
+                current_period_start: SubscriptionMapper.toTemporalInstant(new Date(now - 10 * 86400000)) as never,
+                current_period_end: SubscriptionMapper.toTemporalInstant(new Date(now + 20 * 86400000)) as never,
                 cancel_at_period_end: false as never,
                 gateway_customer_id: `cust_${user.id.slice(0, 8)}` as never,
                 gateway_subscription_id: `sub_${subId.slice(0, 8)}` as never,
-                created_at: new Date(now - 10 * 86400000) as never
+                created_at: SubscriptionMapper.toTemporalInstant(new Date(now - 10 * 86400000)) as never
             } as never);
         }
     }

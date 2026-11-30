@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { Temporal } from "@js-temporal/polyfill";
 import { SubscriptionPlan, PlanTier, PlanBillingPeriod } from "../../domain/entities/subscription-plan.entity";
 import { SubscriptionFeature, FeatureValueType, PlanTargetRole } from "../../domain/entities/subscription-feature.entity";
 import { SubscriptionPlanFeature } from "../../domain/entities/subscription-plan-feature.entity";
@@ -11,6 +12,16 @@ import { SubscriptionPlanResponseDto } from "../dtos/response/subscription-plan-
 import { MySubscriptionResponseDto } from "../dtos/response/my-subscription-response.dto";
 
 export class SubscriptionMapper {
+    static toTemporalInstant(val: unknown): any {
+        if (!val) return null;
+        if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
+            return val;
+        }
+        const dateObj = val instanceof Date ? val : new Date(val as string | number);
+        if (isNaN(dateObj.getTime())) return null;
+        return Temporal.Instant.fromEpochMilliseconds(dateObj.getTime());
+    }
+
     static parseDate(val: unknown): Date {
         if (!val) return new Date();
         if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
@@ -116,8 +127,8 @@ export class SubscriptionMapper {
             user_id: data.userId as never,
             plan_id: data.planId as never,
             status: data.status as never,
-            current_period_start: data.currentPeriodStart as never,
-            current_period_end: data.currentPeriodEnd as never,
+            current_period_start: this.toTemporalInstant(data.currentPeriodStart) as never,
+            current_period_end: this.toTemporalInstant(data.currentPeriodEnd) as never,
             cancel_at_period_end: Boolean(data.cancelAtPeriodEnd) as never,
             gateway_subscription_id: (data.gatewaySubscriptionId ?? null) as never,
             gateway_customer_id: (data.gatewayCustomerId ?? null) as never,
@@ -130,10 +141,10 @@ export class SubscriptionMapper {
 
         if (data.planId) payload.plan_id = data.planId;
         if (data.status) payload.status = data.status;
-        if (data.currentPeriodStart) payload.current_period_start = data.currentPeriodStart;
-        if (data.currentPeriodEnd) payload.current_period_end = data.currentPeriodEnd;
+        if (data.currentPeriodStart) payload.current_period_start = this.toTemporalInstant(data.currentPeriodStart);
+        if (data.currentPeriodEnd) payload.current_period_end = this.toTemporalInstant(data.currentPeriodEnd);
         if (data.cancelAtPeriodEnd !== undefined) payload.cancel_at_period_end = data.cancelAtPeriodEnd;
-        if (data.canceledAt !== undefined) payload.canceled_at = data.canceledAt;
+        if (data.canceledAt !== undefined) payload.canceled_at = data.canceledAt ? this.toTemporalInstant(data.canceledAt) : null;
         if (data.gatewaySubscriptionId !== undefined) payload.gateway_subscription_id = data.gatewaySubscriptionId;
         if (data.gatewayCustomerId !== undefined) payload.gateway_customer_id = data.gatewayCustomerId;
         if (data.metadata !== undefined) payload.metadata = data.metadata ? JSON.stringify(data.metadata) : null;
@@ -164,8 +175,8 @@ export class SubscriptionMapper {
             feature_code: (params.featureCode || "ai_assistant_access") as never,
             tokens_used: (params.tokensUsed || 0) as never,
             requests_count: initialRequestsCount as never,
-            period_start: params.periodStart as never,
-            period_end: params.periodEnd as never
+            period_start: (params.periodStart ? this.toTemporalInstant(params.periodStart) : null) as never,
+            period_end: (params.periodEnd ? this.toTemporalInstant(params.periodEnd) : null) as never
         };
     }
 

@@ -7567,10 +7567,6 @@
               "columns": {
                 "advance_amount": {
                   "codecId": "pg/numeric@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
                   "nativeType": "numeric",
                   "nullable": true,
                   "typeParams": {
@@ -12063,7 +12059,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "22e0dc9d8b31dfa12f1d59c377d3de51015a62b470e86916be45e18eedf67a17"
+    "storageHash": "2c706b1e7afeaf12075f8cdb472734998d5d730a12d5ea81a0d42688d1040d65"
   },
   "execution": {
     "executionHash": "2d4dbaa844a4ecbcb691f7408445a7070a24c410da3d5a027ad7bef71d68a24f",

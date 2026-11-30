@@ -3,6 +3,7 @@ import { ISubscriptionPaymentRepository, CreateSubscriptionPaymentData } from ".
 import { ISubscriptionPlanRepository } from "../../domain/repositories/ISubscriptionPlanRepository";
 import { GetSubscriptionTransactionsDto } from "../../application/dtos/request/get-subscription-transactions.dto";
 import { SubscriptionTransactionResponseDto } from "../../application/dtos/response/subscription-transaction-response.dto";
+import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 import { randomUUID } from "crypto";
 
 export class PrismaSubscriptionPaymentRepository implements ISubscriptionPaymentRepository {
@@ -23,7 +24,7 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
             invoice_url: (data.invoiceUrl ?? "#") as never,
             payment_method: (data.paymentMethod ?? "Razorpay Online") as never,
             failure_reason: (data.failureReason ?? null) as never,
-            created_at: new Date() as never
+            created_at: SubscriptionMapper.toTemporalInstant(new Date()) as never
         } as never);
     }
 
@@ -140,7 +141,7 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
                 gateway_order_id: `order_${randomUUID().replace(/-/g, "").slice(0, 14)}` as never,
                 payment_method: methods[i % methods.length] as never,
                 invoice_url: "#" as never,
-                created_at: new Date(Date.now() - (i + 1) * 3 * 86400000) as never
+                created_at: SubscriptionMapper.toTemporalInstant(new Date(Date.now() - (i + 1) * 3 * 86400000)) as never
             } as never);
         }
     }

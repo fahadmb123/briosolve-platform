@@ -39,7 +39,7 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
     const location = useLocation();
     const currentUser = useAuthStore((s) => s.user);
     const { hasFeature, tier } = useSubscription();
-    const isContactLocked = currentUser?.role === 'CUSTOMER' && (tier === 'FREE' || !hasFeature("voice_video_calling"));
+    const isContactLocked = (!currentUser || currentUser?.role === 'CUSTOMER') && (tier === 'FREE' || !hasFeature("voice_video_calling"));
 
     const targetId = providerId || initialProvider?.id;
     const [profileData, setProfileData] = useState<ProviderPublicProfileData | null>(null);

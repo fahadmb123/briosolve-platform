@@ -1,6 +1,5 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
 import type { User } from '../../../shared/types/Dtos';
 import type { Address } from '../../addresses';
 import type { ProviderPublicProfileData } from '../services/nearbyProviders.service';
@@ -20,7 +19,7 @@ export const ProviderDetailsModal: React.FC<ProviderDetailsModalProps> = React.m
     const navigate = useNavigate();
     const currentUser = useAuthStore((s) => s.user);
     const { hasFeature, tier } = useSubscription();
-    const isContactLocked = currentUser?.role === 'CUSTOMER' && (tier === 'FREE' || !hasFeature("voice_video_calling"));
+    const isContactLocked = (!currentUser || currentUser?.role === 'CUSTOMER') && (tier === 'FREE' || !hasFeature("voice_video_calling"));
 
     const profile = provider.provider_profile;
     const address = typeof provider.current_address_id === 'object' ? (provider.current_address_id as Address | null) : null;
@@ -121,7 +120,6 @@ export const ProviderDetailsModal: React.FC<ProviderDetailsModalProps> = React.m
                             className="p-3 bg-surface rounded border sm:col-span-2 cursor-pointer"
                             style={{ position: 'relative', overflow: 'hidden', minHeight: '68px' }}
                             onClick={() => {
-                                toast.error("Direct phone & email access is reserved for Plus and Premium subscribers. Upgrade to view contact info.");
                                 navigate("/subscription");
                             }}
                             role="button"
@@ -207,7 +205,6 @@ export const ProviderDetailsModal: React.FC<ProviderDetailsModalProps> = React.m
                             type="button"
                             onClick={() => {
                                 if (isContactLocked) {
-                                    toast.error("Messaging specialists directly requires a Plus or Premium subscription. Please upgrade to start messaging.");
                                     navigate("/subscription");
                                     return;
                                 }
