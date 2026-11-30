@@ -17,6 +17,11 @@ export interface ProviderDashboardResponseDto {
     averageRating: number;
     totalEarnings: number;
   };
+  timeframeTrends?: {
+    WEEKLY: Array<{ label: string; earnings: number; jobs: number }>;
+    MONTHLY: Array<{ label: string; earnings: number; jobs: number }>;
+    YEARLY: Array<{ label: string; earnings: number; jobs: number }>;
+  };
   activeBookings?: Array<{
     id: string;
     bookingNumber: string;

@@ -18,6 +18,18 @@ export interface AdminDashboardResponseDto {
     quotationsCount: number;
     volume: number;
   }>;
+  periodTrends?: {
+    DAILY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+    WEEKLY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+    MONTHLY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+    YEARLY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+  };
+  periodTelemetry?: {
+    DAILY: { volume: number; sales: number; label: string; sub: string };
+    WEEKLY: { volume: number; sales: number; label: string; sub: string };
+    MONTHLY: { volume: number; sales: number; label: string; sub: string };
+    YEARLY: { volume: number; sales: number; label: string; sub: string };
+  };
   recentOrders: Array<{
     id: string;
     bookingNumber: string;

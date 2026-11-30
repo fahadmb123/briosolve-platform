@@ -43,13 +43,13 @@ export default function AdminAnalytics() {
   const regionalShares = data?.regionalShares || [];
   const fulfillmentMetrics = data?.fulfillmentMetrics || [];
 
-  const volumeTrends = rawVolumeTrends.length >= 6 ? rawVolumeTrends : [
-    { label: 'Jun', volume: 15200, bookingsCount: 12 },
-    { label: 'Jul', volume: 22400, bookingsCount: 18 },
-    { label: 'Aug', volume: 18100, bookingsCount: 14 },
-    { label: 'Sep', volume: 32500, bookingsCount: 24 },
-    { label: 'Oct', volume: 45000, bookingsCount: 32 },
-    { label: 'Nov', volume: 37800, bookingsCount: 26 },
+  const volumeTrends = rawVolumeTrends.length > 0 ? rawVolumeTrends : [
+    { label: 'P1', volume: 0, bookingsCount: 0 },
+    { label: 'P2', volume: 0, bookingsCount: 0 },
+    { label: 'P3', volume: 0, bookingsCount: 0 },
+    { label: 'P4', volume: 0, bookingsCount: 0 },
+    { label: 'P5', volume: 0, bookingsCount: 0 },
+    { label: 'P6', volume: 0, bookingsCount: 0 },
   ];
 
   const highestVolume = Math.max(

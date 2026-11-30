@@ -19,6 +19,11 @@ export interface ProviderDashboardData {
     averageRating: number;
     totalEarnings: number;
   };
+  timeframeTrends?: {
+    WEEKLY: Array<{ label: string; earnings: number; jobs: number }>;
+    MONTHLY: Array<{ label: string; earnings: number; jobs: number }>;
+    YEARLY: Array<{ label: string; earnings: number; jobs: number }>;
+  };
   activeBookings?: Array<{
     id: string;
     bookingNumber: string;
@@ -71,6 +76,18 @@ export interface AdminDashboardData {
     quotationsCount: number;
     volume: number;
   }>;
+  periodTrends?: {
+    DAILY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+    WEEKLY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+    MONTHLY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+    YEARLY: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }>;
+  };
+  periodTelemetry?: {
+    DAILY: { volume: number; sales: number; label: string; sub: string };
+    WEEKLY: { volume: number; sales: number; label: string; sub: string };
+    MONTHLY: { volume: number; sales: number; label: string; sub: string };
+    YEARLY: { volume: number; sales: number; label: string; sub: string };
+  };
   recentOrders?: Array<{
     id: string;
     bookingNumber: string;
@@ -102,7 +119,7 @@ export interface AdminAuditLogItem {
   createdAt: string;
   actor?: string;
   severity?: 'INFO' | 'WARNING' | 'CRITICAL' | 'SUCCESS';
-  metadata?: Record<string, any>;
+  metadata?: Record<string, string | number | boolean | null>;
 }
 
 export interface AdminAuditLogsResponse {
