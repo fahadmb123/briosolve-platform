@@ -22,7 +22,8 @@ import {
     createDeleteAiChatSessionUseCase,
     createGetTopProvidersUseCase,
     createComputeTopProvidersUseCase,
-    createGetTopDemandedServicesUseCase
+    createGetTopDemandedServicesUseCase,
+    createGetAiUsageUseCase
 } from "./useCases";
 import { createAiController } from "./controller";
 import { buildAiRoute } from "../../presentation/routes/ai.routes";
@@ -53,6 +54,7 @@ export function createAiRoutes(
     const deleteSessionUC = createDeleteAiChatSessionUseCase();
     const getTopProvidersUC = createGetTopProvidersUseCase();
     const getTopDemandedServicesUC = createGetTopDemandedServicesUseCase();
+    const getAiUsageUC = createGetAiUsageUseCase();
 
     const aiController = createAiController(
         compareQuotationsUC,
@@ -62,7 +64,8 @@ export function createAiRoutes(
         getUserSessionsUC,
         deleteSessionUC,
         getTopProvidersUC,
-        getTopDemandedServicesUC
+        getTopDemandedServicesUC,
+        getAiUsageUC
     );
 
     return buildAiRoute({ ai: aiController });

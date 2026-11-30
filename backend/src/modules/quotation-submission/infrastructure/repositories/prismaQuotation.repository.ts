@@ -75,18 +75,6 @@ export class PrismaQuotationRepository implements IQuotationRepository {
     }
 
     async create(data: CreateQuotationRepoDto): Promise<Quotation | null> {
-
-        const date = new Date()
-
-        const quotationsLength = (await db.orm.public.quotations.where({created_at:date}).all()).length
-        const noOfQuotationAtServiceRequest = (await db.orm.public.quotations.where({service_request_id:data.serviceRequestId}).all()).length
-
-        if (quotationsLength > 5 && noOfQuotationAtServiceRequest >= 2) {
-            console.log("u can;t quote more than this ")
-            return {} as any
-        }
-
-
         const persistence = QuotationMapper.toPersistence(data);
         const created = await db.orm.public.quotations.create(persistence as never);
 

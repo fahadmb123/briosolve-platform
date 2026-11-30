@@ -5,5 +5,6 @@ export const AI_ROUTES = {
     CHAT: "/chat",
     CHAT_HISTORY: "/chat/history",
     CHAT_SESSIONS: "/chat/sessions",
-    CHAT_SESSION_BY_ID: "/chat/sessions/:id"
+    CHAT_SESSION_BY_ID: "/chat/sessions/:id",
+    USAGE: "/usage"
 } as const;
