@@ -7,18 +7,19 @@ import { compareQuotationsSchema } from "../schemas/compare-quotations.schema";
 import { chatWithAiSchema } from "../schemas/chat-with-ai.schema";
 import { createAiChatSessionSchema } from "../schemas/create-chat-session.schema";
 import { AiRouteDependencies } from "../types/ai.route.dependencies";
+import { AI_ROUTES } from "../constants/ai.routes.constants";
 
 export function buildAiRoute(deps: AiRouteDependencies): Router {
     const router = Router();
 
-    router.get("/top-providers", deps.ai.getTopProviders);
-    router.get("/top-demanded-services", authMiddleware, requireRole(["PROVIDER"]), deps.ai.getTopDemandedServices);
-    router.post("/quotations/compare", authMiddleware, requireRole(["CUSTOMER"]), validate(compareQuotationsSchema), deps.ai.compareQuotations);
-    router.post("/chat", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), validate(chatWithAiSchema), deps.ai.chat);
-    router.get("/chat/history", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), deps.ai.getHistory);
-    router.get("/chat/sessions", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), deps.ai.getSessions);
-    router.post("/chat/sessions", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), validate(createAiChatSessionSchema), deps.ai.createSession);
-    router.delete("/chat/sessions/:id", authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), deps.ai.deleteSession);
+    router.get(AI_ROUTES.TOP_PROVIDERS, deps.ai.getTopProviders);
+    router.get(AI_ROUTES.TOP_DEMANDED_SERVICES, authMiddleware, requireRole(["PROVIDER"]), deps.ai.getTopDemandedServices);
+    router.post(AI_ROUTES.COMPARE_QUOTATIONS, authMiddleware, requireRole(["CUSTOMER"]), validate(compareQuotationsSchema), deps.ai.compareQuotations);
+    router.post(AI_ROUTES.CHAT, authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), validate(chatWithAiSchema), deps.ai.chat);
+    router.get(AI_ROUTES.CHAT_HISTORY, authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), deps.ai.getHistory);
+    router.get(AI_ROUTES.CHAT_SESSIONS, authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), deps.ai.getSessions);
+    router.post(AI_ROUTES.CHAT_SESSIONS, authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), requireSubscriptionFeature("ai_assistant_access"), validate(createAiChatSessionSchema), deps.ai.createSession);
+    router.delete(AI_ROUTES.CHAT_SESSION_BY_ID, authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), deps.ai.deleteSession);
 
     return router;
 }
