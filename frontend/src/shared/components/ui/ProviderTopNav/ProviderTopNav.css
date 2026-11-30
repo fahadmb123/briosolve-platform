@@ -608,6 +608,10 @@ body.dark .prov-topnav-header {
 
 .prov-header-meta {
   margin-top: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .prov-dropdown-divider {
@@ -1031,6 +1035,10 @@ body.dark .prov-topnav-header {
   }
   .prov-mobile-user-badge {
     margin-top: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
   }
   .prov-mobile-close-btn {
     background: transparent;

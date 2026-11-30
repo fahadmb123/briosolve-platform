@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense, useMemo, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './Settings.css';
 import { SettingsMenuCard } from '../../components/common/SettingsMenuCard';
 import { BrowserPushNotificationToggle } from '../../components/common/BrowserPushNotificationToggle';
@@ -13,10 +13,13 @@ import { useAuthStore } from '../../../auth/stores/auth.store';
 import { BecomeCustomer } from '../../components/provider/BecomeCustomer';
 import { ServiceAreaRadius as ProviderServiceAreaRadius } from '../../components/provider/ProviderServiceAreaRadius';
 import type { ProviderProfile } from '../../../profiles';
+import { PlanBadge, useSubscription } from '../../../subscription';
 const Addresses = lazy(() => import('../CustomerSettings/views/Addresses/Addresses').then(m => ({ default: m.Addresses })));
 
 export default function Settings() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { tier } = useSubscription();
   const user = useAuthStore((state) => state.user);
   const profile = useAuthStore((state) => state.profile);
   const providerProfile = profile as ProviderProfile | null;
@@ -94,6 +97,7 @@ export default function Settings() {
                             Configure your account security, working schedule availability, lead notification triggers, and operational privacy.
                         </p>
                     </div>
+                    <PlanBadge size="sm" clickable />
                 </div>
 
 
@@ -181,6 +185,13 @@ export default function Settings() {
                                     title="Notification Triggers"
                                     description="Choose which marketplace events send you push alerts."
                                     onClick={handleSelectNotifications}
+                                />
+                                <SettingsMenuCard
+                                    icon="fas fa-crown"
+                                    title="Pro Subscription"
+                                    description="View active plan perks, quotation limits, and verified pro status."
+                                    onClick={() => navigate('/provider/subscription')}
+                                    badge={{ text: tier, type: tier === 'FREE' ? 'info' : 'success' }}
                                 />
                                 <SettingsMenuCard
                                     icon="fas fa-store"

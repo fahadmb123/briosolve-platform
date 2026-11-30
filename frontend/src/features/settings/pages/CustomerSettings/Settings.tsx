@@ -1,9 +1,10 @@
 import { useState, lazy, Suspense } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './Settings.css';
 import { SettingsMenuCard } from '../../components/common/SettingsMenuCard';
 import { SpinnerOverlay } from '../../../../shared/components/ui/SpinnerOverlay/SpinnerOverlay';
 import { useAuthStore } from '../../../auth/stores/auth.store';
+import { PlanBadge, useSubscription } from '../../../subscription';
 
 const Appearance = lazy(() => import('./views/Appearance/Appearance').then(m => ({ default: m.Appearance })));
 const Contact = lazy(() => import('./views/Contact/Contact').then(m => ({ default: m.Contact })));
@@ -16,6 +17,8 @@ type SettingsView = 'menu' | 'appearance' | 'contact' | 'security' | 'notificati
 
 export default function Settings() {
     const location = useLocation();
+    const navigate = useNavigate();
+    const { tier } = useSubscription();
     const [activeView, setActiveView] = useState<SettingsView>(location.state?.activeView || 'menu');
     const user = useAuthStore((state) => state.user);
     const isContactVerified = user?.email_verified && user?.phone_verified;
@@ -102,6 +105,14 @@ export default function Settings() {
                     />
 
                     <SettingsMenuCard
+                        icon="fas fa-gem"
+                        title="Membership & Plan"
+                        description="View perks, unlock direct specialist contacts, and manage your plan."
+                        onClick={() => navigate('/subscription')}
+                        badge={{ text: tier, type: tier === 'FREE' ? 'info' : 'success' }}
+                    />
+
+                    <SettingsMenuCard
                         icon="fas fa-store"
                         title="Become a Provider"
                         description="Switch your account and start offering services on the marketplace."
@@ -114,11 +125,14 @@ export default function Settings() {
 
     return (
         <div className="app-content">
-            <div className="mb-6">
-                <h1 className="h2 mb-1">Account & Application Settings</h1>
-                <p className="text-secondary text-sm">
-                    Manage theme preferences, security settings, alerts, and data privacy.
-                </p>
+            <div className="mb-6 flex justify-between items-start flex-wrap gap-4">
+                <div>
+                    <h1 className="h2 mb-1">Account & Application Settings</h1>
+                    <p className="text-secondary text-sm">
+                        Manage theme preferences, security settings, alerts, and data privacy.
+                    </p>
+                </div>
+                <PlanBadge size="sm" clickable />
             </div>
 
             {activeView !== 'menu' && (

@@ -7,3 +7,4 @@ export * from "./pages/PlanDetail/PlanDetailPage";
 export * from "./pages/Outcome/SubscriptionSuccessPage";
 export * from "./pages/Outcome/SubscriptionCancelledPage";
 export * from "./components/SubscriptionInvoiceModal";
+export * from "./components/PlanBadge/PlanBadge";

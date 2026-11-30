@@ -14,6 +14,7 @@ import { getAddresses, type Address } from '../../../addresses';
 import type { PopulatedProviderService, ProviderProfile } from '../../types/profile.types';
 import type { response } from '../../../../shared/types/Dtos';
 import type { VerificationDocument } from '../../../verification/types/kyc.types';
+import { PlanBadge } from '../../../subscription';
 import './Profile.css';
 
 const formatDocType = (type: string): string =>
@@ -333,7 +334,8 @@ export default function Profile() {
               </div>
 
               <h2 className="h4 mb-1">{displayName}</h2>
-              <div className="flex flex-wrap gap-1 justify-center mb-3">
+              <div className="flex flex-wrap gap-1.5 justify-center items-center mb-3">
+                <PlanBadge size="sm" clickable />
                 {providerProfile?.service_radius_km ? (
                   <span className="badge badge-primary text-xs">
                     <i className="fas fa-map-marker-alt mr-1"></i> {providerProfile.service_radius_km} km Radius

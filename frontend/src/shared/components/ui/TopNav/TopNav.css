@@ -291,6 +291,10 @@ body.dark .topnav-header {
 .prov-header-meta,
 .topnav-header-meta {
   margin-top: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .prov-mono-badge,
@@ -1089,6 +1093,14 @@ body.dark .topnav-header {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .topnav-mobile-user-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.2rem;
+    flex-wrap: wrap;
   }
 
   .topnav-mobile-close-btn {

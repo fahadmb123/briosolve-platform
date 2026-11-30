@@ -1,0 +1,146 @@
+.plan-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-family: inherit;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 9999px;
+  box-sizing: border-box;
+  user-select: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  line-height: 1;
+}
+
+.plan-badge.is-clickable {
+  cursor: pointer;
+}
+
+.plan-badge.is-clickable:hover {
+  transform: translateY(-1px);
+}
+
+.plan-badge.size-xs {
+  font-size: 0.62rem;
+  padding: 2px 7px;
+  gap: 3.5px;
+}
+
+.plan-badge.size-xs .plan-badge-icon {
+  font-size: 0.58rem;
+}
+
+.plan-badge.size-sm {
+  font-size: 0.7rem;
+  padding: 3.5px 9px;
+  gap: 5px;
+}
+
+.plan-badge.size-sm .plan-badge-icon {
+  font-size: 0.65rem;
+}
+
+.plan-badge.size-md {
+  font-size: 0.78rem;
+  padding: 4.5px 12px;
+  gap: 6px;
+}
+
+.plan-badge.size-md .plan-badge-icon {
+  font-size: 0.72rem;
+}
+
+.plan-badge.size-lg {
+  font-size: 0.88rem;
+  padding: 6px 16px;
+  gap: 8px;
+}
+
+.plan-badge.size-lg .plan-badge-icon {
+  font-size: 0.82rem;
+}
+
+.plan-badge.tier-free {
+  background: rgba(148, 163, 184, 0.12);
+  color: #64748B;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+[data-theme="dark"] .plan-badge.tier-free {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94A3B8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.plan-badge.tier-free.is-clickable:hover {
+  background: rgba(148, 163, 184, 0.22);
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.plan-badge.tier-plus {
+  background: linear-gradient(135deg, rgba(255, 121, 0, 0.14) 0%, rgba(245, 158, 11, 0.18) 100%);
+  color: #EA580C;
+  border: 1px solid rgba(255, 121, 0, 0.38);
+  box-shadow: 0 1px 4px rgba(255, 121, 0, 0.12);
+}
+
+[data-theme="dark"] .plan-badge.tier-plus {
+  background: linear-gradient(135deg, rgba(255, 121, 0, 0.2) 0%, rgba(245, 158, 11, 0.22) 100%);
+  color: #FB923C;
+  border: 1px solid rgba(255, 121, 0, 0.45);
+}
+
+.plan-badge.tier-plus.is-clickable:hover {
+  background: linear-gradient(135deg, rgba(255, 121, 0, 0.22) 0%, rgba(245, 158, 11, 0.26) 100%);
+  border-color: #FF7900;
+  box-shadow: 0 2px 8px rgba(255, 121, 0, 0.25);
+}
+
+.plan-badge.tier-pro {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(5, 150, 105, 0.18) 100%);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.12);
+}
+
+[data-theme="dark"] .plan-badge.tier-pro {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.22) 100%);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.plan-badge.tier-pro.is-clickable:hover {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.26) 100%);
+  border-color: #10B981;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+}
+
+.plan-badge.tier-premium {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16) 0%, rgba(99, 102, 241, 0.2) 100%);
+  color: #7C3AED;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  box-shadow: 0 1px 6px rgba(139, 92, 246, 0.15);
+}
+
+[data-theme="dark"] .plan-badge.tier-premium {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, rgba(99, 102, 241, 0.26) 100%);
+  color: #C084FC;
+  border: 1px solid rgba(139, 92, 246, 0.48);
+}
+
+.plan-badge.tier-premium.is-clickable:hover {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.26) 0%, rgba(99, 102, 241, 0.3) 100%);
+  border-color: #8B5CF6;
+  box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+}
+
+.plan-badge-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+  opacity: 0.85;
+}

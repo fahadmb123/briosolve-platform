@@ -7,6 +7,7 @@ import type { ProviderProfile } from "../../../types/Dtos";
 import NotificationDropdown from "../../../../features/notifications/components/NotificationDropdown";
 import "./ProviderTopNav.css";
 import { useUnreadChatCount } from "../../../../features/chat";
+import { PlanBadge } from "../../../../features/subscription";
 
 let lastKnownProvTopNavPill: { left: number; width: number } | null = null;
 
@@ -589,6 +590,7 @@ export const ProviderTopNav: React.FC = () => {
                 <span className="prov-user-name hide-mobile">
                   {user?.name || profile?.business_name || "Provider"}
                 </span>
+                <PlanBadge size="xs" />
                 <i
                   className={`fas fa-chevron-down prov-caret ${activePanel === "user" ? "rotate" : ""
                     }`}
@@ -615,9 +617,25 @@ export const ProviderTopNav: React.FC = () => {
                           <span className="prov-mono-badge">Not Verified</span>
                         </>
                       )}
+                      <PlanBadge size="xs" clickable onClick={closeAll} />
                     </div>
                   </div>
                   <div className="prov-dropdown-divider"></div>
+                  <NavLink
+                    to="/provider/subscription"
+                    className={({ isActive }) =>
+                      `prov-panel-item ${isActive ? "item-active" : ""}`
+                    }
+                    onClick={closeAll}
+                  >
+                    <div className="prov-item-main flex items-center justify-between w-full">
+                      <div className="flex items-center gap-2">
+                        <i className="fas fa-crown"></i>
+                        <span>Subscription</span>
+                      </div>
+                      <PlanBadge size="xs" />
+                    </div>
+                  </NavLink>
                   <NavLink
                     to="/provider/profile"
                     className={({ isActive }) =>
@@ -734,6 +752,7 @@ export const ProviderTopNav: React.FC = () => {
                     ) : (
                       <span className="prov-mono-badge">Not Verified</span>
                     )}
+                    <PlanBadge size="xs" clickable onClick={closeAll} />
                   </div>
                 </div>
                 <button
