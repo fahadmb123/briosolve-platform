@@ -19,9 +19,9 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
         if (records.length === 0) return null;
 
         const now = new Date();
-        const activeSub = records.find((r) => (r.status === "ACTIVE" || r.status === "TRIALING") && new Date(r.current_period_end) > now) || records[0];
+        const activeSub = records.find((r) => (r.status === "ACTIVE" || r.status === "TRIALING") && SubscriptionMapper.parseDate(r.current_period_end) > now) || records[0];
 
-        if ((activeSub.status === "ACTIVE" || activeSub.status === "TRIALING") && new Date(activeSub.current_period_end) <= now) {
+        if ((activeSub.status === "ACTIVE" || activeSub.status === "TRIALING") && SubscriptionMapper.parseDate(activeSub.current_period_end) <= now) {
             await db.orm.public.subscriptions
                 .where({ id: activeSub.id as never })
                 .update({ status: "EXPIRED" as never } as never);
@@ -95,7 +95,7 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
             const user = userMap.get(sub.user_id);
             const plan = planMap.get(sub.plan_id);
 
-            const isExpired = (sub.status === "ACTIVE" || sub.status === "TRIALING") && new Date(sub.current_period_end) <= now;
+            const isExpired = (sub.status === "ACTIVE" || sub.status === "TRIALING") && SubscriptionMapper.parseDate(sub.current_period_end) <= now;
             const computedStatus = isExpired ? ("EXPIRED" as SubscriptionStatus) : (sub.status as SubscriptionStatus);
 
             if (isExpired && sub.status !== "EXPIRED") {
@@ -121,15 +121,15 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
                 status: computedStatus,
                 billingPeriod: plan?.billing_period || "MONTHLY",
                 price: plan?.price || 0,
-                currentPeriodStart: new Date(sub.current_period_start).toISOString(),
-                currentPeriodEnd: new Date(sub.current_period_end).toISOString(),
+                currentPeriodStart: SubscriptionMapper.parseDate(sub.current_period_start).toISOString(),
+                currentPeriodEnd: SubscriptionMapper.parseDate(sub.current_period_end).toISOString(),
                 cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
                 gatewaySubscriptionId: sub.gateway_subscription_id,
                 gatewayCustomerId: sub.gateway_customer_id,
                 tokensUsed,
                 tokensLimit,
                 requestsCount: Math.round(tokensUsed / 120),
-                createdAt: new Date(sub.created_at).toISOString()
+                createdAt: SubscriptionMapper.parseDate(sub.created_at).toISOString()
             };
         });
 
@@ -173,7 +173,7 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
 
         if (!existing) return null;
 
-        const currentEnd = new Date(existing.current_period_end).getTime();
+        const currentEnd = SubscriptionMapper.parseDate(existing.current_period_end).getTime();
         const baseTime = currentEnd > Date.now() ? currentEnd : Date.now();
         const nextEnd = new Date(baseTime + days * 86400000);
 

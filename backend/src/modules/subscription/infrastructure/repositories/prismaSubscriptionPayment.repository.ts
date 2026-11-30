@@ -56,8 +56,8 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
                 amount: Number(p.amount) || plan?.price || 0,
                 currency: p.currency || "INR",
                 paymentMethod: p.payment_method || "Razorpay Online",
-                status: (p.status as "PAID" | "PENDING" | "FAILED" | "REFUNDED") || "PAID",
-                createdAt: new Date(p.created_at).toISOString(),
+                status: (p.status as "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED") || "COMPLETED",
+                createdAt: SubscriptionMapper.parseDate(p.created_at).toISOString(),
                 invoiceUrl: p.invoice_url || "#"
             };
         }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -97,8 +97,8 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
                 amount: Number(p.amount) || plan?.price || 0,
                 currency: p.currency || "INR",
                 paymentMethod: p.payment_method || "UPI (Instant)",
-                status: (p.status as "PAID" | "PENDING" | "FAILED" | "REFUNDED") || "PAID",
-                createdAt: new Date(p.created_at).toISOString(),
+                status: (p.status as "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED") || "COMPLETED",
+                createdAt: SubscriptionMapper.parseDate(p.created_at).toISOString(),
                 invoiceUrl: p.invoice_url || "#"
             };
         });
@@ -136,7 +136,7 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
                 user_id: sub.user_id as never,
                 amount: plan.price as never,
                 currency: "INR" as never,
-                status: "PAID" as never,
+                status: "COMPLETED" as never,
                 gateway_payment_id: `pay_${randomUUID().replace(/-/g, "").slice(0, 14)}` as never,
                 gateway_order_id: `order_${randomUUID().replace(/-/g, "").slice(0, 14)}` as never,
                 payment_method: methods[i % methods.length] as never,

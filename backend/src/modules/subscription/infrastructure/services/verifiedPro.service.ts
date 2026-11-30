@@ -1,4 +1,5 @@
 import { db } from "../../../../shared/database/client";
+import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 
 export async function isProviderVerifiedPro(userId: string): Promise<boolean> {
     if (!userId) return false;
@@ -8,7 +9,7 @@ export async function isProviderVerifiedPro(userId: string): Promise<boolean> {
         .orderBy((s) => s.created_at.desc())
         .first();
 
-    if (!activeSub || new Date(activeSub.current_period_end) <= now) {
+    if (!activeSub || SubscriptionMapper.parseDate(activeSub.current_period_end) <= now) {
         return false;
     }
 
@@ -28,7 +29,7 @@ export async function batchCheckVerifiedProStatus(userIds: string[]): Promise<Ma
         .all();
 
     const validSubs = activeSubs.filter(
-        (s) => uniqueIds.includes(s.user_id) && new Date(s.current_period_end) > now
+        (s) => uniqueIds.includes(s.user_id) && SubscriptionMapper.parseDate(s.current_period_end) > now
     );
 
     if (validSubs.length === 0) {

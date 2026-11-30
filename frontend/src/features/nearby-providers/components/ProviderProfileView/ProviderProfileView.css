@@ -971,7 +971,7 @@
 .provider-info-card.is-locked-card {
     position: relative;
     overflow: hidden;
-    padding: 0;
+    padding: 0 !important;
     border-color: rgba(255, 121, 0, 0.35);
 }
 

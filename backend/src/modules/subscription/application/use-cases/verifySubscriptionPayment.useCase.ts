@@ -67,7 +67,7 @@ export class VerifySubscriptionPaymentUseCase implements IUseCase<VerifySubscrip
                 userId: input.userId,
                 amount: plan.price,
                 currency: plan.currency || "INR",
-                status: "PAID",
+                status: "COMPLETED",
                 gatewayPaymentId: input.razorpayPaymentId,
                 gatewayOrderId: input.razorpayOrderId,
                 gatewaySignature: input.razorpaySignature,

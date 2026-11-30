@@ -192,7 +192,6 @@ export const CallModalContainer: React.FC = () => {
   const handleAcceptIncoming = async () => {
     if (!roomName || !participant) return;
     if (!hasFeature("voice_video_calling")) {
-      toast.error("Voice and video calls require a subscription. Please upgrade to accept calls.");
       endCall();
       return;
     }

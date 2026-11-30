@@ -1,6 +1,6 @@
 import { PlanTargetRole } from "../../../domain/entities/subscription-plan.entity";
 
-export type SubscriptionPaymentStatus = "PAID" | "PENDING" | "FAILED" | "REFUNDED";
+export type SubscriptionPaymentStatus = "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED";
 
 export type SubscriptionTransactionResponseDto = {
     id: string;

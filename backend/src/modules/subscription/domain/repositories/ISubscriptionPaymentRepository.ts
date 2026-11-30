@@ -6,7 +6,7 @@ export interface CreateSubscriptionPaymentData {
     userId: string;
     amount: number;
     currency?: string;
-    status: "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+    status: "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
     gatewayPaymentId?: string | null;
     gatewayOrderId?: string | null;
     gatewaySignature?: string | null;

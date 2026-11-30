@@ -2,7 +2,7 @@ export type PlanTargetRole = 'CUSTOMER' | 'PROVIDER';
 export type PlanTier = 'FREE' | 'PLUS' | 'PRO' | 'PREMIUM';
 export type PlanBillingPeriod = 'MONTHLY' | 'YEARLY';
 export type SubscriptionStatus = 'ACTIVE' | 'CANCELED' | 'PAST_DUE' | 'INCOMPLETE' | 'TRIALING';
-export type PaymentStatus = 'PAID' | 'PENDING' | 'FAILED' | 'REFUNDED';
+export type PaymentStatus = 'COMPLETED' | 'PENDING' | 'FAILED' | 'REFUNDED';
 
 export interface PlanFeatureItem {
     id: string;

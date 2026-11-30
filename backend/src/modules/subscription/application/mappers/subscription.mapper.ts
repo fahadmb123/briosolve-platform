@@ -17,18 +17,26 @@ export class SubscriptionMapper {
         if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
             return val;
         }
-        const dateObj = val instanceof Date ? val : new Date(val as string | number);
+        const dateObj = this.parseDate(val);
         if (isNaN(dateObj.getTime())) return null;
         return Temporal.Instant.fromEpochMilliseconds(dateObj.getTime());
     }
 
     static parseDate(val: unknown): Date {
         if (!val) return new Date();
-        if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
-            const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
-            return new Date(Number(epoch));
+        if (val instanceof Date) return val;
+        if (typeof val === "object" && val !== null) {
+            if ("epochMilliseconds" in val) {
+                const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
+                return new Date(Number(epoch));
+            }
+            if (typeof (val as any).toString === "function") {
+                const str = (val as any).toString();
+                const d = new Date(str);
+                if (!isNaN(d.getTime())) return d;
+            }
         }
-        return new Date(val as string | number | Date);
+        return new Date(val as string | number);
     }
 
     static toFeatureDomain(record: any): SubscriptionFeature {
@@ -185,16 +193,18 @@ export class SubscriptionMapper {
         subscription?: UserSubscription | null
     ): MySubscriptionResponseDto {
         const now = new Date();
+        const periodEnd = subscription ? this.parseDate(subscription.current_period_end) : null;
         const hasActive = Boolean(
             subscription &&
             (subscription.status === "ACTIVE" || subscription.status === "TRIALING") &&
-            new Date(subscription.current_period_end) > now
+            periodEnd &&
+            periodEnd > now
         );
 
         const isExpired = Boolean(
             subscription &&
             subscription.plan?.tier !== "FREE" &&
-            (subscription.status === "EXPIRED" || new Date(subscription.current_period_end) <= now)
+            (subscription.status === "EXPIRED" || (periodEnd && periodEnd <= now))
         );
 
         return {
@@ -207,8 +217,8 @@ export class SubscriptionMapper {
             billingPeriod: plan.billing_period,
             price: hasActive ? plan.price : 0,
             currency: plan.currency,
-            currentPeriodStart: subscription ? subscription.current_period_start.toISOString() : null,
-            currentPeriodEnd: subscription ? subscription.current_period_end.toISOString() : null,
+            currentPeriodStart: subscription ? this.parseDate(subscription.current_period_start).toISOString() : null,
+            currentPeriodEnd: subscription && periodEnd ? periodEnd.toISOString() : null,
             cancelAtPeriodEnd: subscription?.cancel_at_period_end ?? false,
             features: (plan.features || []).map((f) => ({
                 code: f.feature?.code ?? f.feature_id,

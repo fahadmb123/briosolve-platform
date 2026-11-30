@@ -105,7 +105,7 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
             render: (item) => (
                 <span
                     className={`badge text-xs ${
-                        item.status === 'PAID'
+                        item.status === 'COMPLETED'
                             ? 'badge-verified'
                             : item.status === 'REFUNDED'
                             ? 'badge-danger-alert'
@@ -177,7 +177,7 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
                         onChange={(e) => setStatusFilter(e.target.value)}
                     >
                         <option value="ALL">All Payment Statuses</option>
-                        <option value="PAID">Paid (Success)</option>
+                        <option value="COMPLETED">Paid (Success)</option>
                         <option value="PENDING">Pending</option>
                         <option value="REFUNDED">Refunded</option>
                         <option value="FAILED">Failed</option>
