@@ -7,6 +7,7 @@ import NotificationDropdown from "../../../../features/notifications/components/
 import type { UserRole } from "../../../../features/notifications/types/notification.types";
 import "./TopNav.css";
 import { useUnreadChatCount } from "../../../../features/chat";
+import { PlanBadge } from "../../../../features/subscription";
 
 let lastKnownTopNavPill: { left: number; width: number } | null = null;
 
@@ -514,6 +515,7 @@ export const TopNav: React.FC = () => {
                   <span className="topnav-user-name hide-mobile">
                     {user?.name || "Account"}
                   </span>
+                  <PlanBadge size="xs" />
                   <i
                     className={`fas fa-chevron-down topnav-caret ${
                       openDropdown === "account" ? "rotate" : ""
@@ -537,6 +539,7 @@ export const TopNav: React.FC = () => {
                         ) : (
                           <span className="prov-mono-badge">Not Verified</span>
                         )}
+                        <PlanBadge size="xs" clickable onClick={closeAllMenus} />
                       </div>
                     </div>
                     <Link
@@ -568,6 +571,18 @@ export const TopNav: React.FC = () => {
                       <span>Notifications</span>
                       <i className="fas fa-bell"></i>
                     </NavLink>
+                    <Link
+                      to={isProvider ? "/provider/subscription" : "/subscription"}
+                      className="topnav-dropdown-item"
+                      role="menuitem"
+                      onClick={closeAllMenus}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{isProvider ? "Subscription" : "Membership"}</span>
+                        <PlanBadge size="xs" />
+                      </span>
+                      <i className="fas fa-gem"></i>
+                    </Link>
                     <Link
                       to={settingsRoute}
                       className="topnav-dropdown-item"
@@ -702,6 +717,7 @@ export const TopNav: React.FC = () => {
                     ) : (
                       <span className="prov-mono-badge">Not Verified</span>
                     )}
+                    <PlanBadge size="xs" clickable onClick={closeAllMenus} />
                   </div>
                 </div>
                 <button

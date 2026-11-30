@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useGetCategoriesService } from '../hooks/useCategory';
 import {
@@ -11,6 +12,8 @@ import type { PopulatedProviderService } from '../../settings';
 import { useAuthStore } from '../../auth/stores/auth.store';
 import { TradeServicesSkeleton } from './TradeServicesSkeleton';
 import Skeleton from 'react-loading-skeleton';
+import { TopDemandedServicesModal } from './TopDemandedServicesModal';
+import { useSubscription } from '../../subscription';
 import './TradeServices.css';
 
 interface CatalogService {
@@ -42,9 +45,104 @@ interface TradeServicesProps {
     onServicesChange?: (info: { total: number; active: number }) => void;
 }
 
+const getServiceImageUrl = (image?: string | null, catImage?: string | null): string | null => {
+    const target = image || catImage;
+    if (!target) return null;
+    if (target.startsWith('http://') || target.startsWith('https://') || target.startsWith('blob:')) {
+        return target;
+    }
+    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    return `${apiBase.replace(/\/$/, '')}/${target.replace(/^\//, '')}`;
+};
+
+const getCategoryIcon = (categoryName?: string): string => {
+    const name = (categoryName || '').toLowerCase();
+    if (name.includes('plumb')) return 'fa-faucet';
+    if (name.includes('electr')) return 'fa-bolt';
+    if (name.includes('clean')) return 'fa-broom';
+    if (name.includes('paint')) return 'fa-paint-roller';
+    if (name.includes('carpenter') || name.includes('wood')) return 'fa-hammer';
+    if (name.includes('appliance') || name.includes('ac') || name.includes('repair')) return 'fa-tools';
+    if (name.includes('garden') || name.includes('lawn')) return 'fa-leaf';
+    if (name.includes('pest')) return 'fa-bug';
+    if (name.includes('auto') || name.includes('mechanic')) return 'fa-car';
+    return 'fa-wrench';
+};
+
+const TradeServiceCard: React.FC<{
+    item: PopulatedProviderService;
+    categoryName: string;
+    onDelete: () => void;
+    isDeleting: boolean;
+}> = ({ item, categoryName, onDelete, isDeleting }) => {
+    const [imgError, setImgError] = useState(false);
+    const serviceName = item.service?.name || 'Service';
+    const description = item.service?.description || 'Professional service delivered by verified trade specialist.';
+    const rawImageUrl = item.service?.image || item.service?.category?.image;
+    const imageUrl = useMemo(() => getServiceImageUrl(rawImageUrl), [rawImageUrl]);
+    const iconClass = useMemo(() => getCategoryIcon(categoryName), [categoryName]);
+    const hasValidImage = Boolean(imageUrl && !imgError);
+
+    const isServiceInactive = item.service?.status !== 'ACTIVE';
+    const isCategoryInactive = item.service?.category?.status !== 'ACTIVE';
+    const isInactive = isServiceInactive || isCategoryInactive;
+
+    return (
+        <div className="profile-service-card">
+            <div className="profile-service-card-media">
+                {hasValidImage ? (
+                    <img
+                        src={imageUrl!}
+                        alt={serviceName}
+                        onError={() => setImgError(true)}
+                        className="profile-service-card-img"
+                        loading="lazy"
+                    />
+                ) : (
+                    <div className="profile-service-card-placeholder">
+                        <div className="profile-service-placeholder-icon">
+                            <i className={`fas ${iconClass}`}></i>
+                        </div>
+                    </div>
+                )}
+                <div className="profile-service-media-overlay" />
+                <span className="profile-service-category-badge" title={categoryName}>
+                    {categoryName}
+                </span>
+                <span className={`profile-service-status-pill ${isInactive ? 'inactive' : ''}`}>
+                    <i className={`fas ${isInactive ? 'fa-clock' : 'fa-check-circle'} mr-1`}></i>
+                    {isInactive ? 'Inactive' : 'Active'}
+                </span>
+                <button
+                    type="button"
+                    onClick={onDelete}
+                    disabled={isDeleting}
+                    className="trade-service-delete-btn"
+                    title="Remove Service"
+                >
+                    <i className="fas fa-trash-alt"></i>
+                </button>
+            </div>
+
+            <div className="profile-service-card-body">
+                <h4 className="profile-service-card-title" title={serviceName}>
+                    {serviceName}
+                </h4>
+                <p className="profile-service-card-desc" title={description}>
+                    {description}
+                </p>
+            </div>
+        </div>
+    );
+};
+
 const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange }) => {
+    const navigate = useNavigate();
     const { data: categoriesRes, isLoading: isLoadingCategories } = useGetCategoriesService({ page: 1, limit: 100, filter: 'ACTIVE' });
-    const { data: providerServicesRes, isLoading: isLoadingProviderServices } = useGetProviderServices();
+    const { data: providerServicesRes, isLoading: isLoadingProviderServices, refetch: refetchProviderServices } = useGetProviderServices();
+    const { getLimit, tier } = useSubscription();
+    const isTopDemandedLocked = tier === 'FREE';
+    const servicesLimit = getLimit('provider_services_limit') || 3;
     const addProviderServices = useAddProviderServices();
     const deleteProviderService = useDeleteProviderService();
     const deleteProviderCategory = useDeleteProviderCategory();
@@ -52,6 +150,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
     const [providerServices, setProviderServices] = useState<PopulatedProviderService[]>([]);
 
     const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false);
+    const [isTopDemandedModalOpen, setIsTopDemandedModalOpen] = useState(false);
     const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
 
     const [serviceModalCategory, setServiceModalCategory] = useState<{ id: string; name: string } | null>(null);
@@ -59,6 +158,14 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
 
     const [categoryToDelete, setCategoryToDelete] = useState<{ id: string; name: string } | null>(null);
     const [serviceToDelete, setServiceToDelete] = useState<{ id: string; name: string } | null>(null);
+    const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
+
+    const toggleCategory = useCallback((categoryId: string) => {
+        setExpandedCategories((prev) => ({
+            ...prev,
+            [categoryId]: prev[categoryId] !== undefined ? !prev[categoryId] : false
+        }));
+    }, []);
 
     useEffect(() => {
         if (categoriesRes?.data?.categories) {
@@ -137,9 +244,13 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
     }, [serviceModalCategory, catalogCategories, providerServices]);
 
     const handleOpenAddCategoryModal = useCallback(() => {
+        if (servicesLimit !== -1 && providerServices.length >= servicesLimit) {
+            toast.error(`Service limit reached (${servicesLimit}/${servicesLimit}). Upgrade to Pro or Premium to list more services.`);
+            return;
+        }
         setSelectedServiceIds([]);
         setIsAddCategoryModalOpen(true);
-    }, []);
+    }, [servicesLimit, providerServices.length]);
 
     const toggleService = useCallback((serviceId: string) => {
         setSelectedServiceIds((prev) =>
@@ -165,6 +276,11 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
             return;
         }
 
+        if (servicesLimit !== -1 && providerServices.length + selectedServiceIds.length > servicesLimit) {
+            toast.error(`Your plan allows up to ${servicesLimit} services. You currently have ${providerServices.length}. Upgrade your subscription to add more services.`);
+            return;
+        }
+
         addProviderServices.mutate(selectedServiceIds, {
             onSuccess: (res) => {
                 setProviderServices(res.data || []);
@@ -172,14 +288,21 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 setSelectedServiceIds([]);
                 toast.success('Categories and services added successfully');
                 useAuthStore.getState().fetchUser();
+            },
+            onError: (err: any) => {
+                toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });
-    }, [selectedServiceIds, addProviderServices]);
+    }, [selectedServiceIds, addProviderServices, servicesLimit, providerServices.length]);
 
     const handleOpenAddServiceModal = useCallback((cat: { id: string; name: string }) => {
+        if (servicesLimit !== -1 && providerServices.length >= servicesLimit) {
+            toast.error(`Service limit reached (${servicesLimit}/${servicesLimit}). Upgrade to Pro or Premium to list more services.`);
+            return;
+        }
         setServiceModalCategory(cat);
         setSelectedServiceIdsToAdd([]);
-    }, []);
+    }, [servicesLimit, providerServices.length]);
 
     const toggleServiceCheckboxToAdd = useCallback((serviceId: string) => {
         setSelectedServiceIdsToAdd((prev) =>
@@ -196,6 +319,11 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
             return;
         }
 
+        if (servicesLimit !== -1 && providerServices.length + selectedServiceIdsToAdd.length > servicesLimit) {
+            toast.error(`Your plan allows up to ${servicesLimit} services. You currently have ${providerServices.length}. Upgrade your subscription to add more services.`);
+            return;
+        }
+
         addProviderServices.mutate(selectedServiceIdsToAdd, {
             onSuccess: (res) => {
                 setProviderServices(res.data || []);
@@ -203,9 +331,12 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 setSelectedServiceIdsToAdd([]);
                 toast.success('Services added successfully');
                 useAuthStore.getState().fetchUser();
+            },
+            onError: (err: any) => {
+                toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });
-    }, [serviceModalCategory, selectedServiceIdsToAdd, addProviderServices]);
+    }, [serviceModalCategory, selectedServiceIdsToAdd, addProviderServices, servicesLimit, providerServices.length]);
 
     const handleConfirmDeleteService = useCallback(() => {
         if (!serviceToDelete) return;
@@ -240,11 +371,17 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                         <div className="flex items-center gap-2 mb-1">
                             <h2 className="h5 mb-0 font-bold">My Trade &amp; Services</h2>
                             {!isLoadingProviderServices && (
-                                <span className={`badge badge-${activeServicesCount > 0 ? 'success' : 'warning'} text-xs font-semibold px-2 py-0.5`}>
-                                    {activeServicesCount > 0
-                                        ? `${activeServicesCount} Active`
-                                        : (providerServices.length > 0 ? 'Inactive' : 'Action Required')}
-                                </span>
+                                <>
+                                    <span className={`badge badge-${activeServicesCount > 0 ? 'success' : 'warning'} text-xs font-semibold px-2 py-0.5`}>
+                                        {activeServicesCount > 0
+                                            ? `${activeServicesCount} Active`
+                                            : (providerServices.length > 0 ? 'Inactive' : 'Action Required')}
+                                    </span>
+                                    <span className="badge text-xs font-semibold px-2 py-0.5" style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1' }}>
+                                        <i className="fas fa-layer-group mr-1 text-primary"></i>
+                                        {providerServices.length} / {servicesLimit === -1 ? 'Unlimited' : `${servicesLimit} Services`}
+                                    </span>
+                                </>
                             )}
                         </div>
                         <p className="text-xs text-secondary mb-0">
@@ -252,14 +389,41 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                         </p>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={handleOpenAddCategoryModal}
-                        disabled={isLoadingCategories}
-                        className="btn btn-primary btn-sm"
-                    >
-                        <i className="fas fa-plus mr-1.5"></i> Add Trade Category
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (isTopDemandedLocked) {
+                                    navigate('/provider/subscription');
+                                    return;
+                                }
+                                setIsTopDemandedModalOpen(true);
+                            }}
+                            className={`btn btn-outline btn-sm flex items-center gap-1.5 ${isTopDemandedLocked ? 'trade-services-locked-btn' : ''}`}
+                            style={{
+                                borderColor: isTopDemandedLocked ? 'rgba(255, 121, 0, 0.45)' : 'rgba(255, 121, 0, 0.35)',
+                                color: '#FF7900',
+                                backgroundColor: isTopDemandedLocked ? 'rgba(255, 121, 0, 0.08)' : 'rgba(255, 121, 0, 0.05)'
+                            }}
+                            title={isTopDemandedLocked ? "AI Top Demanded Services insights require Pro or Premium subscription. Click to upgrade." : "View Top Demanded Services"}
+                        >
+                            <i className={`fas ${isTopDemandedLocked ? 'fa-lock' : 'fa-bolt'} text-warning`}></i>
+                            <span>Top Demanded</span>
+                            {isTopDemandedLocked && (
+                                <span className="trade-services-lock-tag">
+                                    <i className="fas fa-lock text-xs"></i> Locked
+                                </span>
+                            )}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleOpenAddCategoryModal}
+                            disabled={isLoadingCategories}
+                            className="btn btn-primary btn-sm"
+                        >
+                            <i className="fas fa-plus mr-1.5"></i> Add Trade Category
+                        </button>
+                    </div>
                 </div>
 
                 {isLoadingProviderServices ? (
@@ -285,107 +449,96 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                         </button>
                     </div>
                 ) : (
-                    <div className="flex flex-col gap-5 my-2">
-                        {groupedCategories.map(({ category, services }) => (
-                            <div
-                                key={category.id}
-                                className="border rounded-xl overflow-hidden"
-                                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
-                            >
+                    <div className="profile-cat-accordion-list my-2">
+                        {groupedCategories.map(({ category, services }) => {
+                            const isOpen = expandedCategories[category.id] !== false;
+                            return (
                                 <div
-                                    className="px-5 py-3.5 flex justify-between items-center border-bottom flex-wrap gap-2"
-                                    style={{ backgroundColor: 'var(--surface-elevated)' }}
+                                    key={category.id}
+                                    className={`profile-cat-accordion ${isOpen ? 'is-open' : ''}`}
                                 >
-                                    <div className="flex items-center gap-3">
-                                        <div
-                                            className="w-8 h-8 rounded-lg flex items-center justify-center text-primary"
-                                            style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)' }}
-                                        >
-                                            <i className="fas fa-wrench text-xs"></i>
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-bold text-sm text-text capitalize">
-                                                    {category.name}
-                                                </span>
-                                                {category.status !== 'ACTIVE' && (
-                                                    <span className="badge badge-warning text-xs px-2 py-0.5 font-medium">
-                                                        Inactive
+                                    <div
+                                        className="profile-cat-accordion-trigger"
+                                        onClick={() => toggleCategory(category.id)}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-expanded={isOpen}
+                                    >
+                                        <div className="profile-cat-accordion-left">
+                                            <div className="profile-cat-accordion-icon">
+                                                <i className={`fas ${getCategoryIcon(category.name)}`}></i>
+                                            </div>
+                                            <div className="profile-cat-accordion-meta">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="profile-cat-accordion-name capitalize">
+                                                        {category.name}
                                                     </span>
+                                                    {category.status !== 'ACTIVE' && (
+                                                        <span className="badge badge-warning text-xs px-2 py-0.5 font-medium">
+                                                            Inactive
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <span className="profile-cat-accordion-count">
+                                                    {services.length} {services.length === 1 ? 'service' : 'services'}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleOpenAddServiceModal(category)}
+                                                className="btn btn-outline btn-xs"
+                                            >
+                                                <i className="fas fa-plus mr-1"></i> Add Service
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setCategoryToDelete(category)}
+                                                disabled={deleteProviderCategory.isPending}
+                                                className="btn btn-outline text-danger btn-xs"
+                                                title="Remove Category"
+                                            >
+                                                <i className="fas fa-trash-alt"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleCategory(category.id)}
+                                                className="p-1.5 text-secondary hover:text-text bg-transparent border-0 cursor-pointer"
+                                                aria-label="Toggle category"
+                                            >
+                                                <i className={`fas fa-chevron-down profile-cat-accordion-chevron ${isOpen ? 'rotate' : ''}`}></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className={`profile-cat-accordion-collapse ${isOpen ? 'is-open' : ''}`}>
+                                        <div className="profile-cat-accordion-inner">
+                                            <div className="profile-cat-accordion-body">
+                                                {services.length === 0 ? (
+                                                    <div className="text-center py-6 text-xs text-secondary">
+                                                        No services added to this category yet. Click &quot;+ Add Service&quot; above.
+                                                    </div>
+                                                ) : (
+                                                    <div className="profile-services-grid">
+                                                        {services.map((item) => (
+                                                            <TradeServiceCard
+                                                                key={item.id || item.service_id}
+                                                                item={item}
+                                                                categoryName={category.name}
+                                                                onDelete={() => setServiceToDelete({ id: item.id || item.service_id, name: item.service?.name || 'this service' })}
+                                                                isDeleting={deleteProviderService.isPending}
+                                                            />
+                                                        ))}
+                                                    </div>
                                                 )}
                                             </div>
-                                            <span className="text-xs text-secondary">
-                                                ({services.length} services)
-                                            </span>
                                         </div>
                                     </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleOpenAddServiceModal(category)}
-                                            className="btn btn-outline btn-xs"
-                                        >
-                                            <i className="fas fa-plus mr-1"></i> Add Service
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setCategoryToDelete(category)}
-                                            disabled={deleteProviderCategory.isPending}
-                                            className="btn btn-outline text-danger btn-xs"
-                                            title="Remove Category"
-                                        >
-                                            <i className="fas fa-trash-alt"></i>
-                                        </button>
-                                    </div>
                                 </div>
-
-                                <div className="p-0">
-                                    {services.length === 0 ? (
-                                        <div className="text-center py-6 text-xs text-secondary">
-                                            No services added to this category yet. Click &quot;+ Add Service&quot; above.
-                                        </div>
-                                    ) : (
-                                        <div className="divide-y" style={{ borderColor: 'var(--border-light, var(--border))' }}>
-                                            {services.map((item) => {
-                                                const isServiceInactive = item.service?.status !== 'ACTIVE';
-                                                const isCategoryInactive = item.service?.category?.status !== 'ACTIVE';
-                                                const isInactive = isServiceInactive || isCategoryInactive;
-
-                                                return (
-                                                    <div
-                                                        key={item.id || item.service_id}
-                                                        className="flex justify-between items-center px-5 py-3 hover:bg-surface-elevated transition-colors"
-                                                    >
-                                                        <div className="flex items-center gap-2.5">
-                                                            <i className={`fas fa-check-circle text-xs ${isInactive ? 'text-secondary opacity-40' : 'text-primary'}`}></i>
-                                                            <span className={`font-medium text-xs ${isInactive ? 'text-secondary opacity-75' : 'text-text'}`}>
-                                                                {item.service?.name}
-                                                            </span>
-                                                            {isInactive && (
-                                                                <span className="badge badge-warning text-xs px-2 py-0.5 ml-2 font-medium">
-                                                                    Inactive
-                                                                </span>
-                                                            )}
-                                                        </div>
-
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setServiceToDelete({ id: item.id || item.service_id, name: item.service?.name || 'this service' })}
-                                                            disabled={deleteProviderService.isPending}
-                                                            className="text-secondary hover:text-danger text-xs p-1.5 transition-colors cursor-pointer bg-transparent border-0"
-                                                            title="Delete Service"
-                                                        >
-                                                            <i className="fas fa-trash-alt text-xs"></i>
-                                                        </button>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>
@@ -678,6 +831,15 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                     </div>
                 </div>
             )}
+            <TopDemandedServicesModal
+                isOpen={isTopDemandedModalOpen}
+                onClose={() => setIsTopDemandedModalOpen(false)}
+                onServiceAdded={() => {
+                    refetchProviderServices();
+                }}
+                categories={catalogCategories.map((c) => ({ id: c.id, name: c.name }))}
+                existingServiceIds={providerServices.map((ps) => ps.service_id || ps.service?.id).filter(Boolean) as string[]}
+            />
         </>
     );
 };

@@ -116,6 +116,15 @@ export default function AdminLayout() {
                         </li>
                         <li>
                             <NavLink
+                                to="/admin/subscriptions"
+                                className={({ isActive }) => `sidebar-item ${isActive || location.pathname.startsWith('/admin/subscriptions') ? 'active' : ''}`}
+                            >
+                                <i className="fas fa-credit-card"></i>
+                                <span>Subscriptions</span>
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink
                                 to="/admin/support"
                                 className={({ isActive }) => `sidebar-item ${isActive || location.pathname.startsWith('/admin/support') ? 'active' : ''}`}
                             >

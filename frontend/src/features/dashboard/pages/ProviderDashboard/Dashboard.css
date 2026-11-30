@@ -1,4 +1,5 @@
 .pro-dashboard-root {
+    --surface-secondary: var(--surface-elevated);
     display: flex;
     flex-direction: column;
     gap: 1.75rem;
@@ -780,3 +781,51 @@
     max-height: 70vh;
     overflow-y: auto;
 }
+
+.pro-opp-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.1rem 1.15rem;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: all 0.2s ease;
+}
+
+.pro-opp-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.pro-dashboard-root .flex-wrap { flex-wrap: wrap; }
+.pro-dashboard-root .items-start { align-items: flex-start; }
+.pro-dashboard-root .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.pro-dashboard-root .font-extrabold { font-weight: 800; }
+.pro-dashboard-root .w-2\.5 { width: 0.625rem; }
+.pro-dashboard-root .h-2\.5 { height: 0.625rem; }
+.pro-dashboard-root .rounded-full { border-radius: 9999px; }
+.pro-dashboard-root .p-8 { padding: 2rem; }
+.pro-dashboard-root .mb-0 { margin-bottom: 0; }
+.pro-dashboard-root .mb-3 { margin-bottom: 0.75rem; }
+.pro-dashboard-root .mt-0\.5 { margin-top: 0.125rem; }
+.pro-dashboard-root .leading-relaxed { line-height: 1.625; }
+.pro-dashboard-root .uppercase { text-transform: uppercase; }
+.pro-dashboard-root .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.pro-dashboard-root .text-base { font-size: 1rem; }
+.pro-dashboard-root .text-warning { color: var(--warning); }
+.pro-dashboard-root .text-success { color: var(--success); }
+.pro-dashboard-root .text-danger { color: var(--danger); }
+.pro-dashboard-root .text-info { color: var(--info); }
+.pro-dashboard-root .text-primary { color: var(--primary); }
+.pro-dashboard-root .text-text { color: var(--text); }
+.pro-dashboard-root .bg-surface-secondary { background-color: var(--surface-secondary); }
+.pro-dashboard-root .border-border { border-color: var(--border); }

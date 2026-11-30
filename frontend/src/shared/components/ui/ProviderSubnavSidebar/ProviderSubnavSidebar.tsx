@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../../../features/auth/stores/auth.store";
 import { useUnreadChatCount } from "../../../../features/chat";
+import { PlanBadge } from "../../../../features/subscription";
 import "./ProviderSubnavSidebar.css";
 
 interface SubnavItem {
@@ -49,6 +50,11 @@ const SETTINGS_SUBNAV_ITEMS: SubnavItem[] = [
     to: "/provider/notifications",
     icon: "fas fa-bell",
   },
+  {
+    label: "Plan & Membership",
+    to: "/provider/subscription",
+    icon: "fas fa-gem",
+  },
 ];
 
 const MORE_SUBNAV_ITEMS: SubnavItem[] = [
@@ -92,6 +98,7 @@ export const ProviderSubnavSidebar: React.FC = () => {
     location.pathname.startsWith("/provider/profile") ||
     location.pathname.startsWith("/provider/kyc") ||
     location.pathname.startsWith("/provider/notifications") ||
+    location.pathname.startsWith("/provider/subscription") ||
     location.pathname.startsWith("/provider/verification");
 
   const isMoreSection =
@@ -212,6 +219,9 @@ export const ProviderSubnavSidebar: React.FC = () => {
                 <i className={item.icon}></i>
               </div>
               <span className="prov-subnav-sidebar-label">{item.label}</span>
+              {item.to.includes("subscription") && (
+                <PlanBadge size="xs" />
+              )}
               {isMessages && unreadMessagesCount > 0 && (
                 <span className="prov-subnav-unread-badge">
                   {unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}

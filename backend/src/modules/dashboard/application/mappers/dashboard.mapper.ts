@@ -54,6 +54,11 @@ export class DashboardMapper {
           averageRating: 0,
           totalEarnings: 0,
         },
+        timeframeTrends: {
+          WEEKLY: [],
+          MONTHLY: [],
+          YEARLY: [],
+        },
         activeBookings: [],
         opportunities: [],
         recentActivity: [],
@@ -133,6 +138,68 @@ export class DashboardMapper {
           )
         : 0;
 
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const monthlyTrends: Array<{ label: string; earnings: number; jobs: number }> = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(currentYear, currentMonth - i, 1);
+      const m = d.getMonth();
+      const y = d.getFullYear();
+      const mBookings = raw.allBookings.filter((b) => {
+        const bd = toDateObj(b.created_at);
+        return bd.getMonth() === m && bd.getFullYear() === y && b.status === "COMPLETED";
+      });
+      const earnings = mBookings.reduce((sum, b) => {
+        const net = Number(b.total_amount || 0) - Number(b.platform_fee || 0);
+        return sum + Math.max(0, net);
+      }, 0);
+      monthlyTrends.push({
+        label: monthNames[m],
+        earnings,
+        jobs: mBookings.length,
+      });
+    }
+
+    const weeklyTrends: Array<{ label: string; earnings: number; jobs: number }> = [];
+    for (let i = 5; i >= 0; i--) {
+      const wEnd = new Date(now.getTime() - i * 7 * 24 * 60 * 60 * 1000);
+      const wStart = new Date(now.getTime() - (i + 1) * 7 * 24 * 60 * 60 * 1000);
+      const wBookings = raw.allBookings.filter((b) => {
+        const bd = toDateObj(b.created_at).getTime();
+        return bd >= wStart.getTime() && bd < wEnd.getTime() && b.status === "COMPLETED";
+      });
+      const earnings = wBookings.reduce((sum, b) => {
+        const net = Number(b.total_amount || 0) - Number(b.platform_fee || 0);
+        return sum + Math.max(0, net);
+      }, 0);
+      weeklyTrends.push({
+        label: `W${6 - i}`,
+        earnings,
+        jobs: wBookings.length,
+      });
+    }
+
+    const yearlyTrends: Array<{ label: string; earnings: number; jobs: number }> = [];
+    for (let i = 3; i >= 0; i--) {
+      const targetY = currentYear - i;
+      const yBookings = raw.allBookings.filter((b) => {
+        const bd = toDateObj(b.created_at);
+        return bd.getFullYear() === targetY && b.status === "COMPLETED";
+      });
+      const earnings = yBookings.reduce((sum, b) => {
+        const net = Number(b.total_amount || 0) - Number(b.platform_fee || 0);
+        return sum + Math.max(0, net);
+      }, 0);
+      yearlyTrends.push({
+        label: String(targetY),
+        earnings,
+        jobs: yBookings.length,
+      });
+    }
+
     return {
       provider: {
         id: raw.profile.id,
@@ -151,6 +218,11 @@ export class DashboardMapper {
         completedServicesCount: completedBookings.length,
         averageRating,
         totalEarnings,
+      },
+      timeframeTrends: {
+        WEEKLY: weeklyTrends,
+        MONTHLY: monthlyTrends,
+        YEARLY: yearlyTrends,
       },
       activeBookings: formattedActiveBookings,
       opportunities,
@@ -186,26 +258,46 @@ export class DashboardMapper {
     let currentMonthSales = 0;
     let totalVolume = 0;
 
+    let todayVolume = 0;
+    let todaySales = 0;
+    const todayStr = now.toDateString();
+
+    const weekStartMs = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+    let weekVolume = 0;
+    let weekSales = 0;
+
+    let yearVolume = 0;
+    let yearSales = 0;
+
     raw.allBookings.forEach((b) => {
       const amt = Number(b.total_amount || 0);
       totalVolume += amt;
       const bDate = toDateObj(b.created_at);
+      const bTime = bDate.getTime();
+
+      if (bDate.toDateString() === todayStr) {
+        todayVolume += amt;
+        todaySales += 1;
+      }
+
+      if (bTime >= weekStartMs) {
+        weekVolume += amt;
+        weekSales += 1;
+      }
+
       if (bDate.getMonth() === currentMonth && bDate.getFullYear() === currentYear) {
         currentMonthVolume += amt;
         currentMonthSales += 1;
       }
+
+      if (bDate.getFullYear() === currentYear) {
+        yearVolume += amt;
+        yearSales += 1;
+      }
     });
 
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const monthlyTrends = [];
-    const demoRatios = [
-      { b: 12, q: 20 },
-      { b: 18, q: 28 },
-      { b: 14, q: 22 },
-      { b: 24, q: 36 },
-      { b: 32, q: 48 },
-      { b: 26, q: 40 },
-    ];
+    const monthlyTrends: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }> = [];
 
     for (let i = 5; i >= 0; i--) {
       const d = new Date(currentYear, currentMonth - i, 1);
@@ -223,30 +315,100 @@ export class DashboardMapper {
         return qDate.getMonth() === targetMonth && qDate.getFullYear() === targetYear;
       });
 
-      let bCount = monthBookings.length;
-      let qCount = monthQuotes.length;
-      let vol = monthBookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
-
-      if (raw.allBookings.length <= 3) {
-        const idx = 5 - i;
-        const ref = demoRatios[idx] || { b: 15, q: 24 };
-        if (i === 0) {
-          bCount = Math.max(bCount, 26);
-          qCount = Math.max(qCount, 40);
-        } else {
-          bCount = bCount > 0 ? bCount : ref.b;
-          qCount = qCount > 0 ? qCount : ref.q;
-        }
-        vol = vol > 0 ? vol : bCount * 1250;
-      }
+      const vol = monthBookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
 
       monthlyTrends.push({
         month: monthLabel,
-        bookingsCount: bCount,
-        quotationsCount: qCount,
+        bookingsCount: monthBookings.length,
+        quotationsCount: monthQuotes.length,
         volume: vol,
       });
     }
+
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const dailyTrends: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }> = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      const dStr = d.toDateString();
+      const dayBookings = raw.allBookings.filter((b) => toDateObj(b.created_at).toDateString() === dStr);
+      const dayQuotes = raw.allQuotations.filter((q) => toDateObj(q.created_at).toDateString() === dStr);
+      const vol = dayBookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
+      dailyTrends.push({
+        month: dayNames[d.getDay()],
+        bookingsCount: dayBookings.length,
+        quotationsCount: dayQuotes.length,
+        volume: vol,
+      });
+    }
+
+    const weeklyTrends: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }> = [];
+    for (let i = 5; i >= 0; i--) {
+      const wEnd = new Date(now.getTime() - i * 7 * 24 * 60 * 60 * 1000);
+      const wStart = new Date(now.getTime() - (i + 1) * 7 * 24 * 60 * 60 * 1000);
+      const wBookings = raw.allBookings.filter((b) => {
+        const bd = toDateObj(b.created_at).getTime();
+        return bd >= wStart.getTime() && bd < wEnd.getTime();
+      });
+      const wQuotes = raw.allQuotations.filter((q) => {
+        const qd = toDateObj(q.created_at).getTime();
+        return qd >= wStart.getTime() && qd < wEnd.getTime();
+      });
+      const vol = wBookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
+      weeklyTrends.push({
+        month: `W${6 - i}`,
+        bookingsCount: wBookings.length,
+        quotationsCount: wQuotes.length,
+        volume: vol,
+      });
+    }
+
+    const yearlyTrends: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }> = [];
+    for (let i = 5; i >= 0; i--) {
+      const targetYear = currentYear - i;
+      const yBookings = raw.allBookings.filter((b) => toDateObj(b.created_at).getFullYear() === targetYear);
+      const yQuotes = raw.allQuotations.filter((q) => toDateObj(q.created_at).getFullYear() === targetYear);
+      const vol = yBookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
+      yearlyTrends.push({
+        month: String(targetYear),
+        bookingsCount: yBookings.length,
+        quotationsCount: yQuotes.length,
+        volume: vol,
+      });
+    }
+
+    const periodTrends = {
+      DAILY: dailyTrends,
+      WEEKLY: weeklyTrends,
+      MONTHLY: monthlyTrends,
+      YEARLY: yearlyTrends,
+    };
+
+    const periodTelemetry = {
+      DAILY: {
+        volume: todayVolume,
+        sales: todaySales,
+        label: "Today's Volume",
+        sub: "Today's Bookings",
+      },
+      WEEKLY: {
+        volume: weekVolume,
+        sales: weekSales,
+        label: "Weekly Volume",
+        sub: "Weekly Bookings",
+      },
+      MONTHLY: {
+        volume: currentMonthVolume,
+        sales: currentMonthSales,
+        label: "Current Month Volume",
+        sub: "Active Month Sales",
+      },
+      YEARLY: {
+        volume: yearVolume,
+        sales: yearSales,
+        label: "Annual Volume",
+        sub: "Annual Closed Deals",
+      },
+    };
 
     const customerMap = new Map(raw.customers.map((c) => [c.id, c.name]));
     const requestMap = new Map(raw.requests.map((r) => [r.id, r.title]));
@@ -335,16 +497,6 @@ export class DashboardMapper {
 
     auditEvents.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-    const fallbackAuditEvents = [
-      { id: 'fb-1', type: 'SYSTEM', title: 'Task Updated', message: 'Platform automated scheduler completed health check', createdAt: new Date(Date.now() - 42 * 60 * 1000).toISOString() },
-      { id: 'fb-2', type: 'BOOKING', title: 'Deal Added', message: 'Marketplace escrow gateway registered booking transaction', createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString() },
-      { id: 'fb-3', type: 'REQUEST', title: 'Published Article', message: 'New custom service requirement published to provider pool', createdAt: new Date(Date.now() - 28 * 3600 * 1000).toISOString() },
-      { id: 'fb-4', type: 'KYC', title: 'Dock Updated', message: 'Provider profile credentials submitted for compliance audit', createdAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString() },
-      { id: 'fb-5', type: 'DISPUTE', title: 'Replied Comment', message: 'Admin answered resolution inquiry on dispute ticket', createdAt: new Date(Date.now() - 72 * 3600 * 1000).toISOString() },
-    ];
-
-    const finalRecentActivity = auditEvents.length > 0 ? auditEvents.slice(0, 7) : fallbackAuditEvents;
-
     return {
       kpis: {
         totalCustomers,
@@ -360,8 +512,10 @@ export class DashboardMapper {
         currentMonthSales,
       },
       monthlyTrends,
+      periodTrends,
+      periodTelemetry,
       recentOrders,
-      recentActivity: finalRecentActivity,
+      recentActivity: auditEvents.slice(0, 10),
       operationalHealth: {
         dbStatus: "Healthy",
         redisStatus: "Connected",

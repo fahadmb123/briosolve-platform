@@ -1,3 +1,4 @@
+import { BaseRepository } from "../../../../shared/base/repository/baseRepository";
 import { Review, ReviewAspectRatings } from "../entities/review.entity";
 
 export interface CreateReviewRepoParams {
@@ -72,10 +73,9 @@ export interface ReviewBookingEligibility {
   serviceTitle: string | null;
 }
 
-export interface IReviewRepository {
+export interface IReviewRepository extends BaseRepository<Review | null> {
   findBookingEligibility(bookingId: string): Promise<ReviewBookingEligibility | null>;
   createReview(params: CreateReviewRepoParams): Promise<Review>;
-  findById(id: string): Promise<Review | null>;
   findByBookingId(bookingId: string): Promise<Review | null>;
   findProviderReviews(params: GetProviderReviewsParams): Promise<ProviderReviewsResult>;
   findCustomerReviews(params: GetCustomerReviewsParams): Promise<CustomerReviewsResult>;

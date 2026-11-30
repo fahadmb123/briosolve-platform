@@ -17,4 +17,5 @@ export type UserResponseDto = {
     customer_profile?: CustomerProfile | null;
     provider_profile?: ProviderProfile | null;
     distance?: number;
+    isVerifiedPro?: boolean;
 }

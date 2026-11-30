@@ -8,3 +8,4 @@ export * from "./get-available-services.tool";
 export * from "./get-provider-leads.tool";
 export * from "./get-provider-quotations.tool";
 export * from "./get-provider-bookings.tool";
+export * from "./get-top-demanded-services.tool";

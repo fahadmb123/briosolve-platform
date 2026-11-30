@@ -16,6 +16,7 @@ import { useGetMyServiceRequests } from '../../../service-requests/hooks/useServ
 import { useGetCustomerBookings } from '../../../bookings/hooks/useBookingMutations';
 import { useMyReviewsQuery } from '../../../reviews';
 import type { CustomerProfile } from '../../types/profile.types';
+import { PlanBadge } from '../../../subscription';
 
 export default function Profile() {
   const user = useAuthStore(state => state.user);
@@ -137,11 +138,12 @@ export default function Profile() {
               </div>
 
               <h2 className="h4 mb-1">{user?.name || 'Customer'}</h2>
-              <div className="flex justify-center mb-3">
+              <div className="flex justify-center items-center gap-2 mb-3 flex-wrap">
                 <span className={`verification-pill ${customerVerifiedCount === 3 ? 'verified' : 'pending'}`}>
                   <i className={`fas ${customerVerifiedCount === 3 ? 'fa-check-circle' : 'fa-clock'}`}></i>
                   {customerVerifiedCount === 3 ? 'Verified Customer' : `${customerVerifiedCount}/3 Verified`}
                 </span>
+                <PlanBadge size="sm" clickable />
               </div>
               <p className="text-secondary text-xs">Customer Member &bull; Joined <strong>Jan 2025</strong></p>
 

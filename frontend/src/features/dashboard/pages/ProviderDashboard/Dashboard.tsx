@@ -2,7 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useProviderDashboard } from "../../hooks/useDashboard";
 import { ProviderDashboardSkeleton } from "./ProviderDashboardSkeleton";
+import type { ProviderDashboardData } from "../../services/dashboard.service";
 import "./Dashboard.css";
+
+type ActiveBookingItem = NonNullable<ProviderDashboardData["activeBookings"]>[number];
+type OpportunityItem = ProviderDashboardData["opportunities"][number];
+type ActivityItem = ProviderDashboardData["recentActivity"][number];
 
 function getUrgencyBadge(urgency: string) {
   const u = urgency.toUpperCase();
@@ -29,8 +34,8 @@ export default function Dashboard() {
   const [showJobsSeries, setShowJobsSeries] = useState(true);
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
 
-  const [inspectedLead, setInspectedLead] = useState<any | null>(null);
-  const [inspectedJob, setInspectedJob] = useState<any | null>(null);
+  const [inspectedLead, setInspectedLead] = useState<OpportunityItem | null>(null);
+  const [inspectedJob, setInspectedJob] = useState<ActiveBookingItem | null>(null);
   const [showEarningsModal, setShowEarningsModal] = useState(false);
 
   if (isLoading) {
@@ -57,27 +62,27 @@ export default function Dashboard() {
   const locationString = provider.serviceArea || "Registered Dispatch Area";
 
   const timeframeTrendsMap = {
-    WEEKLY: [
-      { label: "W1", earnings: 4500, jobs: 3 },
-      { label: "W2", earnings: 6200, jobs: 4 },
-      { label: "W3", earnings: 5100, jobs: 3 },
-      { label: "W4", earnings: 8400, jobs: 5 },
-      { label: "W5", earnings: 11200, jobs: 7 },
-      { label: "W6", earnings: stats.totalEarnings > 0 ? stats.totalEarnings : 9500, jobs: stats.completedServicesCount || 6 },
+    WEEKLY: (data?.timeframeTrends?.WEEKLY && data.timeframeTrends.WEEKLY.length > 0) ? data.timeframeTrends.WEEKLY : [
+      { label: "W1", earnings: 0, jobs: 0 },
+      { label: "W2", earnings: 0, jobs: 0 },
+      { label: "W3", earnings: 0, jobs: 0 },
+      { label: "W4", earnings: 0, jobs: 0 },
+      { label: "W5", earnings: 0, jobs: 0 },
+      { label: "W6", earnings: 0, jobs: 0 },
     ],
-    MONTHLY: [
-      { label: "Jun", earnings: 12000, jobs: 8 },
-      { label: "Jul", earnings: 18500, jobs: 12 },
-      { label: "Aug", earnings: 14200, jobs: 9 },
-      { label: "Sep", earnings: 24000, jobs: 15 },
-      { label: "Oct", earnings: 32000, jobs: 20 },
-      { label: "Nov", earnings: stats.totalEarnings > 0 ? stats.totalEarnings : 28000, jobs: stats.completedServicesCount || 18 },
+    MONTHLY: (data?.timeframeTrends?.MONTHLY && data.timeframeTrends.MONTHLY.length > 0) ? data.timeframeTrends.MONTHLY : [
+      { label: "Jun", earnings: 0, jobs: 0 },
+      { label: "Jul", earnings: 0, jobs: 0 },
+      { label: "Aug", earnings: 0, jobs: 0 },
+      { label: "Sep", earnings: 0, jobs: 0 },
+      { label: "Oct", earnings: 0, jobs: 0 },
+      { label: "Nov", earnings: 0, jobs: 0 },
     ],
-    YEARLY: [
-      { label: "2023", earnings: 140000, jobs: 95 },
-      { label: "2024", earnings: 210000, jobs: 140 },
-      { label: "2025", earnings: 290000, jobs: 185 },
-      { label: "2026", earnings: 360000, jobs: 230 },
+    YEARLY: (data?.timeframeTrends?.YEARLY && data.timeframeTrends.YEARLY.length > 0) ? data.timeframeTrends.YEARLY : [
+      { label: "2023", earnings: 0, jobs: 0 },
+      { label: "2024", earnings: 0, jobs: 0 },
+      { label: "2025", earnings: 0, jobs: 0 },
+      { label: "2026", earnings: 0, jobs: 0 },
     ],
   };
 
@@ -165,7 +170,7 @@ export default function Dashboard() {
     return matchesFilter && matchesSearch;
   });
 
-  const recentActivity = rawRecentActivity.filter((act: any) => {
+  const recentActivity = rawRecentActivity.filter((act: ActivityItem) => {
     if (activityFilter === "ALL") return true;
     return (act.type || "").toUpperCase() === activityFilter;
   });
@@ -727,7 +732,7 @@ export default function Dashboard() {
 
             {recentActivity.length > 0 ? (
               <ul className="pro-activity-list">
-                {recentActivity.map((act: any) => (
+                {recentActivity.map((act: ActivityItem) => (
                   <li key={act.id} className="pro-activity-item">
                     <div className="pro-activity-icon">
                       <i className="fas fa-bell"></i>

@@ -11,6 +11,8 @@ interface AiChatSidebarProps {
     isLoading?: boolean;
     isOpen?: boolean;
     onClose?: () => void;
+    /** -1 = unlimited, 0 = no access, >0 = hard cap */
+    sessionLimit?: number;
 }
 
 function formatSessionDate(dateVal: string | Date): string {
@@ -32,9 +34,18 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
     isLoading = false,
     isOpen = true,
     onClose,
+    sessionLimit,
 }) => {
     const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+    // Determine if the "+ New chat" button should be disabled
+    const sessionCount = sessions.length;
+    const sessionLimitReached =
+        sessionLimit !== undefined &&
+        sessionLimit !== -1 &&
+        sessionLimit > 0 &&
+        sessionCount >= sessionLimit;
 
     const handleConfirmDelete = async () => {
         if (!sessionToDelete) return;
@@ -52,11 +63,24 @@ export const AiChatSidebar: React.FC<AiChatSidebarProps> = ({
             <div className="ai-chat-sidebar-header">
                 <button
                     type="button"
-                    onClick={onNewChat}
+                    onClick={sessionLimitReached ? undefined : onNewChat}
+                    disabled={sessionLimitReached}
                     className="ai-chat-sidebar-new-btn"
+                    title={
+                        sessionLimitReached
+                            ? `Session limit reached (${sessionCount}/${sessionLimit}). Delete a chat to free up a slot.`
+                            : "Start a new chat"
+                    }
                 >
                     <i className="fas fa-plus text-xs" />
                     <span>New chat</span>
+                    {sessionLimit && sessionLimit > 0 && sessionLimit !== -1 && (
+                        <span
+                            className={`ai-chat-sidebar-limit-badge ${sessionLimitReached ? "limit-reached" : ""}`}
+                        >
+                            {sessionCount}/{sessionLimit}
+                        </span>
+                    )}
                 </button>
                 {onClose && (
                     <button

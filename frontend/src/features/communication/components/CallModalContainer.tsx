@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { toast } from "react-hot-toast";
 import { useCallStore } from "../stores/call.store";
 import { IncomingCallModal } from "./IncomingCallModal";
 import { OutgoingCallModal } from "./OutgoingCallModal";
@@ -6,6 +7,7 @@ import { ActiveCallModal } from "./ActiveCallModal";
 import { socket } from "../../../shared/api/socket-client";
 import { fetchCallToken, recordCallMessage } from "../services/call.service";
 import { useAuthStore } from "../../auth/stores/auth.store";
+import { useSubscription } from "../../subscription/hooks/useSubscription";
 import {
   startCallingSound,
   startIncomingRingSound,
@@ -31,9 +33,13 @@ export const CallModalContainer: React.FC = () => {
   } = useCallStore();
 
   const currentUser = useAuthStore((state) => state.user);
+  const { hasFeature } = useSubscription();
   const pendingTokenRef = useRef<{ serverUrl?: string; token?: string }>({});
   const prevStatusRef = useRef(status);
   const connectedAtRef = useRef<number | null>(null);
+  // Keep a ref so socket-event closures always read the latest value
+  const hasFeatureRef = useRef(hasFeature);
+  useEffect(() => { hasFeatureRef.current = hasFeature; }, [hasFeature]);
 
   useEffect(() => {
     const handleIncoming = (data: {
@@ -57,6 +63,12 @@ export const CallModalContainer: React.FC = () => {
     };
 
     const handleAccepted = async (data?: { roomName?: string }) => {
+      // Use ref so we always read the latest subscription state,
+      // even if the socket handler closed over a stale value at mount time.
+      if (!hasFeatureRef.current("voice_video_calling")) {
+        endCall();
+        return;
+      }
       if (pendingTokenRef.current.token && pendingTokenRef.current.serverUrl) {
         acceptCall(pendingTokenRef.current.serverUrl, pendingTokenRef.current.token);
       } else {
@@ -146,6 +158,11 @@ export const CallModalContainer: React.FC = () => {
   useEffect(() => {
     if (status !== "calling" || !participant || !roomName) return;
 
+    if (!hasFeature("voice_video_calling")) {
+      endCall();
+      return;
+    }
+
     let isCancelled = false;
 
     fetchCallToken(roomName, callType, currentUser?.name)
@@ -162,17 +179,26 @@ export const CallModalContainer: React.FC = () => {
           conversationId: useCallStore.getState().conversationId
         });
       })
-      .catch(() => {
-        if (!isCancelled) endCall();
+      .catch((err: any) => {
+        if (!isCancelled) {
+          endCall();
+          const msg = err?.response?.status === 403 ? null : (err?.response?.data?.message || null);
+          if (msg) {
+            toast.error(msg);
+          }
+        }
       });
 
     return () => {
       isCancelled = true;
     };
-  }, [status, participant, roomName, callType, currentUser, endCall]);
+  }, [status, participant, roomName, callType, currentUser, endCall, hasFeature]);
 
   const handleAcceptIncoming = async () => {
     if (!roomName || !participant) return;
+    // Anyone can RECEIVE a call — the hasFeature guard only applies to initiating calls.
+    // If the callee has no subscription, they still get to connect; the UI simply won't
+    // let them START a call themselves.
     try {
       const res = await fetchCallToken(roomName, callType, currentUser?.name);
       socket.emit("call:accept", {

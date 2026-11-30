@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
-import { topProvidersService } from "../services/topProviders.service";
-import type { TopProviderItem, TopProvidersResponse } from "../types";
+import { useTopProviders } from "../hooks/useTopProviders";
+import type { TopProviderItem } from "../types";
 import "../styles/topProvidersBanner.css";
 
 const RANK_BADGES = [
@@ -30,58 +30,27 @@ function formatReviews(count: number): string {
 }
 
 export const TopProvidersBanner: React.FC = () => {
-    const [data, setData] = useState<TopProvidersResponse | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-
-    useEffect(() => {
-        let isMounted = true;
-        const fetchTopProviders = async () => {
-            setIsLoading(true);
-            const res = await topProvidersService.getTopProviders();
-            if (isMounted) {
-                setData(res);
-                setIsLoading(false);
-            }
-        };
-        fetchTopProviders();
-        return () => {
-            isMounted = false;
-        };
-    }, []);
+    const { data, isLoading } = useTopProviders();
 
     const allProviders: TopProviderItem[] = data?.allTopProviders || [];
     const top3Providers: TopProviderItem[] = allProviders.slice(0, 3);
 
     if (isLoading) {
         return (
-            <div className="top-providers-loop-strip">
-                <div className="top-providers-strip-skeleton">
-                    <div className="strip-skeleton-item" />
-                    <div className="strip-skeleton-item" />
-                    <div className="strip-skeleton-item" />
+            <div className="home-top-announcement-bar">
+                <div className="top-providers-loop-strip">
+                    <div className="top-providers-strip-skeleton">
+                        <div className="strip-skeleton-item" />
+                        <div className="strip-skeleton-item" />
+                        <div className="strip-skeleton-item" />
+                    </div>
                 </div>
             </div>
         );
     }
 
     if (top3Providers.length === 0) {
-        return (
-            <div className="top-providers-loop-strip">
-                <div className="top-providers-fallback-row">
-                    <div className="top-providers-strip-brand">
-                        <i className="fas fa-crown"></i>
-                        <span>TOP RATED PROVIDERS</span>
-                    </div>
-                    <span className="top-providers-strip-msg">
-                        Direct competitive quotes from verified local experts in minutes
-                    </span>
-                    <Link to="/nearby-providers" className="top-providers-strip-link">
-                        <span>Find Pros</span>
-                        <i className="fas fa-arrow-right"></i>
-                    </Link>
-                </div>
-            </div>
-        );
+        return null;
     }
 
     const loopItems = [
@@ -92,12 +61,13 @@ export const TopProvidersBanner: React.FC = () => {
     ];
 
     return (
-        <div className="top-providers-loop-strip">
-            <div className="top-providers-navbar-tag">
-                <i className="fas fa-crown"></i>
-                <span>Top Providers</span>
-            </div>
-            <div className="top-providers-loop-viewport">
+        <div className="home-top-announcement-bar">
+            <div className="top-providers-loop-strip">
+                <div className="top-providers-navbar-tag">
+                    <i className="fas fa-crown"></i>
+                    <span>Top Providers</span>
+                </div>
+                <div className="top-providers-loop-viewport">
                 <div className="top-providers-loop-track">
                     {loopItems.map((provider, index) => {
                         const rankIndex = index % top3Providers.length;
@@ -154,5 +124,6 @@ export const TopProvidersBanner: React.FC = () => {
                 </div>
             </div>
         </div>
+    </div>
     );
 };

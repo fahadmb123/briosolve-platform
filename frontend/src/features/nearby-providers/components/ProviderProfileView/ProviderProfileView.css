@@ -954,3 +954,164 @@
     padding: 1rem 1.1rem 1.1rem 1.1rem;
     border-top: 1px solid var(--border);
 }
+
+.provider-contact-lock-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #FF7900;
+    background: rgba(255, 121, 0, 0.12);
+    border: 1px solid rgba(255, 121, 0, 0.28);
+    border-radius: 9999px;
+    padding: 0.2rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.provider-info-card.is-locked-card {
+    position: relative;
+    overflow: hidden;
+    padding: 0 !important;
+    border-color: rgba(255, 121, 0, 0.35);
+}
+
+.provider-info-card.is-locked-card .provider-info-header {
+    margin: 0;
+    padding: 1.35rem 1.75rem 0.95rem 1.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.ppv-card-locked-body {
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+    padding: 1.5rem 1.75rem;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.ppv-card-blurred-content {
+    filter: blur(8px);
+    opacity: 0.22;
+    pointer-events: none;
+    user-select: none;
+    width: 100%;
+}
+
+.ppv-card-lock-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 1.5rem;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    z-index: 5;
+    transition: all 0.2s ease;
+    border-bottom-left-radius: 17px;
+    border-bottom-right-radius: 17px;
+    box-sizing: border-box;
+}
+
+[data-theme="dark"] .ppv-card-lock-overlay {
+    background: rgba(18, 18, 18, 0.88);
+}
+
+.ppv-card-lock-overlay:hover {
+    background: rgba(255, 255, 255, 0.94);
+}
+
+[data-theme="dark"] .ppv-card-lock-overlay:hover {
+    background: rgba(24, 24, 27, 0.94);
+}
+
+.ppv-card-lock-emblem {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF7900 0%, #ea580c 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 14px rgba(255, 121, 0, 0.35);
+    margin: 0 0 0.65rem 0;
+    flex-shrink: 0;
+}
+
+.ppv-card-lock-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    margin: 0 0 0.35rem 0;
+    letter-spacing: -0.01em;
+}
+
+[data-theme="dark"] .ppv-card-lock-title {
+    color: #ffffff;
+}
+
+.ppv-card-lock-desc {
+    font-size: 0.82rem;
+    color: var(--text-secondary, #64748b);
+    max-width: 320px;
+    line-height: 1.45;
+    margin: 0 0 1rem 0;
+}
+
+[data-theme="dark"] .ppv-card-lock-desc {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.ppv-card-lock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #FF7900;
+    color: #ffffff;
+    border: none;
+    border-radius: 9999px;
+    padding: 0.55rem 1.25rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255, 121, 0, 0.35);
+    transition: all 0.2s ease;
+}
+
+.ppv-card-lock-btn:hover {
+    background: #ea580c;
+    transform: translateY(-1px) scale(1.02);
+}
+
+.provider-profile-btn-primary.is-locked {
+    position: relative;
+    background: linear-gradient(135deg, rgba(255, 121, 0, 0.6) 0%, rgba(234, 88, 12, 0.6) 100%);
+    cursor: pointer;
+    filter: saturate(0.85);
+    opacity: 0.92;
+}
+
+.provider-profile-btn-primary.is-locked:hover {
+    background: linear-gradient(135deg, rgba(255, 121, 0, 0.8) 0%, rgba(234, 88, 12, 0.8) 100%);
+    transform: translateY(-1px);
+}
+
+.provider-btn-lock-pill {
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 9999px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.72rem;
+    margin-left: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}

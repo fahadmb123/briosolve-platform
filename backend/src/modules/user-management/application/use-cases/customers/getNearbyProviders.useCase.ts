@@ -10,6 +10,7 @@ import { UserMapper } from "../../mappers/user.mapper";
 import { UserResponseDto } from "../../dtos/response/user/user-dto";
 import { CalculateDistance } from "../../../../../shared/utils/calculate-distance";
 import { IProviderServiceRepository } from "../../../../service-catalog/domain/repositories/IProviderServiceRepository";
+import { batchCheckVerifiedProStatus } from "../../../../subscription/infrastructure/services/verifiedPro.service";
 
 
 
@@ -91,9 +92,12 @@ export class GetNearbyProvidersUseCase implements IUseCase<GetNearbyProvidersDto
         const totalPages = Math.ceil(total / limit);
         const paginated = matched.slice((page - 1) * limit, page * limit);
 
+        const verifiedMap = await batchCheckVerifiedProStatus(paginated.map((item) => item.provider.id));
+
         const users: UserResponseDto[] = paginated.map(item => ({
             ...UserMapper.toDto(item.provider),
-            distance: item.distance
+            distance: item.distance,
+            isVerifiedPro: verifiedMap.get(item.provider.id) ?? false
         }));
 
         return {

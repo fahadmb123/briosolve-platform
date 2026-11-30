@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../../../features/auth/stores/auth.store";
 import "./CustomerSubnavSidebar.css";
 import { useUnreadChatCount } from "../../../../features/chat";
+import { PlanBadge } from "../../../../features/subscription";
 
 interface SubnavItem {
   label: string;
@@ -35,6 +36,11 @@ const WORKSPACE_SUBNAV_ITEMS: SubnavItem[] = [
     label: "Notifications",
     to: "/notifications",
     icon: "fas fa-bell",
+  },
+  {
+    label: "Membership",
+    to: "/subscription",
+    icon: "fas fa-gem",
   },
 ];
 
@@ -100,6 +106,7 @@ export const CustomerSubnavSidebar: React.FC = () => {
       location.pathname.startsWith("/messages") ||
       location.pathname.startsWith("/chat") ||
       location.pathname.startsWith("/profile") ||
+      location.pathname.startsWith("/subscription") ||
       location.pathname.startsWith("/notifications") ||
       location.pathname.startsWith("/settings"));
 
@@ -194,6 +201,9 @@ export const CustomerSubnavSidebar: React.FC = () => {
                 <i className={item.icon}></i>
               </div>
               <span className="cust-subnav-sidebar-label">{item.label}</span>
+              {item.to.includes("subscription") && (
+                <PlanBadge size="xs" />
+              )}
               {item.to.includes("messages") && unreadMessagesCount > 0 && (
                 <span className="cust-subnav-unread-badge">
                   {unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}

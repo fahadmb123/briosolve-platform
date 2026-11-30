@@ -217,8 +217,13 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
                               </div>
                             )}
                             <div>
-                              <div className="ai-matrix-provider-name">
-                                {q.provider.businessName || q.provider.name}
+                              <div className="ai-matrix-provider-name flex items-center gap-1.5">
+                                <span>{q.provider.businessName || q.provider.name}</span>
+                                {q.provider.isVerifiedPro && (
+                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#ff7900]/15 text-[#ff7900] border border-[#ff7900]/30">
+                                    PRO
+                                  </span>
+                                )}
                               </div>
                               <span className="ai-matrix-score-pill">
                                 Score: {ranking?.score ?? "N/A"}/100
@@ -429,9 +434,15 @@ export const AiQuotationComparisonModal: React.FC<AiQuotationComparisonModalProp
                         <h4 className="ai-winner-provider-name">
                           {winnerQuote.provider.businessName || winnerQuote.provider.name}
                         </h4>
-                        <span className="ai-verified-badge" title="Verified Provider">
-                          <i className="fas fa-check" /> Verified
-                        </span>
+                        {winnerQuote.provider.isVerifiedPro ? (
+                          <span className="ai-verified-badge is-pro" title="Verified Pro Subscriber" style={{ background: 'linear-gradient(135deg, rgba(255,121,0,0.15) 0%, rgba(245,158,11,0.2) 100%)', color: '#ff7900', borderColor: 'rgba(255,121,0,0.4)' }}>
+                            <i className="fas fa-certificate" /> Verified Pro
+                          </span>
+                        ) : (
+                          <span className="ai-verified-badge" title="Verified Provider">
+                            <i className="fas fa-check" /> Verified
+                          </span>
+                        )}
                       </div>
                       <div className="ai-winner-provider-meta">
                         {winnerQuote.provider.experience && (

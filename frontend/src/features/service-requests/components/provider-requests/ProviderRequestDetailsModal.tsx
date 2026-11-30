@@ -12,6 +12,7 @@ interface ProviderRequestDetailsModalProps {
   onSelectPhoto: (photoUrl: string) => void;
   onChat?: (request: CustomerServiceRequestItem) => void;
   isChatLoading?: boolean;
+  isChatLocked?: boolean;
 }
 
 export const ProviderRequestDetailsModal: FC<ProviderRequestDetailsModalProps> = ({
@@ -23,6 +24,7 @@ export const ProviderRequestDetailsModal: FC<ProviderRequestDetailsModalProps> =
   onSelectPhoto,
   onChat,
   isChatLoading = false,
+  isChatLocked = false,
 }) => {
   const [copiedId, setCopiedId] = useState<boolean>(false);
   const [copiedAddress, setCopiedAddress] = useState<boolean>(false);
@@ -231,13 +233,14 @@ export const ProviderRequestDetailsModal: FC<ProviderRequestDetailsModalProps> =
             {request.status !== "CANCELLED" && onChat && (
               <button
                 type="button"
-                className="provreq-customer-chat-btn"
+                className={`provreq-customer-chat-btn ${isChatLocked ? "is-locked" : ""}`}
                 onClick={() => onChat(request)}
                 disabled={isChatLoading}
-                title="Send a message to this customer"
+                title={isChatLocked ? "Chatting prior to quote acceptance requires Pro or Premium. Click to upgrade." : "Send a message to this customer"}
               >
-                <i className={`fas ${isChatLoading ? "fa-spinner fa-spin" : "fa-comment-dots"}`}></i>
+                <i className={`fas ${isChatLoading ? "fa-spinner fa-spin" : isChatLocked ? "fa-lock" : "fa-comment-dots"}`}></i>
                 <span>Message</span>
+                {isChatLocked && <i className="fas fa-lock text-xs ml-1"></i>}
               </button>
             )}
           </div>
@@ -439,12 +442,13 @@ export const ProviderRequestDetailsModal: FC<ProviderRequestDetailsModalProps> =
           {request.status !== "CANCELLED" && onChat && (
             <button
               type="button"
-              className="provreq-btn-chat"
+              className={`provreq-btn-chat ${isChatLocked ? "is-locked" : ""}`}
               onClick={() => onChat(request)}
               disabled={isChatLoading}
+              title={isChatLocked ? "Chatting prior to quote acceptance requires Pro or Premium. Click to upgrade." : "Chat with Customer"}
             >
-              <i className={`fas ${isChatLoading ? "fa-spinner fa-spin" : "fa-comment-dots"} mr-1.5`}></i>
-              <span>{isChatLoading ? "Opening Chat..." : "Chat with Customer"}</span>
+              <i className={`fas ${isChatLoading ? "fa-spinner fa-spin" : isChatLocked ? "fa-lock" : "fa-comment-dots"} mr-1.5`}></i>
+              <span>{isChatLoading ? "Opening Chat..." : isChatLocked ? "Chat Locked" : "Chat with Customer"}</span>
             </button>
           )}
 

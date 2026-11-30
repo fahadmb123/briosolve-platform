@@ -18,9 +18,11 @@ import { GetAvailableServicesTool } from "../../application/tools/get-available-
 import { GetProviderLeadsTool } from "../../application/tools/get-provider-leads.tool";
 import { GetProviderQuotationsTool } from "../../application/tools/get-provider-quotations.tool";
 import { GetProviderBookingsTool } from "../../application/tools/get-provider-bookings.tool";
+import { GetTopDemandedServicesTool } from "../../application/tools/get-top-demanded-services.tool";
 import { SearchKnowledgeBaseTool } from "../../application/tools/search-knowledge-base.tool";
 import { createEmbeddingService } from "./adapters";
 import { createKnowledgeBaseRepository } from "./repositories";
+import { createGetTopDemandedServicesUseCase } from "./useCases";
 import { quotationRepository } from "../../../quotation-submission/infrastructure/composition/repositories";
 import { categoryRepository } from "../../../service-catalog/infrastructure/composition/respositories";
 import { getProviderServiceRequestsUseCase } from "../../../service-request/infrastructure/composition/useCases";
@@ -40,6 +42,7 @@ export function createAiAgentTools(
     const providerLeadsUC = getProviderServiceRequestsUseCase;
     const providerQuotationsUC = createGetProviderQuotationsUseCase();
     const providerBookingsUC = createGetProviderBookingsUseCase();
+    const topDemandedServicesUC = createGetTopDemandedServicesUseCase();
 
     return [
         new CompareQuotationsTool(compareQuotationsUseCase),
@@ -51,6 +54,7 @@ export function createAiAgentTools(
         new GetProviderLeadsTool(providerLeadsUC),
         new GetProviderQuotationsTool(providerQuotationsUC),
         new GetProviderBookingsTool(providerBookingsUC),
+        new GetTopDemandedServicesTool(topDemandedServicesUC),
         new SearchKnowledgeBaseTool(createEmbeddingService(), createKnowledgeBaseRepository()),
     ];
 }

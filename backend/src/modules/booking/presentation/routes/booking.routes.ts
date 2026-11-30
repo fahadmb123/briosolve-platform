@@ -2,18 +2,19 @@ import { Router } from "express";
 import { authMiddleware } from "../../../../shared/middlewares/auth.middleware";
 import { requireRole } from "../../../../shared/middlewares/role.middleware";
 import { BookingRouteDependencies } from "../types/booking.route.dependencies";
+import { BOOKING_ROUTES } from "../constants/booking.routes.constants";
 
 export function buildBookingRoute(controller: BookingRouteDependencies): Router {
     const router = Router();
 
-    router.get("/admin", authMiddleware, requireRole(["ADMIN"]), controller.booking.getAdminBookings);
-    router.patch("/admin/:id/status", authMiddleware, requireRole(["ADMIN"]), controller.booking.adminUpdateStatus);
-    router.get("/customer", authMiddleware, requireRole(["CUSTOMER"]), controller.booking.getCustomerBookings);
-    router.get("/provider", authMiddleware, requireRole(["PROVIDER"]), controller.booking.getProviderBookings);
-    router.get("/:id", authMiddleware, controller.booking.getById);
-    router.patch("/:id/status", authMiddleware, requireRole(["PROVIDER", "CUSTOMER"]), controller.booking.updateStatus);
-    router.post("/:id/mismatch-report", authMiddleware, requireRole(["PROVIDER"]), controller.booking.reportMismatch);
-    router.post("/:id/mismatch-resolve", authMiddleware, requireRole(["CUSTOMER"]), controller.booking.resolveMismatch);
+    router.get(BOOKING_ROUTES.ADMIN_BOOKINGS, authMiddleware, requireRole(["ADMIN"]), controller.booking.getAdminBookings);
+    router.patch(BOOKING_ROUTES.ADMIN_UPDATE_STATUS, authMiddleware, requireRole(["ADMIN"]), controller.booking.adminUpdateStatus);
+    router.get(BOOKING_ROUTES.CUSTOMER_BOOKINGS, authMiddleware, requireRole(["CUSTOMER"]), controller.booking.getCustomerBookings);
+    router.get(BOOKING_ROUTES.PROVIDER_BOOKINGS, authMiddleware, requireRole(["PROVIDER"]), controller.booking.getProviderBookings);
+    router.get(BOOKING_ROUTES.BOOKING_BY_ID, authMiddleware, controller.booking.getById);
+    router.patch(BOOKING_ROUTES.UPDATE_STATUS, authMiddleware, requireRole(["PROVIDER", "CUSTOMER"]), controller.booking.updateStatus);
+    router.post(BOOKING_ROUTES.MISMATCH_REPORT, authMiddleware, requireRole(["PROVIDER"]), controller.booking.reportMismatch);
+    router.post(BOOKING_ROUTES.MISMATCH_RESOLVE, authMiddleware, requireRole(["CUSTOMER"]), controller.booking.resolveMismatch);
 
     return router;
 }

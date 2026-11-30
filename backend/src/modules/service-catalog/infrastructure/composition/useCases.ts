@@ -12,6 +12,7 @@ import { DeleteProviderServiceUseCase } from "../../application/use-cases/delete
 import { DeleteProviderCategoryUseCase } from "../../application/use-cases/deleteProviderCategory.useCase";
 import { categoryRepository, serviceRepository, providerServiceRepository } from "./respositories";
 import { providerRepository } from "../../../user-management/infrastructure/composition/repositories";
+import { userSubscriptionRepository, subscriptionPlanRepository } from "../../../subscription/infrastructure/composition/repositories";
 
 import { ImageService } from "./services";
 
@@ -26,6 +27,11 @@ export const getServicesUseCase = new GetServicesUseCase(serviceRepository)
 export const deleteServiceUseCase = new DeleteServiceUseCase(serviceRepository, ImageService)
 
 export const getProviderServicesUseCase = new GetProviderServicesUseCase(providerServiceRepository, providerRepository)
-export const addProviderServicesUseCase = new AddProviderServicesUseCase(providerServiceRepository, providerRepository)
+export const addProviderServicesUseCase = new AddProviderServicesUseCase(
+    providerServiceRepository,
+    providerRepository,
+    userSubscriptionRepository,
+    subscriptionPlanRepository
+)
 export const deleteProviderServiceUseCase = new DeleteProviderServiceUseCase(providerServiceRepository, providerRepository)
 export const deleteProviderCategoryUseCase = new DeleteProviderCategoryUseCase(providerServiceRepository, providerRepository)

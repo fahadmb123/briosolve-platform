@@ -115,7 +115,8 @@ export class QuotationMapper {
     static toRequestQuotationItemDto(
         entity: Quotation,
         providerProfile?: any,
-        providerUser?: any
+        providerUser?: any,
+        isVerifiedPro: boolean = false
     ): RequestQuotationItemDto {
         return {
             id: entity.id,
@@ -130,7 +131,8 @@ export class QuotationMapper {
                 experience: providerProfile?.experience ?? "",
                 completedJobs: providerProfile?.completed_jobs ?? 0,
                 phone: providerUser?.phone ?? null,
-                email: providerUser?.email ?? null
+                email: providerUser?.email ?? null,
+                isVerifiedPro
             },
             amount: entity.amount,
             quotationType: entity.quotation_type,

@@ -22,6 +22,7 @@ export default function ProviderLayout() {
     location.pathname.startsWith("/provider/profile") ||
     location.pathname.startsWith("/provider/kyc") ||
     location.pathname.startsWith("/provider/notifications") ||
+    location.pathname.startsWith("/provider/subscription") ||
     location.pathname.startsWith("/provider/verification");
 
   const isWorkspaceSection =

@@ -6,6 +6,8 @@ import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessi
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { ILlmAdapter } from "../../domain/adapters/ILlmAdapter";
+import { IAiUsageRepository } from "../../../subscription/domain/repositories/IAiUsageRepository";
+import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { logger } from "../../../../shared/logger/logger";
 
 export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto> {
@@ -14,7 +16,8 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
         private readonly _sessionRepository: IAiChatSessionRepository,
         private readonly _agentAdapter: IAgentAdapter,
         private readonly _tools: IAgentTool[],
-        private readonly _llmAdapter: ILlmAdapter
+        private readonly _llmAdapter: ILlmAdapter,
+        private readonly _aiUsageRepository?: IAiUsageRepository
     ) {}
 
     private async _generateTitle(userMessage: string, assistantReply: string): Promise<string> {
@@ -33,8 +36,12 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
         try {
+            const historyLimit = input.contextLength === -1
+                ? 30
+                : (input.contextLength && input.contextLength > 0 ? input.contextLength : 6);
+
             const history = input.sessionId
-                ? await this._chatRepository.findLastMessagesByUserId(input.userId, 6, input.sessionId)
+                ? await this._chatRepository.findLastMessagesByUserId(input.userId, historyLimit, input.sessionId)
                 : [];
 
             const executionContext: ToolExecutionContext = {
@@ -62,6 +69,17 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                     logger.warn({ touchError, sessionId: effectiveSessionId }, "Failed to update session touch timestamp");
                 }
             } else {
+                if (input.sessionLimit && input.sessionLimit > 0) {
+                    const existingSessions = await this._sessionRepository.findByUserId(input.userId);
+                    if (existingSessions.length >= input.sessionLimit) {
+                        throw new ApplicationError(
+                            "SESSION_LIMIT_EXCEEDED",
+                            `You have reached the maximum allowed AI chat sessions (${input.sessionLimit}). Please delete an older session or upgrade your plan.`,
+                            "AUTHORIZATION"
+                        );
+                    }
+                }
+
                 const title = await this._generateTitle(input.message, responseContent);
                 const session = await this._sessionRepository.create({
                     userId: input.userId,
@@ -85,12 +103,29 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                 sessionId: effectiveSessionId,
             });
 
+            if (this._aiUsageRepository && input.userId) {
+                const usedTokens = Math.max(15, Math.ceil(((input.message?.length || 0) + (responseContent.length || 0)) / 3));
+                this._aiUsageRepository.recordUsage({
+                    userId: input.userId,
+                    subscriptionId: input.subscriptionId,
+                    featureCode: "ai_assistant_access",
+                    tokensUsed: usedTokens,
+                    periodStart: new Date(),
+                    periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                }).catch((err) => {
+                    logger.warn({ err }, "Failed to record AI token usage");
+                });
+            }
+
             return {
                 message: responseContent,
                 sessionId: effectiveSessionId,
                 toolCalls,
             };
         } catch (error) {
+            if (error instanceof ApplicationError) {
+                throw error;
+            }
             logger.error({ error, userId: input.userId, sessionId: input.sessionId }, "Failed to process chat message");
             return {
                 message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",

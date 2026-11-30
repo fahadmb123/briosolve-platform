@@ -135,37 +135,28 @@ export default function Dashboard() {
   const paginatedOrders = filteredOrders.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const periodTrendsMap: Record<'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY', TrendItem[]> = {
-    DAILY: [
-      { month: 'Mon', bookingsCount: 12, quotationsCount: 20, volume: 14500 },
-      { month: 'Tue', bookingsCount: 18, quotationsCount: 28, volume: 21200 },
-      { month: 'Wed', bookingsCount: 14, quotationsCount: 22, volume: 17400 },
-      { month: 'Thu', bookingsCount: 24, quotationsCount: 35, volume: 32000 },
-      { month: 'Fri', bookingsCount: 32, quotationsCount: 48, volume: 44000 },
-      { month: 'Sat', bookingsCount: 26, quotationsCount: 40, volume: 36500 },
+    DAILY: (data?.periodTrends?.DAILY && data.periodTrends.DAILY.length > 0) ? data.periodTrends.DAILY : [
+      { month: 'Mon', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'Tue', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'Wed', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'Thu', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'Fri', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'Sat', bookingsCount: 0, quotationsCount: 0, volume: 0 },
     ],
-    WEEKLY: [
-      { month: 'W1', bookingsCount: 14, quotationsCount: 22, volume: 18000 },
-      { month: 'W2', bookingsCount: 19, quotationsCount: 29, volume: 24500 },
-      { month: 'W3', bookingsCount: 15, quotationsCount: 24, volume: 19800 },
-      { month: 'W4', bookingsCount: 25, quotationsCount: 36, volume: 34000 },
-      { month: 'W5', bookingsCount: 33, quotationsCount: 49, volume: 46000 },
-      { month: 'W6', bookingsCount: 27, quotationsCount: 41, volume: 38200 },
+    WEEKLY: (data?.periodTrends?.WEEKLY && data.periodTrends.WEEKLY.length > 0) ? data.periodTrends.WEEKLY : [
+      { month: 'W1', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'W2', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'W3', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'W4', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'W5', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: 'W6', bookingsCount: 0, quotationsCount: 0, volume: 0 },
     ],
-    MONTHLY: monthlyTrends.length >= 6 ? monthlyTrends.slice(-6) : [
-      { month: 'Jun', bookingsCount: 12, quotationsCount: 20, volume: 15200 },
-      { month: 'Jul', bookingsCount: 18, quotationsCount: 28, volume: 22400 },
-      { month: 'Aug', bookingsCount: 14, quotationsCount: 22, volume: 18100 },
-      { month: 'Sep', bookingsCount: 24, quotationsCount: 35, volume: 32500 },
-      { month: 'Oct', bookingsCount: 32, quotationsCount: 48, volume: 45000 },
-      { month: 'Nov', bookingsCount: 26, quotationsCount: 40, volume: 37800 },
-    ],
-    YEARLY: [
-      { month: '2022', bookingsCount: 14, quotationsCount: 22, volume: 18000 },
-      { month: '2023', bookingsCount: 20, quotationsCount: 30, volume: 26000 },
-      { month: '2024', bookingsCount: 16, quotationsCount: 24, volume: 21000 },
-      { month: '2025', bookingsCount: 26, quotationsCount: 38, volume: 36000 },
-      { month: '2026', bookingsCount: 34, quotationsCount: 50, volume: 48000 },
-      { month: '2027', bookingsCount: 28, quotationsCount: 42, volume: 41000 },
+    MONTHLY: (data?.periodTrends?.MONTHLY && data.periodTrends.MONTHLY.length > 0) ? data.periodTrends.MONTHLY : monthlyTrends,
+    YEARLY: (data?.periodTrends?.YEARLY && data.periodTrends.YEARLY.length > 0) ? data.periodTrends.YEARLY : [
+      { month: '2023', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: '2024', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: '2025', bookingsCount: 0, quotationsCount: 0, volume: 0 },
+      { month: '2026', bookingsCount: 0, quotationsCount: 0, volume: 0 },
     ],
   };
 
@@ -225,19 +216,19 @@ export default function Dashboard() {
   const quotePathD = buildCatmullRomSpline(quotePoints);
   const quoteAreaD = `${quotePathD} L ${quotePoints[quotePoints.length - 1].x} 165 L ${quotePoints[0].x} 165 Z`;
 
-  const periodTelemetry = {
-    DAILY: { volume: 36500, sales: 26, label: 'Current Day Volume', sub: 'Active Day Sales' },
-    WEEKLY: { volume: 38200, sales: 27, label: 'Current Week Volume', sub: 'Active Week Sales' },
+  const defaultPeriodTelemetry = {
+    DAILY: { volume: 0, sales: 0, label: "Today's Volume", sub: "Today's Bookings" },
+    WEEKLY: { volume: 0, sales: 0, label: "Weekly Volume", sub: "Weekly Bookings" },
     MONTHLY: {
-      volume: kpis.currentMonthVolume ? kpis.currentMonthVolume : (kpis.totalVolume || 37800),
-      sales: kpis.currentMonthSales ?? (kpis.activeBookings || 26),
+      volume: kpis.currentMonthVolume || kpis.totalVolume || 0,
+      sales: kpis.currentMonthSales ?? kpis.activeBookings ?? 0,
       label: 'Current Month Volume',
       sub: 'Active Month Sales',
     },
-    YEARLY: { volume: 412000, sales: 290, label: 'Annual Volume', sub: 'Annual Closed Deals' },
+    YEARLY: { volume: kpis.totalVolume || 0, sales: kpis.activeBookings || 0, label: 'Annual Volume', sub: 'Annual Closed Deals' },
   };
 
-  const currentDisplay = periodTelemetry[selectedPeriod];
+  const currentDisplay = data?.periodTelemetry?.[selectedPeriod] || defaultPeriodTelemetry[selectedPeriod];
 
   const typeIconMap: Record<string, string> = {
     BOOKING: 'fa-check-circle',
@@ -275,13 +266,7 @@ export default function Dashboard() {
     }
   };
 
-  const rawTimelineEvents = recentActivity.length > 0 ? recentActivity : [
-    { id: '1', title: 'Task Updated', message: 'Apex Electrician updated service progress', createdAt: new Date(Date.now() - 42 * 60 * 1000).toISOString(), type: 'KYC' },
-    { id: '2', title: 'Deal Added', message: 'Customer accepted quotation for Home Cleaning', createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(), type: 'BOOKING' },
-    { id: '3', title: 'Published Request', message: 'New custom wooden partition job posted', createdAt: new Date(Date.now() - 28 * 3600 * 1000).toISOString(), type: 'REQUEST' },
-    { id: '4', title: 'Dock Updated', message: 'Provider profile submitted for verification', createdAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString(), type: 'KYC' },
-    { id: '5', title: 'Replied Comment', message: 'Admin answered inquiry on dispute ticket', createdAt: new Date(Date.now() - 72 * 3600 * 1000).toISOString(), type: 'DISPUTE' },
-  ];
+  const rawTimelineEvents = recentActivity;
 
   const timelineEvents = rawTimelineEvents.filter((evt) => {
     if (activityFilter === 'ALL') return true;
@@ -798,7 +783,13 @@ export default function Dashboard() {
           </div>
 
           <div className="mad-timeline-list">
-            {timelineEvents.map((evt, idx) => {
+            {timelineEvents.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem 1rem', color: '#94a3b8' }}>
+                <i className="fas fa-history" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', display: 'block' }}></i>
+                No recent activity recorded yet
+              </div>
+            ) : (
+              timelineEvents.map((evt, idx) => {
               const colorClass = (evt.type && typeColorMap[evt.type]) || nodeColors[idx % nodeColors.length];
               const iconClass = (evt.type && typeIconMap[evt.type]) || nodeIcons[idx % nodeIcons.length];
               const timeAgo = formatTimeAgo(evt.createdAt);
@@ -817,7 +808,8 @@ export default function Dashboard() {
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
 

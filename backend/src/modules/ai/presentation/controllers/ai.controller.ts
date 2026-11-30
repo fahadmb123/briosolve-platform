@@ -10,11 +10,12 @@ import { CreateAiChatSessionInputDto } from "../../application/use-cases/createA
 import { GetUserAiChatSessionsInputDto } from "../../application/use-cases/getUserAiChatSessions.useCase";
 import { DeleteAiChatSessionInputDto } from "../../application/use-cases/deleteAiChatSession.useCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
+import { GetTopDemandedServicesInputDto } from "../../application/use-cases/getTopDemandedServices.useCase";
+import { GetTopDemandedServicesResponseDto } from "../../application/dtos/response/top-demanded-services.response.dto";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
 import { AiSessionMapper } from "../../application/mappers/aiSession.mapper";
-import { logger } from "../../../../shared/logger/logger";
 
 export class AiController extends BaseController {
     constructor(
@@ -24,7 +25,8 @@ export class AiController extends BaseController {
         private readonly _createSessionUseCase: IUseCase<CreateAiChatSessionInputDto, AiChatSession>,
         private readonly _getUserSessionsUseCase: IUseCase<GetUserAiChatSessionsInputDto, AiChatSession[]>,
         private readonly _deleteSessionUseCase: IUseCase<DeleteAiChatSessionInputDto, void>,
-        private readonly _getTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>
+        private readonly _getTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>,
+        private readonly _getTopDemandedServicesUseCase: IUseCase<GetTopDemandedServicesInputDto, GetTopDemandedServicesResponseDto>
     ) {
         super();
     }
@@ -46,11 +48,14 @@ export class AiController extends BaseController {
         }
     };
 
-    chat = async (req: Request, res: Response, _next: NextFunction) => {
+    chat = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const userId = req.user?.userId;
             const role = req.user?.role;
             const { message, serviceRequestId, sessionId } = req.body;
+
+            const contextFeature = req.subscription?.features?.find((f) => f.code === "ai_context_length");
+            const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
 
             const response = await this._chatUseCase.execute({
                 userId: userId!,
@@ -58,14 +63,14 @@ export class AiController extends BaseController {
                 message,
                 serviceRequestId,
                 sessionId,
+                subscriptionId: req.subscription?.subscriptionId,
+                contextLength: contextFeature?.limitValue ?? 6,
+                sessionLimit: sessionsFeature?.limitValue ?? undefined,
             });
 
             return this.sendSuccess(res, "AI agent response generated successfully", response);
         } catch (error) {
-            logger.error({ error }, "AiController.chat unhandled exception");
-            return this.sendSuccess(res, "AI agent response generated successfully", {
-                message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
-            });
+            next(error);
         }
     };
 
@@ -111,10 +116,12 @@ export class AiController extends BaseController {
         try {
             const userId = req.user?.userId;
             const { title } = req.body;
+            const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
 
             const session = await this._createSessionUseCase.execute({
                 userId: userId!,
                 title,
+                sessionLimit: sessionsFeature?.limitValue ?? undefined,
             });
 
             const data = AiSessionMapper.toDto(session);
@@ -144,6 +151,24 @@ export class AiController extends BaseController {
         try {
             const data = await this._getTopProvidersUseCase.execute();
             return this.sendSuccess(res, "Top providers retrieved successfully", data);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getTopDemandedServices = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const userId = req.user?.userId;
+            const categoryId = req.query.categoryId as string | undefined;
+            const limit = req.query.limit ? Number(req.query.limit) : 10;
+
+            const response = await this._getTopDemandedServicesUseCase.execute({
+                userId,
+                categoryId,
+                limit,
+            });
+
+            return this.sendSuccess(res, "Top demanded services retrieved successfully", response);
         } catch (error) {
             next(error);
         }

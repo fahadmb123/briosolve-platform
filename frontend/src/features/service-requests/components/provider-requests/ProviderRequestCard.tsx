@@ -11,6 +11,7 @@ interface ProviderRequestCardProps {
   onQuote: (request: CustomerServiceRequestItem) => void;
   onViewQuotation?: (request: CustomerServiceRequestItem) => void;
   onChat?: (request: CustomerServiceRequestItem) => void;
+  isChatLocked?: boolean;
 }
 
 export const ProviderRequestCard: FC<ProviderRequestCardProps> = ({
@@ -20,6 +21,7 @@ export const ProviderRequestCard: FC<ProviderRequestCardProps> = ({
   onQuote,
   onViewQuotation,
   onChat,
+  isChatLocked = false,
 }) => {
   const [imageError, setImageError] = useState(false);
   const user = useAuthStore((state) => state.user);
@@ -263,12 +265,13 @@ export const ProviderRequestCard: FC<ProviderRequestCardProps> = ({
           {!isCancelled && onChat && (
             <button
               type="button"
-              className="provreq-action-chat-btn"
+              className={`provreq-action-chat-btn ${isChatLocked ? "is-locked" : ""}`}
               onClick={() => onChat(request)}
-              title="Chat with Customer"
+              title={isChatLocked ? "Chatting prior to quote acceptance requires Pro or Premium. Click to upgrade." : "Chat with Customer"}
             >
-              <i className="fas fa-comment-dots"></i>
+              <i className={`fas ${isChatLocked ? "fa-lock" : "fa-comment-dots"}`}></i>
               <span>Chat</span>
+              {isChatLocked && <i className="fas fa-lock text-xs ml-0.5"></i>}
             </button>
           )}
 

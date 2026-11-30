@@ -71,7 +71,14 @@ export class UserRepository implements IUserRepository{
             .all();
 
         return users
-
             .map(user => UserMapper.toDomain(user));
+    }
+
+    async getAllActiveUsers(): Promise<User[]> {
+        const users = await db.orm.public.users
+            .where({ status: "ACTIVE" })
+            .all();
+
+        return users.map(user => UserMapper.toDomain(user));
     }
 }

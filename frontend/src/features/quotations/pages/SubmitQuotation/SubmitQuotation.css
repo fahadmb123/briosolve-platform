@@ -577,6 +577,32 @@
     background: rgba(255, 121, 0, 0.05);
 }
 
+.quote-btn-chat.is-locked {
+    border-color: rgba(255, 121, 0, 0.4);
+    background: rgba(255, 121, 0, 0.06);
+    color: #FF7900;
+    cursor: pointer;
+}
+
+.quote-chat-lock-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: rgba(255, 121, 0, 0.18);
+    color: #FF7900;
+    padding: 0.1rem 0.45rem;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    margin-left: 0.25rem;
+}
+
+.quote-chat-link-btn.is-locked {
+    background: rgba(255, 121, 0, 0.12);
+    color: #FF7900;
+    border-color: rgba(255, 121, 0, 0.35);
+}
+
 .quote-form-footer {
     display: flex;
     justify-content: flex-end;

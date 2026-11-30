@@ -156,9 +156,7 @@ export default function Home() {
         <CustomerNavbar />
       )}
       <main className="home-wrapper">
-        <div className="home-top-announcement-bar">
-          <TopProvidersBanner />
-        </div>
+        <TopProvidersBanner />
         <section className="home-hero-section">
           <div className="home-hero-layout">
             <div className="home-hero-content">

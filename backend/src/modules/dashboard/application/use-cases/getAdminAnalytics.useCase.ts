@@ -116,13 +116,8 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
         const label = `${monthNames[pEnd.getMonth()]} ${pEnd.getDate()}`;
 
         const intervalBookings = allBookings.filter((b) => isBetween(b.created_at, pStart, pEnd));
-        let vol = intervalBookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
-        let bCount = intervalBookings.length;
-
-        if (allBookings.length < 5 && vol === 0) {
-          vol = (pointCount - i) * 650;
-          bCount = Math.max(1, pointCount - i);
-        }
+        const vol = intervalBookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
+        const bCount = intervalBookings.length;
 
         volumeTrends.push({
           label,
@@ -189,19 +184,6 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
       }))
       .sort((a, b) => b.volume - a.volume);
 
-    if (categoryShares.length === 0) {
-      const defaultCats = allCategories.slice(0, 4);
-      defaultCats.forEach((c, idx) => {
-        categoryShares.push({
-          categoryId: c.id,
-          categoryName: c.name,
-          volume: (idx + 1) * 1200,
-          bookingsCount: idx + 1,
-          percentage: idx === 0 ? 45 : idx === 1 ? 30 : idx === 2 ? 15 : 10,
-        });
-      });
-    }
-
     const addressMap = new Map(
       allAddresses.map((a) => [a.id, a.city || a.district || a.area || a.state || "Urban Region"])
     );
@@ -224,14 +206,6 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
       }))
       .sort((a, b) => b.volume - a.volume)
       .slice(0, 5);
-
-    if (regionalShares.length === 0) {
-      regionalShares.push(
-        { region: "Central District", bookingsCount: 3, volume: 3400 },
-        { region: "North Zone", bookingsCount: 2, volume: 2100 },
-        { region: "South Sector", bookingsCount: 1, volume: 1250 }
-      );
-    }
 
     const totalTickets = allTickets.length;
     const resolvedTickets = allTickets.filter((t) => t.status === "RESOLVED").length;

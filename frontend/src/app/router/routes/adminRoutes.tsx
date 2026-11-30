@@ -10,7 +10,8 @@ import {
   AdminBookings,
   AdminAuditLogs,
   AdminAnalytics,
-  AdminReviews
+  AdminReviews,
+  AdminSubscriptions
 } from '../lazy/admin.lazy';
 import AdminSupportTicketsPage from '../../../features/support/pages/AdminSupportTicketsPage/AdminSupportTicketsPage';
 
@@ -36,5 +37,6 @@ export const adminRoutes = (
     <Route path="audit" element={<Navigate to="/admin/audit-logs" replace />} />
     <Route path="analytics" element={<AdminAnalytics />} />
     <Route path="reviews" element={<AdminReviews />} />
+    <Route path="subscriptions" element={<AdminSubscriptions />} />
   </>
 );

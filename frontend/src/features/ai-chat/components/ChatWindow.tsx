@@ -21,6 +21,12 @@ interface ChatWindowProps {
     onExpand?: () => void;
     messagesEndRef: React.RefObject<HTMLDivElement | null>;
     mode?: "popup" | "page";
+    /** When true, the chat input is disabled with a token-exhausted message */
+    tokenLimitReached?: boolean;
+    /** When set, shows token usage e.g. "45000 / 50000 tokens used" */
+    tokenUsageLabel?: string;
+    /** When true, session limit reached so new chats cannot be created */
+    sessionLimitReached?: boolean;
 }
 
 const CUSTOMER_STARTER_SUGGESTIONS = [
@@ -83,6 +89,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     onExpand,
     messagesEndRef,
     mode = "popup",
+    tokenLimitReached = false,
+    tokenUsageLabel,
+    sessionLimitReached = false,
 }) => {
     const isPage = mode === "page";
     const location = useLocation();
@@ -153,7 +162,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 </div>
 
                 <div className="ai-chat-header-actions">
-                    {onNewChat && (
+                    {onNewChat && !sessionLimitReached && (
                         <button
                             type="button"
                             onClick={onNewChat}
@@ -325,12 +334,43 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 </div>
             </div>
 
-            <ChatInput
-                onSend={onSendMessage}
-                disabled={isLoading}
-                placeholder={isProvider ? "Ask BrioSolve Business Advisor anything..." : "Ask BrioSolve Assistant anything..."}
-                isPage={isPage}
-            />
+            {sessionLimitReached && messages.length === 0 ? (
+                <div className="ai-chat-input-bar flex items-center justify-center">
+                    <div className="ai-chat-input-bar-inner w-full">
+                        <div className="ai-chat-input-wrap opacity-75 cursor-not-allowed select-none flex items-center gap-3 px-4 py-3">
+                            <i className="fas fa-folder-minus text-amber-400 text-sm flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-semibold text-[var(--ai-text)] m-0 leading-tight">Session Limit Reached</p>
+                                <p className="text-[10px] text-[var(--ai-text-secondary)] m-0 mt-0.5 leading-tight">
+                                    You have reached your maximum active chat sessions. Delete an older conversation in the full view to start a new chat.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ) : tokenLimitReached ? (
+                <div className="ai-chat-input-bar flex items-center justify-center">
+                    <div className="ai-chat-input-bar-inner w-full">
+                        <div className="ai-chat-input-wrap opacity-60 cursor-not-allowed select-none flex items-center gap-3 px-4 py-3">
+                            <i className="fas fa-lock text-orange-400 text-sm flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-semibold text-[var(--ai-text)] m-0 leading-tight">Monthly AI token quota reached</p>
+                                <p className="text-[10px] text-[var(--ai-text-secondary)] m-0 mt-0.5 leading-tight">
+                                    {tokenUsageLabel || "Upgrade to Pro or Premium for unlimited AI access."}
+                                </p>
+                            </div>
+                            <span className="text-[10px] font-bold text-orange-400 bg-orange-400/10 border border-orange-400/30 rounded-full px-2 py-0.5 flex-shrink-0">LIMIT REACHED</span>
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <ChatInput
+                    onSend={onSendMessage}
+                    disabled={isLoading}
+                    placeholder={isProvider ? "Ask BrioSolve Business Advisor anything..." : "Ask BrioSolve Assistant anything..."}
+                    isPage={isPage}
+                />
+            )}
 
             <ConfirmModal
                 isOpen={showClearConfirm}

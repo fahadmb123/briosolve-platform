@@ -1,3 +1,4 @@
+import { BaseRepository } from "../../../../shared/base/repository/baseRepository";
 import { SupportTicket, SupportTicketMessage, TicketStatus } from "../entities/support-ticket.entity";
 import { CreateTicketRequestDto } from "../../application/dtos/request/create-ticket.dto";
 
@@ -33,9 +34,8 @@ export interface AdminTicketsResult {
   openCount: number;
 }
 
-export interface ISupportTicketRepository {
+export interface ISupportTicketRepository extends BaseRepository<SupportTicket | null> {
   createTicket(input: CreateTicketRequestDto): Promise<SupportTicket>;
-  findById(id: string): Promise<SupportTicket | null>;
   findByCreatorId(params: GetUserTicketsParams): Promise<UserTicketsResult>;
   findAdminTickets(params: GetAdminTicketsParams): Promise<AdminTicketsResult>;
   getAll(status?: string): Promise<SupportTicket[]>;

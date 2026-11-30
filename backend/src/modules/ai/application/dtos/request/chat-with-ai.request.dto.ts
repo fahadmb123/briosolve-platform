@@ -4,4 +4,7 @@ export interface ProcessChatMessageRequestDto {
     message: string;
     serviceRequestId?: string;
     sessionId?: string;
+    subscriptionId?: string | null;
+    contextLength?: number;
+    sessionLimit?: number;
 }

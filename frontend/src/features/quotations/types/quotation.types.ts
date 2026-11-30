@@ -73,6 +73,7 @@ export interface RequestQuotationProvider {
   completedJobs: number;
   phone: string | null;
   email: string | null;
+  isVerifiedPro?: boolean;
 }
 
 export interface RequestQuotationItem {

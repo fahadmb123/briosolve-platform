@@ -17,3 +17,4 @@ export const AdminBookings = React.lazy(() => import('../../../features/bookings
 export const AdminAuditLogs = React.lazy(() => import('../../../features/admin/pages/AdminAuditLogs/AdminAuditLogs'));
 export const AdminAnalytics = React.lazy(() => import('../../../features/admin/pages/AdminAnalytics/AdminAnalytics'));
 export const AdminReviews = React.lazy(() => import('../../../features/reviews/pages/AdminReviewsPage/AdminReviewsPage'));
+export const AdminSubscriptions = React.lazy(() => import('../../../features/subscription/pages/AdminSubscriptions/AdminSubscriptionsPage'));

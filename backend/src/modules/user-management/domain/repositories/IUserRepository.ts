@@ -16,4 +16,5 @@ export interface IUserRepository extends BaseRepository<User | null>{
   findByEmail(email: string): Promise<User | null>;
   update(id: string, data: UpdateUserRepositoryInput): Promise<User>;
   getActiveProviders(): Promise<User[]>;
+  getAllActiveUsers(): Promise<User[]>;
 }

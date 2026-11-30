@@ -18,6 +18,7 @@ export interface ServiceRequestDetailsViewProps {
   onQuote?: () => void;
   onViewQuotation?: () => void;
   onChat?: () => void;
+  isChatLocked?: boolean;
   onQuotationAccepted?: () => void;
   distanceKm?: number | null;
   serviceRadiusKm?: number;
@@ -38,6 +39,7 @@ export const ServiceRequestDetailsView: React.FC<ServiceRequestDetailsViewProps>
   onQuote,
   onViewQuotation,
   onChat,
+  isChatLocked = false,
   onQuotationAccepted,
   distanceKm,
   serviceRadiusKm = 20,
@@ -430,12 +432,17 @@ export const ServiceRequestDetailsView: React.FC<ServiceRequestDetailsViewProps>
               {request.status !== "CANCELLED" && onChat && (
                 <button
                   type="button"
-                  className="srdetails-btn-chat-top"
+                  className={`srdetails-btn-chat-top ${isChatLocked ? "is-locked" : ""}`}
                   onClick={onChat}
-                  title="Message the customer directly"
+                  title={isChatLocked ? "Chatting prior to quote acceptance requires Pro or Premium. Click to upgrade." : "Message the customer directly"}
                 >
-                  <i className="fas fa-comment-dots"></i>
+                  <i className={`fas ${isChatLocked ? "fa-lock" : "fa-comment-dots"}`}></i>
                   <span>Chat with Customer</span>
+                  {isChatLocked && (
+                    <span className="srdetails-chat-lock-tag">
+                      <i className="fas fa-lock text-xs"></i> Locked
+                    </span>
+                  )}
                 </button>
               )}
 
@@ -844,11 +851,17 @@ export const ServiceRequestDetailsView: React.FC<ServiceRequestDetailsViewProps>
               {request.status !== "CANCELLED" && onChat && (
                 <button
                   type="button"
-                  className="srdetails-btn-chat-primary"
+                  className={`srdetails-btn-chat-primary ${isChatLocked ? "is-locked" : ""}`}
                   onClick={onChat}
+                  title={isChatLocked ? "Chatting prior to quote acceptance requires Pro or Premium. Click to upgrade." : "Message Customer"}
                 >
-                  <i className="fas fa-comment-dots"></i>
+                  <i className={`fas ${isChatLocked ? "fa-lock" : "fa-comment-dots"}`}></i>
                   <span>Message Customer</span>
+                  {isChatLocked && (
+                    <span className="srdetails-chat-lock-tag">
+                      <i className="fas fa-lock text-xs"></i> Locked
+                    </span>
+                  )}
                 </button>
               )}
             </div>

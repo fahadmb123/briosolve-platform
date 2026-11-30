@@ -6,12 +6,14 @@ interface RequestBriefCardProps {
   request: CustomerServiceRequestItem | null;
   onSelectPhoto?: (url: string) => void;
   onChat?: () => void;
+  isChatLocked?: boolean;
 }
 
 export const RequestBriefCard: FC<RequestBriefCardProps> = ({
   request,
   onSelectPhoto,
-  onChat
+  onChat,
+  isChatLocked = false
 }) => {
   if (!request) {
     return (
@@ -105,12 +107,13 @@ export const RequestBriefCard: FC<RequestBriefCardProps> = ({
               {onChat && (
                 <button
                   type="button"
-                  className="quote-chat-link-btn"
+                  className={`quote-chat-link-btn ${isChatLocked ? "is-locked" : ""}`}
                   onClick={onChat}
-                  title="Chat with Customer"
+                  title={isChatLocked ? "Chatting prior to quote acceptance requires Pro or Premium. Click to upgrade." : "Chat with Customer"}
                 >
-                  <i className="fas fa-comment-dots"></i>
+                  <i className={`fas ${isChatLocked ? "fa-lock" : "fa-comment-dots"}`}></i>
                   <span>Chat</span>
+                  {isChatLocked && <i className="fas fa-lock text-xs ml-0.5"></i>}
                 </button>
               )}
             </div>
