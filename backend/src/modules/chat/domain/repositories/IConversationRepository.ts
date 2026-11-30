@@ -5,8 +5,6 @@ import { ConversationResponseDto } from "../../application/dtos/response/convers
 export interface IConversationRepository extends BaseRepository<Conversation | null>{
     create(): Promise<Conversation | null>;
 
-    findById(id: string): Promise<Conversation | null>;
-
     findDirectConversation(userId: string,recipientId: string): Promise<Conversation | null>;
 
     findByUserId(userId: string): Promise<Conversation[]>;

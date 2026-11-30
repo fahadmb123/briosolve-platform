@@ -1,3 +1,4 @@
-export interface BaseRepository <T>{
-    findById (id:string):Promise<T>
+export interface BaseRepository<T, ID = string> {
+    findById(id: ID): Promise<T>;
+    delete?(id: ID): Promise<boolean | void>;
 }
