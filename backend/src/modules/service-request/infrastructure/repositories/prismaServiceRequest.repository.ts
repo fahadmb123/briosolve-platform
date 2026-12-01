@@ -8,7 +8,7 @@ import {
     ServiceRequestDetailsDto,
     GetCustomerRequestsOutputDto
 } from "../../application/dtos/response/service-request.dto";
-import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/getCustomerServiceRequests.useCase";
+import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/queries/getCustomerServiceRequests.useCase";
 import { ServiceRequestMapper } from "../../application/mappers/serviceRequest.mapper";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 

@@ -1,5 +1,5 @@
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
-import { CompareQuotationsUseCase } from "../use-cases/compareQuotations.useCase";
+import { CompareQuotationsUseCase } from "../use-cases/insights/compareQuotations.useCase";
 
 export interface CompareQuotationsToolArgs {
     serviceRequestId?: string;

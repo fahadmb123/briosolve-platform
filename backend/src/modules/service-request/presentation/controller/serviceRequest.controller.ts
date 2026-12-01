@@ -10,9 +10,9 @@ import {
     GetCustomerRequestsOutputDto,
     GetProviderRequestsOutputDto
 } from "../../application/dtos/response/service-request.dto";
-import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/getCustomerServiceRequests.useCase";
-import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/getProviderServiceRequests.useCase";
-import { CancelServiceRequestInputDto } from "../../application/use-cases/cancelServiceRequest.useCase";
+import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/queries/getCustomerServiceRequests.useCase";
+import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/queries/getProviderServiceRequests.useCase";
+import { CancelServiceRequestInputDto } from "../../application/use-cases/lifecycle/cancelServiceRequest.useCase";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 
 export class ServiceRequestController extends BaseController {

@@ -1,6 +1,6 @@
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { GetTopDemandedServicesInputDto } from "../use-cases/getTopDemandedServices.useCase";
+import { GetTopDemandedServicesInputDto } from "../use-cases/insights/getTopDemandedServices.useCase";
 import { GetTopDemandedServicesResponseDto } from "../dtos/response/top-demanded-services.response.dto";
 
 export interface GetTopDemandedServicesToolArgs {

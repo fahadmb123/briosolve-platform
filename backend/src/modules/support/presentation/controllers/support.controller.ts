@@ -4,8 +4,8 @@ import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateTicketRequestDto } from "../../application/dtos/request/create-ticket.dto";
 import { UpdateTicketStatusRequestDto } from "../../application/dtos/request/update-ticket-status.dto";
 import { TicketResponseDto } from "../../application/dtos/response/ticket-response.dto";
-import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../application/use-cases/getMyTickets.useCase";
-import { GetAdminTicketsRequestDto, AdminTicketsResponseDto } from "../../application/use-cases/getAdminTickets.useCase";
+import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../application/use-cases/creation/getMyTickets.useCase";
+import { GetAdminTicketsRequestDto, AdminTicketsResponseDto } from "../../application/use-cases/management/getAdminTickets.useCase";
 
 export class SupportController extends BaseController {
   constructor(

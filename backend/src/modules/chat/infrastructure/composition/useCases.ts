@@ -1,11 +1,11 @@
 import type { Server } from "socket.io";
 import { conversationRepository, conversationParticipantRepository, messageRepository } from "./repositories";
-import { StartConversationUseCase } from "../../application/use-cases/startConversation.useCase";
-import { GetConversationsUseCase } from "../../application/use-cases/getConversations.useCase";
-import { GetMessagesUseCase } from "../../application/use-cases/getMessages.useCase";
-import { JoinConversationUseCase } from "../../application/use-cases/joinConversation.useCase";
-import { MarkMessagesAsReadUseCase } from "../../application/use-cases/markMessagesAsRead.useCase";
-import { SendMessageUseCase } from "../../application/use-cases/sendMessage.useCase";
+import { StartConversationUseCase } from "../../application/use-cases/conversation/startConversation.useCase";
+import { GetConversationsUseCase } from "../../application/use-cases/conversation/getConversations.useCase";
+import { GetMessagesUseCase } from "../../application/use-cases/message/getMessages.useCase";
+import { JoinConversationUseCase } from "../../application/use-cases/conversation/joinConversation.useCase";
+import { MarkMessagesAsReadUseCase } from "../../application/use-cases/message/markMessagesAsRead.useCase";
+import { SendMessageUseCase } from "../../application/use-cases/message/sendMessage.useCase";
 import { SocketIoMessageDeliveryAdapter } from "../adapters/socket-io-message-delivery.adapter";
 import { webPushDelivery } from "../../../notification/infrastructure/composition/useCases";
 

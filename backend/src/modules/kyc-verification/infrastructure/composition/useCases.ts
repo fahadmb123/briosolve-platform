@@ -1,9 +1,9 @@
-import { UploadVerificationDocumentUseCase } from "../../application/use-cases/uploadVerificationDocument.useCase";
-import { GetProviderVerificationsUseCase } from "../../application/use-cases/getProviderVerifications.useCase";
-import { UpdateVerificationDocumentUseCase } from "../../application/use-cases/updateVerificationDocument.useCase";
-import { DeleteVerificationDocumentUseCase } from "../../application/use-cases/deleteVerificationDocument.useCase";
-import { GetAdminVerificationsUseCase } from "../../application/use-cases/getAdminVerifications.useCase";
-import { UpdateKycStatusUseCase } from "../../application/use-cases/updateKycStatus.useCase";
+import { UploadVerificationDocumentUseCase } from "../../application/use-cases/documents/uploadVerificationDocument.useCase";
+import { GetProviderVerificationsUseCase } from "../../application/use-cases/review/getProviderVerifications.useCase";
+import { UpdateVerificationDocumentUseCase } from "../../application/use-cases/documents/updateVerificationDocument.useCase";
+import { DeleteVerificationDocumentUseCase } from "../../application/use-cases/documents/deleteVerificationDocument.useCase";
+import { GetAdminVerificationsUseCase } from "../../application/use-cases/review/getAdminVerifications.useCase";
+import { UpdateKycStatusUseCase } from "../../application/use-cases/review/updateKycStatus.useCase";
 import { verificationDocumentRepository } from "./repositories";
 import { providerRepository } from "../../../user-management/infrastructure/composition/repositories";
 import { imageService } from "./services";

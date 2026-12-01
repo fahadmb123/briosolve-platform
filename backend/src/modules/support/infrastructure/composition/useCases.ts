@@ -1,8 +1,8 @@
 import { ISupportTicketRepository } from "../../domain/repositories/ISupportTicket.repository";
-import { CreateTicketUseCase } from "../../application/use-cases/createTicket.useCase";
-import { GetMyTicketsUseCase } from "../../application/use-cases/getMyTickets.useCase";
-import { GetAdminTicketsUseCase } from "../../application/use-cases/getAdminTickets.useCase";
-import { UpdateTicketStatusUseCase } from "../../application/use-cases/updateTicketStatus.useCase";
+import { CreateTicketUseCase } from "../../application/use-cases/creation/createTicket.useCase";
+import { GetMyTicketsUseCase } from "../../application/use-cases/creation/getMyTickets.useCase";
+import { GetAdminTicketsUseCase } from "../../application/use-cases/management/getAdminTickets.useCase";
+import { UpdateTicketStatusUseCase } from "../../application/use-cases/management/updateTicketStatus.useCase";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateNotificationRequestDto } from "../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../notification/application/dtos/response/notification-response.dto";

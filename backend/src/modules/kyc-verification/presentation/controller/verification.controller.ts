@@ -1,7 +1,7 @@
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { NextFunction, Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { UpdateKycStatusInput } from "../../application/use-cases/updateKycStatus.useCase";
+import { UpdateKycStatusInput } from "../../application/use-cases/review/updateKycStatus.useCase";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { UpdateVerificationInputDto } from "../../application/dtos/verification/request/update-verification.dto";
 import { UploadVerificationInputDto } from "../../application/dtos/verification/request/upload-verification.dto";

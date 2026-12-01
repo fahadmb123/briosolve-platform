@@ -5,7 +5,7 @@ import { IServiceRequestProviderRepository } from "../../domain/repositories/ISe
 import { ServiceRequestProviderMapper } from "../../application/mappers/serviceRequestProvider.mapper";
 import { ServiceRequestMapper } from "../../application/mappers/serviceRequest.mapper";
 import { ServiceRequestDetailsDto } from "../../application/dtos/response/service-request.dto";
-import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/getProviderServiceRequests.useCase";
+import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/queries/getProviderServiceRequests.useCase";
 import { CalculateDistance } from "../../../../shared/utils/calculate-distance";
 
 export class ServiceRequestProviderRepository implements IServiceRequestProviderRepository {

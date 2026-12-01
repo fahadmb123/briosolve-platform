@@ -6,10 +6,10 @@ import { serviceRequestRepository } from "../../../service-request/infrastructur
 import { bookingRepository } from "../../../booking/infrastructure/composition/repositories";
 import { userRepository, providerRepository } from "../../../user-management/infrastructure/composition/repositories";
 import { razorpayService } from "./services";
-import { CreatePaymentOrderUseCase } from "../../application/use-cases/createPaymentOrder.useCase";
-import { VerifyPaymentUseCase } from "../../application/use-cases/verifyPayment.useCase";
-import { CreateBookingPaymentOrderUseCase } from "../../application/use-cases/createBookingPaymentOrder.useCase";
-import { VerifyBookingPaymentUseCase } from "../../application/use-cases/verifyBookingPayment.useCase";
+import { CreatePaymentOrderUseCase } from "../../application/use-cases/quotation/createPaymentOrder.useCase";
+import { VerifyPaymentUseCase } from "../../application/use-cases/quotation/verifyPayment.useCase";
+import { CreateBookingPaymentOrderUseCase } from "../../application/use-cases/booking/createBookingPaymentOrder.useCase";
+import { VerifyBookingPaymentUseCase } from "../../application/use-cases/booking/verifyBookingPayment.useCase";
 import { WalletResponseDto } from "../../../wallet/application/dtos/response/wallet-response.dto";
 import type { CreditWalletInputDto } from "../../../wallet/application/dtos/request/credit-wallet.dto";
 

@@ -1,16 +1,16 @@
-import { GetNotificationsUseCase } from "../../application/use-cases/getNotifications.useCase";
-import { GetUnreadCountUseCase } from "../../application/use-cases/getUnreadCount.useCase";
-import { MarkAllAsReadUseCase } from "../../application/use-cases/markAllAsRead.useCase";
-import { UpdateNotificationUseCase } from "../../application/use-cases/updateNotification.useCase";
+import { GetNotificationsUseCase } from "../../application/use-cases/in-app/getNotifications.useCase";
+import { GetUnreadCountUseCase } from "../../application/use-cases/in-app/getUnreadCount.useCase";
+import { MarkAllAsReadUseCase } from "../../application/use-cases/in-app/markAllAsRead.useCase";
+import { UpdateNotificationUseCase } from "../../application/use-cases/in-app/updateNotification.useCase";
 import { notificastionRepository, pushSubscriptionRepository, userRepository } from "./repositories";
 import type { Server } from "socket.io";
-import { CreateNotificationUseCase } from "../../application/use-cases/createNotification.usecase";
+import { CreateNotificationUseCase } from "../../application/use-cases/in-app/createNotification.usecase";
 import { SocketIoNotificationDeliveryAdapter } from "../adapters/socket-io-notification-delivery.adapter";
 import { WebPushNotificationDeliveryAdapter } from "../adapters/web-push-notification-delivery.adapter";
 import { CompositeNotificationDeliveryAdapter } from "../adapters/composite-notification-delivery.adapter";
-import { SavePushSubscriptionUseCase } from "../../application/use-cases/savePushSubscription.useCase";
-import { DeletePushSubscriptionUseCase } from "../../application/use-cases/deletePushSubscription.useCase";
-import { CreateBulkNotificationsUseCase } from "../../application/use-cases/createBulkNotifications.useCase";
+import { SavePushSubscriptionUseCase } from "../../application/use-cases/push/savePushSubscription.useCase";
+import { DeletePushSubscriptionUseCase } from "../../application/use-cases/push/deletePushSubscription.useCase";
+import { CreateBulkNotificationsUseCase } from "../../application/use-cases/in-app/createBulkNotifications.useCase";
 
 export const getNotificationsUseCase = new GetNotificationsUseCase(
     notificastionRepository,

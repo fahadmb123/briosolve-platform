@@ -1,11 +1,11 @@
 import { AiController } from "../../presentation/controllers/ai.controller";
-import { CompareQuotationsUseCase } from "../../application/use-cases/compareQuotations.useCase";
-import { GetChatHistoryUseCase } from "../../application/use-cases/getChatHistory.useCase";
-import { CreateAiChatSessionUseCase } from "../../application/use-cases/createAiChatSession.useCase";
-import { GetUserAiChatSessionsUseCase } from "../../application/use-cases/getUserAiChatSessions.useCase";
-import { DeleteAiChatSessionUseCase } from "../../application/use-cases/deleteAiChatSession.useCase";
+import { CompareQuotationsUseCase } from "../../application/use-cases/insights/compareQuotations.useCase";
+import { GetChatHistoryUseCase } from "../../application/use-cases/chat/getChatHistory.useCase";
+import { CreateAiChatSessionUseCase } from "../../application/use-cases/chat/createAiChatSession.useCase";
+import { GetUserAiChatSessionsUseCase } from "../../application/use-cases/chat/getUserAiChatSessions.useCase";
+import { DeleteAiChatSessionUseCase } from "../../application/use-cases/chat/deleteAiChatSession.useCase";
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
-import { GetTopDemandedServicesInputDto } from "../../application/use-cases/getTopDemandedServices.useCase";
+import { GetTopDemandedServicesInputDto } from "../../application/use-cases/insights/getTopDemandedServices.useCase";
 import { GetTopDemandedServicesResponseDto } from "../../application/dtos/response/top-demanded-services.response.dto";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { ProcessChatMessageRequestDto } from "../../application/dtos/request/chat-with-ai.request.dto";

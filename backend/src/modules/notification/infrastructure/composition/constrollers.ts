@@ -9,7 +9,7 @@ import {
     savePushSubscriptionUseCase,
     deletePushSubscriptionUseCase,
 } from "./useCases";
-import { CreateNotificationUseCase } from "../../application/use-cases/createNotification.usecase";
+import { CreateNotificationUseCase } from "../../application/use-cases/in-app/createNotification.usecase";
 
 export function createNotificationController(
     io: Server,

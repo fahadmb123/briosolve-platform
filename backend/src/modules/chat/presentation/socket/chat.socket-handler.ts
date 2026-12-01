@@ -1,5 +1,5 @@
 import type { Socket } from "socket.io";
-import { JoinConversationUseCase } from "../../application/use-cases/joinConversation.useCase";
+import { JoinConversationUseCase } from "../../application/use-cases/conversation/joinConversation.useCase";
 import type { SocketData } from "../../../../shared/realtime/types/socket-data.types";
 
 export class ChatSocketHandler {

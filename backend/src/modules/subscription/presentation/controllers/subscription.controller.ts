@@ -10,7 +10,7 @@ import { GetSubscriptionTransactionsDto } from "../../application/dtos/request/g
 import { SubscriberResponseDto } from "../../application/dtos/response/subscriber-response.dto";
 import { SubscriptionTransactionResponseDto } from "../../application/dtos/response/subscription-transaction-response.dto";
 import { MySubscriptionResponseDto } from "../../application/dtos/response/my-subscription-response.dto";
-import { GetMySubscriptionInputDto } from "../../application/use-cases/getMySubscription.useCase";
+import { GetMySubscriptionInputDto } from "../../application/use-cases/plans/getMySubscription.useCase";
 import { SubscribeFreeUseCaseDto } from "../../application/dtos/request/subscribe-free.dto";
 import { CreateSubscriptionOrderUseCaseDto } from "../../application/dtos/request/create-subscription-order.dto";
 import { SubscriptionOrderResponseDto } from "../../application/dtos/response/subscription-order-response.dto";

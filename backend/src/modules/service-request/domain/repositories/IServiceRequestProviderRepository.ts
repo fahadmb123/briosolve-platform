@@ -1,6 +1,6 @@
 import { ServiceRequestProvider, ServiceRequestProviderStatus } from "../entities/serviceRequestProvider.entity";
 import { ServiceRequestDetailsDto } from "../../application/dtos/response/service-request.dto";
-import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/getProviderServiceRequests.useCase";
+import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/queries/getProviderServiceRequests.useCase";
 
 export interface IServiceRequestProviderRepository {
     create(serviceRequestId: string, providerId: string): Promise<ServiceRequestProvider>;
