@@ -238,17 +238,26 @@ export default function NearbyProviders() {
     return (
         <div className="app-content nearby-providers-container">
             <div className="nearby-header-section">
-                <div>
-                    <h1 className="h2 mb-1">Nearby Providers</h1>
-                    <p className="text-secondary text-sm mb-0">
-                        Showing verified professionals where both you and the provider are within mutual service coverage ({activeRadiusKm} km radius).
+                <div className="nearby-title-block">
+                    <h1 className="nearby-page-title">Find Providers</h1>
+                    <div className="nearby-meta-pills">
                         {customerAddress?.city && (
-                            <span className="text-primary font-medium ml-1">
-                                <i className="fas fa-location-dot mr-1" />
-                                Near {customerAddress.city}
+                            <span className="nearby-meta-pill nearby-pill-primary">
+                                <i className="fas fa-location-dot" />
+                                <span>{customerAddress.city}</span>
                             </span>
                         )}
-                    </p>
+                        <span className="nearby-meta-pill">
+                            <i className="fas fa-bullseye" />
+                            <span>{activeRadiusKm} km radius</span>
+                        </span>
+                        {!isLoading && (
+                            <span className="nearby-meta-pill">
+                                <i className="fas fa-users" />
+                                <span>{total} available</span>
+                            </span>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -327,12 +336,12 @@ export default function NearbyProviders() {
                         </div>
                     </form>
 
-                    <div className="flex justify-between items-center mb-4">
-                        <span className="text-xs text-secondary font-medium">
+                    <div className="nearby-results-bar">
+                        <span className="nearby-results-count">
                             {isLoading ? (
-                                <Skeleton width={180} height={14} />
+                                <Skeleton width={140} height={14} />
                             ) : (
-                                `Showing ${displayedProviders.length} of ${total} mutual-coverage providers`
+                                `${displayedProviders.length} of ${total} providers`
                             )}
                         </span>
                     </div>
