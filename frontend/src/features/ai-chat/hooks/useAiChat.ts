@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { ApiError } from "../../../shared/api/ApiError";
 import { aiChatService } from "../services/aiChat.service";
 import type { AiChatMessageItem, AiChatSession } from "../types";
 import { useAuthStore } from "../../auth/stores/auth.store";
+import { useSubscriptionStore } from "../../subscription/stores/subscription.store";
 
 export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, enabled: boolean = true) {
+    const queryClient = useQueryClient();
     const user = useAuthStore((state) => state.user);
     const [sessions, setSessions] = useState<AiChatSession[]>([]);
     const [activeSessionId, setActiveSessionId] = useState<string | null>(defaultSessionId ?? null);
@@ -23,10 +26,10 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
 
     const messages = activeSessionId ? (messagesMap[activeSessionId] || []) : draftMessages;
 
-    const scrollToBottom = useCallback((smooth = true) => {
+    const scrollToBottom = useCallback(() => {
         if (messagesEndRef.current) {
             messagesEndRef.current.scrollIntoView({
-                behavior: smooth ? "smooth" : "auto",
+                behavior: "auto",
             });
         }
     }, []);
@@ -270,6 +273,9 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
                     serviceRequestId,
                     sessionId: activeSessionId ?? undefined,
                 });
+
+                queryClient.invalidateQueries({ queryKey: ["mySubscription"] });
+                useSubscriptionStore.getState().fetchSubscription(true);
 
                 const targetSessionId = response.sessionId || activeSessionId;
                 const aiMsg: AiChatMessageItem = {
