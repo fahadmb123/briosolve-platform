@@ -126,9 +126,6 @@ export default function AdminAnalytics() {
       <div className="ana-header-row">
         <div className="ana-header-left">
           <h1 className="ana-page-title">Marketplace Intelligence &amp; Analytics</h1>
-          <p className="ana-page-subtitle">
-            Real-time GMV velocity, order conversion funnels, fulfillment ratios, and geographic demand dynamics.
-          </p>
         </div>
 
         <div className="ana-header-actions">

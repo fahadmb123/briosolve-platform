@@ -130,9 +130,6 @@ export default function AdminAuditLogs() {
       <div className="aal-header-row">
         <div className="aal-header-left">
           <h1 className="aal-page-title">Platform Audit Logs</h1>
-          <p className="aal-page-subtitle">
-            Immutable platform telemetry, compliance verification records, and real-time security events.
-          </p>
         </div>
 
         <div className="aal-header-actions">

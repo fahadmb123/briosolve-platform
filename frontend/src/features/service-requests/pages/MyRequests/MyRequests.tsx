@@ -320,9 +320,6 @@ export default function MyRequests() {
             <h1 className="myreq-page-title">My Service Requests</h1>
             <span className="myreq-client-badge">Client Portal</span>
           </div>
-          <p className="myreq-page-subtitle">
-            Manage your posted requirements, evaluate contractor responses, and track real-time job progress.
-          </p>
         </div>
 
         <div className="myreq-header-actions">

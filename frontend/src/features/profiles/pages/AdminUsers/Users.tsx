@@ -36,11 +36,6 @@ export default function Users() {
             <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
                 <div>
                     <h1 className="font-extrabold tracking-tight mb-1" style={{ fontSize: '2rem' }}>User Management</h1>
-                    <p className="text-secondary text-sm mb-0">
-                        {activeTab === 'customers'
-                            ? 'Total platform accounts registered across Customer roles.'
-                            : 'Track credentialed professionals, verification status, service capacities, and account governance.'}
-                    </p>
                 </div>
                 {activeTab === 'providers' && (
                     <div className="flex items-center gap-2">

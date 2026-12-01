@@ -117,9 +117,6 @@ export const ProviderReviewsPage: React.FC = () => {
       <div className="prv-hero">
         <div className="prv-hero-left">
           <h1 className="prv-title">Customer Reviews</h1>
-          <p className="prv-subtitle">
-            Monitor your service ratings, inspect customer feedback, and respond directly to reviews.
-          </p>
         </div>
 
         <div className="prv-stats-row">

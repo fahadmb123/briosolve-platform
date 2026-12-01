@@ -80,9 +80,6 @@ export const AdminBookingsPage: React.FC = () => {
           <h1 className="font-extrabold tracking-tight mb-1" style={{ fontSize: "2rem" }}>
             Bookings Management
           </h1>
-          <p className="text-secondary text-sm mb-0">
-            Monitor marketplace bookings, service milestones, payment escrow, and fulfillment statuses.
-          </p>
         </div>
       </div>
 

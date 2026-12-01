@@ -186,9 +186,6 @@ export default function Verification() {
         <div className="kyc-header">
           <div>
             <h1 className="kyc-header-title">KYC &amp; Identity Verification</h1>
-            <p className="kyc-header-subtitle">
-              Upload your verification documents to unlock your Verified Provider badge and receive higher customer trust.
-            </p>
           </div>
           <div className="flex items-center gap-2">
             <span className="badge badge-primary py-1 px-3 text-xs rounded-full">

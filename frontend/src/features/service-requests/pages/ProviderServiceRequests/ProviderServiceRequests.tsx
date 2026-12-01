@@ -289,9 +289,6 @@ export default function ProviderServiceRequests() {
             <h1 className="provreq-hero-title">Service Requests</h1>
             <span className="provreq-portal-badge">Provider Portal</span>
           </div>
-          <p className="provreq-hero-subtext">
-            Browse and respond to client requirements in your service area and submit competitive quotations.
-          </p>
         </div>
 
         <div className="provreq-hero-right">

@@ -36,11 +36,6 @@ export default function AdminRequests() {
             <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
                 <div>
                     <h1 className="font-extrabold tracking-tight mb-1" style={{ fontSize: '2rem' }}>Requests Management</h1>
-                    <p className="text-secondary text-sm mb-0">
-                        {activeTab === 'verifications'
-                            ? 'Evaluate trade diplomas, municipal licenses, and government IDs prior to granting marketplace Verified badges.'
-                            : 'Evaluate and adjudicate formal appeals submitted by suspended customers and providers seeking marketplace reinstatement.'}
-                    </p>
                 </div>
             </div>
 

@@ -62,9 +62,6 @@ export const CustomerReviewsPage: React.FC = () => {
       <div className="crv-hero">
         <div className="crv-hero-left">
           <h1 className="crv-title">My Reviews</h1>
-          <p className="crv-subtitle">
-            View and filter the ratings and feedback you have shared with service specialists.
-          </p>
         </div>
 
         <div className="crv-stats-row">

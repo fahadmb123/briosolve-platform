@@ -190,9 +190,6 @@ export const SupportTicketsPage: React.FC = () => {
             <span>{isProvider ? "Provider Resolution Center" : "Customer Help Desk"}</span>
           </div>
           <h1 className="clean-spt-title">Help & Resolution Center</h1>
-          <p className="clean-spt-subtitle">
-            Need assistance or have an issue with an appointment? Submit your concern below.
-          </p>
         </div>
 
         <div className="clean-spt-nav-tabs">

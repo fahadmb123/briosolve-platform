@@ -115,9 +115,6 @@ export const AdminReviewsPage: React.FC = () => {
           <h1 className="font-extrabold tracking-tight mb-1" style={{ fontSize: "2rem" }}>
             Reviews &amp; Moderation
           </h1>
-          <p className="text-secondary text-sm mb-0">
-            Inspect marketplace feedback, review flagged comments, and moderate review visibility.
-          </p>
         </div>
 
         <div className="arv-summary-pills">

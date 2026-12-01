@@ -296,13 +296,6 @@ export default function SubmitQuotation() {
               </span>
             )}
           </div>
-          <p className="quote-hero-subtext">
-            {isEditing
-              ? `Update your proposal terms and pricing for "${request?.title || "service request"}"`
-              : request?.title
-                ? `Submit your proposal and pricing for "${request.title}"`
-                : "Submit your proposal, deliverables, and terms directly to the customer."}
-          </p>
         </div>
       </div>
 

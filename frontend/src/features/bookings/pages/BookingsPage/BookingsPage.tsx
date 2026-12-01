@@ -175,11 +175,6 @@ export const BookingsPage: React.FC<BookingsPageProps> = ({ role: roleProp }) =>
           <h1 className="bk-title">
             {isProvider ? "Booked Jobs & Schedule" : "My Bookings"}
           </h1>
-          <p className="bk-subtitle">
-            {isProvider
-              ? "Manage your awarded jobs, service timelines, client locations, and track job execution."
-              : "Track confirmed jobs, service schedules, verified providers, and escrow protected payments."}
-          </p>
         </div>
       </div>
 

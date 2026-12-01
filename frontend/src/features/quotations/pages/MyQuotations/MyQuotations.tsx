@@ -171,9 +171,6 @@ export default function MyQuotations() {
             <h1 className="myquote-hero-title">My Quotations</h1>
             <span className="myquote-portal-badge">Provider Portal</span>
           </div>
-          <p className="myquote-hero-subtext">
-            Track all the quotations you have submitted and monitor their status.
-          </p>
         </div>
 
         <div className="myquote-hero-right">
