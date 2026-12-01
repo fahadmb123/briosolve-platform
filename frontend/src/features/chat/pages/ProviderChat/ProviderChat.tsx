@@ -865,6 +865,7 @@ export default function ProviderChat() {
                     messages={activeMessages}
                     currentRole="PROVIDER"
                     currentUserId={currentUser?.id}
+                    partnerAvatar={selectedConversation.participant?.avatar}
                   />
                 )}
               </div>
