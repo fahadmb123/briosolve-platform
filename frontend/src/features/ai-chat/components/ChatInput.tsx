@@ -114,7 +114,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                             <div className="ai-usage-bar-track">
                                 <div
                                     className="ai-usage-bar-fill"
-                                    style={{ width: `${usagePct}%` }}
+                                    style={{ width: `${tokensUsed > 0 ? Math.max(2, usagePct) : 0}%` }}
                                 />
                             </div>
 
