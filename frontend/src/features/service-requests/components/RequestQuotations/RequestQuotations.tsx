@@ -508,7 +508,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
         {activeQuotations.length === 0 ? (
           <div className="reqquotes-empty">
             <img
-              src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+              src="/images/no-data-found-logo.png"
               alt="No quotations found"
               className="reqquotes-empty-img"
               onError={(e) => {

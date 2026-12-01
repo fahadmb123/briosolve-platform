@@ -103,7 +103,7 @@ export default function Privacy() {
       title="Privacy Policy"
       subtitle="Our code of conduct and your pledge to be an upstanding member of Briosolve."
       subtext="Please review how we gather, protect, and respect your personal information across Briosolve."
-      illustrationSrc="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794732157/privacy-policy-logo.png"
+      illustrationSrc="/images/privacy-policy-logo.png"
       illustrationAlt="Privacy policy illustration"
       effectiveDate="January 1, 2026"
       lastUpdated="November 2026"

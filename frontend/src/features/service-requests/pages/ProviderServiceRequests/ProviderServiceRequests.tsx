@@ -389,7 +389,7 @@ export default function ProviderServiceRequests() {
       ) : requests.length === 0 ? (
         <div className="provreq-empty-state">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No data found"
             className="provreq-empty-img"
           />

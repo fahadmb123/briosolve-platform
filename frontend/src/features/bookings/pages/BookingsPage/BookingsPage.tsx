@@ -304,7 +304,7 @@ export const BookingsPage: React.FC<BookingsPageProps> = ({ role: roleProp }) =>
         ) : bookings.length === 0 ? (
           <div className="bk-empty-card">
             <img
-              src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+              src="/images/no-data-found-logo.png"
               alt="No bookings found"
               className="bk-empty-img"
               onError={(e) => {

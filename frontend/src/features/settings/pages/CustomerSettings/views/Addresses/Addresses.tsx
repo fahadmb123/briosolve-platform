@@ -367,7 +367,7 @@ export const Addresses = () => {
               {addresses.length === 0 && search !== '' && (
                 <div className="text-center py-10 px-4 bg-surface-container rounded-xl border border-surface-variant flex flex-col items-center justify-center">
                   <img
-                    src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+                    src="/images/no-data-found-logo.png"
                     alt="No data found"
                     style={{ width: '100%', maxWidth: '220px', maxHeight: '150px', objectFit: 'contain', marginBottom: '1rem', filter: 'drop-shadow(0 10px 24px rgba(0, 0, 0, 0.1))' }}
                   />

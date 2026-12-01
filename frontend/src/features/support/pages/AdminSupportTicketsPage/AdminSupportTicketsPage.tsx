@@ -204,7 +204,7 @@ export const AdminSupportTicketsPage: React.FC = () => {
                         alt="No Support Tickets"
                         className="admin-empty-ticket-img"
                         onError={(e) => {
-                          e.currentTarget.src = "https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png";
+                          e.currentTarget.src = "/images/no-data-found-logo.png";
                         }}
                       />
                       <h3 className="font-semibold text-base mb-1 text-text">No Support Tickets Found</h3>

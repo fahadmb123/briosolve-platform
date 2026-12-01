@@ -543,7 +543,7 @@ export const SupportTicketsPage: React.FC = () => {
           ) : tickets.length === 0 ? (
             <div className="clean-empty-state">
               <img
-                src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+                src="/images/no-data-found-logo.png"
                 alt="No support tickets found"
                 className="clean-empty-img"
                 onError={(e) => {

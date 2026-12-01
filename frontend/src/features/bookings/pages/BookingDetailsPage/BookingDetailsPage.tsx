@@ -667,7 +667,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
         </button>
         <div className="bkdet-error-box">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No booking found"
             className="bkdet-empty-img"
             onError={(e) => {

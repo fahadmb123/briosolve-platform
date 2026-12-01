@@ -217,7 +217,7 @@ export const AiChatWidget: React.FC = () => {
                 {isOpen ? (
                     <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <img
-                            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1796112990/Cheerful_Chatbot_Robot_Mascot.png"
+                            src="/images/Cheerful Chatbot Robot Mascot.png"
                             alt="Close Assistant"
                             style={{ width: "80px", height: "80px", objectFit: "contain", filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.35))" }}
                         />
@@ -245,7 +245,7 @@ export const AiChatWidget: React.FC = () => {
                 ) : (
                     <>
                         <img
-                            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1796112990/Cheerful_Chatbot_Robot_Mascot.png"
+                            src="/images/Cheerful Chatbot Robot Mascot.png"
                             alt="BrioSolve AI Assistant"
                             style={{ width: "84px", height: "84px", objectFit: "contain", filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.35))" }}
                         />

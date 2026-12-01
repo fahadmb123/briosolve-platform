@@ -26,7 +26,7 @@ export default function NotFound() {
       <div className="notfound-content">
         <div className="notfound-image-container">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794737367/404.png"
+            src="/images/404.png"
             alt="404 Page Not Found"
             className="notfound-image"
           />

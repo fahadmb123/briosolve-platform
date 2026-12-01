@@ -251,7 +251,7 @@ export default function MyQuotations() {
       ) : quotations.length === 0 ? (
         <div className="myquote-empty-state">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No quotations found"
             className="myquote-empty-img"
           />

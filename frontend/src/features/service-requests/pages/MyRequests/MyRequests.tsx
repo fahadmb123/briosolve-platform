@@ -349,7 +349,7 @@ export default function MyRequests() {
       ) : requests.length === 0 ? (
         <div className="myreq-empty-panel">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No data found"
             className="myreq-empty-img"
           />

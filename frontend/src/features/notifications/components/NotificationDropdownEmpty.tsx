@@ -4,7 +4,7 @@ export const NotificationDropdownEmpty: React.FC = () => {
   return (
     <div className="notif-dropdown-empty-state">
       <img
-        src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794747453/notificastion-logo.png"
+        src="/images/notificastion-logo.png"
         alt="No notifications found"
         className="notif-dropdown-empty-img"
       />

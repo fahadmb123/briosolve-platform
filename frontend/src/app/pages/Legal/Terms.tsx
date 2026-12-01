@@ -95,7 +95,7 @@ export default function Terms() {
       title={<>Terms and<br />conditions</>}
       subtitle="Our rules, service agreements, and marketplace governance for using Briosolve."
       subtext="Please review our verified provider standards, milestone escrow protections, and member code of conduct."
-      illustrationSrc="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794730554/terms-condition-laptop.png"
+      illustrationSrc="/images/terms-condition-laptop.png"
       illustrationAlt="Terms and conditions illustration"
       effectiveDate="January 1, 2026"
       lastUpdated="November 2026"

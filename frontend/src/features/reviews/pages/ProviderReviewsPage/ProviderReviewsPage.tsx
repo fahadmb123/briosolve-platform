@@ -348,7 +348,7 @@ export const ProviderReviewsPage: React.FC = () => {
         ) : reviews.length === 0 ? (
           <div className="prv-empty-card">
             <img
-              src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+              src="/images/no-data-found-logo.png"
               alt="No customer reviews found"
               className="prv-empty-img"
               onError={(e) => {

@@ -380,7 +380,7 @@ export default function NearbyProviders() {
                     ) : (
                         <div className="empty-providers-state">
                             <img
-                                src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+                                src="/images/no-data-found-logo.png"
                                 alt="No data found"
                                 className="empty-providers-img"
                             />

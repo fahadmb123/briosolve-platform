@@ -18,7 +18,7 @@ export const AdminNoData: React.FC<AdminNoDataProps> = ({
         alt="No data found"
         className="admin-empty-image"
         onError={(e) => {
-          e.currentTarget.src = "https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png";
+          e.currentTarget.src = "/images/no-data-found-logo.png";
         }}
       />
       <div className="admin-empty-title">{title}</div>

@@ -137,7 +137,7 @@ export const AccountSuspended: React.FC<AccountSuspendedProps> = ({
           <div className="account-suspended-right-col">
             <div className="account-suspended-illustration-wrapper">
               <img
-                src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794772354/blocked-logo.png"
+                src="/images/blocked-logo.png"
                 alt="Account Suspended"
                 className="account-suspended-illustration"
               />
