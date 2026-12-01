@@ -64,7 +64,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     }, [text]);
 
     const activePlaceholder = disabled ? "AI is thinking..." : placeholder;
-    const helperText = disabled ? "Please wait, AI is generating response..." : "Press Enter to send, Shift + Enter for new line";
     const limitDisplay = isUnlimited
         ? "1,000,000"
         : tokensLimit > 0
