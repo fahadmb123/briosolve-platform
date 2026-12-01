@@ -2600,3 +2600,55 @@ body.light .chat-typing-floating-pill,
     z-index: 30 !important;
   }
 }
+
+.chat-typing-floating-pill {
+  padding: 0.45rem 0.75rem !important;
+  border-radius: 16px !important;
+}
+
+.chat-typing-dots {
+  gap: 5px !important;
+}
+
+.chat-typing-dot {
+  width: 7px !important;
+  height: 7px !important;
+}
+
+@keyframes chatRecWave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.chat-rec-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.chat-rec-wave-bar {
+  width: 3px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ef4444;
+  animation: chatRecWave 0.75s ease-in-out infinite;
+}
+
+.chat-rec-wave-bar:nth-child(2) { animation-delay: 0.12s; }
+.chat-rec-wave-bar:nth-child(3) { animation-delay: 0.24s; }
+.chat-rec-wave-bar:nth-child(4) { animation-delay: 0.36s; }
+.chat-rec-wave-bar:nth-child(5) { animation-delay: 0.48s; }
+
+.chat-typing-floating-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.chat-typing-floating-bar,
+.chat-typing-floating-pill {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}

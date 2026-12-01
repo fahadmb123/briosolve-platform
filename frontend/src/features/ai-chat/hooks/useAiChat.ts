@@ -41,7 +41,7 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
         const newMsgArrived = lastId !== null && lastId !== lastMessageIdRef.current;
 
         if (sessionChanged || newMsgArrived || isLoading) {
-            scrollToBottom(true);
+            scrollToBottom();
         }
 
         lastMessageIdRef.current = lastId;

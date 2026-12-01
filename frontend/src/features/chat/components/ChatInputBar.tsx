@@ -17,13 +17,20 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
   prompts = [],
   disabled = false,
   isPartnerTyping = false,
-  partnerName,
 }) => {
   const { theme } = useTheme();
   const [inputText, setInputText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [audioLevels, setAudioLevels] = useState<number[]>([20, 35, 25, 45, 30, 50, 35, 25, 40, 20]);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const levelTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const emojiContainerRef = useRef<HTMLDivElement>(null);
@@ -31,7 +38,7 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
   const lastTypingEmitRef = useRef<number>(0);
 
   useEffect(() => {
-    return () => {
+  return () => {
       if (typingStopTimerRef.current) {
         clearTimeout(typingStopTimerRef.current);
       }
@@ -80,7 +87,7 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
     };
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDownClose);
-    return () => {
+  return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDownClose);
     };
@@ -176,6 +183,103 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
 
   const canSend = Boolean(inputText.trim() || selectedFile) && !disabled;
 
+  const startRecording = async () => {
+    if (disabled || isRecording) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+      const recorder = new MediaRecorder(stream, {
+        mimeType,
+        audioBitsPerSecond: 128000,
+      });
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+      recorder.start(250);
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+      setRecordingSeconds(0);
+      onTyping?.(true);
+
+      try {
+        const audioCtx = new AudioContext();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 32;
+        source.connect(analyser);
+        audioContextRef.current = audioCtx;
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        levelTimerRef.current = setInterval(() => {
+          analyser.getByteFrequencyData(dataArray);
+          const next = Array.from({ length: 10 }, (_, idx) => {
+            const val = dataArray[idx % dataArray.length] || 0;
+            return Math.max(15, Math.min(100, Math.round((val / 255) * 100)));
+          });
+          setAudioLevels(next);
+        }, 70);
+      } catch {
+      }
+
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingSeconds((s) => s + 1);
+      }, 1000);
+    } catch {
+      setIsRecording(false);
+    }
+  };
+
+  const stopRecording = (send: boolean) => {
+    const recorder = mediaRecorderRef.current;
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    if (levelTimerRef.current) {
+      clearInterval(levelTimerRef.current);
+      levelTimerRef.current = null;
+    }
+    if (audioContextRef.current) {
+      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current = null;
+    }
+    onTyping?.(false);
+    if (!recorder) {
+      setIsRecording(false);
+      return;
+    }
+    recorder.onstop = () => {
+      recorder.stream.getTracks().forEach((t) => t.stop());
+      if (send && audioChunksRef.current.length > 0) {
+        const mimeType = recorder.mimeType || "audio/webm";
+        const ext = mimeType.includes("mp4") ? "m4a" : "webm";
+        const blob = new Blob(audioChunksRef.current, { type: mimeType });
+        const audioFile = new File([blob], `voice-${Date.now()}.${ext}`, { type: mimeType });
+        onSendMessage("Voice message", audioFile);
+      }
+      audioChunksRef.current = [];
+      setIsRecording(false);
+      setRecordingSeconds(0);
+    };
+    recorder.stop();
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  };
+
   return (
     <div className="chat-input-wrapper">
       {prompts.length > 0 && (
@@ -200,9 +304,6 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
               <span className="chat-typing-dot" />
               <span className="chat-typing-dot" />
               <span className="chat-typing-dot" />
-            </span>
-            <span className="chat-typing-text">
-              {partnerName ? `${partnerName} is typing...` : "typing..."}
             </span>
           </div>
         </div>
@@ -281,27 +382,86 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
           <i className="fas fa-paperclip" />
         </button>
 
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          placeholder="Type a message... (Press Enter to send)"
-          className="chat-textarea"
-          value={inputText}
-          onChange={handleTextareaChange}
-          onKeyDown={handleKeyDown}
-          disabled={disabled}
-        />
+        {isRecording ? (
+          <div
+            className="flex items-center gap-3 flex-1 px-3 py-1.5 rounded-full"
+            style={{ background: "rgba(239, 68, 68, 0.08)", border: "1px solid rgba(239, 68, 68, 0.25)" }}
+          >
+            <button
+              type="button"
+              onClick={() => stopRecording(false)}
+              className="text-red-500 hover:text-red-600 transition-colors"
+              style={{ background: "transparent", border: "none", cursor: "pointer" }}
+              title="Discard voice message"
+            >
+              <i className="fas fa-trash-alt text-sm" />
+            </button>
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
+            <span className="text-xs font-extrabold text-red-500 tabular-nums">
+              {formatTimer(recordingSeconds)}
+            </span>
+            <div className="flex items-center gap-1 flex-1 h-5" aria-hidden="true">
+              {audioLevels.map((lvl, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    flex: 1,
+                    height: `${lvl}%`,
+                    maxWidth: "4px",
+                    borderRadius: "9999px",
+                    background: "#ef4444",
+                    transition: "height 0.07s ease",
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            placeholder="Type a message... (Press Enter to send)"
+            className="chat-textarea"
+            value={inputText}
+            onChange={handleTextareaChange}
+            onKeyDown={handleKeyDown}
+            disabled={disabled}
+          />
+        )}
 
         <div className="chat-input-actions">
-          <button
-            type="button"
-            className={`chat-send-btn ${canSend ? "active" : ""}`}
-            onClick={handleSend}
-            disabled={!canSend}
-            aria-label="Send message"
-          >
-            <i className="fas fa-paper-plane" />
-          </button>
+          {isRecording ? (
+            <button
+              type="button"
+              className="chat-send-btn active"
+              onClick={() => stopRecording(true)}
+              aria-label="Send voice message"
+              title="Send voice message"
+            >
+              <i className="fas fa-paper-plane" />
+            </button>
+          ) : !canSend ? (
+            <button
+              type="button"
+              className="chat-attach-btn"
+              onClick={startRecording}
+              disabled={disabled}
+              aria-label="Record voice message"
+              title="Record voice message"
+            >
+              <i className="fas fa-microphone" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`chat-send-btn ${canSend ? "active" : ""}`}
+              onClick={handleSend}
+              disabled={!canSend}
+              aria-label="Send message"
+            >
+              <i className="fas fa-paper-plane" />
+            </button>
+          )}
         </div>
       </div>
     </div>
