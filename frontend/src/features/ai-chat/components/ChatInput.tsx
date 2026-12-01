@@ -65,9 +65,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
     const activePlaceholder = disabled ? "AI is thinking..." : placeholder;
     const helperText = disabled ? "Please wait, AI is generating response..." : "Press Enter to send, Shift + Enter for new line";
+    const limitDisplay = isUnlimited
+        ? "1,000,000"
+        : tokensLimit > 0
+        ? tokensLimit.toLocaleString()
+        : "0";
 
     const inputContent = (
-        <div className={`ai-chat-input-wrap ${disabled ? "opacity-80" : ""}`}>
+        <div className={`ai-chat-input-box ${disabled ? "opacity-80" : ""}`}>
             <textarea
                 ref={textareaRef}
                 rows={1}
@@ -78,75 +83,66 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 placeholder={activePlaceholder}
                 className="ai-chat-textarea border-0 ring-0 focus:ring-0 focus:border-transparent focus:outline-none focus:shadow-none outline-none shadow-none"
             />
-            <button
-                type="submit"
-                disabled={disabled || !text.trim()}
-                className="ai-chat-send-btn focus:outline-none focus:ring-0"
-                aria-label="Send message"
-            >
-                {disabled ? (
-                    <i className="fas fa-spinner fa-spin text-xs" />
-                ) : (
-                    <i className="fas fa-paper-plane text-xs" />
-                )}
-            </button>
-        </div>
-    );
-
-    const limitDisplay = isUnlimited
-        ? "1,000,000"
-        : tokensLimit > 0
-        ? tokensLimit.toLocaleString()
-        : "0";
-
-    const footerBar = (
-        <div className="ai-chat-input-footer">
-            <div
-                className="ai-usage-trigger-wrap"
-                onMouseEnter={() => setShowUsagePopover(true)}
-                onMouseLeave={() => setShowUsagePopover(false)}
-            >
-                <button
-                    type="button"
-                    className="ai-usage-trigger-btn"
-                    tabIndex={-1}
+            <div className="ai-chat-input-bottom-row">
+                <div
+                    className="ai-usage-trigger-wrap"
+                    onMouseEnter={() => setShowUsagePopover(true)}
+                    onMouseLeave={() => setShowUsagePopover(false)}
                 >
-                    <i className="fas fa-brain text-[10px]" />
-                    <span>View Usage</span>
-                    <i className="fas fa-chevron-up text-[9px] opacity-70" />
-                </button>
+                    <button
+                        type="button"
+                        className="ai-usage-trigger-btn"
+                        tabIndex={-1}
+                    >
+                        <i className="fas fa-brain text-[10px]" />
+                        <span>View Usage</span>
+                        <i className="fas fa-chevron-down text-[9px] opacity-70" />
+                    </button>
 
-                {showUsagePopover && (
-                    <div className="ai-usage-popover">
-                        <div className="ai-usage-popover-header">
-                            <div className="ai-usage-popover-title-wrap">
-                                <i className="fas fa-brain text-[#ff7900] text-xs" />
-                                <span className="ai-usage-popover-title">AI Monthly Token Utilization</span>
+                    {showUsagePopover && (
+                        <div className="ai-usage-popover">
+                            <div className="ai-usage-popover-header">
+                                <div className="ai-usage-popover-title-wrap">
+                                    <i className="fas fa-brain text-[#ff7900] text-xs" />
+                                    <span className="ai-usage-popover-title">AI Monthly Token Utilization</span>
+                                </div>
+                                <span className="ai-usage-popover-count">
+                                    {tokensUsed.toLocaleString()} / {limitDisplay}
+                                </span>
                             </div>
-                            <span className="ai-usage-popover-count">
-                                {tokensUsed.toLocaleString()} / {limitDisplay}
-                            </span>
-                        </div>
 
-                        <div className="ai-usage-bar-track">
-                            <div
-                                className="ai-usage-bar-fill"
-                                style={{ width: `${usagePct}%` }}
-                            />
-                        </div>
+                            <div className="ai-usage-bar-track">
+                                <div
+                                    className="ai-usage-bar-fill"
+                                    style={{ width: `${usagePct}%` }}
+                                />
+                            </div>
 
-                        <div className="ai-usage-popover-footer">
-                            <span>
-                                {isUnlimited
-                                    ? `${Math.max(0, 1000000 - tokensUsed).toLocaleString()} tokens left`
-                                    : `${(tokensLeft ?? 0).toLocaleString()} tokens left`}
-                            </span>
-                            <span>{usagePct}% quota consumed</span>
+                            <div className="ai-usage-popover-footer">
+                                <span>
+                                    {isUnlimited
+                                        ? `${Math.max(0, 1000000 - tokensUsed).toLocaleString()} tokens left`
+                                        : `${(tokensLeft ?? 0).toLocaleString()} tokens left`}
+                                </span>
+                                <span>{usagePct}% quota consumed</span>
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={disabled || !text.trim()}
+                    className="ai-chat-send-circle-btn focus:outline-none focus:ring-0"
+                    aria-label="Send message"
+                >
+                    {disabled ? (
+                        <i className="fas fa-spinner fa-spin text-xs" />
+                    ) : (
+                        <i className="fas fa-arrow-right text-xs" />
+                    )}
+                </button>
             </div>
-            <span className="ai-chat-helper-text">{helperText}</span>
         </div>
     );
 
@@ -155,12 +151,16 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             {isPage ? (
                 <div className="ai-chat-input-bar-inner">
                     {inputContent}
-                    {footerBar}
+                    <div className="ai-chat-helper-text text-center mt-1.5">
+                        {helperText}
+                    </div>
                 </div>
             ) : (
                 <>
                     {inputContent}
-                    {footerBar}
+                    <div className="ai-chat-helper-text text-center mt-1.5">
+                        {helperText}
+                    </div>
                 </>
             )}
         </form>
