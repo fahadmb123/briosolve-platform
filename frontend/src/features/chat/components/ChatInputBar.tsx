@@ -241,6 +241,7 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
 
   const stopRecording = (send: boolean) => {
     const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
     if (recordingTimerRef.current) {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
@@ -265,7 +266,7 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
         const ext = mimeType.includes("mp4") ? "m4a" : "webm";
         const blob = new Blob(audioChunksRef.current, { type: mimeType });
         const audioFile = new File([blob], `voice-${Date.now()}.${ext}`, { type: mimeType });
-        onSendMessage("Voice message", audioFile);
+        onSendMessage("", audioFile);
       }
       audioChunksRef.current = [];
       setIsRecording(false);

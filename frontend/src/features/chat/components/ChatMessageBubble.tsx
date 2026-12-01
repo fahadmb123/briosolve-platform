@@ -6,6 +6,7 @@ interface ChatMessageBubbleProps {
   message: ChatMessage;
   currentRole?: "CUSTOMER" | "PROVIDER";
   currentUserId?: string;
+  partnerAvatar?: string;
   onImageClick?: (imageUrl: string, caption?: string) => void;
 }
 
@@ -22,6 +23,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
   message,
   currentRole = "CUSTOMER",
   currentUserId,
+  partnerAvatar,
   onImageClick,
 }) => {
   const isMe = currentUserId
@@ -53,7 +55,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
       ? currentUser?.customer_profile?.profile_image ||
         currentUser?.provider_profile?.profile_image ||
         undefined
-      : undefined);
+      : partnerAvatar || undefined);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);

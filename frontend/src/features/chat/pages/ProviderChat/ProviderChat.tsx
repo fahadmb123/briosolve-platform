@@ -557,7 +557,9 @@ export default function ProviderChat() {
             ? {
               ...c,
               lastMessage: {
-                text: imageFile ? (trimmed || "Photo") : trimmed,
+                text: imageFile
+                  ? (trimmed || (imageFile.type.startsWith("audio/") ? "Voice message" : "Photo"))
+                  : trimmed,
                 senderId: currentUser?.id || "prov-current",
                 createdAt: optimisticMsg.createdAt,
                 isUnread: false,

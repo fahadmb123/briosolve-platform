@@ -559,7 +559,9 @@ export default function CustomerChat() {
             ? {
               ...c,
               lastMessage: {
-                text: imageFile ? (trimmed || "Photo") : trimmed,
+                text: imageFile
+                  ? (trimmed || (imageFile.type.startsWith("audio/") ? "Voice message" : "Photo"))
+                  : trimmed,
                 senderId: currentUser?.id || "cust-current",
                 createdAt: optimisticMsg.createdAt,
                 isUnread: false,
@@ -873,6 +875,7 @@ export default function CustomerChat() {
                     messages={activeMessages}
                     currentRole="CUSTOMER"
                     currentUserId={currentUser?.id}
+                    partnerAvatar={selectedConversation.participant?.avatar}
                   />
                 )}
               </div>

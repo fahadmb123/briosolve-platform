@@ -1837,3 +1837,19 @@
     bottom: 7.5rem !important;
   }
 }
+
+@media (max-width: 639px) {
+  .ai-chat-popup-card {
+    position: fixed !important;
+    top: 58px !important;
+    bottom: 68px !important;
+    left: 0.65rem !important;
+    right: 0.65rem !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(255, 121, 0, 0.35) !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35) !important;
+  }
+}
