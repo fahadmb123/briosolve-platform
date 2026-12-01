@@ -21,7 +21,6 @@ import { IFeaturedProvidersRepository } from "../../domain/repositories/IFeature
 import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProvidersCacheRepository";
 import { ITopDemandedServicesRepository } from "../../domain/repositories/ITopDemandedServicesRepository";
 import { GetTopDemandedServicesUseCase } from "../../application/use-cases/getTopDemandedServices.useCase";
-import { GetAiUsageUseCase } from "../../application/use-cases/getAiUsage.useCase";
 import { createLlmAdapter, createAgentAdapter, createTriageIntentClassifier } from "./adapters";
 import { createAiChatRepository, createAiChatSessionRepository, createFeaturedProvidersRepository, createTopProvidersCacheRepository, createTopDemandedServicesRepository } from "./repositories";
 import { aiUsageRepository } from "../../../subscription/infrastructure/composition/repositories";
@@ -116,11 +115,4 @@ export function createGetTopDemandedServicesUseCase(
 ): GetTopDemandedServicesUseCase {
     const repo = repository || createTopDemandedServicesRepository();
     return new GetTopDemandedServicesUseCase(repo);
-}
-
-export function createGetAiUsageUseCase(
-    usageRepository?: IAiUsageRepository
-): GetAiUsageUseCase {
-    const usageRepo = usageRepository || aiUsageRepository;
-    return new GetAiUsageUseCase(usageRepo);
 }

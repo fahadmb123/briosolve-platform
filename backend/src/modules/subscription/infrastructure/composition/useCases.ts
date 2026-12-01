@@ -1,4 +1,4 @@
-import { subscriptionPlanRepository, userSubscriptionRepository, subscriptionPaymentRepository } from "./repositories";
+import { subscriptionPlanRepository, userSubscriptionRepository, subscriptionPaymentRepository, aiUsageRepository } from "./repositories";
 import { userRepository } from "../../../user-management/infrastructure/composition/repositories";
 import { razorpayService } from "../../../payment/infrastructure/composition/services";
 import { GetSubscriptionPlansUseCase } from "../../application/use-cases/getSubscriptionPlans.useCase";
@@ -43,7 +43,7 @@ export function createGetSubscriptionTransactionsUseCase(): GetSubscriptionTrans
 }
 
 export function createGetMySubscriptionUseCase(): GetMySubscriptionUseCase {
-    return new GetMySubscriptionUseCase(userSubscriptionRepository, subscriptionPlanRepository);
+    return new GetMySubscriptionUseCase(userSubscriptionRepository, subscriptionPlanRepository, aiUsageRepository);
 }
 
 export function createSubscribeFreeUseCase(): SubscribeFreeUseCase {

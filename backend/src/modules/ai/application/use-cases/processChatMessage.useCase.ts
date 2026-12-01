@@ -1,7 +1,6 @@
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { ProcessChatMessageRequestDto } from "../dtos/request/chat-with-ai.request.dto";
 import { ProcessChatMessageResponseDto } from "../dtos/response/chat-with-ai.response.dto";
-import { AiTokenUsageDto } from "../dtos/response/ai-usage.response.dto";
 import { IAiChatRepository } from "../../domain/repositories/IAiChatRepository";
 import { IAiChatSessionRepository } from "../../domain/repositories/IAiChatSessionRepository";
 import { IAgentAdapter } from "../../domain/adapters/IAgentAdapter";
@@ -104,44 +103,24 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                 sessionId: effectiveSessionId,
             });
 
-            let usageDto: AiTokenUsageDto | undefined = undefined;
             if (this._aiUsageRepository && input.userId) {
                 const usedTokens = Math.max(15, Math.ceil(((input.message?.length || 0) + (responseContent.length || 0)) / 3));
-                const usageRecord = await this._aiUsageRepository.recordUsage({
+                this._aiUsageRepository.recordUsage({
                     userId: input.userId,
                     subscriptionId: input.subscriptionId,
                     featureCode: "ai_assistant_access",
                     tokensUsed: usedTokens,
                     periodStart: new Date(),
                     periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-                }).catch((err: Error) => {
+                }).catch((err) => {
                     logger.warn({ err }, "Failed to record AI token usage");
-                    return null;
                 });
-
-                if (usageRecord) {
-                    const limit = input.tokenLimit !== undefined ? input.tokenLimit : -1;
-                    const tokensRemaining = limit === -1 ? null : Math.max(0, limit - usageRecord.tokens_used);
-                    const percentUsed = limit > 0 ? Math.min(100, Math.round((usageRecord.tokens_used / limit) * 100)) : 0;
-                    usageDto = {
-                        tokensUsed: usageRecord.tokens_used,
-                        limitValue: limit,
-                        tokensRemaining,
-                        percentUsed,
-                        requestsCount: usageRecord.requests_count,
-                        tier: input.tier || "FREE",
-                        planName: input.planName || "Starter",
-                        periodEnd: usageRecord.period_end ? usageRecord.period_end.toISOString() : null,
-                        lastTokens: usedTokens
-                    };
-                }
             }
 
             return {
                 message: responseContent,
                 sessionId: effectiveSessionId,
                 toolCalls,
-                usage: usageDto,
             };
         } catch (error) {
             if (error instanceof ApplicationError) {

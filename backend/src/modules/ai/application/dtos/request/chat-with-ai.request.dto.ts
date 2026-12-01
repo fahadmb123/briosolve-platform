@@ -7,7 +7,4 @@ export interface ProcessChatMessageRequestDto {
     subscriptionId?: string | null;
     contextLength?: number;
     sessionLimit?: number;
-    tokenLimit?: number;
-    tier?: string;
-    planName?: string;
 }

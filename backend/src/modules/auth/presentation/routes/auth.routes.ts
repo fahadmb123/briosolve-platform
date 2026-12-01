@@ -11,12 +11,12 @@ import { AUTH_ROUTES } from "../constants/auth.routes.constants";
 export function buildAuthRoute(controller: AuthRouteDependencies): Router {
     const router = Router();
     
-    router.post(AUTH_ROUTES.REFRESH, controller.auth.refresh);
-    router.post(AUTH_ROUTES.LOGOUT, controller.auth.logout);
     router.get(AUTH_ROUTES.LOGOUT, controller.auth.logout);
     router.get(AUTH_ROUTES.OTP_STATUS, controller.otpVarification.getStatus);
     router.get(AUTH_ROUTES.ME, authMiddleware, requireRole(["CUSTOMER", "PROVIDER", "ADMIN"]), controller.auth.getMe);
 
+    router.post(AUTH_ROUTES.LOGOUT, controller.auth.logout)
+    router.post(AUTH_ROUTES.REFRESH, controller.auth.refresh);
     router.post(AUTH_ROUTES.LOGIN, rateLimiter({ windowSeconds: 60, maxRequests: 5, prefix: "login" }), validate(loginSchema), controller.auth.login);
     router.post(AUTH_ROUTES.EMAIL_VERIFY, rateLimiter({ windowSeconds: 300, maxRequests: 5, prefix: "email-verify" }), validate(emailSchema), controller.auth.emailVerify);
     router.post(AUTH_ROUTES.RESET_PASSWORD, rateLimiter({ windowSeconds: 300, maxRequests: 5, prefix: "reset-password" }), validate(resetPasswordSchema), controller.security.resetPassword);

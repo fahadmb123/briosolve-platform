@@ -1235,3 +1235,110 @@
   }
 }
 
+
+.ai-chat-input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding: 0 0.25rem;
+}
+
+.ai-chat-helper-text {
+  font-size: 10px;
+  color: var(--ai-text-secondary, #9ca3af);
+  opacity: 0.75;
+}
+
+.ai-usage-trigger-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ai-usage-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border: 1px solid rgba(255, 121, 0, 0.25);
+  border-radius: 9999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--primary, #ff7900);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ai-usage-trigger-btn:hover {
+  background: rgba(255, 121, 0, 0.12);
+  border-color: var(--primary, #ff7900);
+}
+
+.ai-usage-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 340px;
+  background: var(--surface, #1e1104);
+  border: 1px solid var(--border, rgba(255, 121, 0, 0.35));
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  pointer-events: none;
+}
+
+.ai-usage-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ai-usage-popover-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ai-usage-popover-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text, #ffffff);
+}
+
+.ai-usage-popover-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted, #94a3b8);
+}
+
+.ai-usage-popover-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+}
+
+.ai-usage-bar-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.ai-usage-bar-fill {
+  height: 100%;
+  background: var(--primary, #ff7900);
+  border-radius: 9999px;
+  transition: width 0.25s ease;
+}

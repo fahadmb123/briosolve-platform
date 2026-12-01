@@ -10,8 +10,6 @@ import { GetTopDemandedServicesResponseDto } from "../../application/dtos/respon
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { ProcessChatMessageRequestDto } from "../../application/dtos/request/chat-with-ai.request.dto";
 import { ProcessChatMessageResponseDto } from "../../application/dtos/response/chat-with-ai.response.dto";
-import { GetAiUsageInputDto } from "../../application/use-cases/getAiUsage.useCase";
-import { AiTokenUsageDto } from "../../application/dtos/response/ai-usage.response.dto";
 
 export function createAiController(
     compareQuotationsUC: CompareQuotationsUseCase,
@@ -21,8 +19,7 @@ export function createAiController(
     getUserSessionsUC: GetUserAiChatSessionsUseCase,
     deleteSessionUC: DeleteAiChatSessionUseCase,
     getTopProvidersUC: IUseCase<void, TopProvidersResponseDto>,
-    getTopDemandedServicesUC: IUseCase<GetTopDemandedServicesInputDto, GetTopDemandedServicesResponseDto>,
-    getAiUsageUC?: IUseCase<GetAiUsageInputDto, AiTokenUsageDto>
+    getTopDemandedServicesUC: IUseCase<GetTopDemandedServicesInputDto, GetTopDemandedServicesResponseDto>
 ): AiController {
     return new AiController(
         compareQuotationsUC,
@@ -32,7 +29,6 @@ export function createAiController(
         getUserSessionsUC,
         deleteSessionUC,
         getTopProvidersUC,
-        getTopDemandedServicesUC,
-        getAiUsageUC
+        getTopDemandedServicesUC
     );
 }

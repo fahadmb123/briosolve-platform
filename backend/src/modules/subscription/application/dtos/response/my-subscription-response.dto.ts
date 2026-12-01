@@ -20,5 +20,6 @@ export interface MySubscriptionResponseDto {
     currentPeriodStart: string | null;
     currentPeriodEnd: string | null;
     cancelAtPeriodEnd: boolean;
+    tokensUsed?: number;
     features: PlanFeatureValueDto[];
 }

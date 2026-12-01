@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { useSubscription } from "../../subscription";
 import "../styles/aiChat.css";
 
 interface ChatInputProps {
@@ -15,7 +16,15 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     isPage = false,
 }) => {
     const [text, setText] = useState("");
+    const [showUsagePopover, setShowUsagePopover] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const { subscription, getLimit } = useSubscription();
+
+    const tokensLimit = getLimit("ai_assistant_access");
+    const tokensUsed = subscription?.tokensUsed ?? 0;
+    const isUnlimited = tokensLimit === -1;
+    const tokensLeft = isUnlimited ? null : Math.max(0, tokensLimit - tokensUsed);
+    const usagePct = isUnlimited || tokensLimit <= 0 ? 0 : Math.min(100, Math.round((tokensUsed / tokensLimit) * 100));
 
     const handleSubmit = (e?: React.FormEvent) => {
         if (e) e.preventDefault();
@@ -84,21 +93,74 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         </div>
     );
 
+    const limitDisplay = isUnlimited
+        ? "1,000,000"
+        : tokensLimit > 0
+        ? tokensLimit.toLocaleString()
+        : "0";
+
+    const footerBar = (
+        <div className="ai-chat-input-footer">
+            <div
+                className="ai-usage-trigger-wrap"
+                onMouseEnter={() => setShowUsagePopover(true)}
+                onMouseLeave={() => setShowUsagePopover(false)}
+            >
+                <button
+                    type="button"
+                    className="ai-usage-trigger-btn"
+                    tabIndex={-1}
+                >
+                    <i className="fas fa-brain text-[10px]" />
+                    <span>View Usage</span>
+                    <i className="fas fa-chevron-up text-[9px] opacity-70" />
+                </button>
+
+                {showUsagePopover && (
+                    <div className="ai-usage-popover">
+                        <div className="ai-usage-popover-header">
+                            <div className="ai-usage-popover-title-wrap">
+                                <i className="fas fa-brain text-[#ff7900] text-xs" />
+                                <span className="ai-usage-popover-title">AI Monthly Token Utilization</span>
+                            </div>
+                            <span className="ai-usage-popover-count">
+                                {tokensUsed.toLocaleString()} / {limitDisplay}
+                            </span>
+                        </div>
+
+                        <div className="ai-usage-bar-track">
+                            <div
+                                className="ai-usage-bar-fill"
+                                style={{ width: `${usagePct}%` }}
+                            />
+                        </div>
+
+                        <div className="ai-usage-popover-footer">
+                            <span>
+                                {isUnlimited
+                                    ? `${Math.max(0, 1000000 - tokensUsed).toLocaleString()} tokens left`
+                                    : `${(tokensLeft ?? 0).toLocaleString()} tokens left`}
+                            </span>
+                            <span>{usagePct}% quota consumed</span>
+                        </div>
+                    </div>
+                )}
+            </div>
+            <span className="ai-chat-helper-text">{helperText}</span>
+        </div>
+    );
+
     return (
         <form onSubmit={handleSubmit} className="ai-chat-input-bar">
             {isPage ? (
                 <div className="ai-chat-input-bar-inner">
                     {inputContent}
-                    <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
-                        {helperText}
-                    </div>
+                    {footerBar}
                 </div>
             ) : (
                 <>
                     {inputContent}
-                    <div className="text-[10px] text-center text-gray-400 mt-1.5 opacity-75">
-                        {helperText}
-                    </div>
+                    {footerBar}
                 </>
             )}
         </form>

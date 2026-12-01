@@ -190,7 +190,8 @@ export class SubscriptionMapper {
 
     static toMySubscriptionDto(
         plan: SubscriptionPlan,
-        subscription?: UserSubscription | null
+        subscription?: UserSubscription | null,
+        tokensUsed: number = 0
     ): MySubscriptionResponseDto {
         const now = new Date();
         const periodEnd = subscription ? this.parseDate(subscription.current_period_end) : null;
@@ -220,6 +221,7 @@ export class SubscriptionMapper {
             currentPeriodStart: subscription ? this.parseDate(subscription.current_period_start).toISOString() : null,
             currentPeriodEnd: subscription && periodEnd ? periodEnd.toISOString() : null,
             cancelAtPeriodEnd: subscription?.cancel_at_period_end ?? false,
+            tokensUsed,
             features: (plan.features || []).map((f) => ({
                 code: f.feature?.code ?? f.feature_id,
                 name: f.feature?.name ?? f.feature?.code ?? "",

@@ -12,8 +12,6 @@ import { DeleteAiChatSessionInputDto } from "../../application/use-cases/deleteA
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { GetTopDemandedServicesInputDto } from "../../application/use-cases/getTopDemandedServices.useCase";
 import { GetTopDemandedServicesResponseDto } from "../../application/dtos/response/top-demanded-services.response.dto";
-import { GetAiUsageInputDto } from "../../application/use-cases/getAiUsage.useCase";
-import { AiTokenUsageDto } from "../../application/dtos/response/ai-usage.response.dto";
 import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
@@ -28,8 +26,7 @@ export class AiController extends BaseController {
         private readonly _getUserSessionsUseCase: IUseCase<GetUserAiChatSessionsInputDto, AiChatSession[]>,
         private readonly _deleteSessionUseCase: IUseCase<DeleteAiChatSessionInputDto, void>,
         private readonly _getTopProvidersUseCase: IUseCase<void, TopProvidersResponseDto>,
-        private readonly _getTopDemandedServicesUseCase: IUseCase<GetTopDemandedServicesInputDto, GetTopDemandedServicesResponseDto>,
-        private readonly _getAiUsageUseCase?: IUseCase<GetAiUsageInputDto, AiTokenUsageDto>
+        private readonly _getTopDemandedServicesUseCase: IUseCase<GetTopDemandedServicesInputDto, GetTopDemandedServicesResponseDto>
     ) {
         super();
     }
@@ -59,19 +56,6 @@ export class AiController extends BaseController {
 
             const contextFeature = req.subscription?.features?.find((f) => f.code === "ai_context_length");
             const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
-            const tokenFeature = req.subscription?.features?.find((f) => f.code === "ai_assistant_access");
-
-            let tokenLimit: number | undefined = undefined;
-            if (tokenFeature) {
-                if (tokenFeature.limitValue !== null && tokenFeature.limitValue !== undefined) {
-                    tokenLimit = tokenFeature.limitValue;
-                } else if (tokenFeature.value === "-1") {
-                    tokenLimit = -1;
-                } else {
-                    const parsed = Number(tokenFeature.value);
-                    tokenLimit = Number.isFinite(parsed) ? parsed : -1;
-                }
-            }
 
             const response = await this._chatUseCase.execute({
                 userId: userId!,
@@ -82,59 +66,9 @@ export class AiController extends BaseController {
                 subscriptionId: req.subscription?.subscriptionId,
                 contextLength: contextFeature?.limitValue ?? 6,
                 sessionLimit: sessionsFeature?.limitValue ?? undefined,
-                tokenLimit,
-                tier: req.subscription?.tier,
-                planName: req.subscription?.planName,
             });
 
             return this.sendSuccess(res, "AI agent response generated successfully", response);
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    getUsage = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const userId = req.user?.userId;
-            if (!userId) {
-                return this.sendError(res, "Authentication required", 401);
-            }
-
-            const tokenFeature = req.subscription?.features?.find((f) => f.code === "ai_assistant_access");
-            let tokenLimit: number | undefined = undefined;
-            if (tokenFeature) {
-                if (tokenFeature.limitValue !== null && tokenFeature.limitValue !== undefined) {
-                    tokenLimit = tokenFeature.limitValue;
-                } else if (tokenFeature.value === "-1") {
-                    tokenLimit = -1;
-                } else {
-                    const parsed = Number(tokenFeature.value);
-                    tokenLimit = Number.isFinite(parsed) ? parsed : -1;
-                }
-            }
-
-            const usage = this._getAiUsageUseCase
-                ? await this._getAiUsageUseCase.execute({
-                    userId,
-                    subscriptionId: req.subscription?.subscriptionId,
-                    tokenLimit,
-                    tier: req.subscription?.tier,
-                    planName: req.subscription?.planName,
-                    periodEnd: req.subscription?.currentPeriodEnd || null,
-                })
-                : {
-                    tokensUsed: 0,
-                    limitValue: tokenLimit ?? -1,
-                    tokensRemaining: tokenLimit === -1 ? null : tokenLimit,
-                    percentUsed: 0,
-                    requestsCount: 0,
-                    tier: req.subscription?.tier || "FREE",
-                    planName: req.subscription?.planName || "Starter",
-                    periodEnd: req.subscription?.currentPeriodEnd || null,
-                    lastTokens: 0,
-                };
-
-            return this.sendSuccess(res, "AI token usage retrieved successfully", usage);
         } catch (error) {
             next(error);
         }
