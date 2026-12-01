@@ -151,17 +151,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             {isPage ? (
                 <div className="ai-chat-input-bar-inner">
                     {inputContent}
-                    <div className="ai-chat-helper-text text-center mt-1.5">
-                        {helperText}
-                    </div>
                 </div>
             ) : (
-                <>
-                    {inputContent}
-                    <div className="ai-chat-helper-text text-center mt-1.5">
-                        {helperText}
-                    </div>
-                </>
+                inputContent
             )}
         </form>
     );

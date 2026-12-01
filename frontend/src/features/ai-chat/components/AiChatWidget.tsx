@@ -215,10 +215,40 @@ export const AiChatWidget: React.FC = () => {
                 aria-label={isOpen ? "Close Assistant" : "Open Assistant"}
             >
                 {isOpen ? (
-                    <i className="fas fa-times text-xl" />
+                    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <img
+                            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1796112990/Cheerful_Chatbot_Robot_Mascot.png"
+                            alt="Close Assistant"
+                            style={{ width: "80px", height: "80px", objectFit: "contain", filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.35))" }}
+                        />
+                        <span
+                            style={{
+                                position: "absolute",
+                                top: "0px",
+                                right: "0px",
+                                width: "22px",
+                                height: "22px",
+                                borderRadius: "9999px",
+                                background: "#ff7900",
+                                color: "#ffffff",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "11px",
+                                border: "2px solid #ffffff",
+                                boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                            }}
+                        >
+                            <i className="fas fa-times" />
+                        </span>
+                    </div>
                 ) : (
                     <>
-                        <i className="fas fa-comment-dots text-xl" />
+                        <img
+                            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1796112990/Cheerful_Chatbot_Robot_Mascot.png"
+                            alt="BrioSolve AI Assistant"
+                            style={{ width: "84px", height: "84px", objectFit: "contain", filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.35))" }}
+                        />
                         {!hasAiAccess ? (
                             <span className="ai-chat-lock-badge" title="Subscription required">
                                 <i className="fas fa-lock" />
