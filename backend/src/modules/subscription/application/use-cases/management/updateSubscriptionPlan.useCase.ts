@@ -8,6 +8,7 @@ import { SubscriptionMapper } from "../../mappers/subscription.mapper";
 import { CreateBulkNotificationRequestDto } from "../../../../notification/application/dtos/request/create-bulk-notifications.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
 import { logger } from "../../../../../shared/logger/logger";
+import { invalidateSubscriptionPlansCache } from "../../../infrastructure/cache/subscriptionPlanCache";
 
 export class UpdateSubscriptionPlanUseCase implements IUseCase<UpdateSubscriptionPlanUseCaseDto, SubscriptionPlanResponseDto> {
     constructor(
@@ -50,6 +51,8 @@ export class UpdateSubscriptionPlanUseCase implements IUseCase<UpdateSubscriptio
         if (!updated) {
             throw new ApplicationError("INTERNAL_ERROR", "Failed to retrieve updated plan", "INTERNAL");
         }
+
+        await invalidateSubscriptionPlansCache();
 
         if (this._createBulkNotificationUseCase) {
             try {
