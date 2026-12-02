@@ -3,26 +3,35 @@ import { RawProviderCandidate } from "../../domain/entities/rawProviderCandidate
 import { db } from "../../../../shared/database/client";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
 
+interface FeaturedRow {
+    id: string;
+    user_id: string;
+    category_id: string;
+    provider_id: string;
+    service_id: string;
+    rating?: number;
+    status?: string;
+    is_blocked?: boolean;
+    completed_jobs?: number;
+    name?: string;
+    business_name?: string | null;
+    profile_image?: string | null;
+    avatar_url?: string | null;
+    [key: string]: unknown;
+}
+
 export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepository {
     async getRawProviderCandidates(): Promise<RawProviderCandidate[]> {
-        let profiles: any[] = [];
-        let users: any[] = [];
-        let reviews: any[] = [];
-        let bookings: any[] = [];
-        let categories: any[] = [];
-        let services: any[] = [];
-        let providerServices: any[] = [];
+        let profiles: FeaturedRow[] = [];
+        let users: FeaturedRow[] = [];
+        let reviews: FeaturedRow[] = [];
+        let bookings: FeaturedRow[] = [];
+        let categories: FeaturedRow[] = [];
+        let services: FeaturedRow[] = [];
+        let providerServices: FeaturedRow[] = [];
 
         try {
-            [
-                profiles,
-                users,
-                reviews,
-                bookings,
-                categories,
-                services,
-                providerServices
-            ] = await Promise.all([
+            const [p, u, r, b, c, s, ps] = await Promise.all([
                 db.orm.public.provider_profiles.all(),
                 db.orm.public.users.all(),
                 db.orm.public.reviews.all(),
@@ -31,6 +40,13 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
                 db.orm.public.services.all(),
                 db.orm.public.provider_services.all()
             ]);
+            profiles = p as unknown as FeaturedRow[];
+            users = u as unknown as FeaturedRow[];
+            reviews = r as unknown as FeaturedRow[];
+            bookings = b as unknown as FeaturedRow[];
+            categories = c as unknown as FeaturedRow[];
+            services = s as unknown as FeaturedRow[];
+            providerServices = ps as unknown as FeaturedRow[];
         } catch {
             return [];
         }
@@ -42,20 +58,20 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
 
         const categoryMap = new Map<string, string>();
         for (const c of categories) {
-            categoryMap.set(c.id, c.name);
+            categoryMap.set(c.id, c.name ?? "");
         }
 
         const serviceToCategoryMap = new Map<string, { categoryId: string; categoryName: string }>();
         for (const s of services) {
-            const catId = (s as any).category_id;
+            const catId = s.category_id;
             const catName = categoryMap.get(catId) || "General Services";
             serviceToCategoryMap.set(s.id, { categoryId: catId, categoryName: catName });
         }
 
         const providerCategoriesMap = new Map<string, { categoryId: string; categoryName: string }[]>();
         for (const ps of providerServices) {
-            const providerId = (ps as any).provider_id;
-            const serviceId = (ps as any).service_id;
+            const providerId = ps.provider_id;
+            const serviceId = ps.service_id;
             const catInfo = serviceToCategoryMap.get(serviceId);
             if (catInfo) {
                 const current = providerCategoriesMap.get(providerId) || [];
@@ -68,8 +84,8 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
 
         const reviewStatsMap = new Map<string, { totalRating: number; count: number }>();
         for (const r of reviews) {
-            const providerId = (r as any).provider_id;
-            const ratingVal = Number((r as any).rating) || 0;
+            const providerId = r.provider_id;
+            const ratingVal = Number(r.rating) || 0;
             if (providerId && ratingVal > 0) {
                 const existing = reviewStatsMap.get(providerId) || { totalRating: 0, count: 0 };
                 existing.totalRating += ratingVal;
@@ -80,8 +96,8 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
 
         const completedBookingsMap = new Map<string, number>();
         for (const b of bookings) {
-            const providerId = (b as any).provider_id;
-            const status = String((b as any).status || "").toUpperCase();
+            const providerId = b.provider_id;
+            const status = String(b.status || "").toUpperCase();
             if (providerId && status === "COMPLETED") {
                 const count = completedBookingsMap.get(providerId) || 0;
                 completedBookingsMap.set(providerId, count + 1);
@@ -94,26 +110,26 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
             const user = userMap.get(p.user_id);
             if (!user) continue;
 
-            const isBlocked = Boolean((user as any).is_blocked);
+            const isBlocked = Boolean(user.is_blocked);
             if (isBlocked) continue;
 
-            const userStatus = String((user as any).status || "").toUpperCase();
+            const userStatus = String(user.status || "").toUpperCase();
             if (userStatus === "SUSPENDED" || userStatus === "DEACTIVATED") continue;
 
             const stats = reviewStatsMap.get(p.id) || reviewStatsMap.get(p.user_id) || { totalRating: 0, count: 0 };
             const averageRating = stats.count > 0 ? Number((stats.totalRating / stats.count).toFixed(1)) : 5.0;
             const totalReviews = stats.count;
 
-            const completedCount = completedBookingsMap.get(p.id) || completedBookingsMap.get(p.user_id) || Number((p as any).completed_jobs || 0);
+            const completedCount = completedBookingsMap.get(p.id) || completedBookingsMap.get(p.user_id) || Number(p.completed_jobs || 0);
 
             const providerCats = providerCategoriesMap.get(p.id) || [];
             if (providerCats.length === 0) {
                 candidates.push({
                     id: p.id,
                     userId: p.user_id,
-                    name: (user as any).name || (p as any).business_name || "Service Provider",
-                    businessName: (p as any).business_name || null,
-                    avatar: StorageUtil.getPublicUrl((p as any).profile_image || (user as any).avatar_url || null),
+                    name: user.name || p.business_name || "Service Provider",
+                    businessName: p.business_name || null,
+                    avatar: StorageUtil.getPublicUrl(p.profile_image || user.avatar_url || null),
                     categoryId: "general",
                     categoryName: "Home Services",
                     averageRating,
@@ -125,9 +141,9 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
                     candidates.push({
                         id: p.id,
                         userId: p.user_id,
-                        name: (user as any).name || (p as any).business_name || "Service Provider",
-                        businessName: (p as any).business_name || null,
-                        avatar: StorageUtil.getPublicUrl((p as any).profile_image || (user as any).avatar_url || null),
+                        name: user.name || p.business_name || "Service Provider",
+                        businessName: p.business_name || null,
+                        avatar: StorageUtil.getPublicUrl(p.profile_image || user.avatar_url || null),
                         categoryId: cat.categoryId,
                         categoryName: cat.categoryName,
                         averageRating,
