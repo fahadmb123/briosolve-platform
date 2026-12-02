@@ -14,14 +14,14 @@ export class NotificationMapper {
         if (record.read_at) {
             readAt = record.read_at instanceof Date
                 ? record.read_at
-                : new Date((record.read_at as any).epochMilliseconds ?? String(record.read_at));
+                : new Date((record.read_at as { epochMilliseconds?: number }).epochMilliseconds ?? String(record.read_at));
         }
 
         let createdAt: Date;
         if (record.created_at instanceof Date) {
             createdAt = record.created_at;
         } else {
-            createdAt = new Date((record.created_at as any).epochMilliseconds ?? String(record.created_at));
+            createdAt = new Date((record.created_at as { epochMilliseconds?: number }).epochMilliseconds ?? String(record.created_at));
         }
 
         return new Notification(
@@ -50,14 +50,14 @@ export class NotificationMapper {
     }
 
     static toPersistence(data: CreateNotificationData): Prisma.notificationsCreateInput {
-        let readAt: any = null;
+        let readAt: Temporal.Instant | null = null;
         if (data.readAt instanceof Date) {
             readAt = Temporal.Instant.fromEpochMilliseconds(data.readAt.getTime());
         } else if (data.readAt) {
             readAt = data.readAt;
         }
 
-        let createdAt: any = undefined;
+        let createdAt: Temporal.Instant | undefined = undefined;
         if (data.createdAt instanceof Date) {
             createdAt = Temporal.Instant.fromEpochMilliseconds(data.createdAt.getTime());
         } else if (data.createdAt) {
@@ -84,12 +84,12 @@ export class NotificationMapper {
         if (data.title !== undefined) update.title = data.title;
         if (data.message !== undefined) update.message = data.message;
 
-        const isRead = data.is_read !== undefined ? data.is_read : (data as any).isRead;
+        const isRead = data.is_read !== undefined ? data.is_read : (data as { isRead?: boolean }).isRead;
         if (isRead !== undefined) {
             update.is_read = isRead;
         }
 
-        const readAt = data.read_at !== undefined ? data.read_at : (data as any).readAt;
+        const readAt = data.read_at !== undefined ? data.read_at : (data as { readAt?: Date | string | null }).readAt;
         if (readAt !== undefined) {
             if (readAt === null) {
                 update.read_at = null;

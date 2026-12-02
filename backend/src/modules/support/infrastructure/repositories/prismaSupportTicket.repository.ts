@@ -39,8 +39,8 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
       try {
         const u = await db.orm.public.users.where({ id: record.creator_id as never }).first();
         if (u) {
-          creatorName = (u as any).name || (u as any).email || "User";
-          creatorEmail = (u as any).email || null;
+          creatorName = (u as unknown as { name?: string; email?: string }).name || (u as unknown as { name?: string; email?: string }).email || "User";
+          creatorEmail = (u as unknown as { name?: string; email?: string }).email || null;
         }
       } catch {
         creatorName = "User";
@@ -155,15 +155,15 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
       .limit(limit)
       .all();
 
-    const userIds = [...new Set(paged.map((r: any) => r.creator_id).filter(Boolean))];
+    const userIds = [...new Set(paged.map((r: { creator_id: string }) => r.creator_id).filter(Boolean))];
     const usersMap = new Map<string, { name: string; email: string }>();
     for (const uid of userIds) {
       try {
         const u = await db.orm.public.users.where({ id: uid as never }).first();
         if (u) {
           usersMap.set(uid, {
-            name: (u as any).name || (u as any).email || "User",
-            email: (u as any).email || ""
+            name: (u as unknown as { name?: string; email?: string }).name || (u as unknown as { name?: string; email?: string }).email || "User",
+            email: (u as unknown as { name?: string; email?: string }).email || ""
           });
         }
       } catch {
