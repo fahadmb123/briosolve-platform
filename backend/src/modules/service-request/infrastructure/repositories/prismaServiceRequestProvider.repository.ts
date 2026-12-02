@@ -209,10 +209,10 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
 
         const counts: Record<string, number> = {
             ALL: allStatuses.length,
-            OPEN: allStatuses.filter((r: any) => r.status === "PENDING" || r.status === "ACTIVE").length,
-            CLOSED: allStatuses.filter((r: any) => (r.status as string) === "CLOSED").length,
-            CANCELLED: allStatuses.filter((r: any) => r.status === "CANCELLED").length,
-            EXPIRED: allStatuses.filter((r: any) => r.status === "EXPIRED").length
+            OPEN: allStatuses.filter((r) => r.status === "PENDING" || r.status === "ACTIVE").length,
+            CLOSED: allStatuses.filter((r) => (r.status as string) === "CLOSED").length,
+            CANCELLED: allStatuses.filter((r) => r.status === "CANCELLED").length,
+            EXPIRED: allStatuses.filter((r) => r.status === "EXPIRED").length
         };
 
         const dtos = records.map((record) => {
@@ -231,8 +231,8 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
                 );
             }
             const dto = ServiceRequestMapper.toDetailsDto(record, distanceKm);
-            const providerRecord = record.providers?.find((p: any) => p.provider_id === providerProfileId);
-            const myQuotation = record.quotations?.find((q: any) => q.provider_id === providerProfileId);
+            const providerRecord = record.providers?.find((p) => p.provider_id === providerProfileId);
+            const myQuotation = record.quotations?.find((q) => q.provider_id === providerProfileId);
             dto.has_quoted = Boolean(myQuotation) || providerRecord?.status === "QUOTED";
             dto.my_quotation_status = myQuotation?.status ? String(myQuotation.status) : null;
             dto.my_quotation_id = myQuotation?.id || null;
