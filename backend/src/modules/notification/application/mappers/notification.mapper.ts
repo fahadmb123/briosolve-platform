@@ -77,8 +77,8 @@ export class NotificationMapper {
         };
     }
 
-    static toPersistenceUpdate(data: UpdateNotificationData): Record<string, any> {
-        const update: Record<string, any> = {};
+    static toPersistenceUpdate(data: UpdateNotificationData): Record<string, unknown> {
+        const update: Record<string, unknown> = {};
 
         if (data.type !== undefined) update.type = data.type;
         if (data.title !== undefined) update.title = data.title;

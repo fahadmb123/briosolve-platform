@@ -6,7 +6,7 @@ export interface AdminAuditLogEntry {
   createdAt: string;
   actor?: string;
   severity?: 'INFO' | 'WARNING' | 'CRITICAL' | 'SUCCESS';
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface AdminAuditLogsResponseDto {

@@ -19,7 +19,7 @@ export class SupportTicketMapper {
     creatorName?: string | null,
     creatorEmail?: string | null
   ): SupportTicket {
-    let parsedMetadata: Record<string, any> | null = null;
+    let parsedMetadata: Record<string, unknown> | null = null;
     if (record.metadata) {
       parsedMetadata = typeof record.metadata === "string" ? JSON.parse(record.metadata) : record.metadata;
     }
@@ -122,7 +122,7 @@ export class SupportTicketMapper {
       targetId: entity.targetId,
       targetNumber: entity.targetNumber,
       bookingNumber: isBooking ? entity.targetNumber : undefined,
-      serviceTitle: entity.metadata?.serviceTitle,
+      serviceTitle: entity.metadata?.serviceTitle as string | null | undefined,
       category: entity.category,
       categoryLabel: entity.categoryLabel,
       subject: entity.subject,
