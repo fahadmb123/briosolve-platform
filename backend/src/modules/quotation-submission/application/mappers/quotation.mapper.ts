@@ -9,26 +9,26 @@ import { AcceptQuotationResponseDto } from "../dtos/response/accept-quotation-re
 import { RejectQuotationResponseDto } from "../dtos/response/reject-quotation-response.dto";
 
 export class QuotationMapper {
-    static toDomain(record: any): Quotation {
-        const parseDate = (val: any): Date => {
+    static toDomain(record: Record<string, unknown>): Quotation {
+        const parseDate = (val: unknown): Date => {
             if (!val) return new Date();
             if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
                 const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
                 return new Date(Number(epoch));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
-        const parseNullableDate = (val: any): Date | null => {
+        const parseNullableDate = (val: unknown): Date | null => {
             if (!val) return null;
             if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
                 const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
                 return new Date(Number(epoch));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
-        const parseJsonArray = (val: any): string[] => {
+        const parseJsonArray = (val: unknown): string[] => {
             if (!val) return [];
             if (Array.isArray(val)) return val.map(String);
             if (typeof val === "string") {
@@ -47,21 +47,21 @@ export class QuotationMapper {
         const validUntilDate = parseNullableDate(record.valid_until_date) ?? new Date();
 
         return new Quotation(
-            record.id,
-            record.service_request_id,
-            record.provider_id,
+            record.id as string,
+            record.service_request_id as string,
+            record.provider_id as string,
             Number(record.amount),
             record.quotation_type as QuotationType,
-            record.work_description,
+            record.work_description as string,
             parseJsonArray(record.included_items),
             parseJsonArray(record.excluded_items),
-            record.estimated_duration ?? null,
-            record.available_date_time ?? null,
+            (record.estimated_duration as string | null) ?? null,
+            (record.available_date_time as string | null) ?? null,
             record.valid_until as QuotationValidity,
             validUntilDate,
-            record.extra_charge_policy,
+            record.extra_charge_policy as string,
             record.status as QuotationStatus,
-            record.rejection_reason ?? null,
+            (record.rejection_reason as string | null) ?? null,
             createdDate,
             updatedDate
         );
@@ -114,8 +114,8 @@ export class QuotationMapper {
 
     static toRequestQuotationItemDto(
         entity: Quotation,
-        providerProfile?: any,
-        providerUser?: any,
+        providerProfile?: { id?: string; user_id?: string; business_name?: string | null; profile_image?: string | null; experience?: string | null; completed_jobs?: number | null } | null,
+        providerUser?: { id?: string; name?: string | null; avatarUrl?: string | null; phone?: string | null; email?: string | null } | null,
         isVerifiedPro: boolean = false
     ): RequestQuotationItemDto {
         return {
@@ -202,7 +202,7 @@ export class QuotationMapper {
         };
     }
 
-    static toPersistence(data: CreateQuotationRepoDto): any {
+    static toPersistence(data: CreateQuotationRepoDto) {
         const now = new Date();
         let validUntilHours = 24;
         if (data.validUntil === "HOURS_48") {
@@ -234,8 +234,8 @@ export class QuotationMapper {
         };
     }
 
-    static toUpdatePersistence(data: UpdateQuotationRepoDto): any {
-        let validUntilInstant: any = undefined;
+    static toUpdatePersistence(data: UpdateQuotationRepoDto) {
+        let validUntilInstant: Temporal.Instant | undefined = undefined;
         if (data.validUntil !== undefined) {
             const now = new Date();
             let validUntilHours = 24;
