@@ -29,7 +29,7 @@ export const updateQuotationService = async (
 
 export const getQuotationByRequestId = async (
   requestId: string
-): Promise<response<any>> => {
+): Promise<response<unknown>> => {
   const res = await apiClient.get(`/api/quotation/request/${requestId}`);
   return res.data;
 };

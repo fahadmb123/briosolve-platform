@@ -40,7 +40,7 @@ export interface AiHistoryItem {
     id: string;
     role: "user" | "model";
     content: string;
-    toolCalls?: any;
+    toolCalls?: Array<{ name?: string; functionCall?: { name?: string } }> | null;
     sessionId?: string;
     createdAt: string | Date;
 }

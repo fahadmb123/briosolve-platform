@@ -207,7 +207,7 @@ export const AiChatAssistantModal: React.FC<AiChatAssistantModalProps> = ({
                         <div className="ai-chat-tool-execution-banner">
                           <i className="fas fa-bolt" />
                           <span>
-                            Executed tool: {m.toolCalls.map((tc: any) => tc.name || tc.functionCall?.name || "Tool").join(", ")}
+                            Executed tool: {m.toolCalls.map((tc) => tc.name || tc.functionCall?.name || "Tool").join(", ")}
                           </span>
                         </div>
                       )}
