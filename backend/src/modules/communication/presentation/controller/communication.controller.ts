@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GenerateCallTokenRequestDto } from "../../application/dtos/request/generate-call-token.dto";
@@ -12,23 +12,19 @@ export class CommunicationController extends BaseController {
         super();
     }
 
-    generateCallToken = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            const userId = req.user?.userId;
-            if (!userId) {
-                throw new ApplicationError("UNAUTHORIZED", "User ID is required", "AUTHENTICATION");
-            }
-
-            const response = await this._generateCallTokenUseCase.execute({
-                roomName: req.body.roomName,
-                participantIdentity: userId,
-                participantName: req.body.participantName || userId,
-                callType: req.body.callType
-            });
-
-            this.sendSuccess(res, "Call token generated successfully", response);
-        } catch (error) {
-            next(error);
+    generateCallToken = async (req: Request, res: Response): Promise<void> => {
+        const userId = req.user?.userId;
+        if (!userId) {
+            throw new ApplicationError("UNAUTHORIZED", "User ID is required", "AUTHENTICATION");
         }
+
+        const response = await this._generateCallTokenUseCase.execute({
+            roomName: req.body.roomName,
+            participantIdentity: userId,
+            participantName: req.body.participantName || userId,
+            callType: req.body.callType
+        });
+
+        this.sendSuccess(res, "Call token generated successfully", response);
     };
 }

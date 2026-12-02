@@ -1,4 +1,4 @@
-import { NextFunction,Response,Request } from "express";
+import { Response,Request } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { registrationCookie } from "../../../../shared/utils/cookieConfig";
@@ -15,51 +15,35 @@ export class SecurityController extends BaseController {
         private readonly _deletePhoneUseCase: IUseCase<string, void>
     ) {super()}
 
-    resetPassword = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const registrationId = req.cookies.reset_password
+    resetPassword = async (req:Request,res:Response) => {
+        const registrationId = req.cookies.reset_password
 
-            await this._resetPasswordUseCase.execute({registrationId,password:req.body.password})
+        await this._resetPasswordUseCase.execute({registrationId,password:req.body.password})
 
-            return this.sendSuccess(res,"Password Updated")
-        } catch (err) {
-            next(err)
-        }
+        return this.sendSuccess(res,"Password Updated")
     }
 
 
-    updatePhone = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const user = req.user!
-            const path = req.query.path as string
-            
-            const response = await this._sendSmsOtpUseCase.execute({phone:req.body.phone,path,id:user.userId})
+    updatePhone = async (req:Request,res:Response) => {
+        const user = req.user!
+        const path = req.query.path as string
         
-            res.cookie("registration_id",response.registrationId,registrationCookie)
-            
-            return this.sendSuccess(res,"OTP Sent Successfully",{expiresIn: response.expiresIn}) 
-        } catch (err) {
-            next(err)
-        }
+        const response = await this._sendSmsOtpUseCase.execute({phone:req.body.phone,path,id:user.userId})
+        
+        res.cookie("registration_id",response.registrationId,registrationCookie)
+        
+        return this.sendSuccess(res,"OTP Sent Successfully",{expiresIn: response.expiresIn}) 
     }
 
-    updatePassword = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            await this._updatePasswordUseCase.execute({id:req.user?.userId as string,data:req.body})
+    updatePassword = async (req:Request,res:Response) => {
+        await this._updatePasswordUseCase.execute({id:req.user?.userId as string,data:req.body})
 
-            return this.sendSuccess(res,"Updated")
-        } catch (err) {
-            next(err)
-        }
+        return this.sendSuccess(res,"Updated")
     }
 
-    deletePhone = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            await this._deletePhoneUseCase.execute(req.user?.userId as string)
+    deletePhone = async (req:Request,res:Response) => {
+        await this._deletePhoneUseCase.execute(req.user?.userId as string)
 
-            return this.sendSuccess(res,"Updated")
-        } catch (err) {
-            next(err)
-        }
+        return this.sendSuccess(res,"Updated")
     }
 }
