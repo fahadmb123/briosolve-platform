@@ -97,14 +97,14 @@ export class PrismaBookingRepository implements IBookingRepository {
 
         const counts: BookingCountsDto = {
             ALL: statusRows.length,
-            CONFIRMED: statusRows.filter((b: any) => b.status === "CONFIRMED").length,
-            EN_ROUTE: statusRows.filter((b: any) => b.status === "EN_ROUTE").length,
-            INSPECTION: statusRows.filter((b: any) => b.status === "INSPECTION").length,
-            IN_PROGRESS: statusRows.filter((b: any) => b.status === "IN_PROGRESS").length,
-            PAYMENT_PENDING: statusRows.filter((b: any) => b.status === "PAYMENT_PENDING").length,
-            COMPLETED: statusRows.filter((b: any) => b.status === "COMPLETED").length,
-            CLOSED: statusRows.filter((b: any) => b.status === "CLOSED").length,
-            CANCELLED: statusRows.filter((b: any) => b.status === "CANCELLED").length
+            CONFIRMED: statusRows.filter((b) => b.status === "CONFIRMED").length,
+            EN_ROUTE: statusRows.filter((b) => b.status === "EN_ROUTE").length,
+            INSPECTION: statusRows.filter((b) => b.status === "INSPECTION").length,
+            IN_PROGRESS: statusRows.filter((b) => b.status === "IN_PROGRESS").length,
+            PAYMENT_PENDING: statusRows.filter((b) => b.status === "PAYMENT_PENDING").length,
+            COMPLETED: statusRows.filter((b) => b.status === "COMPLETED").length,
+            CLOSED: statusRows.filter((b) => b.status === "CLOSED").length,
+            CANCELLED: statusRows.filter((b) => b.status === "CANCELLED").length
         };
 
         let query = db.orm.public.bookings.where({ customer_id: customerId as never });
@@ -140,7 +140,7 @@ export class PrismaBookingRepository implements IBookingRepository {
             .limit(limit)
             .all();
 
-        const bookings = records.map((r: any) => BookingMapper.toDomain(r));
+        const bookings = records.map((r) => BookingMapper.toDomain(r));
         const detailed = await this.populateDetails(bookings);
 
         return {
@@ -167,14 +167,14 @@ export class PrismaBookingRepository implements IBookingRepository {
 
         const counts: BookingCountsDto = {
             ALL: statusRows.length,
-            CONFIRMED: statusRows.filter((b: any) => b.status === "CONFIRMED").length,
-            EN_ROUTE: statusRows.filter((b: any) => b.status === "EN_ROUTE").length,
-            INSPECTION: statusRows.filter((b: any) => b.status === "INSPECTION").length,
-            IN_PROGRESS: statusRows.filter((b: any) => b.status === "IN_PROGRESS").length,
-            PAYMENT_PENDING: statusRows.filter((b: any) => b.status === "PAYMENT_PENDING").length,
-            COMPLETED: statusRows.filter((b: any) => b.status === "COMPLETED").length,
-            CLOSED: statusRows.filter((b: any) => b.status === "CLOSED").length,
-            CANCELLED: statusRows.filter((b: any) => b.status === "CANCELLED").length
+            CONFIRMED: statusRows.filter((b) => b.status === "CONFIRMED").length,
+            EN_ROUTE: statusRows.filter((b) => b.status === "EN_ROUTE").length,
+            INSPECTION: statusRows.filter((b) => b.status === "INSPECTION").length,
+            IN_PROGRESS: statusRows.filter((b) => b.status === "IN_PROGRESS").length,
+            PAYMENT_PENDING: statusRows.filter((b) => b.status === "PAYMENT_PENDING").length,
+            COMPLETED: statusRows.filter((b) => b.status === "COMPLETED").length,
+            CLOSED: statusRows.filter((b) => b.status === "CLOSED").length,
+            CANCELLED: statusRows.filter((b) => b.status === "CANCELLED").length
         };
 
         let query = db.orm.public.bookings.where({ provider_id: providerProfileId as never });
@@ -209,7 +209,7 @@ export class PrismaBookingRepository implements IBookingRepository {
             .limit(limit)
             .all();
 
-        const bookings = records.map((r: any) => BookingMapper.toDomain(r));
+        const bookings = records.map((r) => BookingMapper.toDomain(r));
         const detailed = await this.populateDetails(bookings);
         const providerCancellations = await this.countProviderCancellations(providerProfileId);
         detailed.forEach((item) => {
@@ -247,12 +247,12 @@ export class PrismaBookingRepository implements IBookingRepository {
                         }
                     }
                     if (Array.isArray(parsed)) {
-                        const cancelItem = parsed.find((item: any) => item.status === "CANCELLED");
+                        const cancelItem = parsed.find((item) => item.status === "CANCELLED");
                         if (cancelItem && cancelItem.authorName && (cancelItem.authorName.toLowerCase() === "customer" || cancelItem.authorName.toLowerCase().includes("diagnosis closed"))) {
                             continue;
                         }
                     } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.history)) {
-                        const cancelItem = parsed.history.find((item: any) => item.status === "CANCELLED");
+                        const cancelItem = parsed.history.find((item: { status?: string; authorName?: string }) => item.status === "CANCELLED");
                         if (cancelItem && cancelItem.authorName && (cancelItem.authorName.toLowerCase() === "customer" || cancelItem.authorName.toLowerCase().includes("diagnosis closed"))) {
                             continue;
                         }
@@ -292,13 +292,13 @@ export class PrismaBookingRepository implements IBookingRepository {
                         }
                     }
                     if (Array.isArray(parsed)) {
-                        const cancelItem = parsed.find((item: any) => item.status === "CANCELLED");
+                        const cancelItem = parsed.find((item) => item.status === "CANCELLED");
                         if (cancelItem && cancelItem.authorName && cancelItem.authorName.toLowerCase() === "customer") {
                             count++;
                             continue;
                         }
                     } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.history)) {
-                        const cancelItem = parsed.history.find((item: any) => item.status === "CANCELLED");
+                        const cancelItem = parsed.history.find((item: { status?: string; authorName?: string }) => item.status === "CANCELLED");
                         if (cancelItem && cancelItem.authorName && cancelItem.authorName.toLowerCase() === "customer") {
                             count++;
                             continue;
@@ -563,7 +563,7 @@ export class PrismaBookingRepository implements IBookingRepository {
             .limit(limit)
             .all();
 
-        const bookings = records.map((r: any) => BookingMapper.toDomain(r));
+        const bookings = records.map((r) => BookingMapper.toDomain(r));
         const detailed = await this.populateDetails(bookings);
 
         const total = totalResult.total;

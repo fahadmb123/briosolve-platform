@@ -20,42 +20,42 @@ export class PrismaDashboardRepository implements IDashboardRepository {
   }
 
   async getRawAuditLogSources(): Promise<RawAuditLogSources> {
-    let bookings: any[] = [];
+    let bookings: Record<string, unknown>[] = [];
     try {
       bookings = await db.orm.public.bookings.orderBy((b) => b.created_at.desc()).limit(100).all();
     } catch {
       bookings = [];
     }
 
-    let requests: any[] = [];
+    let requests: Record<string, unknown>[] = [];
     try {
       requests = await db.orm.public.service_requests.orderBy((r) => r.created_at.desc()).limit(100).all();
     } catch {
       requests = [];
     }
 
-    let quotations: any[] = [];
+    let quotations: Record<string, unknown>[] = [];
     try {
       quotations = await db.orm.public.quotations.orderBy((q) => q.created_at.desc()).limit(100).all();
     } catch {
       quotations = [];
     }
 
-    let tickets: any[] = [];
+    let tickets: Record<string, unknown>[] = [];
     try {
       tickets = await db.orm.public.support_tickets.orderBy((t) => t.created_at.desc()).limit(50).all();
     } catch {
       tickets = [];
     }
 
-    let profiles: any[] = [];
+    let profiles: Record<string, unknown>[] = [];
     try {
       profiles = await db.orm.public.provider_profiles.limit(100).all();
     } catch {
       profiles = [];
     }
 
-    let notifications: any[] = [];
+    let notifications: Record<string, unknown>[] = [];
     try {
       notifications = await db.orm.public.notifications.orderBy((n) => n.created_at.desc()).limit(50).all();
     } catch {
@@ -63,7 +63,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
     }
 
     const customerIds = Array.from(new Set(bookings.map((b) => b.customer_id).filter(Boolean)));
-    let customers: any[] = [];
+    let customers: Record<string, unknown>[] = [];
     try {
       customers = customerIds.length
         ? await db.orm.public.users.where((u) => u.id.in(customerIds as never)).all()
@@ -88,56 +88,56 @@ export class PrismaDashboardRepository implements IDashboardRepository {
   }
 
   private async fetchAdminAnalyticsRawData(): Promise<RawAnalyticsSources> {
-    let users: any[] = [];
+    let users: Record<string, unknown>[] = [];
     try {
       users = await db.orm.public.users.all();
     } catch {
       users = [];
     }
 
-    let providerProfiles: any[] = [];
+    let providerProfiles: Record<string, unknown>[] = [];
     try {
       providerProfiles = await db.orm.public.provider_profiles.all();
     } catch {
       providerProfiles = [];
     }
 
-    let requests: any[] = [];
+    let requests: Record<string, unknown>[] = [];
     try {
       requests = await db.orm.public.service_requests.all();
     } catch {
       requests = [];
     }
 
-    let quotations: any[] = [];
+    let quotations: Record<string, unknown>[] = [];
     try {
       quotations = await db.orm.public.quotations.all();
     } catch {
       quotations = [];
     }
 
-    let bookings: any[] = [];
+    let bookings: Record<string, unknown>[] = [];
     try {
       bookings = await db.orm.public.bookings.all();
     } catch {
       bookings = [];
     }
 
-    let categories: any[] = [];
+    let categories: Record<string, unknown>[] = [];
     try {
       categories = await db.orm.public.categories.all();
     } catch {
       categories = [];
     }
 
-    let addresses: any[] = [];
+    let addresses: Record<string, unknown>[] = [];
     try {
       addresses = await db.orm.public.addresses.all();
     } catch {
       addresses = [];
     }
 
-    let tickets: any[] = [];
+    let tickets: Record<string, unknown>[] = [];
     try {
       tickets = await db.orm.public.support_tickets.all();
     } catch {
@@ -237,7 +237,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
       ? await db.orm.public.addresses.where((a) => a.id.in(bookingAddressIds as never)).all()
       : [];
 
-    let reviews: any[] = [];
+    let reviews: Record<string, unknown>[] = [];
     try {
       reviews = await db.orm.public.reviews
         .where({ provider_id: profile.id as never, is_hidden: false })
@@ -266,35 +266,35 @@ export class PrismaDashboardRepository implements IDashboardRepository {
   }
 
   private async fetchAdminRawData(): Promise<AdminDashboardRawData> {
-    let allUsers: any[] = [];
+    let allUsers: Record<string, unknown>[] = [];
     try {
       allUsers = await db.orm.public.users.all();
     } catch {
       allUsers = [];
     }
 
-    let providerProfiles: any[] = [];
+    let providerProfiles: Record<string, unknown>[] = [];
     try {
       providerProfiles = await db.orm.public.provider_profiles.all();
     } catch {
       providerProfiles = [];
     }
 
-    let allRequests: any[] = [];
+    let allRequests: Record<string, unknown>[] = [];
     try {
       allRequests = await db.orm.public.service_requests.all();
     } catch {
       allRequests = [];
     }
 
-    let allQuotations: any[] = [];
+    let allQuotations: Record<string, unknown>[] = [];
     try {
       allQuotations = await db.orm.public.quotations.all();
     } catch {
       allQuotations = [];
     }
 
-    let allBookings: any[] = [];
+    let allBookings: Record<string, unknown>[] = [];
     try {
       allBookings = await db.orm.public.bookings.all();
     } catch {
@@ -311,7 +311,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
       openInvestigations = 0;
     }
 
-    let latestBookings: any[] = [];
+    let latestBookings: Record<string, unknown>[] = [];
     try {
       latestBookings = await db.orm.public.bookings
         .orderBy((b) => b.created_at.desc())
@@ -322,7 +322,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
     }
 
     const customerIds = Array.from(new Set(latestBookings.map((b) => b.customer_id).filter(Boolean)));
-    let customers: any[] = [];
+    let customers: Record<string, unknown>[] = [];
     try {
       customers = customerIds.length
         ? await db.orm.public.users.where((u) => u.id.in(customerIds as never)).all()
@@ -332,7 +332,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
     }
 
     const requestIds = Array.from(new Set(latestBookings.map((b) => b.service_request_id).filter(Boolean)));
-    let requests: any[] = [];
+    let requests: Record<string, unknown>[] = [];
     try {
       requests = requestIds.length
         ? await db.orm.public.service_requests.where((r) => r.id.in(requestIds as never)).all()
@@ -341,7 +341,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
       requests = [];
     }
 
-    let notifications: any[] = [];
+    let notifications: Record<string, unknown>[] = [];
     try {
       notifications = await db.orm.public.notifications
         .orderBy((n) => n.created_at.desc())
