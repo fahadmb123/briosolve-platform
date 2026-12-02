@@ -158,7 +158,7 @@ export default function AuthLayout() {
             <Link to="/" className="login-brand" aria-label="Briosolve Home">
               <img src="/briosolve-text-logo.svg" alt="Briosolve" className="login-brand-text-logo" />
             </Link>
-
+            <img src="/briosolve-logo.svg" alt="Briosolve" className="login-brand-logo-img" />
           </div>
 
           <div className="login-form-content">
