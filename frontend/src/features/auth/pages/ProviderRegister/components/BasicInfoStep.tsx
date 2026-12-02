@@ -37,7 +37,7 @@ export function BasicInfoStep({ isActive, onNext, onError }: BasicInfoStepProps)
                         onSuccess: () => {
                             setShowOtpModal(true);
                         },
-                        onError: (err: { message?: string }) => {
+                        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
                             if (onError) {
                                 onError(err?.message || "Failed to initiate registration");
                             }

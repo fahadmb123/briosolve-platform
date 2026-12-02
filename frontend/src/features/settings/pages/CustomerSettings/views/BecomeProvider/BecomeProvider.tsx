@@ -7,7 +7,6 @@ import { useAuthStore } from '../../../../../auth/stores/auth.store';
 import { OtpModal } from '../../../../../auth/components/OtpModal';
 import ServiceSelection, { type Category } from '../../../../components/customer/ServiceSelection';
 import { useGetCategoriesService } from '../../../../../service-catalog';
-import type { ApiError } from '../../../../../../shared/api/ApiError';
 
 
 type FormData = {
@@ -63,7 +62,7 @@ export function BecomeProvider() {
         setPendingData(data);
         sendOtpMut.mutate(undefined, {
             onSuccess: () => setShowOtpModal(true),
-            onError: (err: ApiError) => toast.error(err.message || 'Failed to send OTP')
+            onError: (err: { response?: { data?: { message?: string } }; message?: string }) => toast.error(err.message || 'Failed to send OTP')
         });
     };
 
@@ -81,7 +80,7 @@ export function BecomeProvider() {
                 await useAuthStore.getState().fetchUser();
                 navigate('/provider/kyc', { replace: true });
             },
-            onError: (err: ApiError) => toast.error(err.message || 'Failed to switch account')
+            onError: (err: { response?: { data?: { message?: string } }; message?: string }) => toast.error(err.message || 'Failed to switch account')
         });
     };
 

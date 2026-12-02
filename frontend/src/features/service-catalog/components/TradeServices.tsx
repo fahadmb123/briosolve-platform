@@ -289,7 +289,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 toast.success('Categories and services added successfully');
                 useAuthStore.getState().fetchUser();
             },
-            onError: (err: { message?: string }) => {
+            onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
                 toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });
@@ -332,7 +332,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 toast.success('Services added successfully');
                 useAuthStore.getState().fetchUser();
             },
-            onError: (err: { message?: string }) => {
+            onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
                 toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });

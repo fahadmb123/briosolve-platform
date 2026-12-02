@@ -26,7 +26,6 @@ import {
   type RazorpayPaymentResponse,
   type RazorpayErrorResponse
 } from "../../../payment/utils/razorpay.utils";
-import type { ApiError } from "../../../../shared/api/ApiError";
 import "./BookingDetailsPage.css";
 
 interface BookingDetailsPageProps {
@@ -80,8 +79,8 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           setIsReplyOpen(false);
           refetchReview();
         },
-        onError: (err: ApiError) => {
-          toast.error(err?.response?.data?.message || "Failed to post reply");
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
+          toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || "Failed to post reply");
         }
       }
     );
@@ -213,9 +212,9 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           handleCloseStatusModal();
           refetch();
         },
-        onError: (err: ApiError) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           toast.error(
-            err?.response?.data?.message || err?.message || "Failed to update booking status"
+            (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || "Failed to update booking status"
           );
         }
       }
@@ -237,8 +236,8 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           setIsMismatchModalOpen(false);
           refetch();
         },
-        onError: (err: ApiError) => {
-          toast.error(err?.response?.data?.message || "Failed to submit diagnosis");
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
+          toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || "Failed to submit diagnosis");
         }
       }
     );
@@ -253,8 +252,8 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           toast.success(action === "ACCEPT" ? "Diagnosis accepted and booking closed" : "Diagnosis report declined");
           refetch();
         },
-        onError: (err: ApiError) => {
-          toast.error(err?.response?.data?.message || "Failed to respond to report");
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
+          toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || "Failed to respond to report");
         }
       }
     );
@@ -339,7 +338,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
               toast.error("Payment verification failed. Please contact support.");
             }
           } catch (err: unknown) {
-            toast.error(err?.response?.data?.message || err?.message || "Failed to verify balance payment");
+            toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || "Failed to verify balance payment");
           } finally {
             setIsProcessingPayment(false);
           }
@@ -360,7 +359,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
     } catch (err: unknown) {
       setIsProcessingPayment(false);
       resetRazorpay();
-      toast.error(err?.response?.data?.message || err?.message || "Failed to initiate payment");
+      toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || "Failed to initiate payment");
     }
   };
 

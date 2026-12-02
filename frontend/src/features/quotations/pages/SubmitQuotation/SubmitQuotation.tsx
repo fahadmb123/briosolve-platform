@@ -121,7 +121,7 @@ export default function SubmitQuotation() {
             toast.success("Quotation updated successfully");
             navigate("/provider/quotations");
           },
-          onError: (err: { message?: string }) => {
+          onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
             const errorMessage =
               err?.response?.data?.message || err?.message || "Failed to update quotation";
             toast.error(errorMessage);
@@ -155,7 +155,7 @@ export default function SubmitQuotation() {
           toast.success("Quotation submitted successfully");
           navigate("/provider/quotations");
         },
-        onError: (err: { message?: string }) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           const errorMessage =
             err?.response?.data?.message || err?.message || "Failed to submit quotation";
           toast.error(errorMessage);

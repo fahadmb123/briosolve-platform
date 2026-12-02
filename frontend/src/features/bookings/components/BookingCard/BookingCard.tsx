@@ -44,7 +44,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       try {
         const parsed = JSON.parse(booking.notes);
         if (Array.isArray(parsed)) {
-          const cancelItem = (parsed as Array<{ status?: string }>).slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
+          const cancelItem = (parsed as Array<{ status?: string; note?: string; authorName?: string }>).slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
           if (cancelItem?.note && cancelItem.note.trim()) return cancelItem.note.trim();
         }
       } catch {
@@ -64,7 +64,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       try {
         const parsed = JSON.parse(booking.notes);
         if (Array.isArray(parsed)) {
-          const cancelItem = (parsed as Array<{ status?: string }>).slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
+          const cancelItem = (parsed as Array<{ status?: string; note?: string; authorName?: string }>).slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
           if (cancelItem?.authorName) return cancelItem.authorName;
         }
       } catch {}
