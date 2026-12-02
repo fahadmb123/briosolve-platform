@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { useTheme } from '../shared/hooks/useTheme';
 import './AuthLayout.css';
 
 const heroSlides = [
@@ -29,7 +28,6 @@ const extendedSlides = [
 ];
 
 export default function AuthLayout() {
-  const { toggleTheme } = useTheme();
   const location = useLocation();
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(true);
@@ -161,15 +159,6 @@ export default function AuthLayout() {
               <img src="/briosolve-text-logo.svg" alt="Briosolve" className="login-brand-text-logo" />
             </Link>
 
-            <button
-              onClick={toggleTheme}
-              className="login-brand-logo-btn"
-              aria-label="Toggle Theme"
-              title="Toggle Theme"
-              type="button"
-            >
-              <img src="/briosolve-logo.svg" alt="Briosolve" className="login-brand-logo-img" />
-            </button>
           </div>
 
           <div className="login-form-content">

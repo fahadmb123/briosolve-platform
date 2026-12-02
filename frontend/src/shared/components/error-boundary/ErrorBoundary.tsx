@@ -107,15 +107,6 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
               <img src="/briosolve-text-logo.svg" alt="Briosolve" className="error-boundary-brand-text-logo" />
             </a>
 
-            <button
-              onClick={this.handleToggleTheme}
-              className="error-boundary-logo-btn"
-              aria-label="Toggle Theme"
-              title="Toggle Theme"
-              type="button"
-            >
-              <img src="/briosolve-logo.svg" alt="Briosolve" className="error-boundary-brand-logo-img" />
-            </button>
           </div>
 
           <div className="error-boundary-content">

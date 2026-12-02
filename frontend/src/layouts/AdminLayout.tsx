@@ -187,9 +187,6 @@ export default function AdminLayout() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <button id="theme-toggle" className="btn-icon" aria-label="Toggle Theme" onClick={toggleTheme}>
-                            <i className={theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon'}></i>
-                        </button>
                         <NotificationDropdown role="ADMIN" viewAllLink="/admin/notifications" />
 
                         <div className="admin-nav-profile-wrapper" ref={profileDropdownRef}>

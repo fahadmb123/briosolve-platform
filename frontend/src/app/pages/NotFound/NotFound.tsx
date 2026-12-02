@@ -1,9 +1,7 @@
 import './NotFound.css';
 import { Link } from 'react-router-dom';
-import { useTheme } from '../../../shared/hooks/useTheme';
 
 export default function NotFound() {
-  const { toggleTheme } = useTheme();
 
   return (
     <div className="notfound-wrapper">
@@ -12,15 +10,6 @@ export default function NotFound() {
           <img src="/briosolve-text-logo.svg" alt="Briosolve" className="notfound-brand-text-logo" />
         </Link>
 
-        <button
-          onClick={toggleTheme}
-          className="notfound-logo-btn"
-          aria-label="Toggle Theme"
-          title="Toggle Theme"
-          type="button"
-        >
-          <img src="/briosolve-logo.svg" alt="Briosolve" className="notfound-brand-logo-img" />
-        </button>
       </div>
 
       <div className="notfound-content">

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useTheme } from '../../../../shared/hooks/useTheme';
 import { useAccountReactivation, useSendReactivationOtp } from '../../hooks/useAccountReactivation';
 import {
     accountReactivationSchema,
@@ -13,7 +12,6 @@ import { toast } from 'react-hot-toast';
 import './AccountRequest.css';
 
 export default function AccountRequest() {
-    const { theme, toggleTheme } = useTheme();
     const [submitted, setSubmitted] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [showOtpModal, setShowOtpModal] = useState(false);
@@ -73,15 +71,6 @@ export default function AccountRequest() {
                         </Link>
 
                 <div className="account-request-topbar-actions">
-                    <button
-                        onClick={toggleTheme}
-                        id="theme-toggle"
-                        className="btn-icon"
-                        aria-label="Toggle Theme"
-                        title="Toggle Theme"
-                    >
-                        <i className={theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon'}></i>
-                    </button>
                     <Link to="/login" className="btn btn-secondary btn-sm">
                         <span>Sign In</span>
                     </Link>

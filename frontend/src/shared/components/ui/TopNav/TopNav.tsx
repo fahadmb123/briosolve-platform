@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallba
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../../../features/auth/stores/auth.store";
 import { useLogout } from "../../../../features/auth/hooks/use-otp-varify";
-import { useTheme } from "../../../hooks/useTheme";
 import NotificationDropdown from "../../../../features/notifications/components/NotificationDropdown";
 import type { UserRole } from "../../../../features/notifications/types/notification.types";
 import "./TopNav.css";
@@ -40,7 +39,6 @@ const isCustomerWorkspaceRoute = (pathname: string): boolean => {
 };
 
 export const TopNav: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
   const unreadMessagesCount = useUnreadChatCount();
   const verifications = useAuthStore(state=>state.verifications)
   const navigate = useNavigate();
@@ -611,15 +609,6 @@ export const TopNav: React.FC = () => {
                         <i className="fas fa-briefcase"></i>
                       </Link>
                     )}
-                    <button
-                      type="button"
-                      className="topnav-dropdown-item"
-                      role="menuitem"
-                      onClick={toggleTheme}
-                    >
-                      <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
-                      <i className={theme === "dark" ? "fas fa-sun" : "fas fa-moon"}></i>
-                    </button>
                     <div className="topnav-dropdown-divider"></div>
                     <button
                       type="button"
@@ -897,14 +886,6 @@ export const TopNav: React.FC = () => {
                       Become a Provider
                     </Link>
                   )}
-                  <button
-                    type="button"
-                    className="topnav-mobile-item flex items-center justify-between"
-                    onClick={toggleTheme}
-                  >
-                    <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
-                    <i className={theme === "dark" ? "fas fa-sun" : "fas fa-moon"}></i>
-                  </button>
                   <button
                     type="button"
                     className="topnav-mobile-item topnav-mobile-logout"
