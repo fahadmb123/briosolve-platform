@@ -26,6 +26,10 @@ function App() {
   useChatUnreadSync();
 
   useEffect(() => {
+    if (window.location.pathname === '/account/request') {
+      setIsInitializing(false);
+      return;
+    }
     fetchUser().finally(() => {
       setIsInitializing(false);
     });
