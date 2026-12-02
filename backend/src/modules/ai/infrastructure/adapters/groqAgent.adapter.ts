@@ -108,9 +108,9 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         max_tokens: 1024,
                         top_p: 0.9,
                     });
-                } catch (error: any) {
+                } catch (error: unknown) {
                     attempts++;
-                    const isRateLimit = error?.status === 429 || (error instanceof Error && error.message.includes("429"));
+                    const isRateLimit = (error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes("429"));
                     if (isRateLimit && attempts < maxAttempts) {
                         const delayMs = parseRetryDelayMs(error);
                         logger.warn(
@@ -211,8 +211,8 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 content: finalText,
                 toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,
             };
-        } catch (error: any) {
-            if (error?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
+        } catch (error: unknown) {
+            if ((error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
                 return {
                     content: "The AI assistant is receiving a high volume of requests right now. Please wait a moment and try again.",
                     toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,

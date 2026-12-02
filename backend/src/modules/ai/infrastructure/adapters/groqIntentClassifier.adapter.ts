@@ -55,8 +55,9 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
                     messages,
                     response_format: { type: "json_object" },
                 });
-            } catch (error: any) {
-                if (error?.status === 429) {
+            } catch (error: unknown) {
+                const errObj = error as { status?: number };
+            if (errObj?.status === 429) {
                     logger.warn(
                         { primaryModel: this._primaryModel },
                         "Groq triage classifier rate limited (429), defaulting to GENERAL_QUERY"

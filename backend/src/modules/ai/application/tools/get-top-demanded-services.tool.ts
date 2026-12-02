@@ -55,10 +55,10 @@ export class GetTopDemandedServicesTool implements IAgentTool<GetTopDemandedServ
                     recommendation: s.recommendationReason
                 }))
             };
-        } catch (error: any) {
+        } catch (error: unknown) {
             return {
                 error: "Unable to retrieve top demanded services at this time",
-                message: error?.message || "Unknown error"
+                message: (error as { message?: string })?.message || "Unknown error"
             };
         }
     }

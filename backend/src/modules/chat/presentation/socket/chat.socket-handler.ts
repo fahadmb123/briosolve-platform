@@ -29,7 +29,7 @@ export class ChatSocketHandler {
                 socket.emit("conversation:joined", {
                     conversationId
                 });
-            } catch (error: any) {
+            } catch (error: unknown) {
                 socket.emit("conversation:error", {
                     message: error instanceof Error
                         ? error.message

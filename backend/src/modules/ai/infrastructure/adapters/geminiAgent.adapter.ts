@@ -131,8 +131,9 @@ export class GeminiAgentAdapter implements IAgentAdapter {
             let response: any;
             try {
                 response = await executeGeneration(this._primaryModel);
-            } catch (err: any) {
-                const isUnavailable = err?.status === 503 || err?.status === 404 || (err instanceof Error && err.message.includes("503"));
+            } catch (err: unknown) {
+                const errStatus = (err as { status?: number })?.status;
+                const isUnavailable = errStatus === 503 || errStatus === 404 || (err instanceof Error && err.message.includes("503"));
                 if (isUnavailable && this._primaryModel !== this._fallbackModel) {
                     logger.warn(
                         { primary: this._primaryModel, fallback: this._fallbackModel },
@@ -157,8 +158,8 @@ export class GeminiAgentAdapter implements IAgentAdapter {
                 content: finalText,
                 toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,
             };
-        } catch (error: any) {
-            if (error?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
+        } catch (error: unknown) {
+            if ((error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
                 return {
                     content: "The AI assistant is receiving a high volume of requests right now. Please wait a moment and try again.",
                     toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,

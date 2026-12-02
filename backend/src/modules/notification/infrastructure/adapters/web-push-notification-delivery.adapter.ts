@@ -70,8 +70,9 @@ export class WebPushNotificationDeliveryAdapter implements INotificationDelivery
                         },
                         payload,
                     );
-                } catch (error: any) {
-                    if (error?.statusCode === 404 || error?.statusCode === 410) {
+                } catch (error: unknown) {
+                    const statusCode = (error as { statusCode?: number })?.statusCode;
+                    if (statusCode === 404 || statusCode === 410) {
                         await this._pushSubscriptionRepository.deleteByEndpoint(sub.endpoint);
                     } else {
                         logger.error({ error, endpoint: sub.endpoint }, "Web push send failed");
