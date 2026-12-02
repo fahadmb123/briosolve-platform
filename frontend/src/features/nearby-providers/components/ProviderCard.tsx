@@ -56,7 +56,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = React.memo(({ provider,
                     alt={provider.name}
                     className="provider-clean-avatar-img"
                 />
-                {Boolean((provider as any).isVerifiedPro) ? (
+                {Boolean((provider as { isVerifiedPro?: boolean }).isVerifiedPro) ? (
                     <span className="provider-clean-verified-pro" title="Verified Pro Subscriber">
                         <i className="fas fa-certificate" />
                     </span>
@@ -72,7 +72,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = React.memo(({ provider,
                     <h3 className="provider-clean-name" title={provider.name}>
                         {provider.name}
                     </h3>
-                    {Boolean((provider as any).isVerifiedPro) && (
+                    {Boolean((provider as { isVerifiedPro?: boolean }).isVerifiedPro) && (
                         <span className="provider-clean-pro-tag">PRO</span>
                     )}
                 </div>

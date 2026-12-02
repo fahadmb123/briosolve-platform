@@ -272,7 +272,7 @@ export default function MyRequests() {
           setPage(1);
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(
             err?.response?.data?.message ||
             err?.message ||
@@ -304,7 +304,7 @@ export default function MyRequests() {
         setPage(1);
         refetch();
       },
-      onError: (err: any) => {
+      onError: (err: { message?: string }) => {
         toast.error(err?.response?.data?.message || err?.message || "Failed to cancel request");
       }
     });

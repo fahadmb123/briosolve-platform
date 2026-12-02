@@ -410,7 +410,7 @@ export default function ProviderServiceRequests() {
                 onQuote={handleQuoteClick}
                 onViewQuotation={handleViewQuotationClick}
                 onChat={handleChatClick}
-                isChatLocked={tier === "FREE" && !(request.status === "ACCEPTED" || (request as any)?.my_quotation?.status === "ACCEPTED")}
+                isChatLocked={tier === "FREE" && !(request.status === "ACCEPTED" || (request as { my_quotation?: { status?: string } }).my_quotation?.status === "ACCEPTED")}
               />
             ))}
             {isLoadingMore &&

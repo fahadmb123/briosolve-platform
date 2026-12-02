@@ -35,7 +35,7 @@ export default function SubmitQuotation() {
   const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
 
   const { tier } = useSubscription();
-  const isAccepted = quotationToEdit?.status === "ACCEPTED" || (request as any)?.my_quotation?.status === "ACCEPTED" || request?.status === "ACCEPTED";
+  const isAccepted = quotationToEdit?.status === "ACCEPTED" || (request as { my_quotation?: { status?: string } } | null)?.my_quotation?.status === "ACCEPTED" || request?.status === "ACCEPTED";
   const isChatLocked = tier === "FREE" && !isAccepted;
 
   const { data: requestsRes } = useGetProviderServiceRequests({ page: 1, limit: 50 });
@@ -121,7 +121,7 @@ export default function SubmitQuotation() {
             toast.success("Quotation updated successfully");
             navigate("/provider/quotations");
           },
-          onError: (err: any) => {
+          onError: (err: { message?: string }) => {
             const errorMessage =
               err?.response?.data?.message || err?.message || "Failed to update quotation";
             toast.error(errorMessage);
@@ -155,7 +155,7 @@ export default function SubmitQuotation() {
           toast.success("Quotation submitted successfully");
           navigate("/provider/quotations");
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           const errorMessage =
             err?.response?.data?.message || err?.message || "Failed to submit quotation";
           toast.error(errorMessage);

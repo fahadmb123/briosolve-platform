@@ -1,6 +1,30 @@
+export interface RazorpayPaymentResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+export interface RazorpayErrorResponse {
+  error?: {
+    code?: string;
+    description?: string;
+    reason?: string;
+  };
+}
+
+export interface RazorpayInstance {
+  open: () => void;
+  close?: () => void;
+  on: (event: "payment.failed", handler: (response: RazorpayErrorResponse) => void) => void;
+}
+
+export interface RazorpayConstructor {
+  new (options: Record<string, unknown>): RazorpayInstance;
+}
+
 declare global {
   interface Window {
-    Razorpay?: any;
+    Razorpay?: RazorpayConstructor;
   }
 }
 
@@ -17,7 +41,7 @@ export const resetRazorpay = (): void => {
     const scripts = document.querySelectorAll('script[src*="checkout.razorpay.com"]');
     scripts.forEach((s) => s.remove());
 
-    delete (window as any).Razorpay;
+    delete window.Razorpay;
   } catch {}
 };
 

@@ -137,7 +137,7 @@ export const EditRequestModal: React.FC<EditRequestModalProps> = ({
   const selectedSubservice = activeSubservices.find((s) => s.id === subserviceId);
   const currentQuestions: ServiceQuestion[] = selectedSubservice?.questions || [];
 
-  const handleAnswerChange = (questionId: string, value: any) => {
+  const handleAnswerChange = (questionId: string, value: string | number | boolean | string[]) => {
     setAnswers((prev) => ({
       ...prev,
       [questionId]: value
@@ -313,7 +313,7 @@ export const EditRequestModal: React.FC<EditRequestModalProps> = ({
           }
           onClose();
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           const message =
             err?.response?.data?.message || err?.message || "Failed to update request";
           toast.error(message);

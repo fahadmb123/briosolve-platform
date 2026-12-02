@@ -25,7 +25,7 @@ const TIER_IMAGES: Record<string, string> = {
 
 export const UserSubscriptionPage: React.FC = () => {
     const navigate = useNavigate();
-    const user = useAuthStore((state: any) => state.user);
+    const user = useAuthStore((state) => state.user);
     const targetRole: PlanTargetRole = user?.role === 'PROVIDER' ? 'PROVIDER' : 'CUSTOMER';
     const basePath = user?.role === 'PROVIDER' ? '/provider/subscription' : '/subscription';
 

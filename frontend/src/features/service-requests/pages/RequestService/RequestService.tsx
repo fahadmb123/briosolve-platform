@@ -270,7 +270,7 @@ export default function RequestService() {
     setValue("specificDate", computedDate, { shouldValidate: true });
   };
 
-  const handleAnswerChange = (questionId: string, value: any) => {
+  const handleAnswerChange = (questionId: string, value: string | number | boolean | string[]) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
     setQuestionErrors((prev) => {
       if (prev[questionId]) {

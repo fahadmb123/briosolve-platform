@@ -15,7 +15,7 @@ interface SubscriptionCancelledLocationState {
 export const SubscriptionCancelledPage: React.FC = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const user = useAuthStore((state: any) => state.user);
+    const user = useAuthStore((state) => state.user);
 
     const state = (location.state as SubscriptionCancelledLocationState) || {};
 

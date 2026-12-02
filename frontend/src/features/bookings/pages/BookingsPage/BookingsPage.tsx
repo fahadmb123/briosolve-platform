@@ -157,7 +157,7 @@ export const BookingsPage: React.FC<BookingsPageProps> = ({ role: roleProp }) =>
           );
           handleCloseStatusModal();
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(
             err?.response?.data?.message || err?.message || "Failed to update booking status"
           );

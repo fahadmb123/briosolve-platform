@@ -157,7 +157,7 @@ export const SupportTicketsPage: React.FC = () => {
         setSubmitSuccess(false);
         setActiveTab("MY_TICKETS");
       }, 1000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       const serverErrors = err?.response?.data?.errors;
       if (serverErrors) {
         if (serverErrors.description?.[0]) {

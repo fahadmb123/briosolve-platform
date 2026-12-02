@@ -13,7 +13,14 @@ import {
   useCreatePaymentOrder,
   useVerifyPayment
 } from "../../../payment/hooks/usePayment";
-import { loadRazorpayScript, resetRazorpay } from "../../../payment/utils/razorpay.utils";
+import {
+  loadRazorpayScript,
+  resetRazorpay,
+  type RazorpayInstance,
+  type RazorpayPaymentResponse,
+  type RazorpayErrorResponse
+} from "../../../payment/utils/razorpay.utils";
+import type { ApiError } from "../../../../shared/api/ApiError";
 import { useSubscription } from "../../../subscription/hooks/useSubscription";
 import type { RequestQuotationItem, CompareQuotationsResponse } from "../../../quotations/types/quotation.types";
 import type { CustomerServiceRequestItem } from "../../types/serviceRequest.types";
@@ -50,7 +57,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
   const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
   const [aiComparisonData, setAiComparisonData] = useState<CompareQuotationsResponse | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
-  const activeRazorpayRef = useRef<any>(null);
+  const activeRazorpayRef = useRef<RazorpayInstance | null>(null);
   const [redirectOverlay, setRedirectOverlay] = useState<{
     show: boolean;
     type: "SUCCESS" | "CANCELLED";
@@ -90,7 +97,8 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
     const queryTargetId = queryParams.get("acceptQuotationId");
-    const targetQuoteId = (location.state as any)?.acceptQuotationId || (location.state as any)?.retryQuotationId || queryTargetId;
+    const locationState = location.state as { acceptQuotationId?: string; retryQuotationId?: string } | null;
+    const targetQuoteId = locationState?.acceptQuotationId || locationState?.retryQuotationId || queryTargetId;
     if (targetQuoteId && quotations.length > 0 && !confirmAcceptQuote) {
       const match = quotations.find((q) => q.id === targetQuoteId && q.status === "PENDING");
       if (match) {
@@ -139,7 +147,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               setAiError(null);
             }
           },
-          onError: (err: any) => {
+          onError: (err: ApiError) => {
             const msg = err?.response?.data?.message || err?.message || "Failed to analyze quotations with AI";
             setAiError(msg);
             toast.error(msg);
@@ -177,7 +185,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
             toast.success("AI comparison updated");
           }
         },
-        onError: (err: any) => {
+        onError: (err: ApiError) => {
           const msg = err?.response?.data?.message || err?.message || "Failed to analyze quotations with AI";
           setAiError(msg);
           toast.error(msg);
@@ -210,7 +218,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               return;
             }
 
-            let rzp: any = null;
+            let rzp: RazorpayInstance | null = null;
             let cancelHandled = false;
 
             const cleanupRazorpayModal = () => {
@@ -288,7 +296,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               theme: {
                 color: "#ea580c"
               },
-              handler: (paymentResponse: any) => {
+              handler: (paymentResponse: RazorpayPaymentResponse) => {
                 cleanupRazorpayModal();
                 const quoteAccepted = confirmAcceptQuote;
                 const totalPaidAmount = Math.round(quoteAccepted.amount * 1.05);
@@ -346,7 +354,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
                         }
                       }, 1000);
                     },
-                    onError: (err: any) => {
+                    onError: (err: ApiError) => {
                       toast.error(err?.response?.data?.message || err?.message || "Payment verification failed");
                       setIsProcessingPayment(false);
                     }
@@ -369,12 +377,12 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
 
             rzp = new window.Razorpay(options);
             activeRazorpayRef.current = rzp;
-            rzp.on("payment.failed", (resp: any) => {
+            rzp.on("payment.failed", (resp: RazorpayErrorResponse) => {
               handlePaymentCancellation(resp?.error?.description || "Payment failed or was cancelled.");
             });
             rzp.open();
           },
-          onError: (err: any) => {
+          onError: (err: ApiError) => {
             toast.error(err?.response?.data?.message || err?.message || "Failed to initialize payment order");
             setIsProcessingPayment(false);
           }
@@ -403,7 +411,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
           setCustomDeclineReason("");
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: ApiError) => {
           toast.error(err?.response?.data?.message || err?.message || "Failed to decline quotation");
         }
       }

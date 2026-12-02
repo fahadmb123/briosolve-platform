@@ -15,8 +15,9 @@ export const AiChatPage: React.FC = () => {
     const { hasFeature, getLimit, isLoading: isSubLoading } = useSubscription();
     const hasAiAccess = hasFeature("ai_assistant_access");
 
-    const serviceRequestId = (location.state as any)?.serviceRequestId;
-    const initialPrompt = (location.state as any)?.initialPrompt;
+    const locationState = location.state as { serviceRequestId?: string; initialPrompt?: string } | null;
+    const serviceRequestId = locationState?.serviceRequestId;
+    const initialPrompt = locationState?.initialPrompt;
 
     const {
         sessions,

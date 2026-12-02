@@ -23,7 +23,7 @@ export default function ProviderServiceRequestDetails() {
   const { tier } = useSubscription();
   const { data: requestsRes } = useGetProviderServiceRequests({ page: 1, limit: 100 });
 
-  const isAccepted = request?.status === "ACCEPTED" || (request as any)?.my_quotation?.status === "ACCEPTED";
+  const isAccepted = request?.status === "ACCEPTED" || (request as { my_quotation?: { status?: string } } | null)?.my_quotation?.status === "ACCEPTED";
   const isChatLocked = tier === "FREE" && !isAccepted;
 
   useEffect(() => {

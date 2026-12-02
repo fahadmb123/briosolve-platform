@@ -87,7 +87,7 @@ export const AiChatAssistantModal: React.FC<AiChatAssistantModalProps> = ({
             setMessages((prev) => [...prev, aiMessage]);
           }
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           const errText = err?.response?.data?.message || err?.message || "Failed to reach AI agent";
           toast.error(errText);
           const errorPlaceholder: AiChatMessageItem = {

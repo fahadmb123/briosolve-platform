@@ -11,7 +11,7 @@ export const ProviderReviewsPage: React.FC = () => {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const profile = useAuthStore((s) => s.profile);
-  const providerId = (profile as any)?.id || user?.id;
+  const providerId = (profile as { id?: string } | null)?.id || user?.id;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -103,7 +103,7 @@ export const ProviderReviewsPage: React.FC = () => {
           handleCancelReply();
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(err?.response?.data?.message || "Failed to post response");
         }
       }
