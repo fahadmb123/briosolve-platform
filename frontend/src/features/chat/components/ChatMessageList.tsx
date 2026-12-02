@@ -8,6 +8,7 @@ interface ChatMessageListProps {
   currentRole?: "CUSTOMER" | "PROVIDER";
   currentUserId?: string;
   conversationId?: string;
+  partnerAvatar?: string;
 }
 
 function getMessageDateLabel(msg: ChatMessage): string {
@@ -51,6 +52,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   currentRole = "CUSTOMER",
   currentUserId,
   conversationId,
+  partnerAvatar,
 }) => {
   const [previewImage, setPreviewImage] = useState<{ url: string; caption?: string } | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -120,6 +122,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
               message={msg}
               currentRole={currentRole}
               currentUserId={currentUserId}
+              partnerAvatar={partnerAvatar}
               onImageClick={(url, caption) => setPreviewImage({ url, caption })}
             />
           </React.Fragment>

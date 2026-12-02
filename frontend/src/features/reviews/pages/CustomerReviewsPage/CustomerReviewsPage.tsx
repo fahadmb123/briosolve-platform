@@ -62,9 +62,6 @@ export const CustomerReviewsPage: React.FC = () => {
       <div className="crv-hero">
         <div className="crv-hero-left">
           <h1 className="crv-title">My Reviews</h1>
-          <p className="crv-subtitle">
-            View and filter the ratings and feedback you have shared with service specialists.
-          </p>
         </div>
 
         <div className="crv-stats-row">
@@ -181,7 +178,7 @@ export const CustomerReviewsPage: React.FC = () => {
         ) : myReviews.length === 0 ? (
           <div className="crv-empty-card">
             <img
-              src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+              src="/images/no-data-found-logo.png"
               alt="No reviews found"
               className="crv-empty-img"
               onError={(e) => {

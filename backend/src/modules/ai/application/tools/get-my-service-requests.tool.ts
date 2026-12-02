@@ -1,6 +1,7 @@
+import type { ServiceRequestDetailsDto } from "../../../service-request/application/dtos/response/service-request.dto";
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
+import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/queries/getCustomerServiceRequests.useCase";
 import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
 import { IQuotationRepository } from "../../../quotation-submission/domain/repositories/IQuotationRepository";
 
@@ -51,7 +52,7 @@ export class GetMyServiceRequestsTool implements IAgentTool<GetMyServiceRequests
             }
 
             const mappedRequests = await Promise.all(
-                result.requests.map(async (r: any) => {
+                result.requests.map(async (r: ServiceRequestDetailsDto & { categoryName?: string; subserviceName?: string; category?: { name?: string }; address?: { area?: string; city?: string }; createdAt?: Date | string }) => {
                     let activeCount = 0;
                     let expiredCount = 0;
                     let totalQuotes = r.quotations_count ?? 0;

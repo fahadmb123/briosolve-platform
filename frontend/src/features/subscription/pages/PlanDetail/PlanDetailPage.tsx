@@ -11,7 +11,13 @@ import {
     useCreateSubscriptionOrder,
     useVerifySubscriptionPayment
 } from '../../hooks/useSubscription';
-import { loadRazorpayScript, resetRazorpay } from '../../../payment/utils/razorpay.utils';
+import {
+    loadRazorpayScript,
+    resetRazorpay,
+    type RazorpayInstance,
+    type RazorpayPaymentResponse,
+    type RazorpayErrorResponse
+} from '../../../payment/utils/razorpay.utils';
 import { AdminNoData } from '../../../../shared/components/ui/AdminNoData/AdminNoData';
 import type { PlanTargetRole } from '../../types/subscription.types';
 import './PlanDetailPage.css';
@@ -26,7 +32,7 @@ const TIER_IMAGES: Record<string, string> = {
 export const PlanDetailPage: React.FC = () => {
     const { planId } = useParams<{ planId: string }>();
     const navigate = useNavigate();
-    const user = useAuthStore((state: any) => state.user);
+    const user = useAuthStore((state) => state.user);
     const targetRole: PlanTargetRole = user?.role === 'PROVIDER' ? 'PROVIDER' : 'CUSTOMER';
     const basePath = user?.role === 'PROVIDER' ? '/provider/subscription' : '/subscription';
 
@@ -73,7 +79,7 @@ export const PlanDetailPage: React.FC = () => {
                         currentPeriodEnd: updatedSub?.currentPeriodEnd ?? undefined
                     }
                 });
-            } catch (err: any) {
+            } catch (err: unknown) {
                 toast.error(err?.response?.data?.message || err?.message || 'Failed to activate plan');
             } finally {
                 setIsProcessing(false);
@@ -97,7 +103,7 @@ export const PlanDetailPage: React.FC = () => {
                 return;
             }
 
-            let rzp: any = null;
+            let rzp: RazorpayInstance | null = null;
             let cancelHandled = false;
 
             const cleanupRazorpayModal = () => {
@@ -140,7 +146,7 @@ export const PlanDetailPage: React.FC = () => {
                 prefill: {
                     name: user?.name || '',
                     email: user?.email || '',
-                    contact: (user as any)?.phone || ''
+                    contact: user?.phone || ''
                 },
                 theme: {
                     color: '#2563eb'
@@ -150,7 +156,7 @@ export const PlanDetailPage: React.FC = () => {
                         handlePaymentCancellation('Transaction window was closed before completion.');
                     }
                 },
-                handler: async (response: any) => {
+                handler: async (response: RazorpayPaymentResponse) => {
                     cleanupRazorpayModal();
                     try {
                         const verifiedSub = await verifyPaymentMutation.mutateAsync({
@@ -173,7 +179,7 @@ export const PlanDetailPage: React.FC = () => {
                                 currentPeriodEnd: verifiedSub?.currentPeriodEnd ?? undefined
                             }
                         });
-                    } catch (err: any) {
+                    } catch (err: unknown) {
                         toast.error(err?.response?.data?.message || err?.message || 'Payment verification failed');
                     } finally {
                         setIsProcessing(false);
@@ -181,12 +187,13 @@ export const PlanDetailPage: React.FC = () => {
                 }
             };
 
-            rzp = new (window as any).Razorpay(options);
-            rzp.on('payment.failed', (res: any) => {
+            if (!window.Razorpay) throw new Error('Razorpay SDK not available');
+            rzp = new window.Razorpay(options);
+            rzp.on('payment.failed', (res: RazorpayErrorResponse) => {
                 handlePaymentCancellation(res?.error?.description || 'Payment failed or was declined by the bank.');
             });
             rzp.open();
-        } catch (err: any) {
+        } catch (err: unknown) {
             toast.error(err?.response?.data?.message || err?.message || 'Failed to create subscription order');
             setIsProcessing(false);
         }

@@ -1,6 +1,6 @@
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { GetTopDemandedServicesInputDto } from "../use-cases/getTopDemandedServices.useCase";
+import { GetTopDemandedServicesInputDto } from "../use-cases/insights/getTopDemandedServices.useCase";
 import { GetTopDemandedServicesResponseDto } from "../dtos/response/top-demanded-services.response.dto";
 
 export interface GetTopDemandedServicesToolArgs {
@@ -55,10 +55,10 @@ export class GetTopDemandedServicesTool implements IAgentTool<GetTopDemandedServ
                     recommendation: s.recommendationReason
                 }))
             };
-        } catch (error: any) {
+        } catch (error: unknown) {
             return {
                 error: "Unable to retrieve top demanded services at this time",
-                message: error?.message || "Unknown error"
+                message: (error as { message?: string })?.message || "Unknown error"
             };
         }
     }

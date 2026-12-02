@@ -1,4 +1,4 @@
-import { NextFunction, Response, Request } from "express";
+import { Response, Request } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUserTokenPayload } from "../../../../shared/interfaces/IToken";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -28,97 +28,75 @@ export class AuthController extends BaseController {
         super();
     }
 
-    login = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const response = await this._loginUseCase.execute({
-                email: req.body.email,
-                password: req.body.password,
-                userAgent: req.headers["user-agent"] || null,
-                ipAddress: req.ip || null
-            });
+    login = async (req: Request, res: Response) => {
+        const response = await this._loginUseCase.execute({
+            email: req.body.email,
+            password: req.body.password,
+            userAgent: req.headers["user-agent"] || null,
+            ipAddress: req.ip || null
+        });
 
-            res.cookie("access_token", response.accessToken, accessTokenCookie);
-            res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
+        res.cookie("access_token", response.accessToken, accessTokenCookie);
+        res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
 
-            return this.sendSuccess(res, "Authenticated", {
-                accessToken: response.accessToken,
-                user: UserMapper.toDto(response.isExist)
-            });
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "Authenticated", {
+            accessToken: response.accessToken,
+            user: UserMapper.toDto(response.isExist)
+        });
     };
 
-    refresh = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const refreshToken = req.cookies.refresh_token;
+    refresh = async (req: Request, res: Response) => {
+        const refreshToken = req.cookies.refresh_token;
 
-            if (!refreshToken) {
-                throw new ApplicationError("TOKEN_REQUIRED", "Refresh token is required", "AUTHENTICATION");
-            }
-
-            const response = await this._refreshTokenUseCase.execute({
-                refreshToken,
-                userAgent: req.headers["user-agent"] || null,
-                ipAddress: req.ip || null
-            });
-
-            res.cookie("access_token", response.accessToken, accessTokenCookie);
-            res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
-
-            return this.sendSuccess(res, "Token refreshed successfully");
-        } catch (err) {
-            next(err);
+        if (!refreshToken) {
+            throw new ApplicationError("TOKEN_REQUIRED", "Refresh token is required", "AUTHENTICATION");
         }
+
+        const response = await this._refreshTokenUseCase.execute({
+            refreshToken,
+            userAgent: req.headers["user-agent"] || null,
+            ipAddress: req.ip || null
+        });
+
+        res.cookie("access_token", response.accessToken, accessTokenCookie);
+        res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
+
+        return this.sendSuccess(res, "Token refreshed successfully");
     };
 
-    logout = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const refreshToken = req.cookies.refresh_token;
+    logout = async (req: Request, res: Response) => {
+        const refreshToken = req.cookies.refresh_token;
 
-            if (refreshToken) {
-                await this._logoutUseCase.execute({ refreshToken });
-            }
-
-            res.clearCookie("access_token", clearAccessTokenCookieOptions);
-            res.clearCookie("refresh_token", clearRefreshTokenCookieOptions);
-
-            return this.sendSuccess(res, "Logged Out");
-        } catch (err) {
-            res.clearCookie("access_token", clearAccessTokenCookieOptions);
-            res.clearCookie("refresh_token", clearRefreshTokenCookieOptions);
-            next(err);
+        if (refreshToken) {
+            await this._logoutUseCase.execute({ refreshToken });
         }
+
+        res.clearCookie("access_token", clearAccessTokenCookieOptions);
+        res.clearCookie("refresh_token", clearRefreshTokenCookieOptions);
+
+        return this.sendSuccess(res, "Logged Out");
     };
 
-    getMe = async (req: Request, res: Response, next: NextFunction) => {
-        try {
+    getMe = async (req: Request, res: Response) => {
+        const user = req.user!;
+        const response = await this._getMeUseCase.execute(user);
+
+        return this.sendSuccess(res, "", response);
+    };
+
+    emailVerify = async (req: Request, res: Response) => {
+        const work = req.query.work || "";
+        let response = null;
+
+        if (work === "UPDATE") {
             const user = req.user!;
-            const response = await this._getMeUseCase.execute(user);
-
-            return this.sendSuccess(res, "", response);
-        } catch (err) {
-            next(err);
+            response = await this._updateEmailUseCase.execute({ email: req.body.email, userId: user.userId });
+        } else {
+            response = await this._emailVerification.execute({ email: req.body.email });
         }
-    };
 
-    emailVerify = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const work = req.query.work || "";
-            let response = null;
+        res.cookie("registration_id", response.registrationId, registrationCookie);
 
-            if (work === "UPDATE") {
-                const user = req.user!;
-                response = await this._updateEmailUseCase.execute({ email: req.body.email, userId: user.userId });
-            } else {
-                response = await this._emailVerification.execute({ email: req.body.email });
-            }
-
-            res.cookie("registration_id", response.registrationId, registrationCookie);
-
-            return this.sendSuccess(res, "OTP Sent Successfully", { expiresIn: response.expiresIn });
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "OTP Sent Successfully", { expiresIn: response.expiresIn });
     };
 }

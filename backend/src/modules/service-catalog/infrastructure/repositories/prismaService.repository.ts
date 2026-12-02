@@ -43,7 +43,7 @@ export class ServiceRepository implements IServiceRepository{
             query = query.where((service) => service.name.ilike(`${search}%`));
         }
         if (filter) {
-            query = query.where((service) => service.status.eq(filter as any));
+            query = query.where((service) => service.status.eq(filter as never));
         }
 
         const services = await query
@@ -71,7 +71,7 @@ export class ServiceRepository implements IServiceRepository{
     async update(data:UpdateServiceUseCaseDto):Promise<Service | null> {
         await db.orm.public.services
             .where({id:data.id})
-            .update(data.input as any)
+            .update(data.input as never)
             
         return await this.findById(data.id)
     }

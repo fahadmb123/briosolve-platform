@@ -1,5 +1,5 @@
 import { Router } from "express";
-import type { NotificationController } from "../../presentation/controller/notification.controller";
+import type { NotificationController } from "../controller/notification.controller";
 import {
     createNotificationSchema,
     updateNotificationSchema,

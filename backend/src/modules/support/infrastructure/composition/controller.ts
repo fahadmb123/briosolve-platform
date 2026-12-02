@@ -1,8 +1,8 @@
 import { SupportController } from "../../presentation/controllers/support.controller";
-import { CreateTicketUseCase } from "../../application/use-cases/createTicket.useCase";
-import { GetMyTicketsUseCase } from "../../application/use-cases/getMyTickets.useCase";
-import { GetAdminTicketsUseCase } from "../../application/use-cases/getAdminTickets.useCase";
-import { UpdateTicketStatusUseCase } from "../../application/use-cases/updateTicketStatus.useCase";
+import { CreateTicketUseCase } from "../../application/use-cases/creation/createTicket.useCase";
+import { GetMyTicketsUseCase } from "../../application/use-cases/creation/getMyTickets.useCase";
+import { GetAdminTicketsUseCase } from "../../application/use-cases/management/getAdminTickets.useCase";
+import { UpdateTicketStatusUseCase } from "../../application/use-cases/management/updateTicketStatus.useCase";
 
 export function createSupportController(
   createTicketUC: CreateTicketUseCase,

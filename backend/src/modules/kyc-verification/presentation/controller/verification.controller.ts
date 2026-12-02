@@ -1,7 +1,7 @@
 import { BaseController } from "../../../../shared/base/controller/baseController";
-import type { NextFunction, Request, Response } from "express";
+import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { UpdateKycStatusInput } from "../../application/use-cases/updateKycStatus.useCase";
+import { UpdateKycStatusInput } from "../../application/use-cases/review/updateKycStatus.useCase";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { UpdateVerificationInputDto } from "../../application/dtos/verification/request/update-verification.dto";
 import { UploadVerificationInputDto } from "../../application/dtos/verification/request/upload-verification.dto";
@@ -21,151 +21,127 @@ export class VerificationController extends BaseController {
         super();
     }
 
-    uploadVerification = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const user = req.user!;
+    uploadVerification = async (req: Request, res: Response) => {
+        const user = req.user!;
 
-            const uploadedFiles: Express.Multer.File[] = [];
-            if (Array.isArray(req.files)) {
-                uploadedFiles.push(...req.files);
-            } else if (req.file) {
-                uploadedFiles.push(req.file);
-            }
-
-            if (uploadedFiles.length === 0) {
-                throw new ApplicationError("BAD_REQUEST", "At least one verification document file is required", "VALIDATION");
-            }
-
-            const input: UploadVerificationInputDto = {
-                userId: user.userId,
-                document_type: req.body.document_type,
-                document_name: req.body.document_name,
-                files: uploadedFiles.map((file) => ({
-                    buffer: file.buffer,
-                    originalname: file.originalname,
-                    mimetype: file.mimetype
-                }))
-            };
-
-            const result = await this._uploadVerificationDocumentUseCase.execute(input);
-            return this.sendSuccess(res, "Submitted!", result);
-        } catch (error) {
-            next(error);
+        const uploadedFiles: Express.Multer.File[] = [];
+        if (Array.isArray(req.files)) {
+            uploadedFiles.push(...req.files);
+        } else if (req.file) {
+            uploadedFiles.push(req.file);
         }
+
+        if (uploadedFiles.length === 0) {
+            throw new ApplicationError("BAD_REQUEST", "At least one verification document file is required", "VALIDATION");
+        }
+
+        const input: UploadVerificationInputDto = {
+            userId: user.userId,
+            document_type: req.body.document_type,
+            document_name: req.body.document_name,
+            files: uploadedFiles.map((file) => ({
+                buffer: file.buffer,
+                originalname: file.originalname,
+                mimetype: file.mimetype
+            }))
+        };
+
+        const result = await this._uploadVerificationDocumentUseCase.execute(input);
+        return this.sendSuccess(res, "Submitted!", result);
     };
 
-    updateVerification = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const user = req.user!;
-            const id = req.params.id;
-            if (!id) {
-                throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
-            }
-
-            const uploadedFiles: Express.Multer.File[] = [];
-            if (Array.isArray(req.files)) {
-                uploadedFiles.push(...req.files);
-            } else if (req.file) {
-                uploadedFiles.push(req.file);
-            }
-
-            let keptFileIds: string[] | undefined = undefined;
-            if (req.body.kept_file_ids !== undefined) {
-                try {
-                    keptFileIds = typeof req.body.kept_file_ids === "string"
-                        ? JSON.parse(req.body.kept_file_ids)
-                        : req.body.kept_file_ids;
-                } catch {
-                    keptFileIds = Array.isArray(req.body.kept_file_ids)
-                        ? req.body.kept_file_ids
-                        : [req.body.kept_file_ids];
-                }
-            }
-
-            const input: UpdateVerificationInputDto = {
-                id: id as string,
-                userId: user.userId,
-                document_name: req.body.document_name,
-                kept_file_ids: keptFileIds,
-                new_files: uploadedFiles.map((file) => ({
-                    buffer: file.buffer,
-                    originalname: file.originalname,
-                    mimetype: file.mimetype
-                }))
-            };
-
-            const result = await this._updateVerificationDocumentUseCase.execute(input);
-            return this.sendSuccess(res, "Updated!", result);
-        } catch (error) {
-            next(error);
+    updateVerification = async (req: Request, res: Response) => {
+        const user = req.user!;
+        const id = req.params.id;
+        if (!id) {
+            throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
         }
+
+        const uploadedFiles: Express.Multer.File[] = [];
+        if (Array.isArray(req.files)) {
+            uploadedFiles.push(...req.files);
+        } else if (req.file) {
+            uploadedFiles.push(req.file);
+        }
+
+        let keptFileIds: string[] | undefined = undefined;
+        if (req.body.kept_file_ids !== undefined) {
+            try {
+                keptFileIds = typeof req.body.kept_file_ids === "string"
+                    ? JSON.parse(req.body.kept_file_ids)
+                    : req.body.kept_file_ids;
+            } catch {
+                keptFileIds = Array.isArray(req.body.kept_file_ids)
+                    ? req.body.kept_file_ids
+                    : [req.body.kept_file_ids];
+            }
+        }
+
+        const input: UpdateVerificationInputDto = {
+            id: id as string,
+            userId: user.userId,
+            document_name: req.body.document_name,
+            kept_file_ids: keptFileIds,
+            new_files: uploadedFiles.map((file) => ({
+                buffer: file.buffer,
+                originalname: file.originalname,
+                mimetype: file.mimetype
+            }))
+        };
+
+        const result = await this._updateVerificationDocumentUseCase.execute(input);
+        return this.sendSuccess(res, "Updated!", result);
     };
 
-    deleteVerification = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const user = req.user!;
-            const id = req.params.id;
-            if (!id) {
-                throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
-            }
-
-            await this._deleteVerificationDocumentUseCase.execute({
-                id: id as string,
-                userId: user.userId
-            });
-            return this.sendSuccess(res, "Deleted!", null);
-        } catch (error) {
-            next(error);
+    deleteVerification = async (req: Request, res: Response) => {
+        const user = req.user!;
+        const id = req.params.id;
+        if (!id) {
+            throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
         }
+
+        await this._deleteVerificationDocumentUseCase.execute({
+            id: id as string,
+            userId: user.userId
+        });
+        return this.sendSuccess(res, "Deleted!", null);
     };
 
-    getProviderVerifications = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const user = req.user!;
-            const documents = await this._getProviderVerificationsUseCase.execute(user.userId);
-            return this.sendSuccess(res, "Verification documents retrieved successfully", documents);
-        } catch (error) {
-            next(error);
-        }
+    getProviderVerifications = async (req: Request, res: Response) => {
+        const user = req.user!;
+        const documents = await this._getProviderVerificationsUseCase.execute(user.userId);
+        return this.sendSuccess(res, "Verification documents retrieved successfully", documents);
     };
 
-    getAdminVerifications = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-            const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
-            const search = req.query.search as string | undefined;
-            const status = req.query.status as string | undefined;
-            const sort = req.query.sort as "asc" | "desc" | undefined;
+    getAdminVerifications = async (req: Request, res: Response) => {
+        const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
+        const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
+        const search = req.query.search as string | undefined;
+        const status = req.query.status as string | undefined;
+        const sort = req.query.sort as "asc" | "desc" | undefined;
 
-            const result = await this._getAdminVerificationsUseCase.execute({
-                page,
-                limit,
-                search,
-                status,
-                sort
-            });
-            return this.sendSuccess(res, "Admin verification requests retrieved successfully", result);
-        } catch (error) {
-            next(error);
-        }
+        const result = await this._getAdminVerificationsUseCase.execute({
+            page,
+            limit,
+            search,
+            status,
+            sort
+        });
+        return this.sendSuccess(res, "Admin verification requests retrieved successfully", result);
     };
 
-    updateKycStatus = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const providerId = req.params.id || req.body.providerId;
-            const status = req.body.status;
-            const rejectionReason = req.body.rejectionReason || req.body.rejection_reason;
-            const documentId = req.body.documentId;
+    updateKycStatus = async (req: Request, res: Response) => {
+        const providerId = req.params.id || req.body.providerId;
+        const status = req.body.status;
+        const rejectionReason = req.body.rejectionReason || req.body.rejection_reason;
+        const documentId = req.body.documentId;
 
-            await this._updateKycStatusUseCase.execute({
-                providerId,
-                status,
-                rejectionReason,
-                documentId
-            });
-            return this.sendSuccess(res, `KYC status updated to ${status}!`, null);
-        } catch (error) {
-            next(error);
-        }
+        await this._updateKycStatusUseCase.execute({
+            providerId,
+            status,
+            rejectionReason,
+            documentId
+        });
+        return this.sendSuccess(res, `KYC status updated to ${status}!`, null);
     };
 }

@@ -9,9 +9,9 @@ export type AccountReactivationRequestRecord = Prisma.AccountReactivationRequest
 
 export class AccountReactivationRequestMapper {
     static toDomain(record: AccountReactivationRequestRecord): AccountReactivationRequest {
-        const reviewedAtRaw: any = record.reviewed_at;
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
+        const reviewedAtRaw = record.reviewed_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
+        const createdAtRaw = record.created_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
+        const updatedAtRaw = record.updated_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
         return new AccountReactivationRequest(
             record.id,
@@ -20,9 +20,9 @@ export class AccountReactivationRequestMapper {
             record.reason,
             record.status,
             record.reviewed_by || null,
-            reviewedAtRaw ? (reviewedAtRaw?.epochMilliseconds ? new Date(Number(reviewedAtRaw.epochMilliseconds)) : new Date(reviewedAtRaw)) : null,
-            createdAtRaw?.epochMilliseconds ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw),
-            updatedAtRaw?.epochMilliseconds ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw),
+            reviewedAtRaw ? ((typeof reviewedAtRaw === "object" && reviewedAtRaw !== null && "epochMilliseconds" in reviewedAtRaw && reviewedAtRaw.epochMilliseconds) ? new Date(Number(reviewedAtRaw.epochMilliseconds)) : new Date(reviewedAtRaw as string | number | Date)) : null,
+            (typeof createdAtRaw === "object" && createdAtRaw !== null && "epochMilliseconds" in createdAtRaw && createdAtRaw.epochMilliseconds) ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw as string | number | Date),
+            (typeof updatedAtRaw === "object" && updatedAtRaw !== null && "epochMilliseconds" in updatedAtRaw && updatedAtRaw.epochMilliseconds) ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw as string | number | Date),
             record.user ? UserMapper.toDomain(record.user as UserRecord) : undefined,
             record.block ? UserAccountBlockMapper.toDomain(record.block as UserAccountBlockRecord) : undefined,
             record.reviewer ? UserMapper.toDomain(record.reviewer as UserRecord) : null

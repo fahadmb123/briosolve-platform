@@ -7,7 +7,7 @@ export type ProviderServiceRaw = ProviderServiceRecord;
 
 export class ProviderServiceMapper {
     static toDomain(record: ProviderServiceRecord): ProviderService {
-        const createdAtRaw: any = record.created_at;
+        const createdAtRaw = record.created_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
         return new ProviderService(
             record.id,
@@ -17,7 +17,7 @@ export class ProviderServiceMapper {
                 ? createdAtRaw
                 : typeof createdAtRaw === "object" && createdAtRaw && "epochMilliseconds" in createdAtRaw
                 ? new Date(Number(createdAtRaw.epochMilliseconds))
-                : new Date(createdAtRaw),
+                : new Date(createdAtRaw as string | number | Date),
             record.service ? ServiceMapper.toDomain(record.service as ServiceRecord) : undefined
         );
     }

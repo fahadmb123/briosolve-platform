@@ -71,7 +71,7 @@ export const AdminReviewsPage: React.FC = () => {
           }
           setPendingVisibilityReview(null);
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(err?.response?.data?.message || "Failed to update review visibility");
         }
       }
@@ -88,7 +88,7 @@ export const AdminReviewsPage: React.FC = () => {
             setSelectedReview(res.data);
           }
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(err?.response?.data?.message || "Failed to dismiss report");
         }
       }
@@ -115,9 +115,6 @@ export const AdminReviewsPage: React.FC = () => {
           <h1 className="font-extrabold tracking-tight mb-1" style={{ fontSize: "2rem" }}>
             Reviews &amp; Moderation
           </h1>
-          <p className="text-secondary text-sm mb-0">
-            Inspect marketplace feedback, review flagged comments, and moderate review visibility.
-          </p>
         </div>
 
         <div className="arv-summary-pills">
@@ -258,7 +255,7 @@ export const AdminReviewsPage: React.FC = () => {
                         alt="No Reviews Found"
                         className="admin-empty-ticket-img"
                         onError={(e) => {
-                          e.currentTarget.src = "https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png";
+                          e.currentTarget.src = "/images/no-data-found-logo.png";
                         }}
                       />
                       <h3 className="font-semibold text-base mb-1 text-text">

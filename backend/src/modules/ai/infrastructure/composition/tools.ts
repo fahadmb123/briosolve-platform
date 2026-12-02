@@ -1,13 +1,13 @@
 import { IAgentTool } from "../../domain/adapters/IAgentTool";
-import { CompareQuotationsUseCase } from "../../application/use-cases/compareQuotations.useCase";
+import { CompareQuotationsUseCase } from "../../application/use-cases/insights/compareQuotations.useCase";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetCustomerBookingsInputDto } from "../../../booking/application/dtos/request/get-booking.dto";
 import { CustomerBookingsResponseDto } from "../../../booking/application/dtos/response/customer-bookings-response.dto";
 import { GetWalletDetailsInputDto } from "../../../wallet/application/dtos/response/get-wallet-details.dto";
 import { WalletResponseDto } from "../../../wallet/application/dtos/response/wallet-response.dto";
-import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/getCustomerServiceRequests.useCase";
+import { GetCustomerServiceRequestsInputDto } from "../../../service-request/application/use-cases/queries/getCustomerServiceRequests.useCase";
 import { GetCustomerRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
-import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../../support/application/use-cases/getMyTickets.useCase";
+import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../../support/application/use-cases/creation/getMyTickets.useCase";
 import { ICategoryRepository } from "../../../service-catalog/domain/repositories/ICategoryRepository";
 import { CompareQuotationsTool } from "../../application/tools/compare-quotations.tool";
 import { GetMyBookingsTool } from "../../application/tools/get-my-bookings.tool";
@@ -35,7 +35,7 @@ export function createAiAgentTools(
     getWalletUseCase: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
     getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
     getMyTicketsUseCase: IUseCase<GetMyTicketsRequestDto, UserTicketsResponseDto>,
-    _acceptQuotationUseCase?: any,
+    _acceptQuotationUseCase?: unknown,
     customCategoryRepository?: ICategoryRepository
 ): IAgentTool[] {
     const activeCategoryRepo = customCategoryRepository || categoryRepository;

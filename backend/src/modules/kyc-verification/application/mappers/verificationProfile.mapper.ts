@@ -8,20 +8,20 @@ export type VerificationProfileRecord = Prisma.ProviderProfileGetPayload<{}>;
 
 export class VerificationProfileMapper {
     static toDomain(record: VerificationProfileRecord): VerificationProfile {
-        const documents = (record.verification_documents || []).map((doc: any) =>
+        const documents = (record.verification_documents || []).map((doc) =>
             VerificationDocumentMapper.toDomain(doc as VerificationDocumentRecord)
         );
 
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
+        const createdAtRaw: unknown = record.created_at;
+        const updatedAtRaw: unknown = record.updated_at;
 
         const createdAt = createdAtRaw && typeof createdAtRaw === "object" && "epochMilliseconds" in createdAtRaw
             ? new Date(Number(createdAtRaw.epochMilliseconds))
-            : new Date(createdAtRaw);
+            : new Date(createdAtRaw as string | number | Date);
 
         const updatedAt = updatedAtRaw && typeof updatedAtRaw === "object" && "epochMilliseconds" in updatedAtRaw
             ? new Date(Number(updatedAtRaw.epochMilliseconds))
-            : new Date(updatedAtRaw);
+            : new Date(updatedAtRaw as string | number | Date);
 
         return new VerificationProfile(
             record.id,
@@ -39,7 +39,7 @@ export class VerificationProfileMapper {
                 email: record.user?.email || "",
                 phone: record.user?.phone ?? null,
             },
-            (record.services || []).map((s: any) => ({
+            (record.services || []).map((s: { id: string; service_id?: string; service?: { id: string; name: string } | null }) => ({
                 id: s.service?.id || s.id,
                 name: s.service?.name || "Service",
             })),

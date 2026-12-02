@@ -9,7 +9,7 @@ export class PushSubscriptionMapper {
         if (record.created_at instanceof Date) {
             createdAt = record.created_at;
         } else {
-            createdAt = new Date((record.created_at as any).epochMilliseconds ?? String(record.created_at));
+            createdAt = new Date((record.created_at as { epochMilliseconds?: number }).epochMilliseconds ?? String(record.created_at));
         }
 
         return new PushSubscription(
@@ -25,9 +25,9 @@ export class PushSubscriptionMapper {
     static toPersistence(entity: Omit<PushSubscription, "id" | "createdAt">): Prisma.push_subscriptionsCreateInput {
         return {
             user_id: entity.userId,
-            endpoint: entity.endpoint as any,
-            p256dh: entity.p256dh as any,
-            auth: entity.auth as any,
+            endpoint: entity.endpoint as never,
+            p256dh: entity.p256dh as never,
+            auth: entity.auth as never,
         };
     }
 }

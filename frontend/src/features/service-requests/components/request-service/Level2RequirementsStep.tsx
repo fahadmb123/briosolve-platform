@@ -14,7 +14,7 @@ interface Level2RequirementsStepProps {
   onNext: () => void;
   questions?: ServiceQuestion[] | null;
   answers: Record<string, any>;
-  onAnswerChange: (questionId: string, value: any) => void;
+  onAnswerChange: (questionId: string, value: string | number | boolean | string[]) => void;
   questionErrors?: Record<string, string>;
   subserviceName?: string;
 }

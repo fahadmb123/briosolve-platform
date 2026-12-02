@@ -93,9 +93,6 @@ export default function Settings() {
                 <div className="flex justify-between items-end flex-wrap gap-4 mb-5">
                     <div>
                         <h1 className="h2 mb-1">Provider Settings</h1>
-                        <p className="text-secondary text-sm mb-0">
-                            Configure your account security, working schedule availability, lead notification triggers, and operational privacy.
-                        </p>
                     </div>
                     <PlanBadge size="sm" clickable />
                 </div>

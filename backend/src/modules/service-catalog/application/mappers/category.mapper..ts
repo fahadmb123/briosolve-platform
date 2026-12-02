@@ -8,8 +8,8 @@ export type CategoryRecord = Prisma.CategoryGetPayload<{}>;
 
 export class CategoryMapper {
     static toDomain(record: CategoryRecord): Category {
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
+        const createdAtRaw = record.created_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
+        const updatedAtRaw = record.updated_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
         return new Category(
             record.id,
@@ -17,9 +17,9 @@ export class CategoryMapper {
             record.description ?? null,
             record.status,
             StorageUtil.getPublicUrl(record.image),
-            createdAtRaw?.epochMilliseconds ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw),
-            updatedAtRaw?.epochMilliseconds ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw),
-            record.services ? record.services.map((s: any) => ServiceMapper.toDomain(s)) : undefined
+            (typeof createdAtRaw === "object" && createdAtRaw !== null && "epochMilliseconds" in createdAtRaw && createdAtRaw.epochMilliseconds) ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw as string | number | Date),
+            (typeof updatedAtRaw === "object" && updatedAtRaw !== null && "epochMilliseconds" in updatedAtRaw && updatedAtRaw.epochMilliseconds) ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw as string | number | Date),
+            record.services ? record.services.map((s: Parameters<typeof ServiceMapper.toDomain>[0]) => ServiceMapper.toDomain(s)) : undefined
         );
     }
 

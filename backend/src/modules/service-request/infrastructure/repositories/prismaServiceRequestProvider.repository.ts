@@ -5,7 +5,7 @@ import { IServiceRequestProviderRepository } from "../../domain/repositories/ISe
 import { ServiceRequestProviderMapper } from "../../application/mappers/serviceRequestProvider.mapper";
 import { ServiceRequestMapper } from "../../application/mappers/serviceRequest.mapper";
 import { ServiceRequestDetailsDto } from "../../application/dtos/response/service-request.dto";
-import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/getProviderServiceRequests.useCase";
+import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/queries/getProviderServiceRequests.useCase";
 import { CalculateDistance } from "../../../../shared/utils/calculate-distance";
 
 export class ServiceRequestProviderRepository implements IServiceRequestProviderRepository {
@@ -27,10 +27,10 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
             const expiredIds: string[] = [];
 
             for (const req of records) {
-                const rawDate: any = req.specific_date;
-                const dateVal = rawDate?.epochMilliseconds
+                const rawDate = req.specific_date as string | number | Date | { epochMilliseconds?: bigint | number };
+                const dateVal = (typeof rawDate === "object" && rawDate !== null && "epochMilliseconds" in rawDate && rawDate.epochMilliseconds)
                     ? new Date(Number(rawDate.epochMilliseconds))
-                    : new Date(rawDate);
+                    : new Date(rawDate as string | number | Date);
 
                 if (isNaN(dateVal.getTime())) continue;
 
@@ -173,7 +173,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
 
         if (status && status !== "ALL") {
             if (status === "OPEN" || status === "PENDING") {
-                query = query.where((r) => r.status.in(["PENDING", "ACTIVE"] as any));
+                query = query.where((r) => r.status.in(["PENDING", "ACTIVE"] as never));
             } else {
                 query = query.where({ status: status as never });
             }
@@ -209,10 +209,10 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
 
         const counts: Record<string, number> = {
             ALL: allStatuses.length,
-            OPEN: allStatuses.filter((r: any) => r.status === "PENDING" || r.status === "ACTIVE").length,
-            CLOSED: allStatuses.filter((r: any) => (r.status as string) === "CLOSED").length,
-            CANCELLED: allStatuses.filter((r: any) => r.status === "CANCELLED").length,
-            EXPIRED: allStatuses.filter((r: any) => r.status === "EXPIRED").length
+            OPEN: allStatuses.filter((r) => r.status === "PENDING" || r.status === "ACTIVE").length,
+            CLOSED: allStatuses.filter((r) => (r.status as string) === "CLOSED").length,
+            CANCELLED: allStatuses.filter((r) => r.status === "CANCELLED").length,
+            EXPIRED: allStatuses.filter((r) => r.status === "EXPIRED").length
         };
 
         const dtos = records.map((record) => {
@@ -231,8 +231,8 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
                 );
             }
             const dto = ServiceRequestMapper.toDetailsDto(record, distanceKm);
-            const providerRecord = record.providers?.find((p: any) => p.provider_id === providerProfileId);
-            const myQuotation = record.quotations?.find((q: any) => q.provider_id === providerProfileId);
+            const providerRecord = record.providers?.find((p) => p.provider_id === providerProfileId);
+            const myQuotation = record.quotations?.find((q) => q.provider_id === providerProfileId);
             dto.has_quoted = Boolean(myQuotation) || providerRecord?.status === "QUOTED";
             dto.my_quotation_status = myQuotation?.status ? String(myQuotation.status) : null;
             dto.my_quotation_id = myQuotation?.id || null;

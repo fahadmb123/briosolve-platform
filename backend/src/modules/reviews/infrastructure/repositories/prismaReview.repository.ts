@@ -30,8 +30,8 @@ export class PrismaReviewRepository implements IReviewRepository {
         const sr = await db.orm.public.service_requests
           .where({ id: record.service_request_id as never })
           .first();
-        if (sr && (sr as any).title) {
-          serviceTitle = (sr as any).title;
+        if (sr && (sr as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).title) {
+          serviceTitle = (sr as unknown as { title?: string }).title || null;
         }
       }
 
@@ -51,7 +51,7 @@ export class PrismaReviewRepository implements IReviewRepository {
           .where({ id: record.customer_id as never })
           .first();
         if (cUser) {
-          customerName = (cUser as any).name || (cUser as any).email || null;
+          customerName = (cUser as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).name || (cUser as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).email || null;
         }
       }
 
@@ -410,7 +410,7 @@ export class PrismaReviewRepository implements IReviewRepository {
     };
   }
 
-  private async populateExtras(records: any[]): Promise<Review[]> {
+  private async populateExtras(records: Array<{ id: string; customer_id: string; provider_id: string; booking_id: string; service_request_id?: string | null; [key: string]: unknown }>): Promise<Review[]> {
     if (!records || records.length === 0) return [];
 
     const customerIds = Array.from(new Set(records.map((r) => r.customer_id).filter(Boolean)));
@@ -453,14 +453,14 @@ export class PrismaReviewRepository implements IReviewRepository {
       const avatarByUserId = new Map<string, string | null>();
       for (const cp of cProfiles) {
         if (cp.user_id) {
-          avatarByUserId.set(cp.user_id, (cp as any).profile_image || null);
+          avatarByUserId.set(cp.user_id, (cp as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).profile_image || null);
         }
       }
       for (const u of users) {
         if (customerIds.includes(u.id)) {
           map.set(u.id, {
-            name: (u as any).name || (u as any).email || "Customer",
-            avatar: StorageUtil.getPublicUrl(avatarByUserId.get(u.id) || (u as any).avatar_url || (u as any).avatar || null)
+            name: (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).name || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).email || "Customer",
+            avatar: StorageUtil.getPublicUrl(avatarByUserId.get(u.id) || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).avatar_url || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).avatar || null)
           });
         }
       }
@@ -477,13 +477,13 @@ export class PrismaReviewRepository implements IReviewRepository {
           if (p.user_id) {
             try {
               const u = await db.orm.public.users.where({ id: p.user_id as never }).first();
-              if (u) name = (u as any).name || (u as any).email || "Provider";
+              if (u) name = (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).name || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).email || "Provider";
             } catch {}
           }
           map.set(p.id, {
             name,
-            businessName: (p as any).business_name || null,
-            avatar: StorageUtil.getPublicUrl((p as any).profile_image || null),
+            businessName: (p as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).business_name || null,
+            avatar: StorageUtil.getPublicUrl((p as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).profile_image || null),
             userId: p.user_id || null
           });
         }
@@ -501,7 +501,7 @@ export class PrismaReviewRepository implements IReviewRepository {
           if (b.service_request_id) {
             try {
               const sr = await db.orm.public.service_requests.where({ id: b.service_request_id as never }).first();
-              if (sr) serviceTitle = (sr as any).title || null;
+              if (sr) serviceTitle = (sr as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).title || null;
             } catch {}
           }
           map.set(b.id, {

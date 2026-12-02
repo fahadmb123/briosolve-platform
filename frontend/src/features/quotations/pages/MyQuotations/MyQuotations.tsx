@@ -171,9 +171,6 @@ export default function MyQuotations() {
             <h1 className="myquote-hero-title">My Quotations</h1>
             <span className="myquote-portal-badge">Provider Portal</span>
           </div>
-          <p className="myquote-hero-subtext">
-            Track all the quotations you have submitted and monitor their status.
-          </p>
         </div>
 
         <div className="myquote-hero-right">
@@ -254,7 +251,7 @@ export default function MyQuotations() {
       ) : quotations.length === 0 ? (
         <div className="myquote-empty-state">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No quotations found"
             className="myquote-empty-img"
           />

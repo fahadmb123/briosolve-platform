@@ -762,7 +762,7 @@ export default function Profile() {
               ) : (
                 <div className="profile-services-empty-state">
                   <img
-                    src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+                    src="/images/no-data-found-logo.png"
                     alt="No data found"
                     className="profile-services-empty-img"
                   />
@@ -865,7 +865,7 @@ export default function Profile() {
               ) : (
                 <div className="profile-services-empty-state">
                   <img
-                    src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+                    src="/images/no-data-found-logo.png"
                     alt="No reviews yet"
                     className="profile-services-empty-img"
                     onError={(e) => {

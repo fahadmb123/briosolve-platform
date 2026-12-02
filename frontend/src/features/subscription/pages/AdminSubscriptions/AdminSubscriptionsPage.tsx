@@ -141,9 +141,6 @@ export default function AdminSubscriptionsPage() {
                     <h1 className="admin-sub-title">
                         Subscription Management
                     </h1>
-                    <p className="admin-sub-description">
-                        Oversee marketplace subscription tiers, configure feature limits, manage active memberships, and audit payment receipts.
-                    </p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <button

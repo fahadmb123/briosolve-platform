@@ -75,7 +75,7 @@ export default function AdminAnalytics() {
     const gmvNorm = Math.min(1, Math.max(0, point.volume / yMax));
     const yGmv = groundY - gmvNorm * 150;
 
-    const ordersCount = (point as any).bookingsCount || Math.max(1, Math.round(point.volume / 1250));
+    const ordersCount = (point as { bookingsCount?: number }).bookingsCount || Math.max(1, Math.round(point.volume / 1250));
     const ordersNorm = Math.min(1, Math.max(0, ordersCount / 50));
     const yOrders = groundY - ordersNorm * 150;
 
@@ -126,9 +126,6 @@ export default function AdminAnalytics() {
       <div className="ana-header-row">
         <div className="ana-header-left">
           <h1 className="ana-page-title">Marketplace Intelligence &amp; Analytics</h1>
-          <p className="ana-page-subtitle">
-            Real-time GMV velocity, order conversion funnels, fulfillment ratios, and geographic demand dynamics.
-          </p>
         </div>
 
         <div className="ana-header-actions">

@@ -188,7 +188,7 @@ export class PrismaUserSubscriptionRepository implements IUserSubscriptionReposi
         return list.find((s) => s.id === id) || null;
     }
 
-    private async seedInitialSubscribers(users: any[], plans: any[]): Promise<void> {
+    private async seedInitialSubscribers(users: Array<{ id: string; role?: string }>, plans: Array<{ id: string; tier?: string; target_role?: string | null }>): Promise<void> {
         const eligibleUsers = users.filter((u) => u.role === "CUSTOMER" || u.role === "PROVIDER").slice(0, 10);
         const customerPlans = plans.filter((p) => p.target_role === "CUSTOMER");
         const providerPlans = plans.filter((p) => p.target_role === "PROVIDER");

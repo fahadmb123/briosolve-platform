@@ -121,7 +121,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
           <div className="error-boundary-content">
             <div className="error-boundary-image-container">
               <img
-                src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794745721/error-boundary-logo.png"
+                src="/images/error-boundary-logo.png"
                 alt="Application Error"
                 className="error-boundary-image"
               />

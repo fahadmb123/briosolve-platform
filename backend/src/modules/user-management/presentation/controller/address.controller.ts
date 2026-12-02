@@ -1,4 +1,4 @@
-import { NextFunction,Request,Response } from "express"
+import { Request,Response } from "express"
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { AddAddressInputUseCaseDto } from "../../application/dtos/request/address/add-address.dto";
@@ -18,67 +18,47 @@ export class AddressController extends BaseController{
         private readonly _setDefaultAddressUseCase: IUseCase<SetDefaultAddressInputUseCaseDto,void>
     ){super()}
 
-    addAddress = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const user = req.user!
+    addAddress = async (req:Request,res:Response) => {
+        const user = req.user!
 
-            const response = await this._addAddressUseCase.execute({id:user.userId,input:req.body})
-            
-            return this.sendSuccess(res,"Added!",response)
-        } catch (err) {
-            next(err)
-        }
+        const response = await this._addAddressUseCase.execute({id:user.userId,input:req.body})
+        
+        return this.sendSuccess(res,"Added!",response)
     }
 
-    editAddress = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const id = req.params.id
+    editAddress = async (req:Request,res:Response) => {
+        const id = req.params.id
 
-            const response = await this._editAddressUseCase.execute({id:id as string,input:req.body})
-            
-            return this.sendSuccess(res,"Updated!",response)
-        } catch (err) {
-            next(err)
-        }
+        const response = await this._editAddressUseCase.execute({id:id as string,input:req.body})
+        
+        return this.sendSuccess(res,"Updated!",response)
     }
 
-    getAddresses = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const user = req.user!
+    getAddresses = async (req:Request,res:Response) => {
+        const user = req.user!
 
-            const response = await this._getAddressesUseCase.execute({
-                id:user.userId,
-                page:Number(req.query.page) || 1,
-                limit:Number(req.query.limit) || 10,
-                search:req.query.search as string | undefined
-            })
-            
-            return this.sendSuccess(res,"",response)
-        } catch (err) {
-            next(err)
-        }
+        const response = await this._getAddressesUseCase.execute({
+            id:user.userId,
+            page:Number(req.query.page) || 1,
+            limit:Number(req.query.limit) || 10,
+            search:req.query.search as string | undefined
+        })
+        
+        return this.sendSuccess(res,"",response)
     }
-    delete = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const id = req.params.id
+    delete = async (req:Request,res:Response) => {
+        const id = req.params.id
 
-            await this._deleteAddressUseCase.execute(id as string)
+        await this._deleteAddressUseCase.execute(id as string)
 
-            return this.sendSuccess(res,"Deleted!")
-        } catch (err) {
-            next(err)
-        }
+        return this.sendSuccess(res,"Deleted!")
     }
-    setDefault = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const user = req.user!
-            const addressId = req.params.id
+    setDefault = async (req:Request,res:Response) => {
+        const user = req.user!
+        const addressId = req.params.id
 
-            await this._setDefaultAddressUseCase.execute({userId:user.userId,addressId:addressId as string})
+        await this._setDefaultAddressUseCase.execute({userId:user.userId,addressId:addressId as string})
 
-            return this.sendSuccess(res,"Updated!")
-        } catch (err) {
-            next(err)
-        }
+        return this.sendSuccess(res,"Updated!")
     }
 }

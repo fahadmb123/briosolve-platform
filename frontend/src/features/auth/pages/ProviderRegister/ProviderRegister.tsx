@@ -31,7 +31,7 @@ export default function ProviderRegister() {
       experience: data.experience,
       bio: data.bio
     }, {
-      onError: (err: any) => {
+      onError: (err: { message?: string }) => {
         setErrorMessage(err?.message || "Failed to register provider. Please try again.");
       }
     });

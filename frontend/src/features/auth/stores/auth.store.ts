@@ -153,7 +153,7 @@ export const useAuthStore = create<IAuthState>()((set) => ({
             if (!isBlocked) {
                 useSubscriptionStore.getState().fetchSubscription();
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             const isBlocked =
                 err?.response?.data?.code === "BLOCKED_ACCOUNT" ||
                 err?.response?.status === 403;

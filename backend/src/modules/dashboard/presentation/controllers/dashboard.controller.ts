@@ -1,4 +1,4 @@
-import { NextFunction, Request, Response } from "express";
+import { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetProviderDashboardRequestDto } from "../../application/dtos/request/get-provider-dashboard.dto";
@@ -19,50 +19,34 @@ export class DashboardController extends BaseController {
         super();
     }
 
-    getProviderDashboard = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const userId = req.user?.userId as string;
-            const response = await this._getProviderDashboardUseCase.execute({ userId });
+    getProviderDashboard = async (req: Request, res: Response) => {
+        const userId = req.user?.userId as string;
+        const response = await this._getProviderDashboardUseCase.execute({ userId });
 
-            return this.sendSuccess(res, "Provider dashboard retrieved successfully", response);
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "Provider dashboard retrieved successfully", response);
     };
 
-    getAdminDashboard = async (_req: Request, res: Response, next: NextFunction) => {
-        try {
-            const response = await this._getAdminDashboardUseCase.execute();
+    getAdminDashboard = async (_req: Request, res: Response) => {
+        const response = await this._getAdminDashboardUseCase.execute();
 
-            return this.sendSuccess(res, "Admin dashboard retrieved successfully", response);
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "Admin dashboard retrieved successfully", response);
     };
 
-    getAdminAuditLogs = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const page = Number(req.query.page) || 1;
-            const limit = Number(req.query.limit) || 10;
-            const type = req.query.type as string | undefined;
-            const search = req.query.search as string | undefined;
+    getAdminAuditLogs = async (req: Request, res: Response) => {
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const type = req.query.type as string | undefined;
+        const search = req.query.search as string | undefined;
 
-            const response = await this._getAdminAuditLogsUseCase.execute({ page, limit, type, search });
+        const response = await this._getAdminAuditLogsUseCase.execute({ page, limit, type, search });
 
-            return this.sendSuccess(res, "Admin audit logs retrieved successfully", response);
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "Admin audit logs retrieved successfully", response);
     };
 
-    getAdminAnalytics = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const timeframe = req.query.timeframe as string | undefined;
-            const response = await this._getAdminAnalyticsUseCase.execute({ timeframe });
+    getAdminAnalytics = async (req: Request, res: Response) => {
+        const timeframe = req.query.timeframe as string | undefined;
+        const response = await this._getAdminAnalyticsUseCase.execute({ timeframe });
 
-            return this.sendSuccess(res, "Admin analytics retrieved successfully", response);
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "Admin analytics retrieved successfully", response);
     };
 }

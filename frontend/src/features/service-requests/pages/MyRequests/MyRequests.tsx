@@ -272,7 +272,7 @@ export default function MyRequests() {
           setPage(1);
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(
             err?.response?.data?.message ||
             err?.message ||
@@ -304,7 +304,7 @@ export default function MyRequests() {
         setPage(1);
         refetch();
       },
-      onError: (err: any) => {
+      onError: (err: { message?: string }) => {
         toast.error(err?.response?.data?.message || err?.message || "Failed to cancel request");
       }
     });
@@ -320,9 +320,6 @@ export default function MyRequests() {
             <h1 className="myreq-page-title">My Service Requests</h1>
             <span className="myreq-client-badge">Client Portal</span>
           </div>
-          <p className="myreq-page-subtitle">
-            Manage your posted requirements, evaluate contractor responses, and track real-time job progress.
-          </p>
         </div>
 
         <div className="myreq-header-actions">
@@ -352,7 +349,7 @@ export default function MyRequests() {
       ) : requests.length === 0 ? (
         <div className="myreq-empty-panel">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No data found"
             className="myreq-empty-img"
           />

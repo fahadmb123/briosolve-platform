@@ -8,11 +8,11 @@ export type ProviderAvailabilityOverrideRaw = ProviderAvailabilityOverrideRecord
 
 export class ProviderAvailabilityOverrideMapper {
     static toDomain(record: ProviderAvailabilityOverrideRecord): ProviderAvailabilityOverride {
-        const parseDate = (val: any) => {
+        const parseDate = (val: unknown) => {
             if (val && typeof val === "object" && "epochMilliseconds" in val) {
                 return new Date(Number(val.epochMilliseconds));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
         return new ProviderAvailabilityOverride(

@@ -290,7 +290,6 @@ export default function Dashboard() {
       <div className="mad-header-row">
         <div className="mad-header-left">
           <h1 className="mad-page-title">Dashboard</h1>
-          <p className="mad-page-subtitle">Real-time marketplace overview, revenue statistics, and live platform operations.</p>
         </div>
         <div className="mad-header-actions">
           {kpis.pendingVerifications > 0 && (

@@ -289,7 +289,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 toast.success('Categories and services added successfully');
                 useAuthStore.getState().fetchUser();
             },
-            onError: (err: any) => {
+            onError: (err: { message?: string }) => {
                 toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });
@@ -332,7 +332,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 toast.success('Services added successfully');
                 useAuthStore.getState().fetchUser();
             },
-            onError: (err: any) => {
+            onError: (err: { message?: string }) => {
                 toast.error(err?.response?.data?.message || err?.message || 'Failed to add services');
             }
         });
@@ -431,7 +431,7 @@ const TradeServicesComponent: React.FC<TradeServicesProps> = ({ onServicesChange
                 ) : groupedCategories.length === 0 ? (
                     <div className="text-center py-10 px-4 border border-dashed rounded-xl my-4" style={{ borderColor: 'var(--border)' }}>
                         <img
-                            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+                            src="/images/no-data-found-logo.png"
                             alt="No data found"
                             style={{ width: '100%', maxWidth: '230px', maxHeight: '160px', objectFit: 'contain', margin: '0 auto 1.25rem', display: 'block', filter: 'drop-shadow(0 10px 24px rgba(0, 0, 0, 0.1))' }}
                         />

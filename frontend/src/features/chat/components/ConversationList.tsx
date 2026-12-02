@@ -87,7 +87,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
         ) : conversations.length === 0 ? (
           <div className="chat-empty-conversations">
             <img
-              src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794746653/conversation-logo.png"
+              src="/images/conversation-logo.png"
               alt="No conversations"
               className="chat-empty-conversations-logo"
             />

@@ -1,6 +1,6 @@
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { GetProviderServiceRequestsInputDto } from "../../../service-request/application/use-cases/getProviderServiceRequests.useCase";
+import { GetProviderServiceRequestsInputDto } from "../../../service-request/application/use-cases/queries/getProviderServiceRequests.useCase";
 import { GetProviderRequestsOutputDto } from "../../../service-request/application/dtos/response/service-request.dto";
 
 export interface GetProviderLeadsToolArgs {

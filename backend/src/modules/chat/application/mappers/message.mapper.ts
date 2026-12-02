@@ -8,17 +8,17 @@ export type MessageRecord = Prisma.MessageGetPayload<{}>;
 
 export class MessageMapper {
     static toDomain(record: MessageRecord): Message {
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
-        const deletedAtRaw: any = record.deleted_at;
+        const createdAtRaw: unknown = record.created_at;
+        const updatedAtRaw: unknown = record.updated_at;
+        const deletedAtRaw: unknown = record.deleted_at;
 
-        const parseDate = (val: any): Date | null => {
+        const parseDate = (val: unknown): Date | null => {
             if (!val) return null;
             if (val instanceof Date) return val;
             if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
                 return new Date(Number(val.epochMilliseconds));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
         const messageContent = record.message_type === "IMAGE"

@@ -14,6 +14,41 @@ import { StorageUtil } from "../../../../shared/utils/storage.util";
 export type ServiceRequestRecord = Prisma.ServiceRequestGetPayload<{}>;
 export type ServiceRequestImageRecord = Prisma.ServiceRequestImageGetPayload<{}>;
 
+export type ServiceRequestDetailsRecord = ServiceRequestRecord & {
+    address?: {
+        id: string;
+        house_no?: string | null;
+        area?: string | null;
+        city?: string | null;
+        district?: string | null;
+        state?: string | null;
+        pincode?: string | null;
+        landmark?: string | null;
+        latitude?: number | string | null;
+        longitude?: number | string | null;
+    } | null;
+    customer?: {
+        id: string;
+        name: string;
+        email: string;
+        phone?: string | null;
+        customer_profile?: { profile_image?: string | null } | null;
+    } | null;
+    category?: { name?: string; image?: string | null } | null;
+    subservice?: { name?: string; image?: string | null } | null;
+    providers?: Array<{ status?: string }>;
+    bookings?: Array<{
+        id: string;
+        booking_number: string;
+        status: string;
+        payment_status: string;
+        advance_amount?: number | string | null;
+        total_amount?: number | string | null;
+        notes?: unknown;
+        created_at?: unknown;
+    }>;
+};
+
 export class ServiceRequestMapper {
     static toDomain(record: ServiceRequestRecord): ServiceRequest {
         const createdAtRaw = record.created_at;
@@ -60,7 +95,7 @@ export class ServiceRequestMapper {
             createdDate,
             updatedDate,
             images,
-            record.answers ? (record.answers as any) : null
+            record.answers ? (record.answers as unknown as ServiceRequest["answers"]) : null
         );
     }
 
@@ -85,7 +120,7 @@ export class ServiceRequestMapper {
         };
     }
 
-    static toDetailsDto(record: any, distanceKm?: number | null): ServiceRequestDetailsDto {
+    static toDetailsDto(record: ServiceRequestDetailsRecord, distanceKm?: number | null): ServiceRequestDetailsDto {
         const domain = ServiceRequestMapper.toDomain(record);
         const dto = ServiceRequestMapper.toDto(domain);
 
@@ -117,14 +152,14 @@ export class ServiceRequestMapper {
         }
 
         const providers = Array.isArray(record.providers) ? record.providers : [];
-        const quotationsCount = providers.filter((p: any) => p.status === "QUOTED").length;
+        const quotationsCount = providers.filter((p) => p.status === "QUOTED").length;
 
-        let latestBookingDto: any = null;
+        let latestBookingDto: ServiceRequestDetailsDto["latest_booking"] = null;
         let isDiagnosisClosed = false;
         if (Array.isArray(record.bookings) && record.bookings.length > 0) {
-            const sorted = [...record.bookings].sort((a: any, b: any) => {
-                const bTime = b.created_at ? new Date(b.created_at.toString()).getTime() : 0;
-                const aTime = a.created_at ? new Date(a.created_at.toString()).getTime() : 0;
+            const sorted = [...record.bookings].sort((a, b) => {
+                const bTime = b.created_at ? new Date(String(b.created_at)).getTime() : 0;
+                const aTime = a.created_at ? new Date(String(a.created_at)).getTime() : 0;
                 return bTime - aTime;
             });
             const latest = sorted[0];
@@ -136,7 +171,7 @@ export class ServiceRequestMapper {
                 try {
                     const parsed = typeof latest.notes === "string" ? JSON.parse(latest.notes) : latest.notes;
                     if (Array.isArray(parsed)) {
-                        const cancelItem = parsed.slice().reverse().find((item: any) => item.status === "CANCELLED" || item.status === "CLOSED");
+                        const cancelItem = (parsed as Array<{ status?: string; note?: string; authorName?: string }>).slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
                         if (cancelItem && cancelItem.note) {
                             cancelReason = cancelItem.note;
                             if (cancelItem.authorName === "System (Diagnosis Closed)" || cancelItem.note.toLowerCase().includes("diagnosis accepted")) {
@@ -144,11 +179,12 @@ export class ServiceRequestMapper {
                             }
                         }
                     } else if (typeof parsed === "object" && parsed !== null) {
-                        if (parsed.mismatchReport && parsed.mismatchReport.status === "ACCEPTED") {
+                        const parsedObj = parsed as { mismatchReport?: { status?: string }; history?: Array<{ status?: string; note?: string; authorName?: string }> };
+                        if (parsedObj.mismatchReport && parsedObj.mismatchReport.status === "ACCEPTED") {
                             isDiagnosisClosed = true;
                         }
-                        if (Array.isArray(parsed.history)) {
-                            const cancelItem = parsed.history.slice().reverse().find((item: any) => item.status === "CANCELLED" || item.status === "CLOSED");
+                        if (Array.isArray(parsedObj.history)) {
+                            const cancelItem = parsedObj.history.slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
                             if (cancelItem && cancelItem.note) {
                                 cancelReason = cancelItem.note;
                                 if (cancelItem.authorName === "System (Diagnosis Closed)" || cancelItem.note.toLowerCase().includes("diagnosis accepted")) {
@@ -241,14 +277,14 @@ export class ServiceRequestMapper {
             updated_at: Temporal.Now.instant()
         };
 
-        const fieldTransforms: Partial<Record<keyof UpdateServiceRequestRepoDto, (val: any) => [string, unknown]>> = {
+        const fieldTransforms: Partial<Record<keyof UpdateServiceRequestRepoDto, (val: unknown) => [string, unknown]>> = {
             title: (v) => ["title", v],
             description: (v) => ["description", v],
             categoryId: (v) => ["category_id", v],
             subserviceId: (v) => ["subservice_id", v],
             urgency: (v) => ["urgency", v],
             selectedAddressId: (v) => ["address_id", v],
-            specificDate: (v) => ["specific_date", v ? Temporal.Instant.fromEpochMilliseconds(new Date(v).getTime()) : null],
+            specificDate: (v) => ["specific_date", v ? Temporal.Instant.fromEpochMilliseconds(new Date(v as string | number | Date).getTime()) : null],
             availableTimeFrom: (v) => {
                 const trimmed = String(v).trim();
                 return ["available_time_from", Temporal.PlainTime.from(trimmed.length === 5 ? `${trimmed}:00` : trimmed)];

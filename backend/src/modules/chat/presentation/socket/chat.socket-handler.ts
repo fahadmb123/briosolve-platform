@@ -1,5 +1,5 @@
 import type { Socket } from "socket.io";
-import { JoinConversationUseCase } from "../../application/use-cases/joinConversation.useCase";
+import { JoinConversationUseCase } from "../../application/use-cases/conversation/joinConversation.useCase";
 import type { SocketData } from "../../../../shared/realtime/types/socket-data.types";
 
 export class ChatSocketHandler {
@@ -10,7 +10,7 @@ export class ChatSocketHandler {
     register(socket: Socket<any, any, any, SocketData>): void {
         socket.on("conversation:join", async (conversationId: string) => {
             try {
-                const userId = socket.data.user?.userId ?? (socket.data as any)?.userId;
+                const userId = socket.data.user?.userId ?? (socket.data as { userId?: string })?.userId;
 
                 if (!userId) {
                     socket.emit("conversation:error", {
@@ -29,7 +29,7 @@ export class ChatSocketHandler {
                 socket.emit("conversation:joined", {
                     conversationId
                 });
-            } catch (error: any) {
+            } catch (error: unknown) {
                 socket.emit("conversation:error", {
                     message: error instanceof Error
                         ? error.message
@@ -43,7 +43,7 @@ export class ChatSocketHandler {
         });
 
         socket.on("typing:start", (data: { conversationId: string; recipientId?: string }) => {
-            const userId = socket.data.user?.userId ?? (socket.data as any)?.userId;
+            const userId = socket.data.user?.userId ?? (socket.data as { userId?: string })?.userId;
             if (!userId || !data?.conversationId) return;
             const payload = {
                 conversationId: String(data.conversationId).trim(),
@@ -56,7 +56,7 @@ export class ChatSocketHandler {
         });
 
         socket.on("typing:stop", (data: { conversationId: string; recipientId?: string }) => {
-            const userId = socket.data.user?.userId ?? (socket.data as any)?.userId;
+            const userId = socket.data.user?.userId ?? (socket.data as { userId?: string })?.userId;
             if (!userId || !data?.conversationId) return;
             const payload = {
                 conversationId: String(data.conversationId).trim(),

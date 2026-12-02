@@ -1,5 +1,5 @@
 import { BaseController } from "../../../../shared/base/controller/baseController";
-import type { NextFunction, Request, Response } from "express";
+import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { ImageUploadService } from "../../../../shared/interfaces/services/IImageUpload.service";
@@ -17,68 +17,52 @@ export class CategoryController extends BaseController {
         private readonly _deleteCategoryUseCase: IUseCase<string, boolean>
     ) { super(); }
     
-    addCategory = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            if (!req.file) throw new ApplicationError("NOT_FOUND", "Category image is required", "NOT_FOUND");
+    addCategory = async (req: Request, res: Response) => {
+        if (!req.file) throw new ApplicationError("NOT_FOUND", "Category image is required", "NOT_FOUND");
 
-            const response = await this._addCategoryUseCase.execute({
-                ...req.body,
-                imageBuffer: req.file.buffer
-            });
+        const response = await this._addCategoryUseCase.execute({
+            ...req.body,
+            imageBuffer: req.file.buffer
+        });
 
-            return this.sendSuccess(res, "Added", response);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Added", response);
     }
 
-    updateCategory = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const id = req.params.id;
-            if (!id) throw new ApplicationError("BAD_REQUEST", "Category ID is required", "UNSUPPORTED");
+    updateCategory = async (req: Request, res: Response) => {
+        const id = req.params.id;
+        if (!id) throw new ApplicationError("BAD_REQUEST", "Category ID is required", "UNSUPPORTED");
 
-            const response = await this._updateCategoryUseCase.execute({
-                id: id as string,
-                input: {
-                    ...req.body
-                },
-                imageBuffer: req.file ? req.file.buffer : undefined
-            });
+        const response = await this._updateCategoryUseCase.execute({
+            id: id as string,
+            input: {
+                ...req.body
+            },
+            imageBuffer: req.file ? req.file.buffer : undefined
+        });
 
-            return this.sendSuccess(res, "Updated!", response);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Updated!", response);
     }
 
-    getCategories = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const response = await this._getCategoriesUseCase.execute({
-                page: Number(req.query.page) || 1,
-                limit: Number(req.query.limit) || 10,
-                filter: req.query.filter as string | undefined,
-                search: req.query.search as string | undefined
-            });
+    getCategories = async (req: Request, res: Response) => {
+        const response = await this._getCategoriesUseCase.execute({
+            page: Number(req.query.page) || 1,
+            limit: Number(req.query.limit) || 10,
+            filter: req.query.filter as string | undefined,
+            search: req.query.search as string | undefined
+        });
 
-            return this.sendSuccess(res, "", {
-                categories: response.categories,
-                total: response.total,
-                totalPages: response.totalPages
-            });
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "", {
+            categories: response.categories,
+            total: response.total,
+            totalPages: response.totalPages
+        });
     }
 
-    deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const id = req.params.id;
-            if (!id) throw new ApplicationError("BAD_REQUEST", "Category ID is required", "UNSUPPORTED");
+    deleteCategory = async (req: Request, res: Response) => {
+        const id = req.params.id;
+        if (!id) throw new ApplicationError("BAD_REQUEST", "Category ID is required", "UNSUPPORTED");
 
-            const response = await this._deleteCategoryUseCase.execute(id as string);
-            return this.sendSuccess(res, "Category deleted successfully", response);
-        } catch (error) {
-            next(error);
-        }
+        const response = await this._deleteCategoryUseCase.execute(id as string);
+        return this.sendSuccess(res, "Category deleted successfully", response);
     }
 }

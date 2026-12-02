@@ -155,7 +155,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                         <div className="flex items-center gap-1.5 mt-0.5">
                             <span className="w-2 h-2 rounded-full bg-emerald-400" />
                             <span className="text-[11px] text-white/90 font-medium">
-                                {isProvider ? "Business Advisor & Support" : "Customer Support & Guidance"}
+                                Online
                             </span>
                         </div>
                     </div>
@@ -245,19 +245,23 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                                 </div>
                             </div>
                         </div>
+                    ) : messages.length === 0 && !isPage ? (
+                        <div className="ai-chat-moby-greeting">
+                            <div className="ai-chat-moby-avatar">
+                                <i className="fas fa-robot text-xs" />
+                            </div>
+                            <div className="ai-chat-moby-bubble">
+                                I&apos;m listening. Where shall we start?
+                            </div>
+                        </div>
                     ) : messages.length === 0 ? (
                         <div className="ai-chat-empty-state">
                             <div className="ai-chat-empty-icon">
                                 <img src="/briosolve-logo.svg" alt="BrioSolve" className="w-8 h-8 object-contain" />
                             </div>
-                            <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-1">
+                            <h4 className="text-base font-bold text-[var(--ai-text)] m-0 mb-3">
                                 {isProvider ? "How can we assist your business today?" : "How can we assist you today?"}
                             </h4>
-                            <p className="text-xs text-[var(--ai-text-secondary)] m-0 leading-relaxed">
-                                {isProvider
-                                    ? "Ask questions about new leads, track your submitted quotations, view your job schedule, or get guidance on platform policies."
-                                    : "Ask questions about quotes, view active bookings, inspect your wallet balance, or review platform policies."}
-                            </p>
 
                             <div className="ai-chat-suggestions">
                                 {starterSuggestions.map((item, index) => (
@@ -370,6 +374,50 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     placeholder={isProvider ? "Ask BrioSolve Business Advisor anything..." : "Ask BrioSolve Assistant anything..."}
                     isPage={isPage}
                 />
+            )}
+
+            {!isPage && messages.length === 0 && !isHistoryLoading && (
+                <div className="ai-chat-side-actions-panel">
+                    {starterSuggestions.map((item, idx) => (
+                        <button
+                            key={idx}
+                            type="button"
+                            className={`ai-chat-side-action-card ${idx === 1 ? "is-recommended" : ""}`}
+                            onClick={() => onSendMessage(item.prompt)}
+                        >
+                            {idx === 1 && (
+                                <span className="ai-chat-recommended-badge">Recommended</span>
+                            )}
+                            <span className="flex items-center gap-2">
+                                <i className={`${item.icon} text-[#ff7900] text-xs`} />
+                                <span className="ai-chat-side-action-label">{item.label}</span>
+                            </span>
+                            <i className="fas fa-chevron-right text-[11px] opacity-70" />
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            {!isPage && messages.length === 0 && !isHistoryLoading && (
+                <div className="ai-chat-side-actions-panel">
+                    {starterSuggestions.map((item, idx) => (
+                        <button
+                            key={idx}
+                            type="button"
+                            className={`ai-chat-side-action-card ${idx === 1 ? "is-recommended" : ""}`}
+                            onClick={() => onSendMessage(item.prompt)}
+                        >
+                            {idx === 1 && (
+                                <span className="ai-chat-recommended-badge">Recommended</span>
+                            )}
+                            <span className="flex items-center gap-2">
+                                <i className={`${item.icon} text-[#ff7900] text-xs`} />
+                                <span className="ai-chat-side-action-label">{item.label}</span>
+                            </span>
+                            <i className="fas fa-chevron-right text-[11px] opacity-70" />
+                        </button>
+                    ))}
+                </div>
             )}
 
             <ConfirmModal

@@ -9,7 +9,7 @@ import { randomUUID } from "crypto";
 export class PrismaSubscriptionPaymentRepository implements ISubscriptionPaymentRepository {
     constructor(private readonly _planRepository: ISubscriptionPlanRepository) {}
 
-    async createPayment(data: CreateSubscriptionPaymentData): Promise<any> {
+    async createPayment(data: CreateSubscriptionPaymentData): Promise<Record<string, unknown>> {
         const payId = randomUUID();
         return db.orm.public.subscription_payments.create({
             id: payId as never,
@@ -120,7 +120,7 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
         return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
 
-    private async seedInitialPayments(subs: any[], plans: any[]): Promise<void> {
+    private async seedInitialPayments(subs: Array<{ id: string; user_id: string; plan_id: string; gateway_payment_id?: string | null; gateway_order_id?: string | null }>, plans: Array<{ id: string; price?: unknown; currency?: string }>): Promise<void> {
         const planMap = new Map(plans.map((p) => [p.id, p]));
         const methods = ["UPI (Google Pay)", "UPI (PhonePe)", "HDFC Net Banking", "Visa •••• 4242", "Mastercard •••• 8821"];
 

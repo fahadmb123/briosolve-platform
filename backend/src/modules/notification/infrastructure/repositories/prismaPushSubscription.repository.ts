@@ -16,7 +16,7 @@ export class PrismaPushSubscriptionRepository implements IPushSubscriptionReposi
 
     async findByEndpoint(endpoint: string): Promise<PushSubscription | null> {
         const record = await db.orm.public.push_subscriptions
-            .where({ endpoint: endpoint as any })
+            .where({ endpoint: endpoint as never })
             .first();
 
         if (!record) return null;
@@ -26,16 +26,16 @@ export class PrismaPushSubscriptionRepository implements IPushSubscriptionReposi
 
     async saveSubscription(data: Omit<PushSubscription, "id" | "createdAt">): Promise<void> {
         const existing = await db.orm.public.push_subscriptions
-            .where({ endpoint: data.endpoint as any })
+            .where({ endpoint: data.endpoint as never })
             .first();
 
         if (existing) {
             await db.orm.public.push_subscriptions
-                .where({ endpoint: data.endpoint as any })
+                .where({ endpoint: data.endpoint as never })
                 .update({
                     user_id: data.userId,
-                    p256dh: data.p256dh as any,
-                    auth: data.auth as any,
+                    p256dh: data.p256dh as never,
+                    auth: data.auth as never,
                 });
             return;
         }
@@ -56,7 +56,7 @@ export class PrismaPushSubscriptionRepository implements IPushSubscriptionReposi
     async deleteByEndpoint(endpoint: string): Promise<void> {
         try {
             await db.orm.public.push_subscriptions
-                .where({ endpoint: endpoint as any })
+                .where({ endpoint: endpoint as never })
                 .deleteAll();
         } catch {
         }

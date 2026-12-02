@@ -139,7 +139,7 @@ export interface AiChatMessageItem {
   id: string;
   role: "user" | "model";
   content: string;
-  toolCalls?: any[] | null;
+  toolCalls?: Array<{ name?: string; functionCall?: { name?: string } }> | null;
   createdAt?: string | Date;
 }
 
@@ -150,5 +150,5 @@ export interface SendAiChatMessagePayload {
 
 export interface SendAiChatMessageResponse {
   message: string;
-  toolCalls?: any[];
+  toolCalls?: Array<{ name?: string; functionCall?: { name?: string } }>;
 }

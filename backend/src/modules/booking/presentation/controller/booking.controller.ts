@@ -1,5 +1,5 @@
 import { BaseController } from "../../../../shared/base/controller/baseController";
-import type { NextFunction, Request, Response } from "express";
+import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetBookingByIdInputDto, GetCustomerBookingsInputDto, GetProviderBookingsInputDto } from "../../application/dtos/request/get-booking.dto";
 import { GetAdminBookingsInputDto } from "../../domain/repositories/IBookingRepository";
@@ -24,161 +24,129 @@ export class BookingController extends BaseController {
         super();
     }
 
-    adminUpdateStatus = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const bookingId = req.params.id as string;
-            const { status, reason } = req.body;
+    adminUpdateStatus = async (req: Request, res: Response) => {
+        const bookingId = req.params.id as string;
+        const { status, reason } = req.body;
 
-            const response = await this._adminUpdateBookingStatusUseCase.execute({
-                bookingId,
-                status,
-                reason
-            });
+        const response = await this._adminUpdateBookingStatusUseCase.execute({
+            bookingId,
+            status,
+            reason
+        });
 
-            return this.sendSuccess(res, "Booking status updated by admin successfully", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Booking status updated by admin successfully", response, 200);
     };
 
-    getAdminBookings = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const page = Number(req.query.page) || 1;
-            const limit = Number(req.query.limit) || 10;
-            const search = req.query.search as string | undefined;
-            const status = req.query.status as string | undefined;
-            const paymentStatus = req.query.paymentStatus as string | undefined;
+    getAdminBookings = async (req: Request, res: Response) => {
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const search = req.query.search as string | undefined;
+        const status = req.query.status as string | undefined;
+        const paymentStatus = req.query.paymentStatus as string | undefined;
 
-            const response = await this._getAdminBookingsUseCase.execute({
-                page,
-                limit,
-                search,
-                status,
-                paymentStatus
-            });
+        const response = await this._getAdminBookingsUseCase.execute({
+            page,
+            limit,
+            search,
+            status,
+            paymentStatus
+        });
 
-            return this.sendSuccess(res, "Admin bookings retrieved successfully", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Admin bookings retrieved successfully", response, 200);
     };
 
-    getById = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const userId = req.user?.userId;
-            const bookingId = req.params.id as string;
+    getById = async (req: Request, res: Response) => {
+        const userId = req.user?.userId;
+        const bookingId = req.params.id as string;
 
-            const response = await this._getBookingByIdUseCase.execute({
-                bookingId,
-                userId: userId!
-            });
+        const response = await this._getBookingByIdUseCase.execute({
+            bookingId,
+            userId: userId!
+        });
 
-            return this.sendSuccess(res, "Booking retrieved successfully", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Booking retrieved successfully", response, 200);
     };
 
-    getCustomerBookings = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const customerId = req.user?.userId;
-            const page = Number(req.query.page) || 1;
-            const limit = Number(req.query.limit) || 50;
-            const search = req.query.search as string | undefined;
-            const status = req.query.status as string | undefined;
+    getCustomerBookings = async (req: Request, res: Response) => {
+        const customerId = req.user?.userId;
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 50;
+        const search = req.query.search as string | undefined;
+        const status = req.query.status as string | undefined;
 
-            const response = await this._getCustomerBookingsUseCase.execute({
-                customerId: customerId!,
-                page,
-                limit,
-                search,
-                status
-            });
+        const response = await this._getCustomerBookingsUseCase.execute({
+            customerId: customerId!,
+            page,
+            limit,
+            search,
+            status
+        });
 
-            return this.sendSuccess(res, "Customer bookings retrieved successfully", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Customer bookings retrieved successfully", response, 200);
     };
 
-    getProviderBookings = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const providerId = req.user?.userId;
-            const page = Number(req.query.page) || 1;
-            const limit = Number(req.query.limit) || 50;
-            const search = req.query.search as string | undefined;
-            const status = req.query.status as string | undefined;
+    getProviderBookings = async (req: Request, res: Response) => {
+        const providerId = req.user?.userId;
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 50;
+        const search = req.query.search as string | undefined;
+        const status = req.query.status as string | undefined;
 
-            const response = await this._getProviderBookingsUseCase.execute({
-                providerId: providerId!,
-                page,
-                limit,
-                search,
-                status
-            });
+        const response = await this._getProviderBookingsUseCase.execute({
+            providerId: providerId!,
+            page,
+            limit,
+            search,
+            status
+        });
 
-            return this.sendSuccess(res, "Provider bookings retrieved successfully", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Provider bookings retrieved successfully", response, 200);
     };
 
-    updateStatus = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const userId = req.user?.userId;
-            const bookingId = req.params.id as string;
-            const { status, notes, totalAmount } = req.body;
+    updateStatus = async (req: Request, res: Response) => {
+        const userId = req.user?.userId;
+        const bookingId = req.params.id as string;
+        const { status, notes, totalAmount } = req.body;
 
-            const response = await this._updateBookingStatusUseCase.execute({
-                bookingId,
-                userId: userId!,
-                status,
-                notes,
-                totalAmount: totalAmount !== undefined ? Number(totalAmount) : undefined
-            });
+        const response = await this._updateBookingStatusUseCase.execute({
+            bookingId,
+            userId: userId!,
+            status,
+            notes,
+            totalAmount: totalAmount !== undefined ? Number(totalAmount) : undefined
+        });
 
-            return this.sendSuccess(res, "Booking status updated successfully", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Booking status updated successfully", response, 200);
     };
 
-    reportMismatch = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const providerUserId = req.user?.userId;
-            const bookingId = req.params.id as string;
-            const { diagnosis, suggestedCategory, suggestedCategoryId, visitFee } = req.body;
+    reportMismatch = async (req: Request, res: Response) => {
+        const providerUserId = req.user?.userId;
+        const bookingId = req.params.id as string;
+        const { diagnosis, suggestedCategory, suggestedCategoryId, visitFee } = req.body;
 
-            const response = await this._reportServiceMismatchUseCase.execute({
-                bookingId,
-                providerUserId: providerUserId!,
-                diagnosis,
-                visitFee: typeof visitFee === "number" ? visitFee : (visitFee ? Number(visitFee) : undefined),
-                suggestedCategory,
-                suggestedCategoryId
-            });
+        const response = await this._reportServiceMismatchUseCase.execute({
+            bookingId,
+            providerUserId: providerUserId!,
+            diagnosis,
+            visitFee: typeof visitFee === "number" ? visitFee : (visitFee ? Number(visitFee) : undefined),
+            suggestedCategory,
+            suggestedCategoryId
+        });
 
-            return this.sendSuccess(res, "Scope mismatch report submitted to customer", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, "Scope mismatch report submitted to customer", response, 200);
     };
 
-    resolveMismatch = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const customerId = req.user?.userId;
-            const bookingId = req.params.id as string;
-            const { action } = req.body;
+    resolveMismatch = async (req: Request, res: Response) => {
+        const customerId = req.user?.userId;
+        const bookingId = req.params.id as string;
+        const { action } = req.body;
 
-            const response = await this._resolveServiceMismatchUseCase.execute({
-                bookingId,
-                customerId: customerId!,
-                action
-            });
+        const response = await this._resolveServiceMismatchUseCase.execute({
+            bookingId,
+            customerId: customerId!,
+            action
+        });
 
-            return this.sendSuccess(res, action === "ACCEPT" ? "Diagnosis accepted and booking closed" : "Diagnosis report declined", response, 200);
-        } catch (error) {
-            next(error);
-        }
+        return this.sendSuccess(res, action === "ACCEPT" ? "Diagnosis accepted and booking closed" : "Diagnosis report declined", response, 200);
     };
 }

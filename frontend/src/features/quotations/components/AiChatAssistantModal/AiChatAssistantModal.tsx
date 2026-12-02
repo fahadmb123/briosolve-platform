@@ -87,7 +87,7 @@ export const AiChatAssistantModal: React.FC<AiChatAssistantModalProps> = ({
             setMessages((prev) => [...prev, aiMessage]);
           }
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           const errText = err?.response?.data?.message || err?.message || "Failed to reach AI agent";
           toast.error(errText);
           const errorPlaceholder: AiChatMessageItem = {
@@ -207,7 +207,7 @@ export const AiChatAssistantModal: React.FC<AiChatAssistantModalProps> = ({
                         <div className="ai-chat-tool-execution-banner">
                           <i className="fas fa-bolt" />
                           <span>
-                            Executed tool: {m.toolCalls.map((tc: any) => tc.name || tc.functionCall?.name || "Tool").join(", ")}
+                            Executed tool: {m.toolCalls.map((tc) => tc.name || tc.functionCall?.name || "Tool").join(", ")}
                           </span>
                         </div>
                       )}

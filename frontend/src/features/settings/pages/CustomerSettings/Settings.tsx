@@ -128,9 +128,6 @@ export default function Settings() {
             <div className="mb-6 flex justify-between items-start flex-wrap gap-4">
                 <div>
                     <h1 className="h2 mb-1">Account & Application Settings</h1>
-                    <p className="text-secondary text-sm">
-                        Manage theme preferences, security settings, alerts, and data privacy.
-                    </p>
                 </div>
                 <PlanBadge size="sm" clickable />
             </div>

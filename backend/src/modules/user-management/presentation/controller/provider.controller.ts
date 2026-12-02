@@ -41,185 +41,137 @@ export class ProviderController extends BaseController {
     ) { super(); }
 
     getProviders = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const currentUser = req.user;
-            const isCustomer = currentUser?.role === "CUSTOMER";
+        const currentUser = req.user;
+        const isCustomer = currentUser?.role === "CUSTOMER";
 
-            const response = await this._getProvidersUseCase.execute({
-                page: Number(req.query.page) || 1,
-                limit: Number(req.query.limit) || (isCustomer ? 12 : 10),
-                filter: isCustomer ? "ACTIVE" : (req.query.filter as string | undefined),
-                search: req.query.search as string | undefined
-            });
+        const response = await this._getProvidersUseCase.execute({
+            page: Number(req.query.page) || 1,
+            limit: Number(req.query.limit) || (isCustomer ? 12 : 10),
+            filter: isCustomer ? "ACTIVE" : (req.query.filter as string | undefined),
+            search: req.query.search as string | undefined
+        });
 
-            return this.sendSuccess(res, "", {
-                users: response.users.map(u => UserMapper.toDto(u)),
-                total: response.total,
-                totalPages: response.totalPages
-            });
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "", {
+            users: response.users.map(u => UserMapper.toDto(u)),
+            total: response.total,
+            totalPages: response.totalPages
+        });
     }
 
     preRegister = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const response = await this._preRegisterProviderUseCase.execute(req.body);
+        const response = await this._preRegisterProviderUseCase.execute(req.body);
 
-            res.cookie("registration_id", response.registrationId, registrationCookie);
+        res.cookie("registration_id", response.registrationId, registrationCookie);
 
-            return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn });
-        } catch (err) {
-            next(err);
-        }
+        return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn });
     }
 
     register = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const registrationId = req.cookies.registration_id;
-            if (!registrationId) {
-                return this.sendError(res, "Registration session expired. Please start over.", 401);
-            }
-
-            const payload: CompleteProviderRegistrationInput = {
-                registrationId,
-                services: req.body.services,
-                experience: req.body.experience,
-                bio: req.body.bio
-            };
-
-            const user = await this._registerProviderUseCase.execute(payload);
-
-            res.clearCookie("registration_id");
-
-            return this.sendSuccess(res, "Provider account created successfully. Please sign in to continue.", {
-                user: UserMapper.toDto(user)
-            });
-        } catch (err) {
-            next(err);
+        const registrationId = req.cookies.registration_id;
+        if (!registrationId) {
+            return this.sendError(res, "Registration session expired. Please start over.", 401);
         }
+
+        const payload: CompleteProviderRegistrationInput = {
+            registrationId,
+            services: req.body.services,
+            experience: req.body.experience,
+            bio: req.body.bio
+        };
+
+        const user = await this._registerProviderUseCase.execute(payload);
+
+        res.clearCookie("registration_id");
+
+        return this.sendSuccess(res, "Provider account created successfully. Please sign in to continue.", {
+            user: UserMapper.toDto(user)
+        });
     }
 
     updateProfile = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            await this._updateProviderProfileUseCase.execute({ id: req.user?.userId!, data: req.body });
-            return this.sendSuccess(res, "Updated!");
-        } catch (err) {
-            next(err);
-        }
+        await this._updateProviderProfileUseCase.execute({ id: req.user?.userId!, data: req.body });
+        return this.sendSuccess(res, "Updated!");
     }
 
     getAvailability = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const data = await this._getProviderAvailabilityUseCase!.execute({ userId: req.user?.userId! });
-            return this.sendSuccess(res, "Provider availability fetched successfully", data);
-        } catch (err) {
-            next(err);
-        }
+        const data = await this._getProviderAvailabilityUseCase!.execute({ userId: req.user?.userId! });
+        return this.sendSuccess(res, "Provider availability fetched successfully", data);
     }
 
     setAvailability = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const data = await this._setProviderAvailabilityUseCase!.execute({
-                userId: req.user?.userId!,
-                slots: req.body.slots
-            });
-            return this.sendSuccess(res, "Updated!", data);
-        } catch (err) {
-            next(err);
-        }
+        const data = await this._setProviderAvailabilityUseCase!.execute({
+            userId: req.user?.userId!,
+            slots: req.body.slots
+        });
+        return this.sendSuccess(res, "Updated!", data);
     }
 
     getAvailabilityOverrides = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const data = await this._getProviderAvailabilityOverridesUseCase!.execute({ userId: req.user?.userId! });
-            return this.sendSuccess(res, "Overrides fetched successfully", data);
-        } catch (err) {
-            next(err);
-        }
+        const data = await this._getProviderAvailabilityOverridesUseCase!.execute({ userId: req.user?.userId! });
+        return this.sendSuccess(res, "Overrides fetched successfully", data);
     }
 
     createAvailabilityOverride = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const data = await this._createProviderAvailabilityOverrideUseCase!.execute({
-                userId: req.user?.userId!,
-                override_date: req.body.override_date,
-                type: req.body.type,
-                start_time: req.body.start_time,
-                end_time: req.body.end_time,
-                reason: req.body.reason
-            });
-            return this.sendSuccess(res, "Override created successfully", data);
-        } catch (err) {
-            next(err);
-        }
+        const data = await this._createProviderAvailabilityOverrideUseCase!.execute({
+            userId: req.user?.userId!,
+            override_date: req.body.override_date,
+            type: req.body.type,
+            start_time: req.body.start_time,
+            end_time: req.body.end_time,
+            reason: req.body.reason
+        });
+        return this.sendSuccess(res, "Override created successfully", data);
     }
 
     deleteAvailabilityOverride = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            await this._deleteProviderAvailabilityOverrideUseCase!.execute({
-                userId: req.user?.userId!,
-                overrideId: req.params.id as string
-            });
-            return this.sendSuccess(res, "Deleted!");
-        } catch (err) {
-            next(err);
-        }
+        await this._deleteProviderAvailabilityOverrideUseCase!.execute({
+            userId: req.user?.userId!,
+            overrideId: req.params.id as string
+        });
+        return this.sendSuccess(res, "Deleted!");
     }
 
     uploadProfileImage = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            if (!req.file) throw new ApplicationError("NO_DATA", "No image uploaded", "NOT_FOUND");
+        if (!req.file) throw new ApplicationError("NO_DATA", "No image uploaded", "NOT_FOUND");
 
-            if (this._providerRepository) {
-                const existing = await this._providerRepository.findById(req.user?.userId!);
-                if (existing?.profile_image) {
-                    await this._imageUploadService!.deleteImageByUrl(existing.profile_image);
-                }
+        if (this._providerRepository) {
+            const existing = await this._providerRepository.findById(req.user?.userId!);
+            if (existing?.profile_image) {
+                await this._imageUploadService!.deleteImageByUrl(existing.profile_image);
             }
-    
-            const key = await this._imageUploadService!.uploadImage(req.file.buffer, 'profiles');
-
-            await this._updateProviderProfileUseCase.execute({
-                id: req.user?.userId!,
-                data: { profile_image: key }
-            });
-
-            return this.sendSuccess(res, "Updated!", { profile_image: key });
-        } catch (err) {
-            next(err);
         }
+    
+        const key = await this._imageUploadService!.uploadImage(req.file.buffer, 'profiles');
+
+        await this._updateProviderProfileUseCase.execute({
+            id: req.user?.userId!,
+            data: { profile_image: key }
+        });
+
+        return this.sendSuccess(res, "Updated!", { profile_image: key });
     }
 
     deleteProfileImage = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            if (this._providerRepository) {
-                const existing = await this._providerRepository.findById(req.user?.userId!);
-                if (existing?.profile_image) {
-                    await this._imageUploadService!.deleteImageByUrl(existing.profile_image);
-                }
+        if (this._providerRepository) {
+            const existing = await this._providerRepository.findById(req.user?.userId!);
+            if (existing?.profile_image) {
+                await this._imageUploadService!.deleteImageByUrl(existing.profile_image);
             }
-
-            await this._updateProviderProfileUseCase.execute({
-                id: req.user?.userId!,
-                data: { profile_image: "" }
-            });
-
-            return this.sendSuccess(res, "Deleted!", { profile_image: null });
-        } catch (err) {
-            next(err);
         }
+
+        await this._updateProviderProfileUseCase.execute({
+            id: req.user?.userId!,
+            data: { profile_image: "" }
+        });
+
+        return this.sendSuccess(res, "Deleted!", { profile_image: null });
     }
 
     sendBecomeCustomerOtp = async (req:Request,res:Response,next:NextFunction) => {
-        try {
-            const userId = req.user!.userId
-            const response = await this._sendBecomeCustomerOtpUseCase.execute(userId)
-            res.cookie("registration_id", response.registrationId, registrationCookie)
-            return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn })
-        } catch (err) {
-            next(err)
-        }
+        const userId = req.user!.userId
+        const response = await this._sendBecomeCustomerOtpUseCase.execute(userId)
+        res.cookie("registration_id", response.registrationId, registrationCookie)
+        return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn })
     }
 
     becomeCustomer = async (req:Request,res:Response,next:NextFunction) => {

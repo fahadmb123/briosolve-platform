@@ -167,23 +167,23 @@ export class BookingMapper {
         return this.toCreateRepoDto(input);
     }
 
-    static toDomain(record: any): Booking {
-        const parseDate = (val: any): Date => {
+    static toDomain(record: Record<string, unknown>): Booking {
+        const parseDate = (val: unknown): Date => {
             if (!val) return new Date();
             if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
                 const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
                 return new Date(Number(epoch));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
-        const parseNullableDate = (val: any): Date | null => {
+        const parseNullableDate = (val: unknown): Date | null => {
             if (!val) return null;
             if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
                 const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
                 return new Date(Number(epoch));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
         const createdDate = parseDate(record.created_at);
@@ -191,20 +191,20 @@ export class BookingMapper {
         const scheduledDate = parseNullableDate(record.scheduled_date);
 
         return new Booking(
-            record.id,
-            record.booking_number,
-            record.service_request_id,
-            record.quotation_id,
-            record.customer_id,
-            record.provider_id,
+            record.id as string,
+            record.booking_number as string,
+            record.service_request_id as string,
+            record.quotation_id as string,
+            record.customer_id as string,
+            record.provider_id as string,
             Number(record.total_amount),
             Number(record.platform_fee),
             record.status as BookingStatus,
             scheduledDate,
-            record.scheduled_time ?? null,
-            record.payment_id ?? null,
-            record.order_id ?? null,
-            record.notes ?? null,
+            (record.scheduled_time as string | null) ?? null,
+            (record.payment_id as string | null) ?? null,
+            (record.order_id as string | null) ?? null,
+            (record.notes as string | null) ?? null,
             createdDate,
             updatedDate,
             (record.payment_status as BookingPaymentStatus) || (record.status === "COMPLETED" ? "PAID" : record.status === "CANCELLED" ? "REFUNDED" : "ADVANCE_PAID"),
@@ -335,7 +335,7 @@ export class BookingMapper {
             providerCancellationsCount: details?.providerCancellationsCount ?? extra?.providerCancellationsCount ?? 0,
             maxAllowedCancellations: details?.maxAllowedCancellations ?? extra?.maxAllowedCancellations ?? 2,
             mismatchReport: mismatchReport || details?.mismatchReport || null,
-            isReviewed: details?.isReviewed ?? (extra as any)?.isReviewed ?? false,
+            isReviewed: details?.isReviewed ?? (extra as { isReviewed?: boolean } | undefined)?.isReviewed ?? false,
             cancellationPolicy: details?.cancellationPolicy ?? extra?.cancellationPolicy ?? calculateCancellationPolicy({
                 role: "CUSTOMER",
                 status: entity.status,
@@ -403,8 +403,8 @@ export class BookingMapper {
         };
     }
 
-    static toPersistence(data: CreateBookingRepoDto): any {
-        let scheduledInstant: any = null;
+    static toPersistence(data: CreateBookingRepoDto) {
+        let scheduledInstant: Temporal.Instant | null = null;
         if (data.scheduledDate) {
             const dateObj = data.scheduledDate instanceof Date ? data.scheduledDate : new Date(data.scheduledDate);
             scheduledInstant = Temporal.Instant.fromEpochMilliseconds(dateObj.getTime());
@@ -429,8 +429,8 @@ export class BookingMapper {
         };
     }
 
-    static toUpdatePersistence(data: UpdateBookingRepoDto): any {
-        const payload: any = {};
+    static toUpdatePersistence(data: UpdateBookingRepoDto) {
+        const payload: Record<string, unknown> = {};
         if (data.status) {
             payload.status = data.status;
         }

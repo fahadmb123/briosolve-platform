@@ -46,7 +46,7 @@ export class CategoryRepository implements ICategoryRepository{
             query = query.where((category) => category.name.ilike(`${search}%`));
         }
         if (filter) {
-            query = query.where((category) => category.status.eq(filter as any));
+            query = query.where((category) => category.status.eq(filter as never));
         }
 
         const categories = await query
@@ -74,7 +74,7 @@ export class CategoryRepository implements ICategoryRepository{
     async update(data:UpdateCategoryUseCaseDto):Promise<Category | null> {
         await db.orm.public.categories
             .where({id:data.id})
-            .update(data.input as any)
+            .update(data.input as never)
             
         return await this.findById(data.id)
     }

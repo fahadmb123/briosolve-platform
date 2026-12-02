@@ -24,7 +24,7 @@ export interface TicketResponseDto {
   categoryLabel: string;
   subject: string;
   description: string;
-  metadata?: Record<string, any> | null;
+  metadata?: Record<string, unknown> | null;
   status: "OPEN" | "UNDER_REVIEW" | "RESOLVED" | "CLOSED";
   resolutionNote?: string | null;
   settlementDecision?: string | null;

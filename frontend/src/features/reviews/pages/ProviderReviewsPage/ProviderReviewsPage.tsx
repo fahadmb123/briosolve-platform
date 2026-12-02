@@ -11,7 +11,7 @@ export const ProviderReviewsPage: React.FC = () => {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const profile = useAuthStore((s) => s.profile);
-  const providerId = (profile as any)?.id || user?.id;
+  const providerId = (profile as { id?: string } | null)?.id || user?.id;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -103,7 +103,7 @@ export const ProviderReviewsPage: React.FC = () => {
           handleCancelReply();
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(err?.response?.data?.message || "Failed to post response");
         }
       }
@@ -117,9 +117,6 @@ export const ProviderReviewsPage: React.FC = () => {
       <div className="prv-hero">
         <div className="prv-hero-left">
           <h1 className="prv-title">Customer Reviews</h1>
-          <p className="prv-subtitle">
-            Monitor your service ratings, inspect customer feedback, and respond directly to reviews.
-          </p>
         </div>
 
         <div className="prv-stats-row">
@@ -351,7 +348,7 @@ export const ProviderReviewsPage: React.FC = () => {
         ) : reviews.length === 0 ? (
           <div className="prv-empty-card">
             <img
-              src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+              src="/images/no-data-found-logo.png"
               alt="No customer reviews found"
               className="prv-empty-img"
               onError={(e) => {

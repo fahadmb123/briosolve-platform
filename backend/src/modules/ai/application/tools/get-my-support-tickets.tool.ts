@@ -1,6 +1,6 @@
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
-import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../../support/application/use-cases/getMyTickets.useCase";
+import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../../support/application/use-cases/creation/getMyTickets.useCase";
 
 export interface GetMySupportTicketsToolArgs {
     status?: "ACTIVE" | "RESOLVED" | "ALL";

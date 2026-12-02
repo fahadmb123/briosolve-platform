@@ -1206,3 +1206,24 @@
     color: var(--text-secondary);
 }
 
+
+@media (max-width: 768px) {
+    .mad-kpi-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.65rem !important;
+    }
+
+    .mad-kpi-card {
+        padding: 0.875rem !important;
+    }
+
+    .mad-kpi-value {
+        font-size: 1.35rem !important;
+    }
+
+    .mad-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+}

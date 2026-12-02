@@ -240,7 +240,7 @@ export default function ProviderServiceRequests() {
   };
 
   const handleChatClick = (req: CustomerServiceRequestItem) => {
-    const isAccepted = req.status === "ACCEPTED" || (req as any)?.my_quotation?.status === "ACCEPTED";
+    const isAccepted = req.status === "ACCEPTED" || (req as { my_quotation?: { status?: string } }).my_quotation?.status === "ACCEPTED";
     if (tier === "FREE" && !isAccepted) {
       navigate("/provider/subscription");
       return;
@@ -289,9 +289,6 @@ export default function ProviderServiceRequests() {
             <h1 className="provreq-hero-title">Service Requests</h1>
             <span className="provreq-portal-badge">Provider Portal</span>
           </div>
-          <p className="provreq-hero-subtext">
-            Browse and respond to client requirements in your service area and submit competitive quotations.
-          </p>
         </div>
 
         <div className="provreq-hero-right">
@@ -392,7 +389,7 @@ export default function ProviderServiceRequests() {
       ) : requests.length === 0 ? (
         <div className="provreq-empty-state">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No data found"
             className="provreq-empty-img"
           />
@@ -413,7 +410,7 @@ export default function ProviderServiceRequests() {
                 onQuote={handleQuoteClick}
                 onViewQuotation={handleViewQuotationClick}
                 onChat={handleChatClick}
-                isChatLocked={tier === "FREE" && !(request.status === "ACCEPTED" || (request as any)?.my_quotation?.status === "ACCEPTED")}
+                isChatLocked={tier === "FREE" && !(request.status === "ACCEPTED" || (request as { my_quotation?: { status?: string } }).my_quotation?.status === "ACCEPTED")}
               />
             ))}
             {isLoadingMore &&
@@ -440,7 +437,7 @@ export default function ProviderServiceRequests() {
         onViewQuotation={handleViewQuotationClick}
         onSelectPhoto={setLightboxPhoto}
         onChat={handleChatClick}
-        isChatLocked={Boolean(currentSelectedRequest && tier === "FREE" && !(currentSelectedRequest.status === "ACCEPTED" || (currentSelectedRequest as any)?.my_quotation?.status === "ACCEPTED"))}
+        isChatLocked={Boolean(currentSelectedRequest && tier === "FREE" && !(currentSelectedRequest.status === "ACCEPTED" || (currentSelectedRequest as { my_quotation?: { status?: string } }).my_quotation?.status === "ACCEPTED"))}
       />
 
       {lightboxPhoto && (

@@ -26,7 +26,12 @@ function App() {
   useChatUnreadSync();
 
   useEffect(() => {
-    fetchUser().finally(() => {
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 1500));
+    if (window.location.pathname === '/account/request') {
+      minDelay.then(() => setIsInitializing(false));
+      return;
+    }
+    Promise.all([fetchUser(), minDelay]).finally(() => {
       setIsInitializing(false);
     });
   }, [fetchUser]);

@@ -12,7 +12,7 @@ export const NotificationEmptyState: React.FC<NotificationEmptyStateProps> = ({
   return (
     <div className="notif-empty-state">
       <img
-        src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794747453/notificastion-logo.png"
+        src="/images/notificastion-logo.png"
         alt="No notifications"
         className="notif-center-empty-img"
       />

@@ -157,7 +157,7 @@ export const BookingsPage: React.FC<BookingsPageProps> = ({ role: roleProp }) =>
           );
           handleCloseStatusModal();
         },
-        onError: (err: any) => {
+        onError: (err: { message?: string }) => {
           toast.error(
             err?.response?.data?.message || err?.message || "Failed to update booking status"
           );
@@ -175,11 +175,6 @@ export const BookingsPage: React.FC<BookingsPageProps> = ({ role: roleProp }) =>
           <h1 className="bk-title">
             {isProvider ? "Booked Jobs & Schedule" : "My Bookings"}
           </h1>
-          <p className="bk-subtitle">
-            {isProvider
-              ? "Manage your awarded jobs, service timelines, client locations, and track job execution."
-              : "Track confirmed jobs, service schedules, verified providers, and escrow protected payments."}
-          </p>
         </div>
       </div>
 
@@ -309,7 +304,7 @@ export const BookingsPage: React.FC<BookingsPageProps> = ({ role: roleProp }) =>
         ) : bookings.length === 0 ? (
           <div className="bk-empty-card">
             <img
-              src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+              src="/images/no-data-found-logo.png"
               alt="No bookings found"
               className="bk-empty-img"
               onError={(e) => {

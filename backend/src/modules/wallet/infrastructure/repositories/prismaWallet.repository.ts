@@ -34,7 +34,7 @@ export class PrismaWalletRepository implements IWalletRepository {
                 balance: newBalance.toFixed(2) as never
             } as never);
 
-        return WalletMapper.toDomain(updated);
+        return WalletMapper.toDomain(updated!);
     }
 
     async getTransactions(walletId: string, limit: number = 20, offset: number = 0): Promise<{ transactions: WalletTransaction[]; total: number }> {
@@ -48,7 +48,7 @@ export class PrismaWalletRepository implements IWalletRepository {
             .limit(limit)
             .all();
 
-        const transactions = records.map((r: any) => WalletMapper.toTransactionDomain(r));
+        const transactions = records.map((r) => WalletMapper.toTransactionDomain(r));
 
         return { transactions, total: totalResult.total };
     }

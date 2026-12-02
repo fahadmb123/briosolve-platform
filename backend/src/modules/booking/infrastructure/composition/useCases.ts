@@ -7,15 +7,15 @@ import { bookingRepository } from "./repositories";
 import { providerRepository } from "../../../user-management/infrastructure/composition/repositories";
 import { serviceRequestRepository } from "../../../service-request/infrastructure/composition/repositories";
 import { quotationRepository } from "../../../quotation-submission/infrastructure/composition/repositories";
-import { CreateBookingUseCase } from "../../application/use-cases/createBooking.useCase";
-import { GetBookingByIdUseCase } from "../../application/use-cases/getBookingById.useCase";
-import { GetCustomerBookingsUseCase } from "../../application/use-cases/getCustomerBookings.useCase";
-import { GetProviderBookingsUseCase } from "../../application/use-cases/getProviderBookings.useCase";
-import { GetAdminBookingsUseCase } from "../../application/use-cases/getAdminBookings.useCase";
-import { AdminUpdateBookingStatusUseCase } from "../../application/use-cases/adminUpdateBookingStatus.useCase";
-import { UpdateBookingStatusUseCase } from "../../application/use-cases/updateBookingStatus.useCase";
-import { ReportServiceMismatchUseCase } from "../../application/use-cases/reportServiceMismatch.useCase";
-import { ResolveServiceMismatchUseCase } from "../../application/use-cases/resolveServiceMismatch.useCase";
+import { CreateBookingUseCase } from "../../application/use-cases/lifecycle/createBooking.useCase";
+import { GetBookingByIdUseCase } from "../../application/use-cases/queries/getBookingById.useCase";
+import { GetCustomerBookingsUseCase } from "../../application/use-cases/queries/getCustomerBookings.useCase";
+import { GetProviderBookingsUseCase } from "../../application/use-cases/queries/getProviderBookings.useCase";
+import { GetAdminBookingsUseCase } from "../../application/use-cases/queries/getAdminBookings.useCase";
+import { AdminUpdateBookingStatusUseCase } from "../../application/use-cases/lifecycle/adminUpdateBookingStatus.useCase";
+import { UpdateBookingStatusUseCase } from "../../application/use-cases/lifecycle/updateBookingStatus.useCase";
+import { ReportServiceMismatchUseCase } from "../../application/use-cases/mismatch/reportServiceMismatch.useCase";
+import { ResolveServiceMismatchUseCase } from "../../application/use-cases/mismatch/resolveServiceMismatch.useCase";
 
 export function createCreateBookingUseCase(
     createNotificationUseCase?: IUseCase<CreateNotificationRequestDto, NotificationResponseDto>

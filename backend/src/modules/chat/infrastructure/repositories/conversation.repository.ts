@@ -105,7 +105,7 @@ export class ConversationRepository implements IConversationRepository {
         return this.buildConversationDetails(userPart.conversation, userPart, userId);
     }
 
-    private async buildConversationDetails(conv: any, userPart: any, userId: string): Promise<ConversationResponseDto> {
+    private async buildConversationDetails(conv: { id: string; participants?: Array<{ user_id: string; last_read_at?: unknown }>; created_at?: unknown; updated_at?: unknown; status: string }, userPart: { user_id: string; last_read_at?: unknown } | null | undefined, userId: string): Promise<ConversationResponseDto> {
         const allParticipants = await db.orm.public.conversation_participants
             .where({ conversation_id: conv.id as never })
             .include("user")
@@ -116,7 +116,7 @@ export class ConversationRepository implements IConversationRepository {
 
         let participantDto: ConversationResponseDto["participant"] = undefined;
         let customerId: string | null = null;
-        let providerProfile: any = null;
+        let providerProfile: { id?: string; business_name?: string | null; profile_image?: string | null; is_verified?: boolean; kyc_status?: string } | null = null;
 
         if (otherUser) {
             let avatar: string | null = null;
@@ -154,7 +154,7 @@ export class ConversationRepository implements IConversationRepository {
                 business_name: businessName,
                 phone: otherUser.phone || null,
                 is_verified: isVerified,
-                is_online: PresenceTracker.isOnline(otherUser.id)
+                is_online: await PresenceTracker.isOnline(otherUser.id)
             };
         }
 
@@ -180,7 +180,7 @@ export class ConversationRepository implements IConversationRepository {
             const otherLastReadTime = otherPart?.last_read_at
                 ? parseDate(otherPart.last_read_at).getTime()
                 : 0;
-            const isOtherOnline = otherUser ? PresenceTracker.isOnline(otherUser.id) : false;
+            const isOtherOnline = otherUser ? await PresenceTracker.isOnline(otherUser.id) : false;
             const computedStatus: "SENT" | "DELIVERED" | "READ" =
                 latestMsg.sender_id === userId
                     ? otherLastReadTime >= msgTime

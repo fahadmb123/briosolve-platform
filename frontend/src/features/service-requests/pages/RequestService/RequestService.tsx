@@ -270,7 +270,7 @@ export default function RequestService() {
     setValue("specificDate", computedDate, { shouldValidate: true });
   };
 
-  const handleAnswerChange = (questionId: string, value: any) => {
+  const handleAnswerChange = (questionId: string, value: string | number | boolean | string[]) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
     setQuestionErrors((prev) => {
       if (prev[questionId]) {
@@ -478,9 +478,6 @@ export default function RequestService() {
               <span>Level {currentLevel} of 4: {LEVEL_STEPS[currentLevel - 1].title}</span>
             </div>
             <h1>Post a Service Request</h1>
-            <p>
-              Complete the structured levels below to post your requirement to verified local specialists and receive competitive quotes.
-            </p>
           </div>
 
           <div className="request-guarantee-pill">

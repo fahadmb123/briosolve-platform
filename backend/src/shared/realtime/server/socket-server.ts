@@ -28,29 +28,29 @@ export function createSocketServer(httpServer: HttpServer, jwtService: IJwtServi
         chatSocketHandler.register(socket);
         callSocketHandler.register(socket);
 
-        socket.on("chat:presence:enter", () => {
-            const becameOnline = PresenceTracker.add(normalizedUserId, socket.id);
+        socket.on("chat:presence:enter", async () => {
+            const becameOnline = await PresenceTracker.add(normalizedUserId, socket.id);
             if (becameOnline) {
                 io.emit("user:status", { userId: normalizedUserId, isOnline: true });
             }
         });
 
-        socket.on("chat:presence:leave", () => {
-            const becameOffline = PresenceTracker.remove(normalizedUserId, socket.id);
+        socket.on("chat:presence:leave", async () => {
+            const becameOffline = await PresenceTracker.remove(normalizedUserId, socket.id);
             if (becameOffline) {
                 io.emit("user:status", { userId: normalizedUserId, isOnline: false });
             }
         });
 
-        socket.on("disconnect", () => {
-            const becameOffline = PresenceTracker.remove(normalizedUserId, socket.id);
+        socket.on("disconnect", async () => {
+            const becameOffline = await PresenceTracker.remove(normalizedUserId, socket.id);
             if (becameOffline) {
                 io.emit("user:status", { userId: normalizedUserId, isOnline: false });
             }
         });
 
-        socket.on("user:check_online", (targetUserId: string, callback?: (isOnline: boolean) => void) => {
-            const isOnline = PresenceTracker.isOnline(String(targetUserId).trim());
+        socket.on("user:check_online", async (targetUserId: string, callback?: (isOnline: boolean) => void) => {
+            const isOnline = await PresenceTracker.isOnline(String(targetUserId).trim());
             if (typeof callback === "function") {
                 callback(isOnline);
             } else {

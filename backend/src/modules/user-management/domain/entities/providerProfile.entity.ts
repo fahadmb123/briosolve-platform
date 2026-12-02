@@ -16,6 +16,6 @@ export class ProviderProfile {
         public readonly completed_jobs?: number,
         public readonly kyc_status?: KycStatus,
         public readonly skills?: string | null,
-        public readonly services?: any[]
+        public readonly services?: unknown[]
     ) {}
 }

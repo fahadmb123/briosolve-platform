@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateNotificationRequestDto } from "../../application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../application/dtos/response/notification-response.dto";
@@ -21,123 +21,95 @@ export class NotificationController extends BaseController {
         super();
     }
 
-    create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            const notification = await this._createNotificationUseCase.execute(req.body);
+    create = async (req: Request, res: Response): Promise<void> => {
+        const notification = await this._createNotificationUseCase.execute(req.body);
 
-            this.sendSuccess(
-                res,
-                "Notification Created!",
-                notification
-            );
-        } catch (error) {
-            next(error);
-        }
+        this.sendSuccess(
+            res,
+            "Notification Created!",
+            notification
+        );
     };
 
-    getNotifications = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            const page = req.query.page !== undefined ? Number(req.query.page) : undefined;
-            const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
-            const unreadOnly = req.query.unreadOnly !== undefined ? req.query.unreadOnly === "true" : undefined;
+    getNotifications = async (req: Request, res: Response): Promise<void> => {
+        const page = req.query.page !== undefined ? Number(req.query.page) : undefined;
+        const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
+        const unreadOnly = req.query.unreadOnly !== undefined ? req.query.unreadOnly === "true" : undefined;
 
-            const notifications = await this._getNotificationsUseCase.execute({
-                recipientId: req.user?.userId as string,
-                page: page && !isNaN(page) ? page : undefined,
-                limit: limit && !isNaN(limit) ? limit : undefined,
-                unreadOnly
+        const notifications = await this._getNotificationsUseCase.execute({
+            recipientId: req.user?.userId as string,
+            page: page && !isNaN(page) ? page : undefined,
+            limit: limit && !isNaN(limit) ? limit : undefined,
+            unreadOnly
+        });
+
+        this.sendSuccess(
+            res,
+            "Fetched!",
+            notifications
+        );
+    };
+
+    update = async (req: Request, res: Response): Promise<void> => {
+        const id = req.params.id;
+
+        await this._updateNotificationUseCase.execute({
+            recipientId: req.user?.userId as string,
+            id: id as string,
+            input: req.body,
+        });
+
+        this.sendSuccess(
+            res,
+            "Updated!"
+        );
+    };
+
+    markAllAsRead = async (req: Request, res: Response): Promise<void> => {
+        await this._markAllAsRead.execute(req.user?.userId as string);
+
+        this.sendSuccess(
+            res,
+            "Updated!"
+        );
+    };
+
+    getUnreadCount = async (req: Request, res: Response): Promise<void> => {
+        const count = await this._getUnreadCountUseCase.execute(req.user?.userId as string);
+
+        this.sendSuccess(
+            res,
+            "Counted!",
+            count
+        );
+    };
+
+    subscribePush = async (req: Request, res: Response): Promise<void> => {
+        if (this._savePushSubscriptionUseCase) {
+            await this._savePushSubscriptionUseCase.execute({
+                userId: req.user?.userId as string,
+                endpoint: req.body.endpoint,
+                p256dh: req.body.p256dh,
+                auth: req.body.auth,
             });
-
-            this.sendSuccess(
-                res,
-                "Fetched!",
-                notifications
-            );
-        } catch (error) {
-            next(error);
         }
+
+        this.sendSuccess(
+            res,
+            "Push subscription saved!"
+        );
     };
 
-    update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            const id = req.params.id;
-
-            await this._updateNotificationUseCase.execute({
-                recipientId: req.user?.userId as string,
-                id: id as string,
-                input: req.body,
+    unsubscribePush = async (req: Request, res: Response): Promise<void> => {
+        if (this._deletePushSubscriptionUseCase) {
+            await this._deletePushSubscriptionUseCase.execute({
+                endpoint: req.body.endpoint,
             });
-
-            this.sendSuccess(
-                res,
-                "Updated!"
-            );
-        } catch (error) {
-            next(error);
         }
-    };
 
-    markAllAsRead = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            await this._markAllAsRead.execute(req.user?.userId as string);
-
-            this.sendSuccess(
-                res,
-                "Updated!"
-            );
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    getUnreadCount = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            const count = await this._getUnreadCountUseCase.execute(req.user?.userId as string);
-
-            this.sendSuccess(
-                res,
-                "Counted!",
-                count
-            );
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    subscribePush = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            if (this._savePushSubscriptionUseCase) {
-                await this._savePushSubscriptionUseCase.execute({
-                    userId: req.user?.userId as string,
-                    endpoint: req.body.endpoint,
-                    p256dh: req.body.p256dh,
-                    auth: req.body.auth,
-                });
-            }
-
-            this.sendSuccess(
-                res,
-                "Push subscription saved!"
-            );
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    unsubscribePush = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-        try {
-            if (this._deletePushSubscriptionUseCase) {
-                await this._deletePushSubscriptionUseCase.execute({
-                    endpoint: req.body.endpoint,
-                });
-            }
-
-            this.sendSuccess(
-                res,
-                "Push subscription removed!"
-            );
-        } catch (error) {
-            next(error);
-        }
+        this.sendSuccess(
+            res,
+            "Push subscription removed!"
+        );
     };
 }

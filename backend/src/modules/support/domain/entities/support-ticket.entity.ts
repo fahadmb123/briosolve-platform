@@ -26,7 +26,7 @@ export class SupportTicket {
     public readonly categoryLabel: string,
     public readonly subject: string,
     public readonly description: string,
-    public readonly metadata: Record<string, any> | null,
+    public readonly metadata: Record<string, unknown> | null,
     public readonly status: TicketStatus,
     public readonly resolutionNote: string | null,
     public readonly settlementDecision: string | null,

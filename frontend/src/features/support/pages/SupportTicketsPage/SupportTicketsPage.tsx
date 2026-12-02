@@ -29,11 +29,11 @@ export const SupportTicketsPage: React.FC = () => {
   const providerBookingsQuery = useGetProviderBookings(undefined, { enabled: isProvider });
 
   const activeBookings = useMemo<MappedBookingItem[]>(() => {
-    const rawList: any[] = isProvider
+    const rawList: Array<{ id: string; service_title?: string; serviceTitle?: string; provider_name?: string; providerName?: string; customer_name?: string; customerName?: string; status: string; scheduled_date?: string; scheduledDate?: string }> = isProvider
       ? providerBookingsQuery.data?.data?.bookings || []
       : customerBookingsQuery.data?.data?.bookings || [];
 
-    return rawList.map((b: any): MappedBookingItem => ({
+    return rawList.map((b): MappedBookingItem => ({
       id: b.booking?.id || b.id,
       bookingNumber: b.booking?.booking_number || b.bookingNumber,
       serviceTitle: b.serviceRequestTitle || b.booking?.service_request?.title || "Service Job",
@@ -157,7 +157,7 @@ export const SupportTicketsPage: React.FC = () => {
         setSubmitSuccess(false);
         setActiveTab("MY_TICKETS");
       }, 1000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       const serverErrors = err?.response?.data?.errors;
       if (serverErrors) {
         if (serverErrors.description?.[0]) {
@@ -190,9 +190,6 @@ export const SupportTicketsPage: React.FC = () => {
             <span>{isProvider ? "Provider Resolution Center" : "Customer Help Desk"}</span>
           </div>
           <h1 className="clean-spt-title">Help & Resolution Center</h1>
-          <p className="clean-spt-subtitle">
-            Need assistance or have an issue with an appointment? Submit your concern below.
-          </p>
         </div>
 
         <div className="clean-spt-nav-tabs">
@@ -546,7 +543,7 @@ export const SupportTicketsPage: React.FC = () => {
           ) : tickets.length === 0 ? (
             <div className="clean-empty-state">
               <img
-                src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+                src="/images/no-data-found-logo.png"
                 alt="No support tickets found"
                 className="clean-empty-img"
                 onError={(e) => {

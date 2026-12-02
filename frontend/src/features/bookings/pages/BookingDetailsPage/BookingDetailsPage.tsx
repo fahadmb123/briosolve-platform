@@ -19,7 +19,14 @@ import {
 import { useGetProviderPublicProfile } from "../../../nearby-providers/hooks/mutations/useGetProviderPublicProfile";
 import { useAuthStore } from "../../../auth/stores/auth.store";
 import { createBookingPaymentOrderService, verifyBookingPaymentService } from "../../../payment/services/payment.service";
-import { loadRazorpayScript, resetRazorpay } from "../../../payment/utils/razorpay.utils";
+import {
+  loadRazorpayScript,
+  resetRazorpay,
+  type RazorpayInstance,
+  type RazorpayPaymentResponse,
+  type RazorpayErrorResponse
+} from "../../../payment/utils/razorpay.utils";
+import type { ApiError } from "../../../../shared/api/ApiError";
 import "./BookingDetailsPage.css";
 
 interface BookingDetailsPageProps {
@@ -55,7 +62,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
   const [isReplyOpen, setIsReplyOpen] = useState(false);
   const [replyText, setReplyText] = useState("");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const activeRazorpayRef = useRef<any>(null);
+  const activeRazorpayRef = useRef<RazorpayInstance | null>(null);
 
   const { data: reviewData, isLoading: isLoadingReview, refetch: refetchReview } = useBookingReviewQuery(booking?.id);
   const replyMutation = useReplyToReviewMutation();
@@ -73,7 +80,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           setIsReplyOpen(false);
           refetchReview();
         },
-        onError: (err: any) => {
+        onError: (err: ApiError) => {
           toast.error(err?.response?.data?.message || "Failed to post reply");
         }
       }
@@ -206,7 +213,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           handleCloseStatusModal();
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: ApiError) => {
           toast.error(
             err?.response?.data?.message || err?.message || "Failed to update booking status"
           );
@@ -230,7 +237,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           setIsMismatchModalOpen(false);
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: ApiError) => {
           toast.error(err?.response?.data?.message || "Failed to submit diagnosis");
         }
       }
@@ -246,7 +253,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
           toast.success(action === "ACCEPT" ? "Diagnosis accepted and booking closed" : "Diagnosis report declined");
           refetch();
         },
-        onError: (err: any) => {
+        onError: (err: ApiError) => {
           toast.error(err?.response?.data?.message || "Failed to respond to report");
         }
       }
@@ -274,7 +281,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
         return;
       }
 
-      let rzp: any = null;
+      let rzp: RazorpayInstance | null = null;
 
       const cleanupRazorpayModal = () => {
         if (rzp && typeof rzp.close === "function") {
@@ -299,9 +306,9 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
         description: `Remaining Balance for Booking #${booking.bookingNumber}`,
         order_id: orderData.orderId,
         prefill: {
-          name: (profile as any)?.full_name || user?.name || "",
+          name: (profile as { full_name?: string } | null)?.full_name || user?.name || "",
           email: user?.email || "",
-          contact: (profile as any)?.phone || user?.phone || ""
+          contact: (profile as { phone?: string } | null)?.phone || user?.phone || ""
         },
         theme: {
           color: "#ea580c"
@@ -315,7 +322,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
             });
           }
         },
-        handler: async (paymentResponse: any) => {
+        handler: async (paymentResponse: RazorpayPaymentResponse) => {
           cleanupRazorpayModal();
           try {
             const verifyRes = await verifyBookingPaymentService({
@@ -331,7 +338,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
             } else {
               toast.error("Payment verification failed. Please contact support.");
             }
-          } catch (err: any) {
+          } catch (err: unknown) {
             toast.error(err?.response?.data?.message || err?.message || "Failed to verify balance payment");
           } finally {
             setIsProcessingPayment(false);
@@ -339,17 +346,18 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
         }
       };
 
-      rzp = new (window as any).Razorpay(options);
+      if (!window.Razorpay) throw new Error("Razorpay SDK not available");
+      rzp = new window.Razorpay(options);
       activeRazorpayRef.current = rzp;
 
-      rzp.on("payment.failed", (response: any) => {
+      rzp.on("payment.failed", (response: RazorpayErrorResponse) => {
         cleanupRazorpayModal();
         setIsProcessingPayment(false);
         toast.error(`Payment failed: ${response?.error?.description || "Transaction declined"}`);
       });
 
       rzp.open();
-    } catch (err: any) {
+    } catch (err: unknown) {
       setIsProcessingPayment(false);
       resetRazorpay();
       toast.error(err?.response?.data?.message || err?.message || "Failed to initiate payment");
@@ -422,7 +430,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
       try {
         const parsed = JSON.parse(booking.notes);
         if (Array.isArray(parsed)) {
-          const cancelItem = parsed.slice().reverse().find((item: any) => item.status === "CANCELLED" || item.status === "CLOSED");
+          const cancelItem = parsed.slice().reverse().find((item: BookingStatusHistoryItem) => item.status === "CANCELLED" || item.status === "CLOSED");
           if (cancelItem?.note && cancelItem.note.trim()) return cancelItem.note.trim();
         }
       } catch {
@@ -442,7 +450,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
       try {
         const parsed = JSON.parse(booking.notes);
         if (Array.isArray(parsed)) {
-          const cancelItem = parsed.slice().reverse().find((item: any) => item.status === "CANCELLED" || item.status === "CLOSED");
+          const cancelItem = parsed.slice().reverse().find((item: BookingStatusHistoryItem) => item.status === "CANCELLED" || item.status === "CLOSED");
           if (cancelItem?.authorName) return cancelItem.authorName;
         }
       } catch { }
@@ -667,7 +675,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
         </button>
         <div className="bkdet-error-box">
           <img
-            src="https://res.cloudinary.com/zjhxcdmi/image/upload/v1794756715/no-data-found-logo.png"
+            src="/images/no-data-found-logo.png"
             alt="No booking found"
             className="bkdet-empty-img"
             onError={(e) => {

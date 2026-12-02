@@ -82,6 +82,7 @@ export interface UserSubscriptionDetail {
     currentPeriodStart: string | null;
     currentPeriodEnd: string | null;
     cancelAtPeriodEnd: boolean;
+    tokensUsed?: number;
     features: {
         code: string;
         name: string;

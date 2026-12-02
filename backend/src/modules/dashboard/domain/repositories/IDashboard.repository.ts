@@ -6,25 +6,55 @@ import { GetAdminAuditLogsRequestDto } from "../../application/dtos/request/get-
 
 export { AdminAuditLogEntry, AdminAuditLogsResponseDto, AdminAnalyticsResponseDto };
 
+export interface DashboardRow {
+  id?: string;
+  name?: string;
+  title?: string;
+  status?: string;
+  amount?: number | string | object;
+  total_amount?: number | string | object;
+  budget?: number;
+  price?: number;
+  created_at?: Date | string;
+  updated_at?: Date | string;
+  customer_id?: string;
+  provider_id?: string;
+  user_id?: string;
+  request_id?: string;
+  service_request_id?: string;
+  category_id?: string;
+  kyc_status?: string;
+  type?: string;
+  message?: string;
+  role?: string;
+  is_blocked?: boolean;
+  city?: string;
+  district?: string;
+  area?: string;
+  state?: string;
+  address_id?: string;
+  [key: string]: unknown;
+}
+
 export interface RawAuditLogSources {
-  bookings: any[];
-  requests: any[];
-  quotations: any[];
-  tickets: any[];
-  profiles: any[];
-  notifications: any[];
-  customers: any[];
+  bookings: DashboardRow[];
+  requests: DashboardRow[];
+  quotations: DashboardRow[];
+  tickets: DashboardRow[];
+  profiles: DashboardRow[];
+  notifications: DashboardRow[];
+  customers: DashboardRow[];
 }
 
 export interface RawAnalyticsSources {
-  users: any[];
-  providerProfiles: any[];
-  requests: any[];
-  quotations: any[];
-  bookings: any[];
-  categories: any[];
-  addresses: any[];
-  tickets: any[];
+  users: DashboardRow[];
+  providerProfiles: DashboardRow[];
+  requests: DashboardRow[];
+  quotations: DashboardRow[];
+  bookings: DashboardRow[];
+  categories: DashboardRow[];
+  addresses: DashboardRow[];
+  tickets: DashboardRow[];
 }
 
 export interface IDashboardRepository {

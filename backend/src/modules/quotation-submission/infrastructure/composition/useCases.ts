@@ -4,12 +4,12 @@ import { NotificationResponseDto } from "../../../notification/application/dtos/
 import { quotationRepository } from "./repositories";
 import { serviceRequestRepository, serviceRequestProviderRepository } from "../../../service-request/infrastructure/composition/repositories";
 import { providerRepository, userRepository } from "../../../user-management/infrastructure/composition/repositories";
-import { SubmitQuotationUseCase } from "../../application/use-cases/submitQuotation.useCase";
-import { GetProviderQuotationsUseCase } from "../../application/use-cases/getProviderQuotations.useCase";
-import { UpdateQuotationUseCase } from "../../application/use-cases/updateQuotation.useCase";
-import { GetRequestQuotationsUseCase } from "../../application/use-cases/getRequestQuotations.useCase";
-import { AcceptQuotationUseCase } from "../../application/use-cases/acceptQuotation.useCase";
-import { RejectQuotationUseCase } from "../../application/use-cases/rejectQuotation.useCase";
+import { SubmitQuotationUseCase } from "../../application/use-cases/submissions/submitQuotation.useCase";
+import { GetProviderQuotationsUseCase } from "../../application/use-cases/submissions/getProviderQuotations.useCase";
+import { UpdateQuotationUseCase } from "../../application/use-cases/submissions/updateQuotation.useCase";
+import { GetRequestQuotationsUseCase } from "../../application/use-cases/submissions/getRequestQuotations.useCase";
+import { AcceptQuotationUseCase } from "../../application/use-cases/decisions/acceptQuotation.useCase";
+import { RejectQuotationUseCase } from "../../application/use-cases/decisions/rejectQuotation.useCase";
 
 export function createSubmitQuotationUseCase(
     createNotificationUseCase?: IUseCase<CreateNotificationRequestDto, NotificationResponseDto>

@@ -2142,3 +2142,18 @@
     padding: 0;
     pointer-events: none;
 }
+
+@media (max-width: 768px) {
+    .provider-requests-header,
+    .provider-requests-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+    }
+
+    .provider-requests-tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 0.25rem;
+    }
+}

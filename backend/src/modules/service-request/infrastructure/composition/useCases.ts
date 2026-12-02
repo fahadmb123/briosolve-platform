@@ -4,12 +4,12 @@ import { CreateNotificationRequestDto } from "../../../notification/application/
 import { NotificationResponseDto } from "../../../notification/application/dtos/response/notification-response.dto";
 import { addressRepository, userRepository, providerRepository } from "../../../user-management/infrastructure/composition/repositories";
 import { quotationRepository } from "../../../quotation-submission/infrastructure/composition/repositories";
-import { CreateServiceRequestUseCase } from "../../application/use-cases/createServiceRequest.useCase";
-import { GetCustomerServiceRequestsUseCase } from "../../application/use-cases/getCustomerServiceRequests.useCase";
-import { GetProviderServiceRequestsUseCase } from "../../application/use-cases/getProviderServiceRequests.useCase";
-import { CancelServiceRequestUseCase } from "../../application/use-cases/cancelServiceRequest.useCase";
-import { ReopenServiceRequestUseCase } from "../../application/use-cases/reopenServiceRequest.useCase";
-import { UpdateServiceRequestUseCase } from "../../application/use-cases/updateServiceRequest.useCase";
+import { CreateServiceRequestUseCase } from "../../application/use-cases/lifecycle/createServiceRequest.useCase";
+import { GetCustomerServiceRequestsUseCase } from "../../application/use-cases/queries/getCustomerServiceRequests.useCase";
+import { GetProviderServiceRequestsUseCase } from "../../application/use-cases/queries/getProviderServiceRequests.useCase";
+import { CancelServiceRequestUseCase } from "../../application/use-cases/lifecycle/cancelServiceRequest.useCase";
+import { ReopenServiceRequestUseCase } from "../../application/use-cases/lifecycle/reopenServiceRequest.useCase";
+import { UpdateServiceRequestUseCase } from "../../application/use-cases/lifecycle/updateServiceRequest.useCase";
 import { serviceRequestRepository, serviceRequestProviderRepository } from "./repositories";
 import { imageUploadService, providerSelectionService } from "./services";
 

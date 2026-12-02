@@ -33,7 +33,7 @@ export class ServiceRequestProviderMapper {
             matchedAt,
             viewedAt,
             record.service_request ? ServiceRequestMapper.toDomain(record.service_request) : undefined,
-            (record as any).provider ? ProviderProfileMapper.toDomain((record as any).provider) : undefined
+            (record as { provider?: Parameters<typeof ProviderProfileMapper.toDomain>[0] }).provider ? ProviderProfileMapper.toDomain((record as { provider: Parameters<typeof ProviderProfileMapper.toDomain>[0] }).provider) : undefined
         );
     }
 

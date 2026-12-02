@@ -87,9 +87,11 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
           ) : (
             <p className="chat-conv-preview">
               {renderLastMessageTick()}
-              {lastMessage?.messageType === "IMAGE" && (
+              {lastMessage?.text === "Voice message" ? (
+                <i className="fas fa-microphone chat-conv-photo-icon" />
+              ) : lastMessage?.messageType === "IMAGE" ? (
                 <i className="fas fa-camera chat-conv-photo-icon" />
-              )}
+              ) : null}
               <span>{lastMessage?.text || ""}</span>
             </p>
           )}

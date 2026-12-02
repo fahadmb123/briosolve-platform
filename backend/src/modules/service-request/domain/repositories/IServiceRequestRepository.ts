@@ -6,7 +6,7 @@ import {
     ServiceRequestDetailsDto,
     GetCustomerRequestsOutputDto
 } from "../../application/dtos/response/service-request.dto";
-import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/getCustomerServiceRequests.useCase";
+import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/queries/getCustomerServiceRequests.useCase";
 
 export interface IServiceRequestRepository extends BaseRepository<ServiceRequest | null> {
     create(data: CreateServiceRequestRepoDto): Promise<ServiceRequest | null>;

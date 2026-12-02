@@ -37,14 +37,14 @@ export class GeminiAgentAdapter implements IAgentAdapter {
         const functionDeclarations: FunctionDeclaration[] = tools.map((tool) => {
             toolMap.set(tool.name, tool);
             const rawParams = tool.parameters as Record<string, unknown>;
-            const schemaObj = typeof (rawParams as any)?.safeParse === "function"
-                ? (z.toJSONSchema(rawParams as any) as Record<string, unknown>)
+            const schemaObj = typeof (rawParams as { safeParse?: unknown })?.safeParse === "function"
+                ? (z.toJSONSchema(rawParams as unknown as z.ZodType) as Record<string, unknown>)
                 : rawParams;
             const { $schema, ...parameters } = schemaObj;
             return {
                 name: tool.name,
                 description: tool.description,
-                parameters: parameters as any,
+                parameters: parameters as never,
             };
         });
 
@@ -94,7 +94,7 @@ export class GeminiAgentAdapter implements IAgentAdapter {
             },
         };
 
-        const contents: any[] = [];
+        const contents: Array<Record<string, unknown>> = [];
         for (const msg of history) {
             const cleanContent = typeof msg.content === "string" ? msg.content.trim() : "";
             if (!cleanContent) continue;
@@ -128,11 +128,12 @@ export class GeminiAgentAdapter implements IAgentAdapter {
         };
 
         try {
-            let response: any;
+            let response: Awaited<ReturnType<typeof executeGeneration>>;
             try {
                 response = await executeGeneration(this._primaryModel);
-            } catch (err: any) {
-                const isUnavailable = err?.status === 503 || err?.status === 404 || (err instanceof Error && err.message.includes("503"));
+            } catch (err: unknown) {
+                const errStatus = (err as { status?: number })?.status;
+                const isUnavailable = errStatus === 503 || errStatus === 404 || (err instanceof Error && err.message.includes("503"));
                 if (isUnavailable && this._primaryModel !== this._fallbackModel) {
                     logger.warn(
                         { primary: this._primaryModel, fallback: this._fallbackModel },
@@ -157,8 +158,8 @@ export class GeminiAgentAdapter implements IAgentAdapter {
                 content: finalText,
                 toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,
             };
-        } catch (error: any) {
-            if (error?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
+        } catch (error: unknown) {
+            if ((error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
                 return {
                     content: "The AI assistant is receiving a high volume of requests right now. Please wait a moment and try again.",
                     toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,

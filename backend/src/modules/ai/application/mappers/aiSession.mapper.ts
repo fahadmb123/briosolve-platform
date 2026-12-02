@@ -2,7 +2,7 @@ import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiChatSessionResponseDto } from "../dtos/response/chat-session.response.dto";
 
 export class AiSessionMapper {
-    private static parseDate(val: any): Date {
+    private static parseDate(val: unknown): Date {
         if (!val) return new Date();
         if (val instanceof Date) return val;
         if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
@@ -12,14 +12,14 @@ export class AiSessionMapper {
         if (typeof val === "object" && val !== null && typeof val.toString === "function") {
             return new Date(val.toString());
         }
-        return new Date(val);
+        return new Date(val as string | number | Date);
     }
 
-    static toDomain(record: any): AiChatSession {
+    static toDomain(record: { id: string; user_id: string; title?: string | null; created_at?: unknown; updated_at?: unknown }): AiChatSession {
         return new AiChatSession({
             id: record.id,
             userId: record.user_id,
-            title: record.title,
+            title: record.title ?? "",
             createdAt: this.parseDate(record.created_at),
             updatedAt: this.parseDate(record.updated_at),
         });

@@ -29,7 +29,7 @@ export class AddressRepository implements IAddressRepository{
     async update(id:string,data:Partial<Omit<Address, 'id' | 'created_at' | 'updated_at'>>):Promise<Address>{
         const address = await db.orm.public.addresses
             .where({id:id})
-            .update(data as any)
+            .update(data as never)
         return AddressMapper.toDomain(address!);
     }
 

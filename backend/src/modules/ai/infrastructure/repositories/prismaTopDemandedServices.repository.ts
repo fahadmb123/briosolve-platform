@@ -2,24 +2,33 @@ import { ITopDemandedServicesRepository } from "../../domain/repositories/ITopDe
 import { TopDemandedServiceItemDto } from "../../application/dtos/response/top-demanded-services.response.dto";
 import { db } from "../../../../shared/database/client";
 
+interface TopDemandedRow {
+    id: string;
+    category_id: string;
+    service_id: string;
+    subservice_id: string;
+    provider_id: string;
+    customer_id: string;
+    city: string;
+    name: string;
+    status: string;
+    service_request_id: string;
+    description?: string | null;
+    image?: string | null;
+    [key: string]: unknown;
+}
+
 export class PrismaTopDemandedServicesRepository implements ITopDemandedServicesRepository {
     async getTopDemandedServices(providerUserId?: string, categoryId?: string, limit: number = 10): Promise<TopDemandedServiceItemDto[]> {
-        let profiles: any[] = [];
-        let categories: any[] = [];
-        let services: any[] = [];
-        let providerServices: any[] = [];
-        let requests: any[] = [];
-        let quotations: any[] = [];
+        let profiles: TopDemandedRow[] = [];
+        let categories: TopDemandedRow[] = [];
+        let services: TopDemandedRow[] = [];
+        let providerServices: TopDemandedRow[] = [];
+        let requests: TopDemandedRow[] = [];
+        let quotations: TopDemandedRow[] = [];
 
         try {
-            [
-                profiles,
-                categories,
-                services,
-                providerServices,
-                requests,
-                quotations
-            ] = await Promise.all([
+            const [p, c, s, ps, reqs, quots] = await Promise.all([
                 db.orm.public.provider_profiles.all(),
                 db.orm.public.categories.all(),
                 db.orm.public.services.all(),
@@ -56,7 +65,7 @@ export class PrismaTopDemandedServicesRepository implements ITopDemandedServices
             activeServices = activeServices.filter((s) => s.category_id === targetCategoryId);
         }
 
-        const requestsByService = new Map<string, any[]>();
+        const requestsByService = new Map<string, TopDemandedRow[]>();
         const quotationsByRequest = new Map<string, number[]>();
 
         for (const q of quotations) {

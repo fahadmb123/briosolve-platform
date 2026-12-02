@@ -20,7 +20,7 @@ interface SubscriptionSuccessLocationState {
 export const SubscriptionSuccessPage: React.FC = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const user = useAuthStore((state: any) => state.user);
+    const user = useAuthStore((state) => state.user);
     const { data: mySub } = useMySubscription();
 
     const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);

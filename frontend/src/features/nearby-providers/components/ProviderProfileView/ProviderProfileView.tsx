@@ -235,7 +235,7 @@ export const ProviderProfileView: React.FC<ProviderProfileViewProps> = React.mem
                             </div>
 
                             <div className="provider-profile-badges-row">
-                                {Boolean((profileData as any)?.isVerifiedPro) && (
+                                {Boolean((profileData as { isVerifiedPro?: boolean } | null)?.isVerifiedPro) && (
                                     <span className="profile-pill-badge verified-pro" style={{ background: 'linear-gradient(135deg, rgba(255, 121, 0, 0.15) 0%, rgba(245, 158, 11, 0.2) 100%)', color: '#ff7900', borderColor: 'rgba(255, 121, 0, 0.4)' }}>
                                         <i className="fas fa-certificate" />
                                         <span>Verified Pro</span>

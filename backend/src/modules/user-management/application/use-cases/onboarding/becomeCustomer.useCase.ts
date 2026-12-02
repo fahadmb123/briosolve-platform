@@ -27,9 +27,9 @@ export class BecomeCustomerUseCase implements IUseCase<BecomeCustomerInputDto,vo
     async execute(input: BecomeCustomerInputDto): Promise<void> {
         const session = await this._pendingRegistrationStore.get(input.registrationId);
 
-        if (!session || session.for !== "BECOME_CUSTOMER" || !(session as any).isVerified) throw new ApplicationError("UNAUTHORIZED", "Please verify your email before proceeding", "AUTHENTICATION")
+        if (!session || session.for !== "BECOME_CUSTOMER" || !(session as { isVerified?: boolean }).isVerified) throw new ApplicationError("UNAUTHORIZED", "Please verify your email before proceeding", "AUTHENTICATION")
 
-        const userId = (session as any).userId;
+        const userId = (session as { userId: string }).userId;
 
         const user = await this._userRepository.findById(userId);
         

@@ -10,8 +10,8 @@ export type ProviderProfileRaw = ProviderProfileRecord;
 
 export class ProviderProfileMapper {
     static toDomain(record: ProviderProfileRecord): ProviderProfile {
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
+        const createdAtRaw = record.created_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
+        const updatedAtRaw = record.updated_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
         return new ProviderProfile(
             record.id,
@@ -20,15 +20,15 @@ export class ProviderProfileMapper {
             record.experience,
             record.bio,
             StorageUtil.getPublicUrl(record.profile_image),
-            createdAtRaw?.epochMilliseconds ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw),
-            updatedAtRaw?.epochMilliseconds ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw),
+            (typeof createdAtRaw === "object" && createdAtRaw !== null && "epochMilliseconds" in createdAtRaw && createdAtRaw.epochMilliseconds) ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw as string | number | Date),
+            (typeof updatedAtRaw === "object" && updatedAtRaw !== null && "epochMilliseconds" in updatedAtRaw && updatedAtRaw.epochMilliseconds) ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw as string | number | Date),
             record.service_radius_km !== undefined && record.service_radius_km !== null ? Number(record.service_radius_km) : 20,
             record.accepting_leads !== undefined ? Boolean(record.accepting_leads) : true,
             record.travel_buffer_minutes !== undefined && record.travel_buffer_minutes !== null ? Number(record.travel_buffer_minutes) : 30,
             record.completed_jobs !== undefined && record.completed_jobs !== null ? Number(record.completed_jobs) : 0,
             (record.kyc_status as KycStatus) || "NOT_SUBMITTED",
             record.skills || null,
-            (record as any).services ?? []
+            (record as { services?: unknown[] }).services ?? []
         );
     }
 

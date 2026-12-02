@@ -320,7 +320,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
             throw new Error("Provider profile not found");
         }
 
-        return (profile as any).id as string;
+        return (profile as unknown as { id: string }).id as string;
     }
 
     async resolveProviderUserId(providerId: string): Promise<string> {
@@ -338,7 +338,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
             throw new Error("Provider profile not found");
         }
 
-        return (profile as any).user_id as string;
+        return (profile as unknown as { user_id: string }).user_id as string;
     }
 
     async updateDocumentStatus(input: UpdateDocumentStatusInput): Promise<void> {

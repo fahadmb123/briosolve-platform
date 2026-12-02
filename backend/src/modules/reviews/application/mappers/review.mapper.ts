@@ -4,26 +4,41 @@ import { CreateReviewRepoParams } from "../../domain/repositories/IReview.reposi
 import { ReviewRatingService } from "../services/review-rating.service";
 
 export class ReviewMapper {
-  private static parseDate(val: any): Date {
+  private static parseDate(val: unknown): Date {
     if (!val) return new Date();
     if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
       const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
       return new Date(Number(epoch));
     }
-    return new Date(val);
+    return new Date(val as string | number | Date);
   }
 
-  private static parseNullableDate(val: any): Date | null {
+  private static parseNullableDate(val: unknown): Date | null {
     if (!val) return null;
     if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
       const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
       return new Date(Number(epoch));
     }
-    return new Date(val);
+    return new Date(val as string | number | Date);
   }
 
   public static toDomain(
-    record: any,
+    record: {
+      id: string;
+      booking_id: string;
+      customer_id: string;
+      provider_id: string;
+      rating?: number;
+      title?: string | null;
+      comment?: string | null;
+      aspect_ratings?: unknown;
+      provider_reply?: string | null;
+      provider_replied_at?: unknown;
+      is_reported?: boolean;
+      is_hidden?: boolean;
+      created_at?: unknown;
+      updated_at?: unknown;
+    },
     extra?: {
       customerName?: string | null;
       customerAvatar?: string | null;
@@ -40,11 +55,11 @@ export class ReviewMapper {
       record.booking_id,
       record.customer_id,
       record.provider_id,
-      record.rating,
-      record.title,
-      record.comment,
-      record.aspect_ratings as any,
-      record.provider_reply,
+      record.rating ?? 0,
+      record.title ?? "",
+      record.comment ?? "",
+      record.aspect_ratings as Review["aspectRatings"],
+      record.provider_reply ?? null,
       this.parseNullableDate(record.provider_replied_at),
       Boolean(record.is_reported),
       Boolean(record.is_hidden),

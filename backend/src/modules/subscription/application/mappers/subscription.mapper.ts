@@ -11,11 +11,50 @@ import { RecordAiUsageParams } from "../../domain/repositories/IAiUsageRepositor
 import { SubscriptionPlanResponseDto } from "../dtos/response/subscription-plan-response.dto";
 import { MySubscriptionResponseDto } from "../dtos/response/my-subscription-response.dto";
 
+interface SubscriptionRecord {
+    id: string;
+    code?: string;
+    name?: string;
+    description?: string | null;
+    target_role?: string | null;
+    value_type?: string;
+    is_active?: boolean;
+    is_popular?: boolean;
+    trial_days?: unknown;
+    created_at?: unknown;
+    updated_at?: unknown;
+    plan_id?: string;
+    feature_id?: string;
+    value?: unknown;
+    limit_value?: unknown;
+    tier?: string;
+    price?: unknown;
+    billing_period?: string;
+    currency?: string;
+    user_id?: string;
+    status?: string;
+    current_period_start?: unknown;
+    current_period_end?: unknown;
+    cancel_at_period_end?: boolean;
+    canceled_at?: unknown;
+    trial_start?: unknown;
+    trial_end?: unknown;
+    gateway_subscription_id?: string | null;
+    gateway_customer_id?: string | null;
+    metadata?: unknown;
+    subscription_id?: string | null;
+    feature_code?: string | null;
+    tokens_used?: unknown;
+    requests_count?: unknown;
+    period_start?: unknown;
+    period_end?: unknown;
+}
+
 export class SubscriptionMapper {
-    static toTemporalInstant(val: unknown): any {
+    static toTemporalInstant(val: unknown): Temporal.Instant | null {
         if (!val) return null;
         if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
-            return val;
+            return val as Temporal.Instant;
         }
         const dateObj = this.parseDate(val);
         if (isNaN(dateObj.getTime())) return null;
@@ -30,8 +69,8 @@ export class SubscriptionMapper {
                 const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
                 return new Date(Number(epoch));
             }
-            if (typeof (val as any).toString === "function") {
-                const str = (val as any).toString();
+            if (typeof (val as { toString?: () => string }).toString === "function") {
+                const str = (val as { toString: () => string }).toString();
                 const d = new Date(str);
                 if (!isNaN(d.getTime())) return d;
             }
@@ -39,11 +78,11 @@ export class SubscriptionMapper {
         return new Date(val as string | number);
     }
 
-    static toFeatureDomain(record: any): SubscriptionFeature {
+    static toFeatureDomain(record: SubscriptionRecord): SubscriptionFeature {
         return new SubscriptionFeature(
             record.id,
-            record.code,
-            record.name,
+            record.code ?? "",
+            record.name ?? "",
             record.description ?? null,
             record.target_role as PlanTargetRole | null,
             record.value_type as FeatureValueType,
@@ -53,11 +92,11 @@ export class SubscriptionMapper {
         );
     }
 
-    static toPlanFeatureDomain(record: any, feature?: SubscriptionFeature | null): SubscriptionPlanFeature {
+    static toPlanFeatureDomain(record: SubscriptionRecord, feature?: SubscriptionFeature | null): SubscriptionPlanFeature {
         return new SubscriptionPlanFeature(
             record.id,
-            record.plan_id,
-            record.feature_id,
+            record.plan_id ?? "",
+            record.feature_id ?? "",
             String(record.value ?? ""),
             record.limit_value != null ? Number(record.limit_value) : null,
             this.parseDate(record.created_at),
@@ -66,10 +105,10 @@ export class SubscriptionMapper {
         );
     }
 
-    static toPlanDomain(record: any, features: SubscriptionPlanFeature[] = []): SubscriptionPlan {
+    static toPlanDomain(record: SubscriptionRecord, features: SubscriptionPlanFeature[] = []): SubscriptionPlan {
         return new SubscriptionPlan(
             record.id,
-            record.name,
+            record.name ?? "",
             record.description ?? null,
             record.target_role as PlanTargetRole,
             record.tier as PlanTier,
@@ -108,11 +147,11 @@ export class SubscriptionMapper {
         };
     }
 
-    static toUserSubscriptionDomain(record: any, plan?: SubscriptionPlan | null): UserSubscription {
+    static toUserSubscriptionDomain(record: SubscriptionRecord, plan?: SubscriptionPlan | null): UserSubscription {
         return new UserSubscription(
             record.id,
-            record.user_id,
-            record.plan_id,
+            record.user_id ?? "",
+            record.plan_id ?? "",
             record.status as SubscriptionStatus,
             this.parseDate(record.current_period_start),
             this.parseDate(record.current_period_end),
@@ -122,7 +161,7 @@ export class SubscriptionMapper {
             record.trial_end ? this.parseDate(record.trial_end) : null,
             record.gateway_subscription_id ?? null,
             record.gateway_customer_id ?? null,
-            record.metadata ? (typeof record.metadata === "string" ? JSON.parse(record.metadata) : record.metadata) : null,
+            record.metadata ? (typeof record.metadata === "string" ? JSON.parse(record.metadata) : record.metadata as Record<string, unknown>) : null,
             this.parseDate(record.created_at),
             this.parseDate(record.updated_at),
             plan
@@ -160,10 +199,10 @@ export class SubscriptionMapper {
         return payload;
     }
 
-    static toAiUsageDomain(record: any): AiUsageRecord {
+    static toAiUsageDomain(record: SubscriptionRecord): AiUsageRecord {
         return new AiUsageRecord(
             record.id,
-            record.user_id,
+            record.user_id ?? "",
             record.subscription_id ?? null,
             record.feature_code ?? "ai_assistant_access",
             Number(record.tokens_used ?? 0),
@@ -190,7 +229,8 @@ export class SubscriptionMapper {
 
     static toMySubscriptionDto(
         plan: SubscriptionPlan,
-        subscription?: UserSubscription | null
+        subscription?: UserSubscription | null,
+        tokensUsed: number = 0
     ): MySubscriptionResponseDto {
         const now = new Date();
         const periodEnd = subscription ? this.parseDate(subscription.current_period_end) : null;
@@ -220,6 +260,7 @@ export class SubscriptionMapper {
             currentPeriodStart: subscription ? this.parseDate(subscription.current_period_start).toISOString() : null,
             currentPeriodEnd: subscription && periodEnd ? periodEnd.toISOString() : null,
             cancelAtPeriodEnd: subscription?.cancel_at_period_end ?? false,
+            tokensUsed,
             features: (plan.features || []).map((f) => ({
                 code: f.feature?.code ?? f.feature_id,
                 name: f.feature?.name ?? f.feature?.code ?? "",
