@@ -15,12 +15,12 @@ export class GetAdminAuditLogsUseCase implements IUseCase<GetAdminAuditLogsReque
 
     const raw = await this._dashboardRepository.getRawAuditLogSources();
 
-    const customerMap = new Map((raw.customers || []).map((c: any) => [c.id, c.name]));
-    const requestMap = new Map((raw.requests || []).map((r: any) => [r.id, r.title]));
+    const customerMap = new Map((raw.customers || []).map((c) => [c.id, c.name]));
+    const requestMap = new Map((raw.requests || []).map((r) => [r.id, r.title]));
 
     const allEvents: AdminAuditLogEntry[] = [];
 
-    (raw.bookings || []).forEach((b: any) => {
+    (raw.bookings || []).forEach((b) => {
       const cName = customerMap.get(b.customer_id) || "Customer";
       const sTitle = (b.service_request_id && requestMap.get(b.service_request_id)) || "Service Order";
       const isCompleted = b.status === "COMPLETED";
@@ -49,7 +49,7 @@ export class GetAdminAuditLogsUseCase implements IUseCase<GetAdminAuditLogsReque
       });
     });
 
-    (raw.quotations || []).forEach((q: any) => {
+    (raw.quotations || []).forEach((q) => {
       allEvents.push({
         id: `qt-${q.id}`,
         type: "QUOTATION",
@@ -66,7 +66,7 @@ export class GetAdminAuditLogsUseCase implements IUseCase<GetAdminAuditLogsReque
       });
     });
 
-    (raw.requests || []).forEach((r: any) => {
+    (raw.requests || []).forEach((r) => {
       allEvents.push({
         id: `rq-${r.id}`,
         type: "REQUEST",
@@ -84,7 +84,7 @@ export class GetAdminAuditLogsUseCase implements IUseCase<GetAdminAuditLogsReque
       });
     });
 
-    (raw.tickets || []).forEach((t: any) => {
+    (raw.tickets || []).forEach((t) => {
       allEvents.push({
         id: `tkt-${t.id}`,
         type: "DISPUTE",
@@ -103,8 +103,8 @@ export class GetAdminAuditLogsUseCase implements IUseCase<GetAdminAuditLogsReque
     });
 
     (raw.profiles || [])
-      .filter((p: any) => p.kyc_status)
-      .forEach((p: any, idx: number) => {
+      .filter((p) => p.kyc_status)
+      .forEach((p, idx: number) => {
         const isApproved = p.kyc_status === "APPROVED";
         allEvents.push({
           id: `kyc-${p.id || idx}`,
@@ -121,7 +121,7 @@ export class GetAdminAuditLogsUseCase implements IUseCase<GetAdminAuditLogsReque
         });
       });
 
-    (raw.notifications || []).forEach((n: any) => {
+    (raw.notifications || []).forEach((n) => {
       allEvents.push({
         id: `notif-${n.id}`,
         type: "SYSTEM",

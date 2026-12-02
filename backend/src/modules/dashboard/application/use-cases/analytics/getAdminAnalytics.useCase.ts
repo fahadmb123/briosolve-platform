@@ -166,8 +166,8 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
 
     for (const b of periodBookings) {
       const sr = requestMap.get(b.service_request_id);
-      const catId = sr ? sr.category_id : "other";
-      const catName = (sr && categoryMap.get(sr.category_id)) || "General Services";
+      const catId = (sr && sr.category_id) ? sr.category_id : "other";
+      const catName = (sr && sr.category_id && categoryMap.get(sr.category_id)) || "General Services";
       const cur = catSpendMap.get(catId) || { id: catId, name: catName, volume: 0, count: 0 };
       cur.volume += Number(b.total_amount || 0);
       cur.count += 1;
@@ -191,7 +191,7 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
 
     for (const b of periodBookings) {
       const sr = requestMap.get(b.service_request_id);
-      const region = (sr && addressMap.get(sr.address_id)) || "Metropolitan Area";
+      const region = String((sr && addressMap.get(sr.address_id)) || "Metropolitan Area");
       const cur = regionalMap.get(region) || { count: 0, volume: 0 };
       cur.count += 1;
       cur.volume += Number(b.total_amount || 0);
