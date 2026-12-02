@@ -175,7 +175,7 @@ export const CallModalContainer: React.FC = () => {
           roomName,
           callType,
           callerName: currentUser?.name || "Caller",
-          callerAvatar: (currentUser as any)?.profileImage || (currentUser as any)?.customer_profile?.profile_image || (currentUser as any)?.provider_profile?.profile_image,
+          callerAvatar: (currentUser as { profileImage?: string; customer_profile?: { profile_image?: string }; provider_profile?: { profile_image?: string } } | null)?.profileImage || (currentUser as { customer_profile?: { profile_image?: string } } | null)?.customer_profile?.profile_image || (currentUser as { provider_profile?: { profile_image?: string } } | null)?.provider_profile?.profile_image,
           conversationId: useCallStore.getState().conversationId
         });
       })

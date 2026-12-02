@@ -240,7 +240,7 @@ export default function ProviderServiceRequests() {
   };
 
   const handleChatClick = (req: CustomerServiceRequestItem) => {
-    const isAccepted = req.status === "ACCEPTED" || (req as any)?.my_quotation?.status === "ACCEPTED";
+    const isAccepted = req.status === "ACCEPTED" || (req as { my_quotation?: { status?: string } }).my_quotation?.status === "ACCEPTED";
     if (tier === "FREE" && !isAccepted) {
       navigate("/provider/subscription");
       return;
@@ -437,7 +437,7 @@ export default function ProviderServiceRequests() {
         onViewQuotation={handleViewQuotationClick}
         onSelectPhoto={setLightboxPhoto}
         onChat={handleChatClick}
-        isChatLocked={Boolean(currentSelectedRequest && tier === "FREE" && !(currentSelectedRequest.status === "ACCEPTED" || (currentSelectedRequest as any)?.my_quotation?.status === "ACCEPTED"))}
+        isChatLocked={Boolean(currentSelectedRequest && tier === "FREE" && !(currentSelectedRequest.status === "ACCEPTED" || (currentSelectedRequest as { my_quotation?: { status?: string } }).my_quotation?.status === "ACCEPTED"))}
       />
 
       {lightboxPhoto && (

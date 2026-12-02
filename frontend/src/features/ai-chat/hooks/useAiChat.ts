@@ -94,7 +94,7 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
             const history = await aiChatService.getHistory(limit, sessionId, 0);
             if (Array.isArray(history) && history.length > 0) {
                 const mapped: AiChatMessageItem[] = history
-                    .map((item: any, index: number) => ({
+                    .map((item: { id?: string; role: string; content?: string; text?: string; createdAt?: string; toolCalls?: Array<{ name?: string; functionCall?: { name?: string } }> | null }, index: number) => ({
                         id: item.id || `hist-${index}-${Date.now()}`,
                         role: (item.role === "model" ? "assistant" : "user") as "user" | "assistant",
                         content: item.content,
@@ -161,8 +161,8 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
             if (Array.isArray(olderHistory) && olderHistory.length > 0) {
                 const existingIds = new Set(currentMessages.map((m) => m.id));
                 const mapped: AiChatMessageItem[] = olderHistory
-                    .filter((item: any) => !existingIds.has(item.id))
-                    .map((item: any, index: number) => ({
+                    .filter((item: { id: string }) => !existingIds.has(item.id))
+                    .map((item: { id?: string; role: string; content?: string; text?: string; createdAt?: string; toolCalls?: Array<{ name?: string; functionCall?: { name?: string } }> | null }, index: number) => ({
                         id: item.id || `older-${index}-${Date.now()}`,
                         role: (item.role === "model" ? "assistant" : "user") as "user" | "assistant",
                         content: item.content,

@@ -75,7 +75,7 @@ export default function AdminAnalytics() {
     const gmvNorm = Math.min(1, Math.max(0, point.volume / yMax));
     const yGmv = groundY - gmvNorm * 150;
 
-    const ordersCount = (point as any).bookingsCount || Math.max(1, Math.round(point.volume / 1250));
+    const ordersCount = (point as { bookingsCount?: number }).bookingsCount || Math.max(1, Math.round(point.volume / 1250));
     const ordersNorm = Math.min(1, Math.max(0, ordersCount / 50));
     const yOrders = groundY - ordersNorm * 150;
 

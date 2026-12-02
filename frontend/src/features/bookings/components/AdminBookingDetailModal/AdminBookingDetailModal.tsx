@@ -109,7 +109,7 @@ export const AdminBookingDetailModal: React.FC<AdminBookingDetailModalProps> = (
           reason: reasonText.trim() || undefined
         }
       });
-      const updatedData = (updated as any)?.data || updated;
+      const updatedData = (updated as { data?: typeof updated })?.data || updated;
       const updatedItem: AdminBookingItem = {
         ...currentBooking,
         ...updatedData,

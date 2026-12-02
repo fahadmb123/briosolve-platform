@@ -29,9 +29,9 @@ export function ServicesStep({ isActive, onNext, onBack }: ServicesStepProps) {
 
     useEffect(() => {
         if (categoriesRes?.data?.categories) {
-            const activeCats = (categoriesRes.data.categories || []).map((cat: any) => ({
+            const activeCats = (categoriesRes.data.categories || []).map((cat: { id: string; name: string; services?: Array<{ id: string; name: string; status: string }> }) => ({
                 ...cat,
-                services: (cat.services || []).filter((s: any) => s.status === 'ACTIVE')
+                services: (cat.services || []).filter((s) => s.status === 'ACTIVE')
             }));
             setCategories(activeCats);
         }

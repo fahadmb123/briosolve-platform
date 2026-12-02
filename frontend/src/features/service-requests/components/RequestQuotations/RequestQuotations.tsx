@@ -309,7 +309,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
                     razorpaySignature: paymentResponse.razorpay_signature
                   },
                   {
-                    onSuccess: (res: any) => {
+                    onSuccess: (res: { data?: { message?: string } }) => {
                       setConfirmAcceptQuote(null);
                       setIsProcessingPayment(false);
                       refetch();

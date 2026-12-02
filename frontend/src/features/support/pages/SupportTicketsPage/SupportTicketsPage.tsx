@@ -29,11 +29,11 @@ export const SupportTicketsPage: React.FC = () => {
   const providerBookingsQuery = useGetProviderBookings(undefined, { enabled: isProvider });
 
   const activeBookings = useMemo<MappedBookingItem[]>(() => {
-    const rawList: any[] = isProvider
+    const rawList: Array<{ id: string; service_title?: string; serviceTitle?: string; provider_name?: string; providerName?: string; customer_name?: string; customerName?: string; status: string; scheduled_date?: string; scheduledDate?: string }> = isProvider
       ? providerBookingsQuery.data?.data?.bookings || []
       : customerBookingsQuery.data?.data?.bookings || [];
 
-    return rawList.map((b: any): MappedBookingItem => ({
+    return rawList.map((b): MappedBookingItem => ({
       id: b.booking?.id || b.id,
       bookingNumber: b.booking?.booking_number || b.bookingNumber,
       serviceTitle: b.serviceRequestTitle || b.booking?.service_request?.title || "Service Job",

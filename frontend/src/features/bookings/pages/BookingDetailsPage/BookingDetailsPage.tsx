@@ -338,7 +338,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
             } else {
               toast.error("Payment verification failed. Please contact support.");
             }
-          } catch (err: any) {
+          } catch (err: unknown) {
             toast.error(err?.response?.data?.message || err?.message || "Failed to verify balance payment");
           } finally {
             setIsProcessingPayment(false);
@@ -357,7 +357,7 @@ export const BookingDetailsPage: React.FC<BookingDetailsPageProps> = ({ role: ro
       });
 
       rzp.open();
-    } catch (err: any) {
+    } catch (err: unknown) {
       setIsProcessingPayment(false);
       resetRazorpay();
       toast.error(err?.response?.data?.message || err?.message || "Failed to initiate payment");
