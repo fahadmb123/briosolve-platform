@@ -9,7 +9,7 @@ export class WalletMapper {
             const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
             return new Date(Number(epoch));
         }
-        return new Date(val);
+        return new Date(val as string | number | Date);
     }
 
     static toDomain(record: any): Wallet {

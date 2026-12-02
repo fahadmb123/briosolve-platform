@@ -6,16 +6,16 @@ export type ConversationParticipantRecord = Prisma.ConversationParticipantGetPay
 
 export class ConversationParticipantMapper {
     static toDomain(record: ConversationParticipantRecord): ConversationParticipant {
-        const lastReadAtRaw: any = record.last_read_at;
-        const joinedAtRaw: any = record.joined_at;
+        const lastReadAtRaw = record.last_read_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
+        const joinedAtRaw = record.joined_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
-        const parseDate = (val: any): Date | null => {
+        const parseDate = (val: unknown): Date | null => {
             if (!val) return null;
             if (val instanceof Date) return val;
             if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
                 return new Date(Number(val.epochMilliseconds));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
         return new ConversationParticipant(

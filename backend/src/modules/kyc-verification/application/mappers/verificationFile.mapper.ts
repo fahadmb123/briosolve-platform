@@ -8,7 +8,7 @@ export type VerificationFileRaw = VerificationFileRecord;
 
 export class VerificationFileMapper {
     static toDomain(record: VerificationFileRecord): VerificationFile {
-        const createdAtRaw: any = record.created_at;
+        const createdAtRaw = record.created_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
         return new VerificationFile(
             record.id,
@@ -16,7 +16,7 @@ export class VerificationFileMapper {
             StorageUtil.getPublicUrl(record.file_url) ?? record.file_url,
             createdAtRaw && typeof createdAtRaw === "object" && "epochMilliseconds" in createdAtRaw
                 ? new Date(Number(createdAtRaw.epochMilliseconds))
-                : new Date(createdAtRaw)
+                : new Date(createdAtRaw as string | number | Date)
         );
     }
 

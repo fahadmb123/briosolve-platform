@@ -6,16 +6,16 @@ export type ConversationRecord = Prisma.ConversationGetPayload<{}>;
 
 export class ConversationMapper {
     static toDomain(record: ConversationRecord): Conversation {
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
+        const createdAtRaw = record.created_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
+        const updatedAtRaw = record.updated_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
-        const parseDate = (val: any): Date => {
+        const parseDate = (val: unknown): Date => {
             if (!val) return new Date();
             if (val instanceof Date) return val;
             if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
                 return new Date(Number(val.epochMilliseconds));
             }
-            return new Date(val);
+            return new Date(val as string | number | Date);
         };
 
         return new Conversation(

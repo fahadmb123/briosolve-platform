@@ -8,8 +8,8 @@ export type VerificationDocumentRaw = VerificationDocumentRecord;
 
 export class VerificationDocumentMapper {
     static toDomain(record: VerificationDocumentRecord): VerificationDocument {
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
+        const createdAtRaw = record.created_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
+        const updatedAtRaw = record.updated_at as string | number | Date | { epochMilliseconds?: bigint | number } | null | undefined;
 
         return new VerificationDocument(
             record.id,
@@ -20,10 +20,10 @@ export class VerificationDocumentMapper {
             record.rejection_reason ?? null,
             createdAtRaw && typeof createdAtRaw === "object" && "epochMilliseconds" in createdAtRaw
                 ? new Date(Number(createdAtRaw.epochMilliseconds))
-                : new Date(createdAtRaw),
+                : new Date(createdAtRaw as string | number | Date),
             updatedAtRaw && typeof updatedAtRaw === "object" && "epochMilliseconds" in updatedAtRaw
                 ? new Date(Number(updatedAtRaw.epochMilliseconds))
-                : new Date(updatedAtRaw),
+                : new Date(updatedAtRaw as string | number | Date),
             record.files ? record.files.map((file: any) => VerificationFileMapper.toDomain(file as VerificationFileRecord)) : undefined
         );
     }

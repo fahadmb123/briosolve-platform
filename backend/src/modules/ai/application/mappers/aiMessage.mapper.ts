@@ -16,7 +16,7 @@ export class AiMessageMapper {
         if (typeof val === "object" && val !== null && typeof val.toString === "function") {
             return new Date(val.toString());
         }
-        return new Date(val);
+        return new Date(val as string | number | Date);
     }
 
     static toDomain(record: any): AiChatMessage {
