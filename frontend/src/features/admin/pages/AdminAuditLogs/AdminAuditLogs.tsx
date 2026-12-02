@@ -105,24 +105,53 @@ export default function AdminAuditLogs() {
       alert('No audit logs available to export.');
       return;
     }
+    const escapeHtml = (val: string) =>
+      val
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
     const headers = ['ID', 'Type', 'Title', 'Message', 'Actor', 'Severity', 'Timestamp'];
-    const rows = logs.map((l) => [
-      `"${l.id}"`,
-      `"${l.type}"`,
-      `"${l.title.replace(/"/g, '""')}"`,
-      `"${l.message.replace(/"/g, '""')}"`,
-      `"${l.actor || 'Platform'}"`,
-      `"${l.severity || 'INFO'}"`,
-      `"${l.createdAt}"`,
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const headerRow = headers
+      .map(
+        (h) =>
+          `<th style="background-color:#f97316;color:#ffffff;font-weight:bold;padding:8px 12px;border:1px solid #d1d5db;text-align:left;">${escapeHtml(h)}</th>`
+      )
+      .join('');
+
+    const bodyRows = logs
+      .map((l, idx) => {
+        const bg = idx % 2 === 0 ? '#ffffff' : '#fff7ed';
+        const formattedDate = l.createdAt ? new Date(l.createdAt).toLocaleString() : '';
+        const cells = [
+          l.id,
+          l.type,
+          l.title,
+          l.message,
+          l.actor || 'Platform',
+          l.severity || 'INFO',
+          formattedDate,
+        ];
+        return `<tr>${cells
+          .map(
+            (c) =>
+              `<td style="background-color:${bg};padding:6px 10px;border:1px solid #e5e7eb;vertical-align:top;white-space:normal;">${escapeHtml(String(c))}</td>`
+          )
+          .join('')}</tr>`;
+      })
+      .join('');
+
+    const html = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr>${headerRow}</tr></thead><tbody>${bodyRows}</tbody></table></body></html>`;
+    const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `audit_trail_${Date.now()}.csv`);
+    link.href = url;
+    link.setAttribute('download', `audit_trail_${Date.now()}.xls`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (

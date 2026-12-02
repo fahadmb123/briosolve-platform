@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { AdminTable, type TableColumn } from '../../admin/components/AdminTable';
 import type { AdminSubscriptionTransaction } from '../types/subscription.types';
+import { SubscriptionInvoiceModal, type SubscriptionInvoiceData } from './SubscriptionInvoiceModal';
 
 interface AdminSubscriptionTransactionsProps {
     transactions: AdminSubscriptionTransaction[];
@@ -13,6 +14,7 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
 }) => {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('ALL');
+    const [selectedInvoice, setSelectedInvoice] = useState<SubscriptionInvoiceData | null>(null);
 
     const filteredTransactions = useMemo(() => {
         return transactions.filter((tx) => {
@@ -147,7 +149,18 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
                     style={{ padding: '0.35rem 0.65rem' }}
                     title="Download Tax Invoice"
                     onClick={() => {
-                        window.open(item.invoiceUrl || '#', '_blank');
+                        setSelectedInvoice({
+                            id: item.id,
+                            planName: item.planName,
+                            tier: item.planTier,
+                            amount: item.amount,
+                            currency: item.currency,
+                            createdAt: item.createdAt,
+                            paymentId: item.gatewayPaymentId,
+                            orderId: item.gatewayOrderId,
+                            userName: item.userName,
+                            userEmail: item.userEmail,
+                        });
                     }}
                 >
                     <i className="fas fa-download" style={{ marginRight: '4px' }}></i> PDF
@@ -205,6 +218,11 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
                 isLoading={isLoading}
                 keyExtractor={(item) => item.id}
                 emptyMessage="No billing transactions found."
+            />
+            <SubscriptionInvoiceModal
+                isOpen={Boolean(selectedInvoice)}
+                onClose={() => setSelectedInvoice(null)}
+                invoice={selectedInvoice}
             />
         </div>
     );
