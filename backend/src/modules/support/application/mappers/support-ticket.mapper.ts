@@ -4,24 +4,52 @@ import { CreateTicketRequestDto } from "../dtos/request/create-ticket.dto";
 import { TicketResponseDto, TicketMessageResponseDto } from "../dtos/response/ticket-response.dto";
 
 export class SupportTicketMapper {
-  private static parseDate(val: any): Date {
+  private static parseDate(val: unknown): Date {
     if (!val) return new Date();
     if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
       const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
       return new Date(Number(epoch));
     }
-    return new Date(val);
+    return new Date(val as string | number | Date);
   }
 
   static toDomain(
-    record: any,
-    messages: any[] = [],
+    record: {
+      id: string;
+      ticket_number: string;
+      creator_id: string;
+      creator_role: string;
+      target_type?: string | null;
+      target_id?: string | null;
+      target_number?: string | null;
+      category: string;
+      category_label: string;
+      subject: string;
+      description: string;
+      metadata?: unknown;
+      status: string;
+      resolution_note?: string | null;
+      settlement_decision?: string | null;
+      settlement_details?: string | null;
+      assigned_to?: string | null;
+      created_at?: unknown;
+      updated_at?: unknown;
+    },
+    messages: Array<{
+      id: string;
+      ticket_id: string;
+      author_id?: string | null;
+      author_name: string;
+      author_role: string;
+      message: string;
+      created_at?: unknown;
+    }> = [],
     creatorName?: string | null,
     creatorEmail?: string | null
   ): SupportTicket {
     let parsedMetadata: Record<string, unknown> | null = null;
     if (record.metadata) {
-      parsedMetadata = typeof record.metadata === "string" ? JSON.parse(record.metadata) : record.metadata;
+      parsedMetadata = typeof record.metadata === "string" ? JSON.parse(record.metadata) : record.metadata as Record<string, unknown>;
     }
 
     return new SupportTicket(
@@ -50,7 +78,15 @@ export class SupportTicketMapper {
     );
   }
 
-  static toMessageDomain(record: any): SupportTicketMessage {
+  static toMessageDomain(record: {
+    id: string;
+    ticket_id: string;
+    author_id?: string | null;
+    author_name: string;
+    author_role: string;
+    message: string;
+    created_at?: unknown;
+  }): SupportTicketMessage {
     return new SupportTicketMessage(
       record.id,
       record.ticket_id,
