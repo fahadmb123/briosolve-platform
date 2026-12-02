@@ -78,21 +78,21 @@ export class DashboardMapper {
     const opportunities = raw.availableRequests.map((r) => {
       const count = raw.reqQuotes.filter((q) => q.service_request_id === r.id).length;
       return {
-        id: r.id,
-        title: r.title,
+        id: String(r.id ?? ""),
+        title: String(r.title ?? ""),
         categoryName: categoryMap.get(r.category_id) || "Service",
-        description: r.description,
-        urgency: r.urgency,
+        description: String(r.description ?? ""),
+        urgency: String(r.urgency ?? ""),
         location: addressMap.get(r.address_id) || "Local Area",
         customerName: customerMap.get(r.customer_id) || "Customer",
         quotationsCount: count,
-        createdAt: r.created_at,
+        createdAt: toIsoString(r.created_at),
       };
     });
 
     const activeQuotations = raw.allQuotations.filter((q) => q.status === "PENDING");
     const acceptedBookings = raw.allBookings.filter((b) =>
-      ["CONFIRMED", "EN_ROUTE", "INSPECTION", "IN_PROGRESS", "PAYMENT_PENDING"].includes(b.status)
+      ["CONFIRMED", "EN_ROUTE", "INSPECTION", "IN_PROGRESS", "PAYMENT_PENDING"].includes(String(b.status ?? ""))
     );
     const completedBookings = raw.allBookings.filter((b) => b.status === "COMPLETED");
 
@@ -108,11 +108,11 @@ export class DashboardMapper {
     const formattedActiveBookings = acceptedBookings.slice(0, 5).map((b) => {
       const sr = bookingRequestMap.get(b.service_request_id);
       return {
-        id: b.id,
-        bookingNumber: b.booking_number,
-        status: b.status,
+        id: String(b.id ?? ""),
+        bookingNumber: String(b.booking_number ?? ""),
+        status: String(b.status ?? ""),
         scheduledDate: b.scheduled_date ? String(b.scheduled_date) : null,
-        scheduledTime: b.scheduled_time ?? null,
+        scheduledTime: b.scheduled_time ? String(b.scheduled_time) : null,
         serviceTitle: sr?.title || "Assigned Service",
         categoryName: sr ? (categoryMap.get(sr.category_id) || "Service") : "Service",
         customerName: bookingCustomerMap.get(b.customer_id) || "Client",
@@ -203,12 +203,12 @@ export class DashboardMapper {
 
     return {
       provider: {
-        id: raw.profile.id,
+        id: String(raw.profile.id ?? ""),
         name: raw.user?.name || "Provider",
-        businessName: raw.profile.business_name || raw.user?.name || "Provider Business",
+        businessName: String(raw.profile.business_name || raw.user?.name || "Provider Business"),
         isVerified,
         serviceArea: raw.profile.business_name ? `${raw.profile.service_radius_km || 20} km Coverage` : "Local",
-        serviceRadiusKm: raw.profile.service_radius_km || 20,
+        serviceRadiusKm: Number(raw.profile.service_radius_km || 20),
         rating: averageRating,
         reviewCount,
       },
@@ -228,11 +228,11 @@ export class DashboardMapper {
       activeBookings: formattedActiveBookings,
       opportunities,
       recentActivity: raw.notifications.map((n) => ({
-        id: n.id,
-        type: n.type,
-        title: n.title,
-        message: n.message,
-        createdAt: n.created_at,
+        id: String(n.id ?? ""),
+        type: String(n.type ?? ""),
+        title: String(n.title ?? ""),
+        message: String(n.message ?? ""),
+        createdAt: toIsoString(n.created_at),
       })),
     };
   }
@@ -244,11 +244,11 @@ export class DashboardMapper {
     const pendingVerifications = raw.providerProfiles.filter((p) => p.kyc_status === "PENDING").length;
 
     const activeRequests = raw.allRequests.filter((r) =>
-      ["PENDING", "ACTIVE", "IN_PROGRESS", "ACCEPTED"].includes(r.status)
+      ["PENDING", "ACTIVE", "IN_PROGRESS", "ACCEPTED"].includes(String(r.status ?? ""))
     ).length;
 
     const activeBookings = raw.allBookings.filter((b) =>
-      ["CONFIRMED", "EN_ROUTE", "INSPECTION", "IN_PROGRESS", "PAYMENT_PENDING"].includes(b.status)
+      ["CONFIRMED", "EN_ROUTE", "INSPECTION", "IN_PROGRESS", "PAYMENT_PENDING"].includes(String(b.status ?? ""))
     ).length;
 
     const now = new Date();
@@ -415,7 +415,7 @@ export class DashboardMapper {
     const requestMap = new Map(raw.requests.map((r) => [r.id, r.title]));
 
     const recentOrders = raw.latestBookings.map((b) => ({
-      id: b.id,
+      id: String(b.id ?? ""),
       bookingNumber: String(b.booking_number || b.id || ""),
       customerName: customerMap.get(b.customer_id) || "Customer",
       serviceTitle: (b.service_request_id && requestMap.get(b.service_request_id)) || "Service Order",
@@ -446,7 +446,7 @@ export class DashboardMapper {
       const cName = customerMap.get(b.customer_id) || "Customer";
       const sTitle = (b.service_request_id && requestMap.get(b.service_request_id)) || "Service Order";
       const isCompleted = b.status === "COMPLETED";
-      const isInProgress = ["IN_PROGRESS", "EN_ROUTE", "INSPECTION"].includes(b.status);
+      const isInProgress = ["IN_PROGRESS", "EN_ROUTE", "INSPECTION"].includes(String(b.status ?? ""));
       const title = isCompleted ? "Order Completed" : isInProgress ? "Service Progress" : "Order Confirmed";
       auditEvents.push({
         id: `bk-${b.id}`,
