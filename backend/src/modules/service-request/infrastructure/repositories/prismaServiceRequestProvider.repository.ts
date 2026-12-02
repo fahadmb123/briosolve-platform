@@ -173,7 +173,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
 
         if (status && status !== "ALL") {
             if (status === "OPEN" || status === "PENDING") {
-                query = query.where((r) => r.status.in(["PENDING", "ACTIVE"] as any));
+                query = query.where((r) => r.status.in(["PENDING", "ACTIVE"] as never));
             } else {
                 query = query.where({ status: status as never });
             }

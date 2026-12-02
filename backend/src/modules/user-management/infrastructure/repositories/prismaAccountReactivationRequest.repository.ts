@@ -19,7 +19,7 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
 
     async findPendingByUserId(userId: string): Promise<AccountReactivationRequest | null> {
         const record = await db.orm.public.account_reactivation_requests
-            .where({ user_id: userId, status: "PENDING" as any })
+            .where({ user_id: userId, status: "PENDING" as never })
             .first();
 
         if (!record) return null;
@@ -43,7 +43,7 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
         if ((search && search.trim()) || (role && role !== "ALL")) {
             let userQuery = db.orm.public.users;
             if (role && role !== "ALL") {
-                userQuery = userQuery.where({ role: role as any });
+                userQuery = userQuery.where({ role: role as never });
             }
             if (search && search.trim()) {
                 userQuery = userQuery.where((u) => u.email.ilike(`%${search.trim()}%`));
@@ -58,7 +58,7 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
         let query = db.orm.public.account_reactivation_requests;
 
         if (filter && filter !== "ALL") {
-            query = query.where({ status: filter as any });
+            query = query.where({ status: filter as never });
         }
 
         if (targetUserIds !== null) {
