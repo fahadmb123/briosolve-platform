@@ -3,7 +3,6 @@ import { toast } from 'react-hot-toast';
 import { useAuthStore } from '../../../auth/stores/auth.store';
 import { OtpModal } from '../../../auth/components/OtpModal';
 import { useBecomeCustomer, useSendBecomeCustomerOtp } from '../../hooks/provider/useBecomeCustomer';
-import type { ApiError } from '../../../../shared/api/ApiError';
 
 export function BecomeCustomer() {
     const [showOtpModal, setShowOtpModal] = useState(false);
@@ -15,7 +14,7 @@ export function BecomeCustomer() {
     const onSubmit = () => {
         sendOtpMut.mutate(undefined, {
             onSuccess: () => setShowOtpModal(true),
-            onError: (err: ApiError) => toast.error(err.message || 'Failed to send OTP')
+            onError: (err: { response?: { data?: { message?: string } }; message?: string }) => toast.error(err.message || 'Failed to send OTP')
         });
     };
 
@@ -27,7 +26,7 @@ export function BecomeCustomer() {
                 clearAuth();
                 window.location.href = '/settings';
             },
-            onError: (err: ApiError) => toast.error(err.message || 'Failed to switch account')
+            onError: (err: { response?: { data?: { message?: string } }; message?: string }) => toast.error(err.message || 'Failed to switch account')
         });
     };
 

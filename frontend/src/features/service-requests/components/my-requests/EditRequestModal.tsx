@@ -313,7 +313,7 @@ export const EditRequestModal: React.FC<EditRequestModalProps> = ({
           }
           onClose();
         },
-        onError: (err: { message?: string }) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           const message =
             err?.response?.data?.message || err?.message || "Failed to update request";
           toast.error(message);

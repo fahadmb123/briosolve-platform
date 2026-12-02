@@ -94,13 +94,13 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
             const history = await aiChatService.getHistory(limit, sessionId, 0);
             if (Array.isArray(history) && history.length > 0) {
                 const mapped: AiChatMessageItem[] = history
-                    .map((item: { id?: string; role: string; content?: string; text?: string; createdAt?: string; toolCalls?: Array<{ name?: string; functionCall?: { name?: string } }> | null }, index: number) => ({
+                    .map((item, index: number) => ({
                         id: item.id || `hist-${index}-${Date.now()}`,
                         role: (item.role === "model" ? "assistant" : "user") as "user" | "assistant",
                         content: item.content,
                         timestamp: item.createdAt ? new Date(item.createdAt) : new Date(),
-                        toolCalls: item.toolCalls,
-                        sessionId: item.sessionId,
+                        toolCalls: (item.toolCalls as AiChatMessageItem["toolCalls"]) || undefined,
+                        sessionId: (item as { sessionId?: string }).sessionId,
                         status: "sent" as const,
                     }))
                     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
@@ -161,14 +161,14 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
             if (Array.isArray(olderHistory) && olderHistory.length > 0) {
                 const existingIds = new Set(currentMessages.map((m) => m.id));
                 const mapped: AiChatMessageItem[] = olderHistory
-                    .filter((item: { id: string }) => !existingIds.has(item.id))
-                    .map((item: { id?: string; role: string; content?: string; text?: string; createdAt?: string; toolCalls?: Array<{ name?: string; functionCall?: { name?: string } }> | null }, index: number) => ({
+                    .filter((item) => !existingIds.has(item.id))
+                    .map((item, index: number) => ({
                         id: item.id || `older-${index}-${Date.now()}`,
                         role: (item.role === "model" ? "assistant" : "user") as "user" | "assistant",
                         content: item.content,
                         timestamp: item.createdAt ? new Date(item.createdAt) : new Date(),
-                        toolCalls: item.toolCalls,
-                        sessionId: item.sessionId,
+                        toolCalls: (item.toolCalls as AiChatMessageItem["toolCalls"]) || undefined,
+                        sessionId: (item as { sessionId?: string }).sessionId,
                         status: "sent" as const,
                     }))
                     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
@@ -310,14 +310,14 @@ export function useAiChat(serviceRequestId?: string, defaultSessionId?: string, 
                 if (err instanceof ApiError) {
                     if (err.status === 429) {
                         friendlyMsg = "The AI is resting, please try again in a minute.";
-                    } else if (err.message && err.message !== "An unexpected error occurred") {
-                        friendlyMsg = err.message;
+                    } else if ((err as { response?: { data?: { message?: string } }; message?: string })?.message && (err as { response?: { data?: { message?: string } }; message?: string })?.message !== "An unexpected error occurred") {
+                        friendlyMsg = (err as { response?: { data?: { message?: string } }; message?: string })?.message || friendlyMsg;
                     }
                 } else if (axios.isAxiosError(err)) {
-                    if (err.response?.status === 429) {
+                    if ((err as { response?: { status?: number } })?.response?.status === 429) {
                         friendlyMsg = "The AI is resting, please try again in a minute.";
-                    } else if (err.response?.data?.message) {
-                        friendlyMsg = err.response.data.message;
+                    } else if ((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message) {
+                        friendlyMsg = err.response?.data?.message || friendlyMsg;
                     } else if (!err.response) {
                         friendlyMsg = "Network connection lost. Please check your internet and try again.";
                     }

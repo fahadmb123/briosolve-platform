@@ -80,7 +80,7 @@ export const UserSubscriptionPage: React.FC = () => {
         }
     };
 
-    const handleViewInvoice = (inv: { id: string; planName: string; tier: string; amount: number; currency?: string; billingPeriod?: string; createdAt?: string; paymentId?: string; orderId?: string; paymentMethod?: string }) => {
+    const handleViewInvoice = (inv: { id: string; planName: string; tier?: string; amount: number; currency?: string; billingPeriod?: string; createdAt?: string; paymentId?: string; orderId?: string; paymentMethod?: string; gatewayPaymentId?: string; gatewayOrderId?: string; userName?: string; userEmail?: string; role?: string }) => {
         setSelectedInvoice({
             id: inv.id,
             planName: inv.planName,

@@ -20,7 +20,6 @@ import {
   type RazorpayPaymentResponse,
   type RazorpayErrorResponse
 } from "../../../payment/utils/razorpay.utils";
-import type { ApiError } from "../../../../shared/api/ApiError";
 import { useSubscription } from "../../../subscription/hooks/useSubscription";
 import type { RequestQuotationItem, CompareQuotationsResponse } from "../../../quotations/types/quotation.types";
 import type { CustomerServiceRequestItem } from "../../types/serviceRequest.types";
@@ -147,7 +146,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               setAiError(null);
             }
           },
-          onError: (err: ApiError) => {
+          onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
             const msg = err?.response?.data?.message || err?.message || "Failed to analyze quotations with AI";
             setAiError(msg);
             toast.error(msg);
@@ -185,7 +184,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
             toast.success("AI comparison updated");
           }
         },
-        onError: (err: ApiError) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           const msg = err?.response?.data?.message || err?.message || "Failed to analyze quotations with AI";
           setAiError(msg);
           toast.error(msg);
@@ -309,7 +308,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
                     razorpaySignature: paymentResponse.razorpay_signature
                   },
                   {
-                    onSuccess: (res: { data?: { message?: string } }) => {
+                    onSuccess: (res) => {
                       setConfirmAcceptQuote(null);
                       setIsProcessingPayment(false);
                       refetch();
@@ -342,8 +341,8 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
                               requestItem: requestItem
                                 ? { ...requestItem, status: "ACCEPTED" }
                                 : null,
-                              bookingId: bookingData?.bookingId,
-                              bookingNumber: bookingData?.bookingNumber
+                              bookingId: (bookingData as unknown as { bookingId?: string } | undefined)?.bookingId,
+                              bookingNumber: (bookingData as unknown as { bookingNumber?: string } | undefined)?.bookingNumber
                             }
                           });
                         } else {
@@ -354,7 +353,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
                         }
                       }, 1000);
                     },
-                    onError: (err: ApiError) => {
+                    onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
                       toast.error(err?.response?.data?.message || err?.message || "Payment verification failed");
                       setIsProcessingPayment(false);
                     }
@@ -375,6 +374,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
               activeRazorpayRef.current = null;
             }
 
+            if (!window.Razorpay) throw new Error("Razorpay SDK not available");
             rzp = new window.Razorpay(options);
             activeRazorpayRef.current = rzp;
             rzp.on("payment.failed", (resp: RazorpayErrorResponse) => {
@@ -382,7 +382,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
             });
             rzp.open();
           },
-          onError: (err: ApiError) => {
+          onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
             toast.error(err?.response?.data?.message || err?.message || "Failed to initialize payment order");
             setIsProcessingPayment(false);
           }
@@ -411,7 +411,7 @@ export const RequestQuotations: React.FC<RequestQuotationsProps> = ({
           setCustomDeclineReason("");
           refetch();
         },
-        onError: (err: ApiError) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           toast.error(err?.response?.data?.message || err?.message || "Failed to decline quotation");
         }
       }

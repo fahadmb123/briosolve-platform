@@ -9,7 +9,6 @@ import { VerificationRequiredCard } from "../../../../shared/components/ui/Verif
 import "./RequestService.css";
 import { useGetCategoriesService } from "../../../service-catalog";
 import { useCreateServiceRequest } from "../../hooks/useServiceRequestMutations";
-import type { ApiError } from "../../../../shared/api/ApiError";
 import {
   serviceRequestSchema,
   type ServiceRequestInputType
@@ -397,7 +396,7 @@ export default function RequestService() {
         onSuccess: () => {
           setShowSuccessModal(true);
         },
-        onError: (err: ApiError) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           setSubmissionError(err.message || "Failed to submit service request");
         }
       }

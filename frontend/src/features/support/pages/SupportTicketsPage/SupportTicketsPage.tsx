@@ -29,13 +29,13 @@ export const SupportTicketsPage: React.FC = () => {
   const providerBookingsQuery = useGetProviderBookings(undefined, { enabled: isProvider });
 
   const activeBookings = useMemo<MappedBookingItem[]>(() => {
-    const rawList: Array<{ id: string; service_title?: string; serviceTitle?: string; provider_name?: string; providerName?: string; customer_name?: string; customerName?: string; status: string; scheduled_date?: string; scheduledDate?: string }> = isProvider
+    const rawList: Array<{ id: string; booking?: { id?: string; bookingNumber?: string; booking_number?: string; serviceRequestTitle?: string; service_request?: { title?: string }; totalAmount?: number; total_amount?: number; status?: string }; bookingNumber?: string; serviceRequestTitle?: string | null; service_title?: string; serviceTitle?: string; totalAmount?: number; provider_name?: string; providerName?: string | null; customer_name?: string; customerName?: string | null; status: string; scheduled_date?: string; scheduledDate?: string | null }> = isProvider
       ? providerBookingsQuery.data?.data?.bookings || []
       : customerBookingsQuery.data?.data?.bookings || [];
 
     return rawList.map((b): MappedBookingItem => ({
       id: b.booking?.id || b.id,
-      bookingNumber: b.booking?.booking_number || b.bookingNumber,
+      bookingNumber: b.booking?.booking_number || b.bookingNumber || b.id,
       serviceTitle: b.serviceRequestTitle || b.booking?.service_request?.title || "Service Job",
       totalAmount: Number(b.booking?.total_amount || b.totalAmount || 0),
       status: b.booking?.status || b.status
@@ -158,7 +158,7 @@ export const SupportTicketsPage: React.FC = () => {
         setActiveTab("MY_TICKETS");
       }, 1000);
     } catch (err: unknown) {
-      const serverErrors = err?.response?.data?.errors;
+      const serverErrors = (err as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors;
       if (serverErrors) {
         if (serverErrors.description?.[0]) {
           setError("description", { message: serverErrors.description[0] });
@@ -177,7 +177,7 @@ export const SupportTicketsPage: React.FC = () => {
         toast.error(serverMsg);
         return;
       }
-      toast.error(err?.response?.data?.message || err?.message || "Failed to submit ticket");
+      toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || "Failed to submit ticket");
     }
   };
 

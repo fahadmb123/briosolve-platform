@@ -80,7 +80,7 @@ export const PlanDetailPage: React.FC = () => {
                     }
                 });
             } catch (err: unknown) {
-                toast.error(err?.response?.data?.message || err?.message || 'Failed to activate plan');
+                toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || 'Failed to activate plan');
             } finally {
                 setIsProcessing(false);
             }
@@ -180,7 +180,7 @@ export const PlanDetailPage: React.FC = () => {
                             }
                         });
                     } catch (err: unknown) {
-                        toast.error(err?.response?.data?.message || err?.message || 'Payment verification failed');
+                        toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || 'Payment verification failed');
                     } finally {
                         setIsProcessing(false);
                     }
@@ -194,7 +194,7 @@ export const PlanDetailPage: React.FC = () => {
             });
             rzp.open();
         } catch (err: unknown) {
-            toast.error(err?.response?.data?.message || err?.message || 'Failed to create subscription order');
+            toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || 'Failed to create subscription order');
             setIsProcessing(false);
         }
     };

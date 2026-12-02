@@ -75,7 +75,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
       }
       onClose();
     } catch (err: unknown) {
-      const msg = err?.response?.data?.message || err?.message || "Failed to submit review";
+      const msg = (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || "Failed to submit review";
       setServerError(msg);
       toast.error(msg);
     }

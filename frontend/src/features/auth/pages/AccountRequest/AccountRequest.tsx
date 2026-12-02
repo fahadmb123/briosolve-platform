@@ -11,7 +11,6 @@ import {
 import { OtpModal } from '../../components/OtpModal';
 import { toast } from 'react-hot-toast';
 import './AccountRequest.css';
-import type { ApiError } from '../../../../shared/api/ApiError';
 
 export default function AccountRequest() {
     const { theme, toggleTheme } = useTheme();
@@ -44,7 +43,7 @@ export default function AccountRequest() {
                 onSuccess: () => {
                     setShowOtpModal(true);
                 },
-                onError: (err: ApiError) => {
+                onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
                     setErrorMessage(err?.message || 'Failed to send verification code');
                 },
             }
@@ -59,7 +58,7 @@ export default function AccountRequest() {
                 toast.success(res.message || 'Submitted!');
                 setSubmitted(true);
             },
-            onError: (err: ApiError) => {
+            onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
                 setErrorMessage(err?.message || 'Failed to submit reactivation request');
             },
         });

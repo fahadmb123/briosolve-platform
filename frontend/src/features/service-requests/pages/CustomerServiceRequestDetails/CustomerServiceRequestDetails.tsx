@@ -80,7 +80,7 @@ export default function CustomerServiceRequestDetails() {
         setIsCancelModalOpen(false);
         setRequest((prev) => (prev ? { ...prev, status: "CANCELLED" } : null));
       },
-      onError: (err: { message?: string }) => {
+      onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
         toast.error(err?.response?.data?.message || err?.message || "Failed to cancel request");
       }
     });
@@ -101,7 +101,7 @@ export default function CustomerServiceRequestDetails() {
             setRequest((prev) => (prev ? { ...prev, ...res.data } : null));
           }
         },
-        onError: (err: { message?: string }) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           toast.error(
             err?.response?.data?.message ||
             err?.message ||

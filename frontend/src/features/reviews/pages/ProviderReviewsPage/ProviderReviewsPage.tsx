@@ -103,7 +103,7 @@ export const ProviderReviewsPage: React.FC = () => {
           handleCancelReply();
           refetch();
         },
-        onError: (err: { message?: string }) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           toast.error(err?.response?.data?.message || "Failed to post response");
         }
       }

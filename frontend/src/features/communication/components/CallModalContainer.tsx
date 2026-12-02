@@ -179,7 +179,7 @@ export const CallModalContainer: React.FC = () => {
           conversationId: useCallStore.getState().conversationId
         });
       })
-      .catch((err: { message?: string }) => {
+      .catch((err: { response?: { status?: number; data?: { message?: string } }; message?: string }) => {
         if (!isCancelled) {
           endCall();
           const msg = err?.response?.status === 403 ? null : (err?.response?.data?.message || null);

@@ -29,7 +29,7 @@ export function ServicesStep({ isActive, onNext, onBack }: ServicesStepProps) {
 
     useEffect(() => {
         if (categoriesRes?.data?.categories) {
-            const activeCats = (categoriesRes.data.categories || []).map((cat: { id: string; name: string; services?: Array<{ id: string; name: string; status: string }> }) => ({
+            const activeCats = (categoriesRes.data.categories || []).map((cat: { id: string; name: string; services?: Array<{ id: string; name: string; status?: string }> }) => ({
                 ...cat,
                 services: (cat.services || []).filter((s) => s.status === 'ACTIVE')
             }));

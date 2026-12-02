@@ -71,7 +71,7 @@ export const AdminReviewsPage: React.FC = () => {
           }
           setPendingVisibilityReview(null);
         },
-        onError: (err: { message?: string }) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           toast.error(err?.response?.data?.message || "Failed to update review visibility");
         }
       }
@@ -88,7 +88,7 @@ export const AdminReviewsPage: React.FC = () => {
             setSelectedReview(res.data);
           }
         },
-        onError: (err: { message?: string }) => {
+        onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
           toast.error(err?.response?.data?.message || "Failed to dismiss report");
         }
       }

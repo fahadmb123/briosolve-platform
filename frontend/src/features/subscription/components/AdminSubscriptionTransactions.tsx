@@ -152,7 +152,7 @@ export const AdminSubscriptionTransactions: React.FC<AdminSubscriptionTransactio
                         setSelectedInvoice({
                             id: item.id,
                             planName: item.planName,
-                            tier: item.planTier,
+                            tier: item.planName,
                             amount: item.amount,
                             currency: item.currency,
                             createdAt: item.createdAt,

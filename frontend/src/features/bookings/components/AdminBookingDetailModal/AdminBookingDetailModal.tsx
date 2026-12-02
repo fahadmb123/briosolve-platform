@@ -109,7 +109,7 @@ export const AdminBookingDetailModal: React.FC<AdminBookingDetailModalProps> = (
           reason: reasonText.trim() || undefined
         }
       });
-      const updatedData = (updated as { data?: typeof updated })?.data || updated;
+      const updatedData = (updated as unknown as { data?: typeof updated })?.data || updated;
       const updatedItem: AdminBookingItem = {
         ...currentBooking,
         ...updatedData,
@@ -126,7 +126,7 @@ export const AdminBookingDetailModal: React.FC<AdminBookingDetailModalProps> = (
         onBookingUpdated(updatedItem);
       }
     } catch (err: unknown) {
-      toast.error(err?.response?.data?.message || err?.message || "Failed to update booking status");
+      toast.error((err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message || (err as { response?: { data?: { message?: string } }; message?: string })?.message || "Failed to update booking status");
     }
   };
 
