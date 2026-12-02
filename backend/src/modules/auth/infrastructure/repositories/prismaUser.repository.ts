@@ -53,7 +53,7 @@ export class PrismaUserRepository implements IUserRepository {
     }
 
     async update(id: string, data: userPartial): Promise<void> {
-        const updateData: any = { 
+        const updateData: Record<string, unknown> = { 
             ...data, 
             updated_at: Temporal.Now.instant() 
         };

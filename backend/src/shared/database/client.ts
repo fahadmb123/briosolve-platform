@@ -1,6 +1,6 @@
 import { Temporal, toTemporalInstant } from "@js-temporal/polyfill";
 declare global {
-  var Temporal: any;
+  var Temporal: typeof import("@js-temporal/polyfill").Temporal;
   interface Date {
     toTemporalInstant: typeof toTemporalInstant;
   }

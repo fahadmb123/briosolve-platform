@@ -19,7 +19,7 @@ export class CategoryMapper {
             StorageUtil.getPublicUrl(record.image),
             (typeof createdAtRaw === "object" && createdAtRaw !== null && "epochMilliseconds" in createdAtRaw && createdAtRaw.epochMilliseconds) ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw as string | number | Date),
             (typeof updatedAtRaw === "object" && updatedAtRaw !== null && "epochMilliseconds" in updatedAtRaw && updatedAtRaw.epochMilliseconds) ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw as string | number | Date),
-            record.services ? record.services.map((s: any) => ServiceMapper.toDomain(s)) : undefined
+            record.services ? record.services.map((s: Parameters<typeof ServiceMapper.toDomain>[0]) => ServiceMapper.toDomain(s)) : undefined
         );
     }
 

@@ -33,7 +33,7 @@ export class CreateAccountReactivationRequestUseCase {
         }
 
         const session = await this._pendingRegistrationStore.get(input.registrationId);
-        if (!session || session.for !== "REACTIVATE_ACCOUNT" || !(session as any).isVerified) {
+        if (!session || session.for !== "REACTIVATE_ACCOUNT" || !(session as { isVerified?: boolean }).isVerified) {
             throw new ApplicationError("UNAUTHORIZED", "Please verify your email before submitting the request", "AUTHENTICATION");
         }
 

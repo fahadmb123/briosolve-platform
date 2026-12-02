@@ -12,7 +12,7 @@ export class CustomerProfileMapper {
         return new CustomerProfile(
             record.id,
             record.user_id,
-            (record as any).current_address_id ?? null,
+            (record as { current_address_id?: string | null }).current_address_id ?? null,
             StorageUtil.getPublicUrl(record.profile_image),
             record.about,
             (typeof createdAtRaw === "object" && createdAtRaw !== null && "epochMilliseconds" in createdAtRaw && createdAtRaw.epochMilliseconds) ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw as string | number | Date),

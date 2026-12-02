@@ -34,7 +34,7 @@ class OtpVarificationController extends BaseController {
         }
 
         const base = response.response || {};
-        const dataToReturn = { ...base, email: response.email, phone: (response as any).phone, path: response.path, for: response.for };
+        const dataToReturn = { ...base, email: response.email, phone: (response as { phone?: string }).phone, path: response.path, for: response.for };
 
         return this.sendSuccess(res, message, dataToReturn);
     };

@@ -121,7 +121,7 @@ const DEFAULT_PLANS = [
 ];
 
 export class PrismaSubscriptionPlanRepository implements ISubscriptionPlanRepository {
-    private async _buildPlansWithFeatures(plansRows: any[]): Promise<SubscriptionPlan[]> {
+    private async _buildPlansWithFeatures(plansRows: Array<Parameters<typeof SubscriptionMapper.toPlanDomain>[0]>): Promise<SubscriptionPlan[]> {
         if (plansRows.length === 0) return [];
 
         const [planFeaturesRows, featuresRows] = await Promise.all([
@@ -163,7 +163,7 @@ export class PrismaSubscriptionPlanRepository implements ISubscriptionPlanReposi
                     code: df.code as never,
                     name: df.name as never,
                     description: df.description as never,
-                    target_role: ((df as any).target_role ?? null) as never,
+                    target_role: ((df as { target_role?: string | null }).target_role ?? null) as never,
                     value_type: df.value_type as never,
                     is_active: true as never
                 } as never);

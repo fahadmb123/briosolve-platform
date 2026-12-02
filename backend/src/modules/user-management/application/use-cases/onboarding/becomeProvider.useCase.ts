@@ -18,10 +18,10 @@ export class BecomeProviderUseCase implements IUseCase<BecomeProviderInput,void>
 
     async execute(input: BecomeProviderInput): Promise<void> {
         const session = await this._pendingRegistrationStore.get(input.registrationId);
-        if (!session || session.for !== "BECOME_PROVIDER" || !(session as any).isVerified) {
+        if (!session || session.for !== "BECOME_PROVIDER" || !(session as { isVerified?: boolean }).isVerified) {
             throw new ApplicationError("UNAUTHORIZED", "Please verify your email before proceeding", "AUTHENTICATION");
         }
-        const userId = (session as any).userId;
+        const userId = (session as { userId: string }).userId;
         const user = await this._userRepository.findById(userId);
         if (!user) throw new ApplicationError("NOT_FOUND", "User not found", "NOT_FOUND");
         if (user.role !== "CUSTOMER") {

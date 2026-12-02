@@ -41,7 +41,7 @@ export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotation
                     providerProfile = await this._providerRepository.findProfileByUserId(q.provider_id);
                 }
 
-                let providerUser: any = null;
+                let providerUser: { id: string; name?: string | null; avatarUrl?: string | null; phone?: string | null; email?: string | null } | null = null;
                 if (providerProfile?.user_id) {
                     providerUser = await this._userRepository.findById(providerProfile.user_id);
                 }

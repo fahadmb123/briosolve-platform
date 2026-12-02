@@ -398,7 +398,7 @@ export class PrismaBookingRepository implements IBookingRepository {
                             .where({ provider_id: booking.provider_id as never, is_hidden: false as never })
                             .all();
                         if (pReviews.length > 0) {
-                            const sum = pReviews.reduce((acc: number, r: any) => acc + Number(r.rating || 0), 0);
+                            const sum = pReviews.reduce((acc: number, r: { rating?: number }) => acc + Number(r.rating || 0), 0);
                             providerRating = Number((sum / pReviews.length).toFixed(1));
                             providerReviewCount = pReviews.length;
                         }

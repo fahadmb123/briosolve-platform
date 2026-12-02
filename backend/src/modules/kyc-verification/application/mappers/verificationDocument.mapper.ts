@@ -24,7 +24,7 @@ export class VerificationDocumentMapper {
             updatedAtRaw && typeof updatedAtRaw === "object" && "epochMilliseconds" in updatedAtRaw
                 ? new Date(Number(updatedAtRaw.epochMilliseconds))
                 : new Date(updatedAtRaw as string | number | Date),
-            record.files ? record.files.map((file: any) => VerificationFileMapper.toDomain(file as VerificationFileRecord)) : undefined
+            record.files ? record.files.map((file: unknown) => VerificationFileMapper.toDomain(file as VerificationFileRecord)) : undefined
         );
     }
 
