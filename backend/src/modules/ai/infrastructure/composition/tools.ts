@@ -35,7 +35,7 @@ export function createAiAgentTools(
     getWalletUseCase: IUseCase<GetWalletDetailsInputDto, WalletResponseDto>,
     getServiceRequestsUseCase: IUseCase<GetCustomerServiceRequestsInputDto, GetCustomerRequestsOutputDto>,
     getMyTicketsUseCase: IUseCase<GetMyTicketsRequestDto, UserTicketsResponseDto>,
-    _acceptQuotationUseCase?: any,
+    _acceptQuotationUseCase?: unknown,
     customCategoryRepository?: ICategoryRepository
 ): IAgentTool[] {
     const activeCategoryRepo = customCategoryRepository || categoryRepository;

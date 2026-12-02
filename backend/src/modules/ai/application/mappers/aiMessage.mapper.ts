@@ -6,7 +6,7 @@ import { ChatMessageHistoryItemDto } from "../dtos/response/chat-history.respons
 export type AiChatMessageRecord = Prisma.AiChatMessageGetPayload<{}>;
 
 export class AiMessageMapper {
-    private static parseDate(val: any): Date {
+    private static parseDate(val: unknown): Date {
         if (!val) return new Date();
         if (val instanceof Date) return val;
         if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
@@ -19,13 +19,13 @@ export class AiMessageMapper {
         return new Date(val as string | number | Date);
     }
 
-    static toDomain(record: any): AiChatMessage {
+    static toDomain(record: { id: string; session_id?: string | null; user_id?: string; role: string; content: string; tool_calls?: unknown; created_at?: unknown }): AiChatMessage {
         return new AiChatMessage({
             id: record.id,
-            userId: record.user_id,
-            role: record.role,
+            userId: record.user_id ?? "",
+            role: record.role as "user" | "model",
             content: record.content ?? "",
-            toolCalls: record.tool_calls ?? null,
+            toolCalls: record.tool_calls as AiChatMessage["toolCalls"] ?? null,
             sessionId: record.session_id ?? undefined,
             createdAt: this.parseDate(record.created_at),
         });

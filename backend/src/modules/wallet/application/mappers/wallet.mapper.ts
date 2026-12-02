@@ -3,7 +3,7 @@ import { WalletTransaction, WalletTransactionCategory, WalletTransactionType } f
 import { WalletResponseDto, WalletTransactionResponseDto } from "../dtos/response/wallet-response.dto";
 
 export class WalletMapper {
-    private static parseDate(val: any): Date {
+    private static parseDate(val: unknown): Date {
         if (!val) return new Date();
         if (typeof val === "object" && val !== null && "epochMilliseconds" in val) {
             const epoch = (val as { epochMilliseconds: bigint | number }).epochMilliseconds;
@@ -12,7 +12,7 @@ export class WalletMapper {
         return new Date(val as string | number | Date);
     }
 
-    static toDomain(record: any): Wallet {
+    static toDomain(record: { id: string; user_id: string; balance?: unknown; currency?: string; created_at?: unknown; updated_at?: unknown }): Wallet {
         return new Wallet(
             record.id,
             record.user_id,
@@ -23,7 +23,7 @@ export class WalletMapper {
         );
     }
 
-    static toTransactionDomain(record: any): WalletTransaction {
+    static toTransactionDomain(record: { id: string; wallet_id: string; type: string; category?: string; amount: unknown; balance_after?: unknown; description?: string | null; reference_id?: string | null; status?: string; booking_id?: string | null; reference_type?: string | null; created_at?: unknown }): WalletTransaction {
         return new WalletTransaction(
             record.id,
             record.wallet_id,

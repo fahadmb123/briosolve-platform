@@ -1,10 +1,11 @@
+import type { AgentToolCallRecord } from "../adapters/IAgentAdapter";
 import { AiChatMessage } from "../entities/aiMessage.entity";
 
 export interface CreateAiChatMessageData {
     userId: string;
     role: "user" | "model";
     content: string;
-    toolCalls?: any;
+    toolCalls?: AgentToolCallRecord[] | null;
     sessionId?: string;
 }
 

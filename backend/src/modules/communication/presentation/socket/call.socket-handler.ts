@@ -62,7 +62,7 @@ export class CallSocketHandler {
                     message: `${payload.callerName || "Someone"} is calling you...`,
                     is_read: false,
                     read_at: null,
-                    created_at: new Date() as any
+                    created_at: new Date() as never
                 }).catch(() => {});
             }
         });

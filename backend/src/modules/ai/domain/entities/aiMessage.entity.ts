@@ -1,9 +1,10 @@
+import type { AgentToolCallRecord } from "../adapters/IAgentAdapter";
 export interface AiChatMessageProps {
     id: string;
     userId: string;
     role: "user" | "model";
     content: string;
-    toolCalls?: any;
+    toolCalls?: AgentToolCallRecord[] | null;
     sessionId?: string;
     createdAt?: Date;
 }
@@ -13,7 +14,7 @@ export class AiChatMessage {
     private readonly _userId: string;
     private readonly _role: "user" | "model";
     private readonly _content: string;
-    private readonly _toolCalls?: any;
+    private readonly _toolCalls?: AgentToolCallRecord[] | null;
     private readonly _sessionId?: string;
     private readonly _createdAt: Date;
 
@@ -43,7 +44,7 @@ export class AiChatMessage {
         return this._content;
     }
 
-    get toolCalls(): any {
+    get toolCalls(): AgentToolCallRecord[] | null | undefined {
         return this._toolCalls;
     }
 

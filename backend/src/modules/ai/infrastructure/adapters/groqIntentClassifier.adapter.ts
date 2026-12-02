@@ -1,4 +1,5 @@
 import Groq from "groq-sdk";
+import type { ChatCompletionMessageParam } from "groq-sdk/resources/chat/completions";
 import {
     ITriageIntentClassifier,
     TriageClassificationResult,
@@ -27,7 +28,7 @@ export class GroqIntentClassifier implements ITriageIntentClassifier {
 
     async classify(userPrompt: string, history: AiChatMessage[] = []): Promise<TriageClassificationResult> {
         try {
-            const messages: any[] = [
+            const messages: ChatCompletionMessageParam[] = [
                 {
                     role: "system",
                     content: `${TRIAGE_SYSTEM_INSTRUCTION}\nYou must output a JSON object with an "intent" field set to "UNSAFE_OR_MALICIOUS", "QUOTATION_COMPARISON", "SUPPORT_TICKET", or "GENERAL_QUERY".`,

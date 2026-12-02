@@ -39,11 +39,11 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
     const allAddresses = raw.addresses || [];
     const allTickets = raw.tickets || [];
 
-    const isAfter = (dateVal: any, limitDate: Date) => {
+    const isAfter = (dateVal: unknown, limitDate: Date) => {
       return toDateObj(dateVal).getTime() >= limitDate.getTime();
     };
 
-    const isBetween = (dateVal: any, start: Date, end: Date) => {
+    const isBetween = (dateVal: unknown, start: Date, end: Date) => {
       const t = toDateObj(dateVal).getTime();
       return t >= start.getTime() && t < end.getTime();
     };

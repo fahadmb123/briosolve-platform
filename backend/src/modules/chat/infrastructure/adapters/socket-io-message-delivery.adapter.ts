@@ -24,7 +24,7 @@ export class SocketIoMessageDeliveryAdapter implements IMessageDelivery {
         if (this._pushDelivery && recipientUserIds && recipientUserIds.length > 0) {
             const activeSockets = await this._io.in(`conversation:${conversationId}`).fetchSockets();
             const activeUserIds = new Set(
-                activeSockets.map((s) => String(s.data.user?.userId ?? (s.data as any)?.userId).trim())
+                activeSockets.map((s) => String(s.data.user?.userId ?? (s.data as { userId?: string })?.userId).trim())
             );
 
             const senderIdStr = String(message.sender_id).trim();

@@ -10,7 +10,7 @@ export class ChatSocketHandler {
     register(socket: Socket<any, any, any, SocketData>): void {
         socket.on("conversation:join", async (conversationId: string) => {
             try {
-                const userId = socket.data.user?.userId ?? (socket.data as any)?.userId;
+                const userId = socket.data.user?.userId ?? (socket.data as { userId?: string })?.userId;
 
                 if (!userId) {
                     socket.emit("conversation:error", {
@@ -43,7 +43,7 @@ export class ChatSocketHandler {
         });
 
         socket.on("typing:start", (data: { conversationId: string; recipientId?: string }) => {
-            const userId = socket.data.user?.userId ?? (socket.data as any)?.userId;
+            const userId = socket.data.user?.userId ?? (socket.data as { userId?: string })?.userId;
             if (!userId || !data?.conversationId) return;
             const payload = {
                 conversationId: String(data.conversationId).trim(),
@@ -56,7 +56,7 @@ export class ChatSocketHandler {
         });
 
         socket.on("typing:stop", (data: { conversationId: string; recipientId?: string }) => {
-            const userId = socket.data.user?.userId ?? (socket.data as any)?.userId;
+            const userId = socket.data.user?.userId ?? (socket.data as { userId?: string })?.userId;
             if (!userId || !data?.conversationId) return;
             const payload = {
                 conversationId: String(data.conversationId).trim(),
