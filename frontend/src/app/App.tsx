@@ -15,6 +15,7 @@ import AccountSuspended from './pages/AccountSuspended/AccountSuspended';
 import { useCheckNetworkStatus } from '../shared/hooks/useCheckNetworkStatus';
 import { CallModalContainer } from '../features/communication';
 import { AppToaster } from '../shared/components/ui/Toast';
+import { SubscriptionPromoModal } from '../features/subscription/components/SubscriptionPromoModal/SubscriptionPromoModal';
 
 function App() {
   const fetchUser = useAuthStore((state) => state.fetchUser);
@@ -59,6 +60,7 @@ function App() {
           <>
             <AppToaster />
             <CallModalContainer />
+            <SubscriptionPromoModal />
             <AppRouter />
           </>
         )}
