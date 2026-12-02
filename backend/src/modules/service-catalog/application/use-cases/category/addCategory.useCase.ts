@@ -5,6 +5,7 @@ import { ICategoryRepository } from "../../../domain/repositories/ICategoryRepos
 import { AddCategoryUseCaseInputDto } from "../../dtos/category/request/add-category.dto";
 import { CategoryResponseDto } from "../../dtos/category/response/category.dto";
 import { ImageUploadService } from "../../../../../shared/interfaces/services/IImageUpload.service";
+import { invalidateCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
 
 export class AddCategoryUseCase implements IUseCase<AddCategoryUseCaseInputDto, CategoryResponseDto> {
     constructor(
@@ -32,6 +33,7 @@ export class AddCategoryUseCase implements IUseCase<AddCategoryUseCaseInputDto, 
             throw new ApplicationError("FAILED", "Failed to add category", "INTERNAL");
         }
 
+        await invalidateCatalogCache("catalog:categories:");
         return category;
     }
 }

@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
 import { IServiceRepository } from "../../../domain/repositories/IServiceRepository";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { ImageUploadService } from "../../../../../shared/interfaces/services/IImageUpload.service";
+import { invalidateCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
 
 export class DeleteServiceUseCase implements IUseCase<string, boolean> {
     constructor(
@@ -17,6 +18,10 @@ export class DeleteServiceUseCase implements IUseCase<string, boolean> {
         if (existingService.image) {
             await this._imageUploadService.deleteImageByUrl(existingService.image);
         }
-        return await this._serviceRepository.delete(id);
+        const deleted = await this._serviceRepository.delete(id);
+        if (deleted) {
+            await invalidateCatalogCache("catalog:services:");
+        }
+        return deleted;
     }
 }

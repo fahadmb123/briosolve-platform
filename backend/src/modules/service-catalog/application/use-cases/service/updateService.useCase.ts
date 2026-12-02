@@ -4,6 +4,7 @@ import { IServiceRepository } from "../../../domain/repositories/IServiceReposit
 import { ICategoryRepository } from "../../../domain/repositories/ICategoryRepository";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { ImageUploadService } from "../../../../../shared/interfaces/services/IImageUpload.service";
+import { invalidateCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
 import { UpdateServiceUseCaseDto } from "../../dtos/service/request/update-service.dto";
 import { ServiceResponseDto } from "../../dtos/service/response/service.dto";
 
@@ -49,6 +50,7 @@ export class UpdateServiceUseCase implements IUseCase<UpdateServiceUseCaseDto, S
         if (!service) {
             throw new ApplicationError("INTERNAL_SERVER_ERROR", "Failed to update service", "INTERNAL");
         }
+        await invalidateCatalogCache("catalog:services:");
         return service;
     }
 }

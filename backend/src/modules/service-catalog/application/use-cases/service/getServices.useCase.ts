@@ -3,6 +3,7 @@ import { Service } from "../../../domain/entities/service.entity";
 import { IServiceRepository } from "../../../domain/repositories/IServiceRepository";
 import { GetServicesDto } from "../../dtos/category/response/get-service.dto";
 import { ServiceResponseDto } from "../../dtos/service/response/service.dto";
+import { getCatalogCache, setCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
 
 export class GetServicesUseCase implements IUseCase<GetServicesDto, { services: ServiceResponseDto[], total: number }> {
     constructor(
@@ -10,6 +11,12 @@ export class GetServicesUseCase implements IUseCase<GetServicesDto, { services: 
     ){}
 
     async execute(input: GetServicesDto): Promise<{ services: ServiceResponseDto[], total: number }> {
-        return await this._serviceRepository.get(input);
+        const cacheKey = `catalog:services:${JSON.stringify(input)}`;
+        const cached = await getCatalogCache<{ services: ServiceResponseDto[], total: number }>(cacheKey);
+        if (cached) return cached;
+
+        const result = await this._serviceRepository.get(input);
+        await setCatalogCache(cacheKey, result);
+        return result;
     }
 }

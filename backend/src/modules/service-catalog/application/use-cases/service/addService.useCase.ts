@@ -6,6 +6,7 @@ import { ApplicationError } from "../../../../../shared/errors/applicationError"
 import { AddServiceUseCaseInputDto } from "../../dtos/service/request/add-service.dto";
 import { ServiceResponseDto } from "../../dtos/service/response/service.dto";
 import { ImageUploadService } from "../../../../../shared/interfaces/services/IImageUpload.service";
+import { invalidateCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
 
 export class AddServiceUseCase implements IUseCase<AddServiceUseCaseInputDto, ServiceResponseDto> {
     constructor(
@@ -38,6 +39,7 @@ export class AddServiceUseCase implements IUseCase<AddServiceUseCaseInputDto, Se
         if (!service) {
             throw new ApplicationError("INTERNAL_SERVER_ERROR", "Failed to add service", "INTERNAL");
         }
+        await invalidateCatalogCache("catalog:services:");
         return service;
     }
 }
