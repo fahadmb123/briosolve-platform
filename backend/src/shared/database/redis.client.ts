@@ -1,34 +1,44 @@
+
 import { createClient } from "redis";
 import { logger } from "../logger/logger";
 
+const redisUrl = process.env.REDIS_URL;
+
+if (!redisUrl) {
+    throw new Error("REDIS_URL environment variable is not configured");
+}
+
 let lastErrorLogTime = 0;
-const ERROR_LOG_INTERVAL_MS = 30000
+const ERROR_LOG_INTERVAL_MS = 30_000;
+
 let isConnected = false;
 
 export const redisClient = createClient({
-    url: process.env.REDIS_URL || "redis://localhost:6379",
+    url: redisUrl,
     socket: {
         reconnectStrategy: (retries) => {
-            return Math.min(retries * 1000, 10000);
-        }
-    }
+            return Math.min(retries * 1000, 10_000);
+        },
+    },
 });
 
 redisClient.on("connect", () => {
-    isConnected = true;
-    logger.info("Redis connected");
+    logger.info("Redis socket connected");
 });
 
 redisClient.on("ready", () => {
     isConnected = true;
+    logger.info("Redis connection ready");
 });
 
 redisClient.on("end", () => {
     isConnected = false;
+    logger.warn("Redis connection ended");
 });
 
 redisClient.on("error", (error) => {
     const now = Date.now();
+
     if (isConnected) {
         isConnected = false;
         logger.error({ err: error }, "Redis connection lost");
@@ -36,23 +46,46 @@ redisClient.on("error", (error) => {
         return;
     }
 
-    if (now - lastErrorLogTime > ERROR_LOG_INTERVAL_MS) {
+    if (now - lastErrorLogTime >= ERROR_LOG_INTERVAL_MS) {
         lastErrorLogTime = now;
+
         logger.warn(
             { err: error },
-            "Redis client connection failed (retrying in background; repeating logs suppressed for 30s)"
+            "Redis connection failed; retrying in background"
         );
     }
 });
 
-export const connectRedis = async (timeoutMs = 5000): Promise<void> => {
-    if (!redisClient.isOpen) {
-        const timeoutPromise = new Promise<never>((_, reject) =>
-            setTimeout(
-                () => reject(new Error(`Redis connection timed out after ${timeoutMs}ms. Please ensure Redis is running at ${process.env.REDIS_URL || "redis://localhost:6379"}`)),
-                timeoutMs
-            )
-        );
-        await Promise.race([redisClient.connect(), timeoutPromise]);
+export const connectRedis = async (
+    timeoutMs = 5000
+): Promise<void> => {
+    if (redisClient.isReady) {
+        return;
+    }
+
+    if (redisClient.isOpen) {
+        throw new Error("Redis client is already connecting but not ready");
+    }
+
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    try {
+        await Promise.race([
+            redisClient.connect(),
+
+            new Promise<never>((_, reject) => {
+                timeout = setTimeout(() => {
+                    reject(
+                        new Error(
+                            `Redis connection timed out after ${timeoutMs}ms`
+                        )
+                    );
+                }, timeoutMs);
+            }),
+        ]);
+    } finally {
+        if (timeout) {
+            clearTimeout(timeout);
+        }
     }
 };
