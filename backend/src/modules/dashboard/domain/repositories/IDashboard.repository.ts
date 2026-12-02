@@ -11,8 +11,8 @@ export interface DashboardRow {
   name?: string;
   title?: string;
   status?: string;
-  amount?: number;
-  total_amount?: number;
+  amount?: number | string | object;
+  total_amount?: number | string | object;
   budget?: number;
   price?: number;
   created_at?: Date | string;

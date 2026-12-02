@@ -1,35 +1,36 @@
+import type { DashboardRow } from "../../domain/repositories/IDashboard.repository";
 import { ProviderDashboardResponseDto } from "../dtos/response/provider-dashboard-response.dto";
 import { AdminDashboardResponseDto } from "../dtos/response/admin-dashboard-response.dto";
 import { toDateObj, toIsoString } from "../services/dashboard-date.service";
 
 export interface ProviderDashboardRawData {
-  user: any;
-  profile: any | null;
-  allCategories: any[];
-  allBookings: any[];
-  allQuotations: any[];
-  availableRequests: any[];
-  customers: any[];
-  addresses: any[];
-  reqQuotes: any[];
-  notifications: any[];
-  bookingRequests: any[];
-  bookingCustomers: any[];
-  bookingAddresses: any[];
-  reviews?: any[];
+  user: DashboardRow | null;
+  profile: DashboardRow | null;
+  allCategories: DashboardRow[];
+  allBookings: DashboardRow[];
+  allQuotations: DashboardRow[];
+  availableRequests: DashboardRow[];
+  customers: DashboardRow[];
+  addresses: DashboardRow[];
+  reqQuotes: DashboardRow[];
+  notifications: DashboardRow[];
+  bookingRequests: DashboardRow[];
+  bookingCustomers: DashboardRow[];
+  bookingAddresses: DashboardRow[];
+  reviews?: DashboardRow[];
 }
 
 export interface AdminDashboardRawData {
-  allUsers: any[];
-  providerProfiles: any[];
-  allRequests: any[];
-  allQuotations: any[];
-  allBookings: any[];
+  allUsers: DashboardRow[];
+  providerProfiles: DashboardRow[];
+  allRequests: DashboardRow[];
+  allQuotations: DashboardRow[];
+  allBookings: DashboardRow[];
   openInvestigations: number;
-  latestBookings: any[];
-  customers: any[];
-  requests: any[];
-  notifications: any[];
+  latestBookings: DashboardRow[];
+  customers: DashboardRow[];
+  requests: DashboardRow[];
+  notifications: DashboardRow[];
 }
 
 export class DashboardMapper {
@@ -131,11 +132,11 @@ export class DashboardMapper {
     const averageRating =
       reviewCount > 0
         ? Number(
-            (
-              visibleReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) /
-              reviewCount
-            ).toFixed(1)
-          )
+          (
+            visibleReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) /
+            reviewCount
+          ).toFixed(1)
+        )
         : 0;
 
     const now = new Date();
@@ -415,7 +416,7 @@ export class DashboardMapper {
 
     const recentOrders = raw.latestBookings.map((b) => ({
       id: b.id,
-      bookingNumber: b.booking_number || String(b.id),
+      bookingNumber: String(b.booking_number || b.id || ""),
       customerName: customerMap.get(b.customer_id) || "Customer",
       serviceTitle: (b.service_request_id && requestMap.get(b.service_request_id)) || "Service Order",
       totalAmount: Number(b.total_amount || 0),
