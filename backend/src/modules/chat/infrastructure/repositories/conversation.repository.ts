@@ -154,7 +154,7 @@ export class ConversationRepository implements IConversationRepository {
                 business_name: businessName,
                 phone: otherUser.phone || null,
                 is_verified: isVerified,
-                is_online: PresenceTracker.isOnline(otherUser.id)
+                is_online: await PresenceTracker.isOnline(otherUser.id)
             };
         }
 
@@ -180,7 +180,7 @@ export class ConversationRepository implements IConversationRepository {
             const otherLastReadTime = otherPart?.last_read_at
                 ? parseDate(otherPart.last_read_at).getTime()
                 : 0;
-            const isOtherOnline = otherUser ? PresenceTracker.isOnline(otherUser.id) : false;
+            const isOtherOnline = otherUser ? await PresenceTracker.isOnline(otherUser.id) : false;
             const computedStatus: "SENT" | "DELIVERED" | "READ" =
                 latestMsg.sender_id === userId
                     ? otherLastReadTime >= msgTime
