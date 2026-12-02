@@ -16,10 +16,10 @@ export class PrismaQuotationRepository implements IQuotationRepository {
             const expiredIds: string[] = [];
             for (const record of pendingRecords) {
                 if (!record.valid_until_date) continue;
-                const rawDate: any = record.valid_until_date;
-                const dateVal = rawDate?.epochMilliseconds
+                const rawDate = record.valid_until_date as string | number | Date | { epochMilliseconds?: bigint | number };
+                const dateVal = typeof rawDate === "object" && rawDate !== null && "epochMilliseconds" in rawDate && rawDate.epochMilliseconds
                     ? new Date(Number(rawDate.epochMilliseconds))
-                    : new Date(rawDate);
+                    : new Date(rawDate as string | number | Date);
 
                 if (!isNaN(dateVal.getTime()) && now.getTime() > dateVal.getTime()) {
                     expiredIds.push(record.id);
@@ -71,7 +71,7 @@ export class PrismaQuotationRepository implements IQuotationRepository {
             .where({ service_request_id: serviceRequestId as never })
             .all();
 
-        return records.map((r: any) => QuotationMapper.toDomain(r));
+        return records.map((r) => QuotationMapper.toDomain(r as unknown as Record<string, unknown>));
     }
 
     async create(data: CreateQuotationRepoDto): Promise<Quotation | null> {
@@ -120,14 +120,14 @@ export class PrismaQuotationRepository implements IQuotationRepository {
         const statusList = ["PENDING", "ACCEPTED", "REJECTED", "EXPIRED", "WITHDRAWN"];
         const counts: Record<string, number> = { ALL: statusRows.length };
         for (const s of statusList) {
-            counts[s] = statusRows.filter((r: any) => r.status === s).length;
+            counts[s] = statusRows.filter((r) => r.status === s).length;
         }
 
         const total = totalResult.total;
         const totalPages = Math.ceil(total / limit) || 1;
 
         return {
-            quotations: paginated.map((r: any) => QuotationMapper.toDomain(r)),
+            quotations: paginated.map((r) => QuotationMapper.toDomain(r as unknown as Record<string, unknown>)),
             total,
             totalPages,
             page,

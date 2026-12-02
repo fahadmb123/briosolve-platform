@@ -8,8 +8,10 @@ export type ServiceRecord = Prisma.ServiceGetPayload<{}>;
 
 export class ServiceMapper {
     static toDomain(record: ServiceRecord): Service {
-        const createdAtRaw: any = record.created_at;
-        const updatedAtRaw: any = record.updated_at;
+        const parseDate = (raw: unknown): Date =>
+            typeof raw === "object" && raw !== null && "epochMilliseconds" in raw && (raw as { epochMilliseconds?: bigint | number }).epochMilliseconds
+                ? new Date(Number((raw as { epochMilliseconds: bigint | number }).epochMilliseconds))
+                : new Date(raw as string | number | Date);
 
         return new Service(
             record.id,
@@ -18,10 +20,10 @@ export class ServiceMapper {
             record.description ?? null,
             StorageUtil.getPublicUrl(record.image),
             record.status,
-            createdAtRaw?.epochMilliseconds ? new Date(Number(createdAtRaw.epochMilliseconds)) : new Date(createdAtRaw),
-            updatedAtRaw?.epochMilliseconds ? new Date(Number(updatedAtRaw.epochMilliseconds)) : new Date(updatedAtRaw),
+            parseDate(record.created_at),
+            parseDate(record.updated_at),
             record.category ? CategoryMapper.toDomain(record.category as CategoryRecord) : undefined,
-            record.questions ? (record.questions as any) : null
+            record.questions ? (record.questions as unknown as Service["questions"]) : null
         );
     }
 
@@ -32,7 +34,7 @@ export class ServiceMapper {
             description: input.description,
             status: input.status,
             image: input.image,
-            questions: input.questions ? (input.questions as any) : null
+            questions: input.questions ? (input.questions as never) : null
         };
     }
 }

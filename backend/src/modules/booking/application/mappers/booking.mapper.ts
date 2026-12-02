@@ -403,8 +403,8 @@ export class BookingMapper {
         };
     }
 
-    static toPersistence(data: CreateBookingRepoDto): any {
-        let scheduledInstant: any = null;
+    static toPersistence(data: CreateBookingRepoDto) {
+        let scheduledInstant: Temporal.Instant | null = null;
         if (data.scheduledDate) {
             const dateObj = data.scheduledDate instanceof Date ? data.scheduledDate : new Date(data.scheduledDate);
             scheduledInstant = Temporal.Instant.fromEpochMilliseconds(dateObj.getTime());
@@ -429,8 +429,8 @@ export class BookingMapper {
         };
     }
 
-    static toUpdatePersistence(data: UpdateBookingRepoDto): any {
-        const payload: any = {};
+    static toUpdatePersistence(data: UpdateBookingRepoDto) {
+        const payload: Record<string, unknown> = {};
         if (data.status) {
             payload.status = data.status;
         }
