@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../../../features/auth/stores/auth.store";
 import { useLogout } from "../../../../features/auth/hooks/use-otp-varify";
-import { useTheme } from "../../../hooks/useTheme";
 import type { ProviderProfile } from "../../../types/Dtos";
 import NotificationDropdown from "../../../../features/notifications/components/NotificationDropdown";
 import "./ProviderTopNav.css";
@@ -12,7 +11,6 @@ import { PlanBadge } from "../../../../features/subscription";
 let lastKnownProvTopNavPill: { left: number; width: number } | null = null;
 
 export const ProviderTopNav: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
   const unreadMessagesCount = useUnreadChatCount();
   const navigate = useNavigate();
   const location = useLocation();
@@ -665,16 +663,6 @@ export const ProviderTopNav: React.FC = () => {
                       </span>
                     )}
                   </NavLink>
-                  <button
-                    type="button"
-                    className="prov-panel-item"
-                    onClick={toggleTheme}
-                  >
-                    <div className="prov-item-main">
-                      <i className={theme === "dark" ? "fas fa-sun" : "fas fa-moon"}></i>
-                      <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
-                    </div>
-                  </button>
                   <div className="prov-dropdown-divider"></div>
                   <button
                     type="button"
@@ -881,14 +869,6 @@ export const ProviderTopNav: React.FC = () => {
                 >
                   <span>Switch to User</span>
                 </Link>
-                <button
-                  type="button"
-                  className="prov-mobile-item flex items-center justify-between"
-                  onClick={toggleTheme}
-                >
-                  <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
-                  <i className={theme === "dark" ? "fas fa-sun" : "fas fa-moon"}></i>
-                </button>
                 <button
                   type="button"
                   className="prov-mobile-item prov-logout-item"

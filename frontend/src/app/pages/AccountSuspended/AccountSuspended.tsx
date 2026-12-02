@@ -1,5 +1,4 @@
 import React from "react";
-import { useTheme } from "../../../shared/hooks/useTheme";
 import "./AccountSuspended.css";
 
 export interface AccountSuspendedProps {
@@ -23,7 +22,6 @@ export const AccountSuspended: React.FC<AccountSuspendedProps> = ({
   onRequestReactivation,
   onLogin,
 }) => {
-  const { toggleTheme } = useTheme();
 
   const handleReactivation = () => {
     if (onRequestReactivation) {
@@ -49,15 +47,6 @@ export const AccountSuspended: React.FC<AccountSuspendedProps> = ({
         </a>
 
         <div className="account-suspended-header-actions">
-          <button
-            onClick={toggleTheme}
-            className="account-suspended-theme-btn"
-            aria-label="Toggle Theme"
-            title="Toggle Theme"
-            type="button"
-          >
-            <img src="/briosolve-logo.svg" alt="Briosolve" className="account-suspended-brand-logo-img" />
-          </button>
         </div>
       </header>
 
