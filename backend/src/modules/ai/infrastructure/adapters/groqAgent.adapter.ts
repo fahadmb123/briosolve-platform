@@ -1,4 +1,5 @@
 import Groq from "groq-sdk";
+import type { ChatCompletionMessageParam, ChatCompletionTool, ChatCompletionToolChoiceOption } from "groq-sdk/resources/chat/completions";
 import { z } from "zod";
 import { IAgentAdapter, AgentResponse, AgentToolCallRecord } from "../../domain/adapters/IAgentAdapter";
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
@@ -28,8 +29,8 @@ export class GroqAgentAdapter implements IAgentAdapter {
         const groqTools = tools.map((tool) => {
             toolMap.set(tool.name, tool);
             const rawParams = tool.parameters as Record<string, unknown>;
-            const schemaObj = typeof (rawParams as any)?.safeParse === "function"
-                ? (z.toJSONSchema(rawParams as any) as Record<string, unknown>)
+            const schemaObj = typeof (rawParams as { safeParse?: unknown })?.safeParse === "function"
+                ? (z.toJSONSchema(rawParams as unknown as z.ZodType) as Record<string, unknown>)
                 : rawParams;
             const { $schema, ...parameters } = schemaObj;
             return {
@@ -42,7 +43,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
             };
         });
 
-        const messages: any[] = [
+        const messages: ChatCompletionMessageParam[] = [
             {
                 role: "system",
                 content: AGENT_SYSTEM_INSTRUCTION,
@@ -70,11 +71,12 @@ export class GroqAgentAdapter implements IAgentAdapter {
 
         const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-        const parseRetryDelayMs = (err: any): number => {
+        const parseRetryDelayMs = (err: unknown): number => {
+            const errObj = err as { headers?: { get?: (k: string) => string | null; [k: string]: unknown } };
             try {
-                const headerVal = err?.headers?.get
-                    ? err.headers.get("x-ratelimit-reset-tokens") || err.headers.get("retry-after")
-                    : err?.headers?.["x-ratelimit-reset-tokens"] || err?.headers?.["retry-after"];
+                const headerVal = errObj?.headers?.get
+                    ? errObj.headers.get("x-ratelimit-reset-tokens") || errObj.headers.get("retry-after")
+                    : errObj?.headers?.["x-ratelimit-reset-tokens"] || errObj?.headers?.["retry-after"];
                 if (typeof headerVal === "string") {
                     const secMatch = headerVal.match(/([\d.]+)\s*s/i);
                     if (secMatch) {
@@ -91,9 +93,9 @@ export class GroqAgentAdapter implements IAgentAdapter {
         };
 
         const createChatCompletion = async (params: {
-            messages: any[];
-            tools?: any[];
-            tool_choice?: any;
+            messages: ChatCompletionMessageParam[];
+            tools?: ChatCompletionTool[];
+            tool_choice?: ChatCompletionToolChoiceOption;
         }) => {
             let attempts = 0;
             const maxAttempts = 3;

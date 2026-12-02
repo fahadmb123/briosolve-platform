@@ -37,14 +37,14 @@ export class GeminiAgentAdapter implements IAgentAdapter {
         const functionDeclarations: FunctionDeclaration[] = tools.map((tool) => {
             toolMap.set(tool.name, tool);
             const rawParams = tool.parameters as Record<string, unknown>;
-            const schemaObj = typeof (rawParams as any)?.safeParse === "function"
-                ? (z.toJSONSchema(rawParams as any) as Record<string, unknown>)
+            const schemaObj = typeof (rawParams as { safeParse?: unknown })?.safeParse === "function"
+                ? (z.toJSONSchema(rawParams as unknown as z.ZodType) as Record<string, unknown>)
                 : rawParams;
             const { $schema, ...parameters } = schemaObj;
             return {
                 name: tool.name,
                 description: tool.description,
-                parameters: parameters as any,
+                parameters: parameters as never,
             };
         });
 
@@ -94,7 +94,7 @@ export class GeminiAgentAdapter implements IAgentAdapter {
             },
         };
 
-        const contents: any[] = [];
+        const contents: Array<Record<string, unknown>> = [];
         for (const msg of history) {
             const cleanContent = typeof msg.content === "string" ? msg.content.trim() : "";
             if (!cleanContent) continue;
@@ -128,7 +128,7 @@ export class GeminiAgentAdapter implements IAgentAdapter {
         };
 
         try {
-            let response: any;
+            let response: Awaited<ReturnType<typeof executeGeneration>>;
             try {
                 response = await executeGeneration(this._primaryModel);
             } catch (err: unknown) {
