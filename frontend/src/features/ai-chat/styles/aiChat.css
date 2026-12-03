@@ -1874,6 +1874,30 @@
   .ai-chat-main {
     width: 100% !important;
     min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .ai-chat-message-row,
+  .ai-chat-bubble-model,
+  .ai-chat-bubble-user,
+  .ai-chat-markdown,
+  .ai-chat-options-card {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  .ai-chat-bubble-model {
+    width: 100% !important;
+  }
+
+  .ai-chat-option-btn {
+    max-width: 100% !important;
+    white-space: normal !important;
+    text-align: left !important;
+    height: auto !important;
   }
 
   .ai-chat-sidebar {
