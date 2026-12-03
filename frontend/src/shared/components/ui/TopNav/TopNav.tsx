@@ -641,14 +641,16 @@ export const TopNav: React.FC = () => {
             </>
           )}
 
-          <button
-            type="button"
-            className="topnav-mobile-btn"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label="Toggle mobile menu"
-          >
-            <i className={mobileMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
-          </button>
+          {isAuthenticated && (
+            <button
+              type="button"
+              className="topnav-mobile-btn"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle mobile menu"
+            >
+              <i className={mobileMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
+            </button>
+          )}
         </div>
       </div>
     </header>
@@ -908,7 +910,8 @@ export const TopNav: React.FC = () => {
         </>
       )}
 
-      <nav className="topnav-bottom-bar" aria-label="Mobile Bottom Navigation">
+      {isAuthenticated && (
+        <nav className="topnav-bottom-bar" aria-label="Mobile Bottom Navigation">
         <NavLink
           to="/"
           end
@@ -969,6 +972,7 @@ export const TopNav: React.FC = () => {
           <span>Menu</span>
         </button>
       </nav>
+      )}
     </>
   );
 };

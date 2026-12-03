@@ -1769,7 +1769,7 @@
   }
 
   .home-hero-section {
-    padding: 4.5rem 1.25rem 3.5rem;
+    padding: 4.5rem 1.25rem 0;
   }
 
   .home-badge-pill {
@@ -1832,7 +1832,7 @@
   }
 
   .home-hero-section {
-    padding: 3rem 1rem 2.5rem;
+    padding: 3rem 1rem 0;
   }
 
   .home-hero-cta-group {
@@ -1879,4 +1879,15 @@
     flex-wrap: wrap;
     gap: 1rem;
   }
+}
+
+/* Remove 1px white seam between navbar and hero on Home */
+.home-top-layout .topnav,
+.home-top-layout .prov-topnav {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.home-hero-section {
+  margin-top: -1px;
 }

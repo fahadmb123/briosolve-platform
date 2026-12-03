@@ -6,6 +6,7 @@ import { ProviderNavbar } from "../../../shared/components/ui/ProviderTopNav/Pro
 import { useGetCategoriesService, type Category } from "../../../features/service-catalog";
 import { TopProvidersBanner } from "../../../features/top-providers";
 import "./Home.css";
+import { HomeSubscriptionSection } from "../../../features/subscription/components/HomeSubscriptionSection/HomeSubscriptionSection";
 
 export default function Home() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -488,6 +489,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <HomeSubscriptionSection />
 
         <footer className="home-footer">
           <div className="home-footer-container">

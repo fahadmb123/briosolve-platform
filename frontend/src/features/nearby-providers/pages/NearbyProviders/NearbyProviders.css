@@ -600,3 +600,64 @@
         gap: 0.75rem !important;
     }
 }
+
+/* LinkedIn-style 2-column compact mobile cards for Find Providers */
+@media (max-width: 768px) {
+    .providers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.55rem !important;
+    }
+
+    .provider-card {
+        padding: 0.65rem !important;
+        border-radius: 12px !important;
+        gap: 0.45rem !important;
+    }
+
+    .provider-card-header {
+        gap: 0.45rem !important;
+        align-items: center !important;
+    }
+
+    .provider-avatar {
+        width: 38px !important;
+        height: 38px !important;
+    }
+
+    .provider-name {
+        font-size: 0.82rem !important;
+        line-height: 1.2 !important;
+    }
+
+    .provider-skills,
+    .provider-tags {
+        gap: 0.35rem !important;
+    }
+
+    .provider-skill-tag,
+    .provider-tag {
+        font-size: 0.7rem !important;
+        padding: 0.18rem 0.5rem !important;
+        border-radius: 9999px !important;
+    }
+
+    .provider-card-actions,
+    .provider-actions {
+        display: flex !important;
+        gap: 0.5rem !important;
+        margin-top: 0.25rem !important;
+    }
+
+    .provider-card-actions button,
+    .provider-card-actions a,
+    .provider-actions button,
+    .provider-actions a {
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 0.85rem !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        border-radius: 9999px !important;
+        white-space: nowrap !important;
+    }
+}
