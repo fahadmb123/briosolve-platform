@@ -1871,6 +1871,12 @@
 }
 
 @media (max-width: 768px) {
+  .ai-chat-sidebar-toggle-btn {
+    top: 0.65rem !important;
+    right: 0.65rem !important;
+    left: auto !important;
+  }
+
   .ai-chat-main {
     width: 100% !important;
     min-width: 0 !important;
