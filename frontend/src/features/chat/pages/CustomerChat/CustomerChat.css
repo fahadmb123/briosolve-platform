@@ -2599,6 +2599,15 @@ body.light .chat-typing-floating-pill,
     height: auto !important;
     z-index: 30 !important;
   }
+
+  .chat-layout-root:has(.chat-container-card.mobile-thread-open) {
+    bottom: 0 !important;
+  }
+
+  .chat-container-card.mobile-thread-open {
+    height: 100% !important;
+    max-height: 100% !important;
+  }
 }
 
 .chat-typing-floating-pill {
