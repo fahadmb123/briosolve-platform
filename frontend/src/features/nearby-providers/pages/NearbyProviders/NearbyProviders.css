@@ -601,32 +601,32 @@
     }
 }
 
-/* LinkedIn-style compact mobile cards for Find Providers */
+/* LinkedIn-style 2-column compact mobile cards for Find Providers */
 @media (max-width: 768px) {
     .providers-grid {
-        grid-template-columns: 1fr !important;
-        gap: 0.65rem !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.55rem !important;
     }
 
     .provider-card {
-        padding: 0.85rem !important;
+        padding: 0.65rem !important;
         border-radius: 12px !important;
-        gap: 0.6rem !important;
+        gap: 0.45rem !important;
     }
 
     .provider-card-header {
-        gap: 0.65rem !important;
+        gap: 0.45rem !important;
         align-items: center !important;
     }
 
     .provider-avatar {
-        width: 48px !important;
-        height: 48px !important;
+        width: 38px !important;
+        height: 38px !important;
     }
 
     .provider-name {
-        font-size: 0.95rem !important;
-        line-height: 1.25 !important;
+        font-size: 0.82rem !important;
+        line-height: 1.2 !important;
     }
 
     .provider-skills,
