@@ -661,3 +661,21 @@
         white-space: nowrap !important;
     }
 }
+
+@media (max-width: 768px) {
+    .nearby-search-bar {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 0.75rem !important;
+        gap: 0.55rem !important;
+    }
+
+    .nearby-search-bar input,
+    .nearby-search-bar select,
+    .nearby-search-bar button {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        height: 40px !important;
+        border-radius: 10px !important;
+    }
+}
