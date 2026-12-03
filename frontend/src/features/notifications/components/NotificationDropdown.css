@@ -727,6 +727,10 @@
     }
 
     .notif-bell-btn {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
         background: #ffffff !important;
         border-radius: 9999px !important;
         width: 34px !important;
