@@ -201,7 +201,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                                     type="button" 
                                     onClick={handleSave}
                                     disabled={isLoading}
-                                    className="w-full sm:w-auto px-6 py-2 rounded-xl bg-primary text-on-primary font-medium shadow-md hover:opacity-90 transition-opacity cursor-pointer border-none flex items-center justify-center gap-2 disabled:opacity-50"
+                                    className="w-full sm:w-auto px-6 py-2 rounded-xl bg-primary text-on-primary font-medium shadow-md hover:opacity-90 transition-opacity cursor-pointer border-none flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50"
                                 >
                                     {isLoading ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-check"></i>}
                                     {isLoading ? 'Saving...' : 'Apply & Save'}
