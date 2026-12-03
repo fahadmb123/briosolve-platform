@@ -178,17 +178,20 @@
     max-width: 105px !important;
   }
 
-  .home-top-layout .topnav-cta-btn,
-  .home-top-layout .prov-topnav-cta-btn,
-  .topnav-cta-btn,
   .hide-mobile {
     display: none !important;
   }
 
+  .home-top-layout .topnav-cta-btn,
+  .home-top-layout .prov-topnav-cta-btn,
   .home-top-layout .topnav-text-link,
-  .home-top-layout .prov-topnav-text-link,
-  .topnav-text-link {
-    display: none !important;
+  .home-top-layout .prov-topnav-text-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    font-size: 0.78rem !important;
+    padding: 0.35rem 0.75rem !important;
+    height: 32px !important;
   }
 }
 
