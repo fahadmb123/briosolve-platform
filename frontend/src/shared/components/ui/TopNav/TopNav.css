@@ -954,12 +954,7 @@ body.dark .topnav-header {
     display: none !important;
   }
 
-  .topnav-cta-btn,
   .hide-mobile {
-    display: none !important;
-  }
-
-  .topnav-text-link {
     display: none !important;
   }
 
