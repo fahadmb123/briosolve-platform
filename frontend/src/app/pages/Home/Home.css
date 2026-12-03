@@ -1880,3 +1880,14 @@
     gap: 1rem;
   }
 }
+
+/* Remove 1px white seam between navbar and hero on Home */
+.home-top-layout .topnav,
+.home-top-layout .prov-topnav {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.home-hero-section {
+  margin-top: -1px;
+}
