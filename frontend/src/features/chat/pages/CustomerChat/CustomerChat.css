@@ -2600,13 +2600,34 @@ body.light .chat-typing-floating-pill,
     z-index: 30 !important;
   }
 
-  .chat-layout-root:has(.chat-container-card.mobile-thread-open) {
-    bottom: 0 !important;
-  }
-
   .chat-container-card.mobile-thread-open {
     height: 100% !important;
     max-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .chat-container-card.mobile-thread-open .chat-main-pane,
+  .chat-container-card.mobile-thread-open .chat-thread-pane {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .chat-container-card.mobile-thread-open .chat-messages-area,
+  .chat-container-card.mobile-thread-open .chat-messages-list {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  .chat-container-card.mobile-thread-open .chat-input-bar,
+  .chat-container-card.mobile-thread-open .chat-input-container {
+    flex-shrink: 0 !important;
   }
 }
 
