@@ -954,12 +954,7 @@ body.dark .topnav-header {
     display: none !important;
   }
 
-  .topnav-cta-btn,
   .hide-mobile {
-    display: none !important;
-  }
-
-  .topnav-text-link {
     display: none !important;
   }
 
@@ -1277,5 +1272,14 @@ body.dark .topnav-header {
     white-space: nowrap !important;
     font-size: 0.78rem !important;
     padding: 0.35rem 0.75rem !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .topnav-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    flex-shrink: 0 !important;
   }
 }
