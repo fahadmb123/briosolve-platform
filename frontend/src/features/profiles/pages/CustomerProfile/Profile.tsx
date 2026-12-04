@@ -145,7 +145,22 @@ export default function Profile() {
                 </span>
                 <PlanBadge size="sm" clickable />
               </div>
-              <p className="text-secondary text-xs">Customer Member &bull; Joined <strong>Jan 2025</strong></p>
+              <p className="text-secondary text-xs">
+                Customer Member &bull; Joined{' '}
+                <strong>
+                  {(() => {
+                    const raw = (customerProfile as { created_at?: string; createdAt?: string } | undefined)?.created_at
+                      || (customerProfile as { createdAt?: string } | undefined)?.createdAt
+                      || (user as { created_at?: string; createdAt?: string } | null)?.createdAt
+                      || (user as { created_at?: string } | null)?.created_at;
+                    if (!raw) return 'Recently';
+                    const d = new Date(raw);
+                    return isNaN(d.getTime())
+                      ? 'Recently'
+                      : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                  })()}
+                </strong>
+              </p>
 
               <div className="profile-stats-modern">
                 <div className="stat-box">
