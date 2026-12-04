@@ -678,7 +678,7 @@
         border-radius: 10px !important;
     }
 
-    .nearby-search-bar button {
+    .nearby-search-bar .nearby-search-btn {
         width: 100% !important;
         box-sizing: border-box !important;
         height: 40px !important;
