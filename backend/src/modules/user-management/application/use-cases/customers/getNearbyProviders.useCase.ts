@@ -70,7 +70,7 @@ export class GetNearbyProvidersUseCase implements IUseCase<GetNearbyProvidersDto
             const distance = CalculateDistance(customerLat, customerLng, providerLat, providerLng);
             const providerRadius = provider.provider_profile?.service_radius_km ?? 20;
 
-            if (distance <= providerRadius && distance <= customerRadius) {
+            if (customerRadius >= 20000 || (distance <= providerRadius && distance <= customerRadius)) {
                 if (searchLower) {
                     const nameMatch = provider.name.toLowerCase().includes(searchLower);
                     const businessMatch = provider.provider_profile?.business_name?.toLowerCase().includes(searchLower);
