@@ -328,6 +328,19 @@ export default function NearbyProviders() {
                                 <span>Search</span>
                             </button>
 
+                            <button
+                                type="button"
+                                className={`nearby-glass-all-btn ${appliedRadius === 20000 ? 'active' : ''}`}
+                                onClick={() => {
+                                    setPage(1);
+                                    setSelectedRadius(20000);
+                                    setAppliedRadius(20000);
+                                }}
+                            >
+                                <i className="fas fa-globe" />
+                                <span>All Providers</span>
+                            </button>
+
                             {(search || appliedRadius !== undefined || sortBy !== 'default') && (
                                 <button type="button" onClick={handleReset} className="nearby-reset-btn">
                                     <i className="fas fa-undo" />
