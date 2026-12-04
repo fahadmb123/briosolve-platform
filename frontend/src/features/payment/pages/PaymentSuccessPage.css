@@ -243,3 +243,12 @@
     flex-direction: column;
   }
 }
+
+.paysuccess-btn-booking,
+.paysuccess-btn-primary,
+.paysuccess-btn-secondary {
+  flex: 0 1 auto;
+  min-width: max-content;
+  padding: 0.75rem 1.25rem;
+  white-space: nowrap;
+}
