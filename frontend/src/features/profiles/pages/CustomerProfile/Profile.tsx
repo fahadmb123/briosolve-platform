@@ -23,14 +23,6 @@ export default function Profile() {
   const profile = useAuthStore(state => state.profile);
   const fetchUser = useAuthStore(state => state.fetchUser);
   const customerProfile = profile as CustomerProfile | null;
-  const { data: requestsRes } = useGetMyServiceRequests({ page: 1, limit: 1 });
-  const { data: bookingsRes } = useGetCustomerBookings({ page: 1, limit: 1 });
-  const totalRequests = (requestsRes as { data?: { total?: number }; total?: number } | undefined)?.data?.total
-    ?? (requestsRes as { total?: number } | undefined)?.total
-    ?? 0;
-  const totalBookings = (bookingsRes as { data?: { total?: number }; total?: number } | undefined)?.data?.total
-    ?? (bookingsRes as { total?: number } | undefined)?.total
-    ?? 0;
 
   const defaultAddress = user?.current_address_id;
   const customerVerifiedCount = [
@@ -55,6 +47,12 @@ export default function Profile() {
 
   const { data: requestsRes, isLoading: isLoadingRequests } = useGetMyServiceRequests({ page: 1, limit: 1 });
   const { data: bookingsRes, isLoading: isLoadingBookings } = useGetCustomerBookings({ page: 1, limit: 1 });
+  const totalRequests = (requestsRes as { data?: { total?: number }; total?: number } | undefined)?.data?.total
+    ?? (requestsRes as { total?: number } | undefined)?.total
+    ?? 0;
+  const totalBookings = (bookingsRes as { data?: { total?: number }; total?: number } | undefined)?.data?.total
+    ?? (bookingsRes as { total?: number } | undefined)?.total
+    ?? 0;
   const { data: reviewsRes, isLoading: isLoadingReviews } = useMyReviewsQuery({ page: 1, limit: 1 });
 
   const requestsTotal = requestsRes?.data?.total ?? 0;
