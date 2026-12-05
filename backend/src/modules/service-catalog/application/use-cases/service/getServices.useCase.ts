@@ -11,12 +11,17 @@ export class GetServicesUseCase implements IUseCase<GetServicesDto, { services: 
     ){}
 
     async execute(input: GetServicesDto): Promise<{ services: ServiceResponseDto[], total: number }> {
+        const useCache = input.filter === "ACTIVE";
         const cacheKey = `catalog:services:${JSON.stringify(input)}`;
-        const cached = await getCatalogCache<{ services: ServiceResponseDto[], total: number }>(cacheKey);
-        if (cached) return cached;
+        if (useCache) {
+            const cached = await getCatalogCache<{ services: ServiceResponseDto[], total: number }>(cacheKey);
+            if (cached) return cached;
+        }
 
         const result = await this._serviceRepository.get(input);
-        await setCatalogCache(cacheKey, result);
+        if (useCache) {
+            await setCatalogCache(cacheKey, result);
+        }
         return result;
     }
 }
