@@ -7,7 +7,7 @@ export function AppToaster() {
   return (
     <Toaster
       position="bottom-center"
-      containerStyle={toastContainerStyle}
+      containerStyle={{ ...toastContainerStyle, zIndex: 20000 }}
       toastOptions={toastOptions}
     >
       {(t) => (
