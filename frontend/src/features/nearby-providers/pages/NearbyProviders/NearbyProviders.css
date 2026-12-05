@@ -723,3 +723,7 @@
     color: #9a3412 !important;
     box-shadow: 0 6px 16px rgba(255, 121, 0, 0.16);
 }
+
+.nearby-search-bar .nearby-search-input {
+    padding-left: 2.35rem !important;
+}

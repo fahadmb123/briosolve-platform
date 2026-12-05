@@ -16,8 +16,12 @@ export async function setCatalogCache<T>(key: string, value: T): Promise<void> {
 export async function invalidateCatalogCache(prefix: "catalog:categories:" | "catalog:services:"): Promise<void> {
     if (!redisClient.isReady) return;
     const keys: string[] = [];
-    for await (const key of redisClient.scanIterator({ MATCH: `${prefix}*`, COUNT: 100 })) {
-        keys.push(String(key));
+    for await (const entry of redisClient.scanIterator({ MATCH: `${prefix}*`, COUNT: 100 })) {
+        if (Array.isArray(entry)) {
+            keys.push(...entry.map(String));
+        } else {
+            keys.push(String(entry));
+        }
     }
     if (keys.length > 0) {
         await redisClient.del(keys);
