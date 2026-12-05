@@ -330,9 +330,9 @@
   pointer-events: none;
 }
 
-.notif-search-input {
+.notif-search-box .notif-search-input {
   width: 100%;
-  padding: 0.48rem 2rem 0.48rem 2.1rem;
+  padding: 0.48rem 2rem 0.48rem 2.2rem !important;
   border: 1px solid var(--notif-border);
   background: var(--notif-surface-muted);
   color: var(--text);
