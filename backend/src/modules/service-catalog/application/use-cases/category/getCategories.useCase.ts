@@ -11,9 +11,12 @@ export class GetCategoriesUseCase implements IUseCase<GetCategoriesDto,{categori
         private readonly _categoryRepository : ICategoryRepository
     ){}
     async execute(input: GetCategoriesDto): Promise<{categories:CategoryResponseDto[], total: number, totalPages: number}> {
+        const useCache = input.filter === "ACTIVE";
         const cacheKey = `catalog:categories:${JSON.stringify(input)}`;
-        const cached = await getCatalogCache<{categories:CategoryResponseDto[], total: number, totalPages: number}>(cacheKey);
-        if (cached) return cached;
+        if (useCache) {
+            const cached = await getCatalogCache<{categories:CategoryResponseDto[], total: number, totalPages: number}>(cacheKey);
+            if (cached) return cached;
+        }
 
         const response = await this._categoryRepository.get(input)
 
@@ -25,7 +28,9 @@ export class GetCategoriesUseCase implements IUseCase<GetCategoriesDto,{categori
             total: response.total,
             totalPages
         };
-        await setCatalogCache(cacheKey, result);
+        if (useCache) {
+            await setCatalogCache(cacheKey, result);
+        }
         return result;
     }
 }
