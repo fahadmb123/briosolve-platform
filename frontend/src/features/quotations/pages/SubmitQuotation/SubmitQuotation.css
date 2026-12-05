@@ -255,7 +255,7 @@
 }
 
 .quote-amount-input {
-    padding-left: 2.15rem;
+    padding-left: 2.25rem !important;
     font-weight: 600;
     font-size: 1rem;
 }
