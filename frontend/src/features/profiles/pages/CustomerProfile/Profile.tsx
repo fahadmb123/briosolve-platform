@@ -23,6 +23,14 @@ export default function Profile() {
   const profile = useAuthStore(state => state.profile);
   const fetchUser = useAuthStore(state => state.fetchUser);
   const customerProfile = profile as CustomerProfile | null;
+  const { data: requestsRes } = useGetMyServiceRequests({ page: 1, limit: 1 });
+  const { data: bookingsRes } = useGetCustomerBookings({ page: 1, limit: 1 });
+  const totalRequests = (requestsRes as { data?: { total?: number }; total?: number } | undefined)?.data?.total
+    ?? (requestsRes as { total?: number } | undefined)?.total
+    ?? 0;
+  const totalBookings = (bookingsRes as { data?: { total?: number }; total?: number } | undefined)?.data?.total
+    ?? (bookingsRes as { total?: number } | undefined)?.total
+    ?? 0;
 
   const defaultAddress = user?.current_address_id;
   const customerVerifiedCount = [
@@ -149,11 +157,11 @@ export default function Profile() {
 
               <div className="profile-stats-modern">
                 <div className="stat-box">
-                  <span className="stat-value">14</span>
+                  <span className="stat-value">{totalRequests}</span>
                   <span className="stat-label"><i className="fas fa-file-alt text-primary mr-1"></i> Requests</span>
                 </div>
                 <div className="stat-box">
-                  <span className="stat-value">12</span>
+                  <span className="stat-value">{totalBookings}</span>
                   <span className="stat-label"><i className="fas fa-calendar-check text-success mr-1"></i> Bookings</span>
                 </div>
               </div>
