@@ -51,6 +51,7 @@ export class UpdateServiceUseCase implements IUseCase<UpdateServiceUseCaseDto, S
             throw new ApplicationError("INTERNAL_SERVER_ERROR", "Failed to update service", "INTERNAL");
         }
         await invalidateCatalogCache("catalog:services:");
+        await invalidateCatalogCache("catalog:categories:");
         return service;
     }
 }
