@@ -2467,6 +2467,7 @@ body.has-verification-warning .chat-layout-root,
 [class*="search-box"] input,
 [class*="search-bar"] input,
 [class*="search-wrap"] input,
-input[class*="search-input"] {
+input[class*="search-input"],
+div:has(> i.fa-search) > input {
   padding-left: 2.35rem !important;
 }
