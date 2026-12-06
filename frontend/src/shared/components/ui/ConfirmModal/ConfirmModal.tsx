@@ -40,7 +40,7 @@ const ConfirmModalComponent: React.FC<ConfirmModalProps> = ({
     if (!isOpen) return null;
 
     return createPortal(
-        <div className="confirm-modal-overlay" onClick={(e) => e.stopPropagation()}>
+        <div className="confirm-modal-overlay" style={{ zIndex: 99999 }} onClick={(e) => e.stopPropagation()}>
             <div className="confirm-modal-content" onClick={(e) => e.stopPropagation()}>
                 <h3 className="h5 mb-2" style={{ fontWeight: 600 }}>{title}</h3>
                 <p className="text-secondary text-sm mb-6">{message}</p>
