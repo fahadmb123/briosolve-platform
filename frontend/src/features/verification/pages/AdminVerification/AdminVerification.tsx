@@ -285,7 +285,7 @@ export default function Verification({ onTotalChange }: AdminVerificationProps =
       />
 
       <VerificationReviewModal
-        isOpen={!!selectedDossier}
+        isOpen={!!selectedDossier && !docToApprove && !docToReject}
         onClose={() => setSelectedDossier(null)}
         dossier={selectedDossier}
         isLoading={updateKycStatus.isPending}
