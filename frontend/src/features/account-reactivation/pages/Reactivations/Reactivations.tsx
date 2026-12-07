@@ -282,7 +282,7 @@ export default function Reactivations({ onTotalChange }: ReactivationsProps = {}
 
       {/* Review Modal */}
       <ReactivationReviewModal
-        isOpen={!!selectedRequest}
+        isOpen={!!selectedRequest && !requestToActivate && !pendingRejectConfirmation}
         onClose={() => setSelectedRequest(null)}
         request={selectedRequest}
         isLoading={updateStatus.isPending}
