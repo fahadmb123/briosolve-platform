@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -30,7 +31,7 @@ export class ChatController extends BaseController {
             recipientId: req.body.recipientId
         });
 
-        this.sendSuccess(res, "Conversation started", conversation, 201);
+        this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.CONVERSATION_STARTED, conversation, 201);
     };
 
     getConversations = async (req: Request, res: Response): Promise<void> => {
@@ -39,7 +40,7 @@ export class ChatController extends BaseController {
             userId
         });
 
-        this.sendSuccess(res, "Conversations fetched successfully", conversations);
+        this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.CONVERSATIONS_FETCHED_SUCCESSFULLY, conversations);
     };
 
     getMessages = async (req: Request, res: Response): Promise<void> => {
@@ -55,7 +56,7 @@ export class ChatController extends BaseController {
             limit
         });
 
-        this.sendSuccess(res, "Messages fetched successfully", messages);
+        this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.MESSAGES_FETCHED_SUCCESSFULLY, messages);
     };
 
     sendMessage = async (req: Request, res: Response): Promise<void> => {
@@ -69,7 +70,7 @@ export class ChatController extends BaseController {
             messageType: req.body.messageType ?? "TEXT"
         });
 
-        this.sendSuccess(res, "Message sent successfully", message, 201);
+        this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.MESSAGE_SENT_SUCCESSFULLY, message, 201);
     };
 
     markAsRead = async (req: Request, res: Response): Promise<void> => {
@@ -81,7 +82,7 @@ export class ChatController extends BaseController {
             userId
         });
 
-        this.sendSuccess(res, "Messages marked as read", null);
+        this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.MESSAGES_MARKED_AS_READ, null);
     };
 
     uploadAttachment = async (req: Request, res: Response): Promise<void> => {
@@ -94,7 +95,7 @@ export class ChatController extends BaseController {
         }
 
         const key = await this._imageUploadService.uploadImage(req.file.buffer, "chat");
-        this.sendSuccess(res, "Image uploaded successfully", { imageUrl: key, key });
+        this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.IMAGE_UPLOADED_SUCCESSFULLY, { imageUrl: key, key });
     };
 }
 

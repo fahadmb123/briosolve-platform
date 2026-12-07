@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateNotificationRequestDto } from "../../application/dtos/request/create-notificastion.dto";
@@ -26,7 +27,7 @@ export class NotificationController extends BaseController {
 
         this.sendSuccess(
             res,
-            "Notification Created!",
+            RESPONSE_MESSAGES.NOTIFICATION.NOTIFICATION_CREATED,
             notification
         );
     };
@@ -45,7 +46,7 @@ export class NotificationController extends BaseController {
 
         this.sendSuccess(
             res,
-            "Fetched!",
+            RESPONSE_MESSAGES.NOTIFICATION.FETCHED,
             notifications
         );
     };
@@ -61,7 +62,7 @@ export class NotificationController extends BaseController {
 
         this.sendSuccess(
             res,
-            "Updated!"
+            RESPONSE_MESSAGES.NOTIFICATION.UPDATED
         );
     };
 
@@ -70,7 +71,7 @@ export class NotificationController extends BaseController {
 
         this.sendSuccess(
             res,
-            "Updated!"
+            RESPONSE_MESSAGES.NOTIFICATION.UPDATED
         );
     };
 
@@ -79,7 +80,7 @@ export class NotificationController extends BaseController {
 
         this.sendSuccess(
             res,
-            "Counted!",
+            RESPONSE_MESSAGES.NOTIFICATION.COUNTED,
             count
         );
     };
@@ -96,7 +97,7 @@ export class NotificationController extends BaseController {
 
         this.sendSuccess(
             res,
-            "Push subscription saved!"
+            RESPONSE_MESSAGES.NOTIFICATION.PUSH_SUBSCRIPTION_SAVED
         );
     };
 
@@ -109,7 +110,7 @@ export class NotificationController extends BaseController {
 
         this.sendSuccess(
             res,
-            "Push subscription removed!"
+            RESPONSE_MESSAGES.NOTIFICATION.PUSH_SUBSCRIPTION_REMOVED
         );
     };
 }

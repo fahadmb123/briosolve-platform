@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Response, Request } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUserTokenPayload } from "../../../../shared/interfaces/IToken";
@@ -39,7 +40,7 @@ export class AuthController extends BaseController {
         res.cookie("access_token", response.accessToken, accessTokenCookie);
         res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
 
-        return this.sendSuccess(res, "Authenticated", {
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.AUTHENTICATED, {
             accessToken: response.accessToken,
             user: UserMapper.toDto(response.isExist)
         });
@@ -61,7 +62,7 @@ export class AuthController extends BaseController {
         res.cookie("access_token", response.accessToken, accessTokenCookie);
         res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
 
-        return this.sendSuccess(res, "Token refreshed successfully");
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.TOKEN_REFRESHED_SUCCESSFULLY);
     };
 
     logout = async (req: Request, res: Response) => {
@@ -74,14 +75,14 @@ export class AuthController extends BaseController {
         res.clearCookie("access_token", clearAccessTokenCookieOptions);
         res.clearCookie("refresh_token", clearRefreshTokenCookieOptions);
 
-        return this.sendSuccess(res, "Logged Out");
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.LOGGED_OUT);
     };
 
     getMe = async (req: Request, res: Response) => {
         const user = req.user!;
         const response = await this._getMeUseCase.execute(user);
 
-        return this.sendSuccess(res, "", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.SUCCESS, response);
     };
 
     emailVerify = async (req: Request, res: Response) => {
@@ -97,6 +98,6 @@ export class AuthController extends BaseController {
 
         res.cookie("registration_id", response.registrationId, registrationCookie);
 
-        return this.sendSuccess(res, "OTP Sent Successfully", { expiresIn: response.expiresIn });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn });
     };
 }

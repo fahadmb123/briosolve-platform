@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -47,7 +48,7 @@ export class VerificationController extends BaseController {
         };
 
         const result = await this._uploadVerificationDocumentUseCase.execute(input);
-        return this.sendSuccess(res, "Submitted!", result);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.KYC_VERIFICATION.SUBMITTED, result);
     };
 
     updateVerification = async (req: Request, res: Response) => {
@@ -90,7 +91,7 @@ export class VerificationController extends BaseController {
         };
 
         const result = await this._updateVerificationDocumentUseCase.execute(input);
-        return this.sendSuccess(res, "Updated!", result);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.KYC_VERIFICATION.UPDATED, result);
     };
 
     deleteVerification = async (req: Request, res: Response) => {
@@ -104,13 +105,13 @@ export class VerificationController extends BaseController {
             id: id as string,
             userId: user.userId
         });
-        return this.sendSuccess(res, "Deleted!", null);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.KYC_VERIFICATION.DELETED, null);
     };
 
     getProviderVerifications = async (req: Request, res: Response) => {
         const user = req.user!;
         const documents = await this._getProviderVerificationsUseCase.execute(user.userId);
-        return this.sendSuccess(res, "Verification documents retrieved successfully", documents);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.KYC_VERIFICATION.VERIFICATION_DOCUMENTS_RETRIEVED_SUCCESSFULLY, documents);
     };
 
     getAdminVerifications = async (req: Request, res: Response) => {
@@ -127,7 +128,7 @@ export class VerificationController extends BaseController {
             status,
             sort
         });
-        return this.sendSuccess(res, "Admin verification requests retrieved successfully", result);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.KYC_VERIFICATION.ADMIN_VERIFICATION_REQUESTS_RETRIEVED_SUCCESSFULLY, result);
     };
 
     updateKycStatus = async (req: Request, res: Response) => {

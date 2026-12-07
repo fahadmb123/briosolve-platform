@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import type { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -43,7 +44,7 @@ export class SubscriptionController extends BaseController {
             activeOnly
         });
 
-        return this.sendSuccess(res, "Subscription plans retrieved successfully", plans);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_PLANS_RETRIEVED_SUCCESSFULLY, plans);
     };
 
     updatePlan = async (req: Request, res: Response) => {
@@ -61,7 +62,7 @@ export class SubscriptionController extends BaseController {
             }
         });
 
-        return this.sendSuccess(res, "Subscription plan updated successfully", updated);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_PLAN_UPDATED_SUCCESSFULLY, updated);
     };
 
     getSubscribers = async (req: Request, res: Response) => {
@@ -77,14 +78,14 @@ export class SubscriptionController extends BaseController {
             status
         });
 
-        return this.sendSuccess(res, "Subscribers retrieved successfully", subscribers);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIBERS_RETRIEVED_SUCCESSFULLY, subscribers);
     };
 
     cancelSubscription = async (req: Request, res: Response) => {
         const subscriptionId = req.params.id as string;
         const canceled = await this._cancelSubscriptionUseCase.execute({ subscriptionId });
 
-        return this.sendSuccess(res, "Subscription canceled successfully", canceled);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_CANCELED_SUCCESSFULLY, canceled);
     };
 
     extendSubscription = async (req: Request, res: Response) => {
@@ -96,7 +97,7 @@ export class SubscriptionController extends BaseController {
             days
         });
 
-        return this.sendSuccess(res, "Subscription period extended successfully", extended);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_PERIOD_EXTENDED_SUCCESSFULLY, extended);
     };
 
     getTransactions = async (req: Request, res: Response) => {
@@ -108,7 +109,7 @@ export class SubscriptionController extends BaseController {
             status
         });
 
-        return this.sendSuccess(res, "Subscription transactions retrieved successfully", transactions);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_TRANSACTIONS_RETRIEVED_SUCCESSFULLY, transactions);
     };
 
     getMySubscription = async (req: Request, res: Response) => {
@@ -118,7 +119,7 @@ export class SubscriptionController extends BaseController {
             userRole: user.role
         });
 
-        return this.sendSuccess(res, "My subscription details retrieved successfully", mySubscription);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.MY_SUBSCRIPTION_DETAILS_RETRIEVED_SUCCESSFULLY, mySubscription);
     };
 
     subscribeFree = async (req: Request, res: Response) => {
@@ -131,7 +132,7 @@ export class SubscriptionController extends BaseController {
             planId
         });
 
-        return this.sendSuccess(res, "Subscribed to free plan successfully", result);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIBED_TO_FREE_PLAN_SUCCESSFULLY, result);
     };
 
     createOrder = async (req: Request, res: Response) => {
@@ -144,7 +145,7 @@ export class SubscriptionController extends BaseController {
             planId
         });
 
-        return this.sendSuccess(res, "Subscription order generated successfully", order);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_ORDER_GENERATED_SUCCESSFULLY, order);
     };
 
     verifyPayment = async (req: Request, res: Response) => {
@@ -160,13 +161,13 @@ export class SubscriptionController extends BaseController {
             razorpaySignature
         });
 
-        return this.sendSuccess(res, "Subscription payment verified and activated successfully", result);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_PAYMENT_VERIFIED_AND_ACTIVATED_SUCCESSFULLY, result);
     };
 
     getInvoices = async (req: Request, res: Response) => {
         const user = req.user!;
         const invoices = await this._getUserInvoicesUseCase.execute({ userId: user.userId });
 
-        return this.sendSuccess(res, "User subscription invoices retrieved successfully", invoices);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SUBSCRIPTION.USER_SUBSCRIPTION_INVOICES_RETRIEVED_SUCCESSFULLY, invoices);
     };
 }

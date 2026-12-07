@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { registrationCookie } from "../../../../shared/utils/cookieConfig";
@@ -18,7 +19,7 @@ export class ReactivationController extends BaseController {
         const { email } = req.body;
         const response = await this._sendReactivationOtpUseCase.execute({ email });
         res.cookie("registration_id", response.registrationId, registrationCookie);
-        return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn });
     };
 
     requestReactivation = async (req: Request, res: Response) => {
@@ -32,7 +33,7 @@ export class ReactivationController extends BaseController {
         if (registrationId) {
             res.clearCookie("registration_id");
         }
-        return this.sendSuccess(res, "", result);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SUCCESS, result);
     };
 
     getReactivations = async (req: Request, res: Response) => {
@@ -52,7 +53,7 @@ export class ReactivationController extends BaseController {
             sort
         });
 
-        return this.sendSuccess(res, "", {
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SUCCESS, {
             requests: result.requests,
             total: result.total,
             totalPages: result.totalPages

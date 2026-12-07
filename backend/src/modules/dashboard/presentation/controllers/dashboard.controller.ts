@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -23,13 +24,13 @@ export class DashboardController extends BaseController {
         const userId = req.user?.userId as string;
         const response = await this._getProviderDashboardUseCase.execute({ userId });
 
-        return this.sendSuccess(res, "Provider dashboard retrieved successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.DASHBOARD.PROVIDER_DASHBOARD_RETRIEVED_SUCCESSFULLY, response);
     };
 
     getAdminDashboard = async (_req: Request, res: Response) => {
         const response = await this._getAdminDashboardUseCase.execute();
 
-        return this.sendSuccess(res, "Admin dashboard retrieved successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.DASHBOARD.ADMIN_DASHBOARD_RETRIEVED_SUCCESSFULLY, response);
     };
 
     getAdminAuditLogs = async (req: Request, res: Response) => {
@@ -40,13 +41,13 @@ export class DashboardController extends BaseController {
 
         const response = await this._getAdminAuditLogsUseCase.execute({ page, limit, type, search });
 
-        return this.sendSuccess(res, "Admin audit logs retrieved successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.DASHBOARD.ADMIN_AUDIT_LOGS_RETRIEVED_SUCCESSFULLY, response);
     };
 
     getAdminAnalytics = async (req: Request, res: Response) => {
         const timeframe = req.query.timeframe as string | undefined;
         const response = await this._getAdminAnalyticsUseCase.execute({ timeframe });
 
-        return this.sendSuccess(res, "Admin analytics retrieved successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.DASHBOARD.ADMIN_ANALYTICS_RETRIEVED_SUCCESSFULLY, response);
     };
 }

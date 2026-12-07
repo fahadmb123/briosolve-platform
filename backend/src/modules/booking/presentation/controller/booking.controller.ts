@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -34,7 +35,7 @@ export class BookingController extends BaseController {
             reason
         });
 
-        return this.sendSuccess(res, "Booking status updated by admin successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.BOOKING.BOOKING_STATUS_UPDATED_BY_ADMIN_SUCCESSFULLY, response, 200);
     };
 
     getAdminBookings = async (req: Request, res: Response) => {
@@ -52,7 +53,7 @@ export class BookingController extends BaseController {
             paymentStatus
         });
 
-        return this.sendSuccess(res, "Admin bookings retrieved successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.BOOKING.ADMIN_BOOKINGS_RETRIEVED_SUCCESSFULLY, response, 200);
     };
 
     getById = async (req: Request, res: Response) => {
@@ -64,7 +65,7 @@ export class BookingController extends BaseController {
             userId: userId!
         });
 
-        return this.sendSuccess(res, "Booking retrieved successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.BOOKING.BOOKING_RETRIEVED_SUCCESSFULLY, response, 200);
     };
 
     getCustomerBookings = async (req: Request, res: Response) => {
@@ -82,7 +83,7 @@ export class BookingController extends BaseController {
             status
         });
 
-        return this.sendSuccess(res, "Customer bookings retrieved successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.BOOKING.CUSTOMER_BOOKINGS_RETRIEVED_SUCCESSFULLY, response, 200);
     };
 
     getProviderBookings = async (req: Request, res: Response) => {
@@ -100,7 +101,7 @@ export class BookingController extends BaseController {
             status
         });
 
-        return this.sendSuccess(res, "Provider bookings retrieved successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.BOOKING.PROVIDER_BOOKINGS_RETRIEVED_SUCCESSFULLY, response, 200);
     };
 
     updateStatus = async (req: Request, res: Response) => {
@@ -116,7 +117,7 @@ export class BookingController extends BaseController {
             totalAmount: totalAmount !== undefined ? Number(totalAmount) : undefined
         });
 
-        return this.sendSuccess(res, "Booking status updated successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.BOOKING.BOOKING_STATUS_UPDATED_SUCCESSFULLY, response, 200);
     };
 
     reportMismatch = async (req: Request, res: Response) => {
@@ -133,7 +134,7 @@ export class BookingController extends BaseController {
             suggestedCategoryId
         });
 
-        return this.sendSuccess(res, "Scope mismatch report submitted to customer", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.BOOKING.SCOPE_MISMATCH_REPORT_SUBMITTED_TO_CUSTOMER, response, 200);
     };
 
     resolveMismatch = async (req: Request, res: Response) => {

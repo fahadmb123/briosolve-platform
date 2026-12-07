@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -22,6 +23,6 @@ export class WalletController extends BaseController {
             offset
         });
 
-        return this.sendSuccess(res, "Wallet retrieved successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.WALLET.WALLET_RETRIEVED_SUCCESSFULLY, response, 200);
     };
 }

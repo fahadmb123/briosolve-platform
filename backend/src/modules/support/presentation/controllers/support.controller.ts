@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -57,7 +58,7 @@ export class SupportController extends BaseController {
     authorName: authorName || (role === "PROVIDER" ? "Provider" : "Customer")
       });
 
-      return this.sendSuccess(res, "Ticket created successfully", response, 201);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.SUPPORT.TICKET_CREATED_SUCCESSFULLY, response, 201);
   };
 
   getMyTickets = async (req: Request, res: Response) => {
@@ -75,7 +76,7 @@ export class SupportController extends BaseController {
     limit
       });
 
-      return this.sendSuccess(res, "Tickets retrieved successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.SUPPORT.TICKETS_RETRIEVED_SUCCESSFULLY, response, 200);
   };
 
   getAdminTickets = async (req: Request, res: Response) => {
@@ -93,7 +94,7 @@ export class SupportController extends BaseController {
     limit
       });
 
-      return this.sendSuccess(res, "Admin tickets retrieved successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.SUPPORT.ADMIN_TICKETS_RETRIEVED_SUCCESSFULLY, response, 200);
   };
 
   updateTicketStatus = async (req: Request, res: Response) => {
@@ -108,6 +109,6 @@ export class SupportController extends BaseController {
     adminId
       });
 
-      return this.sendSuccess(res, "Ticket status updated successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.SUPPORT.TICKET_STATUS_UPDATED_SUCCESSFULLY, response, 200);
   };
 }

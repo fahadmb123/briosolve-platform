@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -19,7 +20,7 @@ export class ProviderServiceController extends BaseController {
     getProviderServices = async (req: Request, res: Response) => {
         const user = req.user!;
         const services = await this._getProviderServicesUseCase.execute(user.userId);
-        return this.sendSuccess(res, "Provider services fetched successfully", services);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.PROVIDER_SERVICES_FETCHED_SUCCESSFULLY, services);
     };
 
     addProviderServices = async (req: Request, res: Response) => {
@@ -29,7 +30,7 @@ export class ProviderServiceController extends BaseController {
             userId: user.userId,
             serviceIds: Array.isArray(serviceIds) ? serviceIds : []
         });
-        return this.sendSuccess(res, "Services added", services);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.SERVICES_ADDED, services);
     };
 
     deleteProviderService = async (req: Request, res: Response) => {
@@ -39,7 +40,7 @@ export class ProviderServiceController extends BaseController {
             userId: user.userId,
             serviceId: id
         });
-        return this.sendSuccess(res, "Service removed", services);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.SERVICE_REMOVED, services);
     };
 
     deleteProviderCategory = async (req: Request, res: Response) => {
@@ -49,6 +50,6 @@ export class ProviderServiceController extends BaseController {
             userId: user.userId,
             categoryId: id
         });
-        return this.sendSuccess(res, "Category removed", services);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.CATEGORY_REMOVED, services);
     };
 }

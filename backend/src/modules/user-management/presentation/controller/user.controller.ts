@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Response,Request} from "express"
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUpdateUserStatusUseCase } from "../../application/interfaces/use-cases/users/update-user.interface";
@@ -15,7 +16,7 @@ export class UserController extends BaseController{
     getProfile = async (req:Request,res:Response) => {
         const response = await this._getProfileUseCase.execute({id:req.user?.userId!,role:req.user?.role!})
 
-        return this.sendSuccess(res,"",{
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.SUCCESS,{
             user: UserMapper.toDto(response.user),
             profile: response.profile ? response.profile : null
         }) 
@@ -29,6 +30,6 @@ export class UserController extends BaseController{
             adminId: req.user?.userId
         })
 
-        return this.sendSuccess(res,"Updated!")
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED)
     }
 }

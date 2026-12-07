@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -35,7 +36,7 @@ export class ServiceController extends BaseController {
             imageBuffer: req.file.buffer
         });
 
-        return this.sendSuccess(res, "Added", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.ADDED, response);
     }
 
     updateService = async (req: Request, res: Response) => {
@@ -60,7 +61,7 @@ export class ServiceController extends BaseController {
             imageBuffer: req.file ? req.file.buffer : undefined
         });
 
-        return this.sendSuccess(res, "Updated!", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.UPDATED, response);
     }
 
     getServices = async (req: Request, res: Response) => {
@@ -72,7 +73,7 @@ export class ServiceController extends BaseController {
             search: req.query.search as string | undefined
         });
 
-        return this.sendSuccess(res, "", {
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.SUCCESS, {
             services: response.services,
             total: response.total,
             totalPages: Math.ceil(response.total / limit)
@@ -84,6 +85,6 @@ export class ServiceController extends BaseController {
         if (!id) throw new ApplicationError("BAD_REQUEST", "Service ID is required", "UNSUPPORTED");
 
         const response = await this._deleteServiceUseCase.execute(id as string);
-        return this.sendSuccess(res, "Service deleted successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.SERVICE_DELETED_SUCCESSFULLY, response);
     }
 }

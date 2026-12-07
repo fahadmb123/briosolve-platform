@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IPendingCustomerRegistration, IPendingRegistrationStore } from "../../../../shared/interfaces/IPendingRegistration-store";
@@ -44,13 +45,13 @@ class OtpVarificationController extends BaseController {
 
         const response = await this._resendOtpUseCase.execute(registrationId);
 
-        return this.sendSuccess(res, "OTP resent successfully", { expiresIn: response.expiresIn });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.OTP_RESENT_SUCCESSFULLY, { expiresIn: response.expiresIn });
     };
 
     getStatus = async (req: Request, res: Response) => {
         const registrationId = req.cookies.registration_id;
 
-        if (!registrationId) return this.sendSuccess(res, "", { attempts: 0, expiresIn: 0 });
+        if (!registrationId) return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.SUCCESS, { attempts: 0, expiresIn: 0 });
 
         const response = await this._pendingRegistrationStore.get(registrationId);
 
@@ -58,7 +59,7 @@ class OtpVarificationController extends BaseController {
 
         if (response && response.otpExpiresAt) expiresIn = Math.max(0, Math.floor((response.otpExpiresAt - Date.now()) / 1000));
 
-        return this.sendSuccess(res, "", { attempts: response?.attempts || 0, expiresIn, email: response?.email || "", phone: response?.phone || "", for: response?.for || "" });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.SUCCESS, { attempts: response?.attempts || 0, expiresIn, email: response?.email || "", phone: response?.phone || "", for: response?.for || "" });
     };
 }
 

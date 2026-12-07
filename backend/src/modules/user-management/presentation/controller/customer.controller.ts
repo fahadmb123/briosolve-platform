@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request,Response } from "express"
 import { accessTokenCookie } from "../../../../shared/utils/cookieConfig"
 import { BaseController } from "../../../../shared/base/controller/baseController"
@@ -37,7 +38,7 @@ export class CustomerController extends BaseController{
 
         res.cookie("registration_id",response.registrationId,registrationCookie)
 
-        return this.sendSuccess(res,"OTP sent successfully",{expiresIn: response.expiresIn})
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY,{expiresIn: response.expiresIn})
     }
 
     getCustomers = async (req:Request,res:Response) => {
@@ -48,7 +49,7 @@ export class CustomerController extends BaseController{
             search:req.query.search as string | undefined
         })
 
-        return this.sendSuccess(res,"",{
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.SUCCESS,{
             users: response.users.map(u => UserMapper.toDto(u)),
             total: response.total,
             totalPages: response.totalPages
@@ -58,7 +59,7 @@ export class CustomerController extends BaseController{
     updateProfile = async (req:Request,res:Response) => {
         await this._updateCustomerProfileUseCase.execute({id:req.user?.userId!,data:req.body})
 
-        return this.sendSuccess(res,"Updated!")
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED)
     }
     
     uploadProfileImage = async (req:Request,res:Response) => {
@@ -78,7 +79,7 @@ export class CustomerController extends BaseController{
             data: { profile_image: key }
         })
 
-        return this.sendSuccess(res,"Updated!", { profile_image: key })
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED, { profile_image: key })
     }
     
     deleteProfileImage = async (req:Request,res:Response) => {
@@ -100,14 +101,14 @@ export class CustomerController extends BaseController{
             data: { profile_image: "" }
         })
 
-        return this.sendSuccess(res,"Deleted!", { profile_image: null })
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.DELETED, { profile_image: null })
     }
 
     sendBecomeProviderOtp = async (req:Request,res:Response) => {
         const userId = req.user!.userId
         const response = await this._sendBecomeProviderOtpUseCase.execute(userId)
         res.cookie("registration_id", response.registrationId, registrationCookie)
-        return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn })
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn })
     }
 
     becomeProvider = async (req:Request,res:Response) => {
@@ -119,7 +120,7 @@ export class CustomerController extends BaseController{
         const newToken = await this._jwtService.generate({ userId: user.userId, role: "PROVIDER" })
         res.cookie("access_token", newToken, accessTokenCookie)
         if (registrationId) res.clearCookie("registration_id")
-        return this.sendSuccess(res, "Switched to Provider!")
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SWITCHED_TO_PROVIDER)
     }
 
     getNearbyProviders = async (req: Request, res: Response) => {
@@ -132,7 +133,7 @@ export class CustomerController extends BaseController{
             radius: req.query.radius ? Number(req.query.radius) : undefined
         });
 
-        return this.sendSuccess(res, "Nearby providers fetched successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.NEARBY_PROVIDERS_FETCHED_SUCCESSFULLY, response);
     }
 
     getProviderPublicProfile = async (req: Request, res: Response) => {
@@ -143,6 +144,6 @@ export class CustomerController extends BaseController{
             customerId: user?.userId
         });
 
-        return this.sendSuccess(res, "Provider profile fetched successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.PROVIDER_PROFILE_FETCHED_SUCCESSFULLY, response);
     }
 }
