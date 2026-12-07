@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -25,7 +26,7 @@ export class CategoryController extends BaseController {
             imageBuffer: req.file.buffer
         });
 
-        return this.sendSuccess(res, "Added", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.ADDED, response);
     }
 
     updateCategory = async (req: Request, res: Response) => {
@@ -40,7 +41,7 @@ export class CategoryController extends BaseController {
             imageBuffer: req.file ? req.file.buffer : undefined
         });
 
-        return this.sendSuccess(res, "Updated!", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.UPDATED, response);
     }
 
     getCategories = async (req: Request, res: Response) => {
@@ -51,7 +52,7 @@ export class CategoryController extends BaseController {
             search: req.query.search as string | undefined
         });
 
-        return this.sendSuccess(res, "", {
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.SUCCESS, {
             categories: response.categories,
             total: response.total,
             totalPages: response.totalPages
@@ -63,6 +64,6 @@ export class CategoryController extends BaseController {
         if (!id) throw new ApplicationError("BAD_REQUEST", "Category ID is required", "UNSUPPORTED");
 
         const response = await this._deleteCategoryUseCase.execute(id as string);
-        return this.sendSuccess(res, "Category deleted successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.CATEGORY_DELETED_SUCCESSFULLY, response);
     }
 }

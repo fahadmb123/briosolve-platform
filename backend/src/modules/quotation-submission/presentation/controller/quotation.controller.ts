@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -33,7 +34,7 @@ export class QuotationController extends BaseController {
             providerUserId
         });
 
-        return this.sendSuccess(res, "Submitted", response, 201);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.QUOTATION_SUBMISSION.SUBMITTED, response, 201);
     };
 
     getMyQuotations = async (req: Request, res: Response) => {
@@ -52,7 +53,7 @@ export class QuotationController extends BaseController {
             sortBy
         });
 
-        return this.sendSuccess(res, "Fetched", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.QUOTATION_SUBMISSION.FETCHED, response, 200);
     };
 
     updateQuotation = async (req: Request, res: Response) => {
@@ -65,7 +66,7 @@ export class QuotationController extends BaseController {
             providerUserId: providerUserId!
         });
 
-        return this.sendSuccess(res, "Updated", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.QUOTATION_SUBMISSION.UPDATED, response, 200);
     };
 
     getRequestQuotations = async (req: Request, res: Response) => {
@@ -79,7 +80,7 @@ export class QuotationController extends BaseController {
             userRole
         });
 
-        return this.sendSuccess(res, "Fetched quotations", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.QUOTATION_SUBMISSION.FETCHED_QUOTATIONS, response, 200);
     };
 
     acceptQuotation = async (req: Request, res: Response) => {
@@ -91,7 +92,7 @@ export class QuotationController extends BaseController {
             customerUserId: customerUserId!
         });
 
-        return this.sendSuccess(res, "Quotation accepted", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_ACCEPTED, response, 200);
     };
 
     rejectQuotation = async (req: Request, res: Response) => {
@@ -105,6 +106,6 @@ export class QuotationController extends BaseController {
             reason
         });
 
-        return this.sendSuccess(res, "Quotation declined", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_DECLINED, response, 200);
     };
 }

@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -38,7 +39,7 @@ export class ServiceRequestController extends BaseController {
             customerId
         });
 
-        return this.sendSuccess(res, "Service request created successfully", response, 201);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_REQUEST.SERVICE_REQUEST_CREATED_SUCCESSFULLY, response, 201);
     };
 
     getMyServiceRequests = async (req: Request, res: Response) => {
@@ -62,7 +63,7 @@ export class ServiceRequestController extends BaseController {
             sortBy
         });
 
-        return this.sendSuccess(res, "Customer service requests retrieved successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_REQUEST.CUSTOMER_SERVICE_REQUESTS_RETRIEVED_SUCCESSFULLY, response, 200);
     };
 
     getProviderServiceRequests = async (req: Request, res: Response) => {
@@ -90,7 +91,7 @@ export class ServiceRequestController extends BaseController {
             sortBy
         });
 
-        return this.sendSuccess(res, "Provider service requests retrieved successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_REQUEST.PROVIDER_SERVICE_REQUESTS_RETRIEVED_SUCCESSFULLY, response, 200);
     };
 
     updateServiceRequest = async (req: Request, res: Response) => {
@@ -107,7 +108,7 @@ export class ServiceRequestController extends BaseController {
             imageUrls: req.body.images
         });
 
-        return this.sendSuccess(res, "Service request updated successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_REQUEST.SERVICE_REQUEST_UPDATED_SUCCESSFULLY, response, 200);
     };
 
     cancelServiceRequest = async (req: Request, res: Response) => {
@@ -122,7 +123,7 @@ export class ServiceRequestController extends BaseController {
             requestId
         });
 
-        return this.sendSuccess(res, "Service request cancelled successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_REQUEST.SERVICE_REQUEST_CANCELLED_SUCCESSFULLY, response, 200);
     };
 
     reopenServiceRequest = async (req: Request, res: Response) => {
@@ -138,6 +139,6 @@ export class ServiceRequestController extends BaseController {
             customerId
         });
 
-        return this.sendSuccess(res, "Service request reopened successfully", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_REQUEST.SERVICE_REQUEST_REOPENED_SUCCESSFULLY, response, 200);
     };
 }

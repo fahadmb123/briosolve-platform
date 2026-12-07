@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Response,Request } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -20,7 +21,7 @@ export class SecurityController extends BaseController {
 
         await this._resetPasswordUseCase.execute({registrationId,password:req.body.password})
 
-        return this.sendSuccess(res,"Password Updated")
+        return this.sendSuccess(res,RESPONSE_MESSAGES.AUTH.PASSWORD_UPDATED)
     }
 
 
@@ -32,18 +33,18 @@ export class SecurityController extends BaseController {
         
         res.cookie("registration_id",response.registrationId,registrationCookie)
         
-        return this.sendSuccess(res,"OTP Sent Successfully",{expiresIn: response.expiresIn}) 
+        return this.sendSuccess(res,RESPONSE_MESSAGES.AUTH.OTP_SENT_SUCCESSFULLY,{expiresIn: response.expiresIn}) 
     }
 
     updatePassword = async (req:Request,res:Response) => {
         await this._updatePasswordUseCase.execute({id:req.user?.userId as string,data:req.body})
 
-        return this.sendSuccess(res,"Updated")
+        return this.sendSuccess(res,RESPONSE_MESSAGES.AUTH.UPDATED)
     }
 
     deletePhone = async (req:Request,res:Response) => {
         await this._deletePhoneUseCase.execute(req.user?.userId as string)
 
-        return this.sendSuccess(res,"Updated")
+        return this.sendSuccess(res,RESPONSE_MESSAGES.AUTH.UPDATED)
     }
 }

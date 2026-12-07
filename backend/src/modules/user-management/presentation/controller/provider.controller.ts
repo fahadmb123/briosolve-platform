@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { NextFunction, Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { accessTokenCookie, registrationCookie } from "../../../../shared/utils/cookieConfig";
@@ -51,7 +52,7 @@ export class ProviderController extends BaseController {
             search: req.query.search as string | undefined
         });
 
-        return this.sendSuccess(res, "", {
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SUCCESS, {
             users: response.users.map(u => UserMapper.toDto(u)),
             total: response.total,
             totalPages: response.totalPages
@@ -63,7 +64,7 @@ export class ProviderController extends BaseController {
 
         res.cookie("registration_id", response.registrationId, registrationCookie);
 
-        return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn });
     }
 
     register = async (req: Request, res: Response, next: NextFunction) => {
@@ -83,19 +84,19 @@ export class ProviderController extends BaseController {
 
         res.clearCookie("registration_id");
 
-        return this.sendSuccess(res, "Provider account created successfully. Please sign in to continue.", {
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.PROVIDER_ACCOUNT_CREATED_SUCCESSFULLY_PLEASE_SIGN_IN_TO_CONT, {
             user: UserMapper.toDto(user)
         });
     }
 
     updateProfile = async (req: Request, res: Response, next: NextFunction) => {
         await this._updateProviderProfileUseCase.execute({ id: req.user?.userId!, data: req.body });
-        return this.sendSuccess(res, "Updated!");
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED);
     }
 
     getAvailability = async (req: Request, res: Response, next: NextFunction) => {
         const data = await this._getProviderAvailabilityUseCase!.execute({ userId: req.user?.userId! });
-        return this.sendSuccess(res, "Provider availability fetched successfully", data);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.PROVIDER_AVAILABILITY_FETCHED_SUCCESSFULLY, data);
     }
 
     setAvailability = async (req: Request, res: Response, next: NextFunction) => {
@@ -103,12 +104,12 @@ export class ProviderController extends BaseController {
             userId: req.user?.userId!,
             slots: req.body.slots
         });
-        return this.sendSuccess(res, "Updated!", data);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED, data);
     }
 
     getAvailabilityOverrides = async (req: Request, res: Response, next: NextFunction) => {
         const data = await this._getProviderAvailabilityOverridesUseCase!.execute({ userId: req.user?.userId! });
-        return this.sendSuccess(res, "Overrides fetched successfully", data);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OVERRIDES_FETCHED_SUCCESSFULLY, data);
     }
 
     createAvailabilityOverride = async (req: Request, res: Response, next: NextFunction) => {
@@ -120,7 +121,7 @@ export class ProviderController extends BaseController {
             end_time: req.body.end_time,
             reason: req.body.reason
         });
-        return this.sendSuccess(res, "Override created successfully", data);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OVERRIDE_CREATED_SUCCESSFULLY, data);
     }
 
     deleteAvailabilityOverride = async (req: Request, res: Response, next: NextFunction) => {
@@ -128,7 +129,7 @@ export class ProviderController extends BaseController {
             userId: req.user?.userId!,
             overrideId: req.params.id as string
         });
-        return this.sendSuccess(res, "Deleted!");
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.DELETED);
     }
 
     uploadProfileImage = async (req: Request, res: Response, next: NextFunction) => {
@@ -148,7 +149,7 @@ export class ProviderController extends BaseController {
             data: { profile_image: key }
         });
 
-        return this.sendSuccess(res, "Updated!", { profile_image: key });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED, { profile_image: key });
     }
 
     deleteProfileImage = async (req: Request, res: Response, next: NextFunction) => {
@@ -164,14 +165,14 @@ export class ProviderController extends BaseController {
             data: { profile_image: "" }
         });
 
-        return this.sendSuccess(res, "Deleted!", { profile_image: null });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.DELETED, { profile_image: null });
     }
 
     sendBecomeCustomerOtp = async (req:Request,res:Response,next:NextFunction) => {
         const userId = req.user!.userId
         const response = await this._sendBecomeCustomerOtpUseCase.execute(userId)
         res.cookie("registration_id", response.registrationId, registrationCookie)
-        return this.sendSuccess(res, "OTP sent successfully", { expiresIn: response.expiresIn })
+        return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn })
     }
 
     becomeCustomer = async (req:Request,res:Response,next:NextFunction) => {
@@ -183,7 +184,7 @@ export class ProviderController extends BaseController {
             const newToken = await this._jwtService.generate({ userId: user.userId, role: "CUSTOMER" })
             res.cookie("access_token", newToken, accessTokenCookie)
             if (registrationId) res.clearCookie("registration_id")
-            return this.sendSuccess(res, "Switched to CUSTOMER!")
+            return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SWITCHED_TO_CUSTOMER)
         } catch (err) {
             console.error("becomeProvider error:", err)
             next(err)

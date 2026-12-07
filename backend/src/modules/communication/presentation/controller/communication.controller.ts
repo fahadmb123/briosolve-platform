@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import type { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -25,6 +26,6 @@ export class CommunicationController extends BaseController {
             callType: req.body.callType
         });
 
-        this.sendSuccess(res, "Call token generated successfully", response);
+        this.sendSuccess(res, RESPONSE_MESSAGES.COMMUNICATION.CALL_TOKEN_GENERATED_SUCCESSFULLY, response);
     };
 }

@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -38,7 +39,7 @@ export class ReviewController extends BaseController {
     aspectRatings
       });
 
-      return this.sendSuccess(res, "Review submitted successfully", response, 201);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.REVIEW_SUBMITTED_SUCCESSFULLY, response, 201);
   };
 
   getProviderReviews = async (req: Request, res: Response) => {
@@ -61,7 +62,7 @@ export class ReviewController extends BaseController {
     limit
       });
 
-      return this.sendSuccess(res, "Provider reviews retrieved successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.PROVIDER_REVIEWS_RETRIEVED_SUCCESSFULLY, response, 200);
   };
 
   getMyReviews = async (req: Request, res: Response) => {
@@ -79,7 +80,7 @@ export class ReviewController extends BaseController {
     limit
       });
 
-      return this.sendSuccess(res, "Customer reviews retrieved successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.CUSTOMER_REVIEWS_RETRIEVED_SUCCESSFULLY, response, 200);
   };
 
   replyToReview = async (req: Request, res: Response) => {
@@ -93,7 +94,7 @@ export class ReviewController extends BaseController {
     replyText
       });
 
-      return this.sendSuccess(res, "Reply posted successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.REPLY_POSTED_SUCCESSFULLY, response, 200);
   };
 
   getAdminReviews = async (req: Request, res: Response) => {
@@ -113,7 +114,7 @@ export class ReviewController extends BaseController {
     limit
       });
 
-      return this.sendSuccess(res, "Admin reviews retrieved successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.ADMIN_REVIEWS_RETRIEVED_SUCCESSFULLY, response, 200);
   };
 
   moderateReview = async (req: Request, res: Response) => {
@@ -126,7 +127,7 @@ export class ReviewController extends BaseController {
     isReported
       });
 
-      return this.sendSuccess(res, "Review moderation updated successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.REVIEW_MODERATION_UPDATED_SUCCESSFULLY, response, 200);
   };
 
   reportReview = async (req: Request, res: Response) => {
@@ -137,12 +138,12 @@ export class ReviewController extends BaseController {
     isReported: true
       });
 
-      return this.sendSuccess(res, "Review reported successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.REVIEW_REPORTED_SUCCESSFULLY, response, 200);
   };
 
   getBookingReview = async (req: Request, res: Response) => {
       const bookingId = String(req.params.bookingId);
       const response = await this._getBookingReviewUseCase.execute({ bookingId });
-      return this.sendSuccess(res, "Booking review retrieved successfully", response, 200);
+      return this.sendSuccess(res, RESPONSE_MESSAGES.REVIEWS.BOOKING_REVIEW_RETRIEVED_SUCCESSFULLY, response, 200);
   };
 }

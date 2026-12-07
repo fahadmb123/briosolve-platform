@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -41,7 +42,7 @@ export class AiController extends BaseController {
             topN: topN !== undefined ? Number(topN) : undefined,
         });
 
-        return this.sendSuccess(res, "Quotations evaluated and compared successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.QUOTATIONS_EVALUATED_AND_COMPARED_SUCCESSFULLY, response);
     };
 
     chat = async (req: Request, res: Response) => {
@@ -63,7 +64,7 @@ export class AiController extends BaseController {
             sessionLimit: sessionsFeature?.limitValue ?? undefined,
         });
 
-        return this.sendSuccess(res, "AI agent response generated successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.AI_AGENT_RESPONSE_GENERATED_SUCCESSFULLY, response);
     };
 
     getHistory = async (req: Request, res: Response) => {
@@ -83,7 +84,7 @@ export class AiController extends BaseController {
 
         const data = AiMessageMapper.toDtoList(messages);
 
-        return this.sendSuccess(res, "Chat history retrieved successfully", data);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.CHAT_HISTORY_RETRIEVED_SUCCESSFULLY, data);
     };
 
     getSessions = async (req: Request, res: Response) => {
@@ -93,7 +94,7 @@ export class AiController extends BaseController {
         });
 
         const data = AiSessionMapper.toDtoList(sessions);
-        return this.sendSuccess(res, "Chat sessions retrieved successfully", data);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.CHAT_SESSIONS_RETRIEVED_SUCCESSFULLY, data);
     };
 
     createSession = async (req: Request, res: Response) => {
@@ -108,7 +109,7 @@ export class AiController extends BaseController {
         });
 
         const data = AiSessionMapper.toDto(session);
-        return this.sendSuccess(res, "Chat session created successfully", data, 201);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.CHAT_SESSION_CREATED_SUCCESSFULLY, data, 201);
     };
 
     deleteSession = async (req: Request, res: Response) => {
@@ -120,12 +121,12 @@ export class AiController extends BaseController {
             sessionId: id,
         });
 
-        return this.sendSuccess(res, "Chat session deleted successfully", null);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.CHAT_SESSION_DELETED_SUCCESSFULLY, null);
     };
 
     getTopProviders = async (_req: Request, res: Response) => {
         const data = await this._getTopProvidersUseCase.execute();
-        return this.sendSuccess(res, "Top providers retrieved successfully", data);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.TOP_PROVIDERS_RETRIEVED_SUCCESSFULLY, data);
     };
 
     getTopDemandedServices = async (req: Request, res: Response) => {
@@ -139,6 +140,6 @@ export class AiController extends BaseController {
             limit,
         });
 
-        return this.sendSuccess(res, "Top demanded services retrieved successfully", response);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AI.TOP_DEMANDED_SERVICES_RETRIEVED_SUCCESSFULLY, response);
     };
 }

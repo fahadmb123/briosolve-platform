@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -29,7 +30,7 @@ export class PaymentController extends BaseController {
             customerId: customerId!
         });
 
-        return this.sendSuccess(res, "Payment order created", response, 201);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.PAYMENT.PAYMENT_ORDER_CREATED, response, 201);
     };
 
     verifyAndAccept = async (req: Request, res: Response) => {
@@ -44,7 +45,7 @@ export class PaymentController extends BaseController {
             razorpaySignature
         });
 
-        return this.sendSuccess(res, "Payment verified and quotation accepted", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.PAYMENT.PAYMENT_VERIFIED_AND_QUOTATION_ACCEPTED, response, 200);
     };
 
     createBookingOrder = async (req: Request, res: Response) => {
@@ -60,7 +61,7 @@ export class PaymentController extends BaseController {
             customerId: customerId!
         });
 
-        return this.sendSuccess(res, "Booking payment order created", response, 201);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.PAYMENT.BOOKING_PAYMENT_ORDER_CREATED, response, 201);
     };
 
     verifyBookingPayment = async (req: Request, res: Response) => {
@@ -79,6 +80,6 @@ export class PaymentController extends BaseController {
             razorpaySignature
         });
 
-        return this.sendSuccess(res, "Booking payment verified and completed", response, 200);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.PAYMENT.BOOKING_PAYMENT_VERIFIED_AND_COMPLETED, response, 200);
     };
 }

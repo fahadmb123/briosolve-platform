@@ -1,3 +1,4 @@
+import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request,Response } from "express"
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
@@ -23,7 +24,7 @@ export class AddressController extends BaseController{
 
         const response = await this._addAddressUseCase.execute({id:user.userId,input:req.body})
         
-        return this.sendSuccess(res,"Added!",response)
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.ADDED,response)
     }
 
     editAddress = async (req:Request,res:Response) => {
@@ -31,7 +32,7 @@ export class AddressController extends BaseController{
 
         const response = await this._editAddressUseCase.execute({id:id as string,input:req.body})
         
-        return this.sendSuccess(res,"Updated!",response)
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED,response)
     }
 
     getAddresses = async (req:Request,res:Response) => {
@@ -44,14 +45,14 @@ export class AddressController extends BaseController{
             search:req.query.search as string | undefined
         })
         
-        return this.sendSuccess(res,"",response)
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.SUCCESS,response)
     }
     delete = async (req:Request,res:Response) => {
         const id = req.params.id
 
         await this._deleteAddressUseCase.execute(id as string)
 
-        return this.sendSuccess(res,"Deleted!")
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.DELETED)
     }
     setDefault = async (req:Request,res:Response) => {
         const user = req.user!
@@ -59,6 +60,6 @@ export class AddressController extends BaseController{
 
         await this._setDefaultAddressUseCase.execute({userId:user.userId,addressId:addressId as string})
 
-        return this.sendSuccess(res,"Updated!")
+        return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.UPDATED)
     }
 }
