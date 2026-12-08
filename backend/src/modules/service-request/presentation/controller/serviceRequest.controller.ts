@@ -16,6 +16,7 @@ import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/
 import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/queries/getProviderServiceRequests.useCase";
 import { CancelServiceRequestInputDto } from "../../application/use-cases/lifecycle/cancelServiceRequest.useCase";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
+import { ERROR_CODES, ERROR_KINDS, SORT_ORDERS } from "../../../../shared/constants/http";
 
 export class ServiceRequestController extends BaseController {
     constructor(
@@ -32,7 +33,7 @@ export class ServiceRequestController extends BaseController {
     createServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const response = await this._createServiceRequestUseCase.execute({
@@ -46,14 +47,14 @@ export class ServiceRequestController extends BaseController {
     getMyServiceRequests = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 10;
         const search = req.query.search as string | undefined;
         const status = req.query.status as string | undefined;
-        const sortBy = req.query.sortBy as "NEWEST" | "OLDEST" | undefined;
+        const sortBy = req.query.sortBy as typeof SORT_ORDERS.NEWEST | typeof SORT_ORDERS.OLDEST | undefined;
 
         const response = await this._getCustomerServiceRequestsUseCase.execute({
             customerId,
@@ -70,7 +71,7 @@ export class ServiceRequestController extends BaseController {
     getProviderServiceRequests = async (req: Request, res: Response) => {
         const userId = req.user?.userId;
         if (!userId) {
-            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.PROVIDER_USER_ID_IS_REQUIRED, "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.PROVIDER_USER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const page = Number(req.query.page) || 1;
@@ -79,7 +80,7 @@ export class ServiceRequestController extends BaseController {
         const status = req.query.status as string | undefined;
         const urgency = req.query.urgency as string | undefined;
         const budgetType = req.query.budgetType as string | undefined;
-        const sortBy = req.query.sortBy as "NEWEST" | "URGENT" | "BUDGET_HIGH" | undefined;
+        const sortBy = req.query.sortBy as typeof SORT_ORDERS.NEWEST | typeof SORT_ORDERS.URGENT | typeof SORT_ORDERS.BUDGET_HIGH | undefined;
 
         const response = await this._getProviderServiceRequestsUseCase.execute({
             userId,
@@ -98,7 +99,7 @@ export class ServiceRequestController extends BaseController {
     updateServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const requestId = req.params.id as string;
@@ -115,7 +116,7 @@ export class ServiceRequestController extends BaseController {
     cancelServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const requestId = req.params.id as string;
@@ -130,7 +131,7 @@ export class ServiceRequestController extends BaseController {
     reopenServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const requestId = req.params.id as string;

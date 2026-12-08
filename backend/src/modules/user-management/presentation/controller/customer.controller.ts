@@ -19,6 +19,8 @@ import { GetNearbyProvidersOutputDto } from "../../application/dtos/response/cus
 import { GetProviderPublicProfileDto } from "../../application/dtos/request/customer/get-provider-public-profile.dto";
 import { GetProviderPublicProfileOutputDto } from "../../application/dtos/response/customer/get-provider-public-profile-output.dto";
 import { ICustomerRepository } from "../../domain/repositories/ICustomerRespository";
+import { COOKIE_NAMES, ERROR_CODES, ERROR_KINDS, UPLOAD_FOLDERS, STRING_LITERALS } from "../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../shared/constants/domain";
 
 export class CustomerController extends BaseController{
     constructor (
@@ -37,7 +39,7 @@ export class CustomerController extends BaseController{
     register = async (req:Request,res:Response) => {
         const response = await this._registerCustomerUseCase.execute(req.body)
 
-        res.cookie("registration_id",response.registrationId,registrationCookie)
+        res.cookie(COOKIE_NAMES.REGISTRATION_ID,response.registrationId,registrationCookie)
 
         return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY,{expiresIn: response.expiresIn})
     }
@@ -64,7 +66,7 @@ export class CustomerController extends BaseController{
     }
     
     uploadProfileImage = async (req:Request,res:Response) => {
-        if (!req.file) throw new ApplicationError("NO_DATA",ERROR_MESSAGES.USER_MANAGEMENT.NO_IMAGE_UPLOADED,"NOT_FOUND")
+        if (!req.file) throw new ApplicationError(ERROR_CODES.NO_DATA,ERROR_MESSAGES.USER_MANAGEMENT.NO_IMAGE_UPLOADED,ERROR_KINDS.NOT_FOUND)
 
         if (this._customerRepository) {
             const existing = await this._customerRepository.findById(req.user?.userId!);
@@ -73,7 +75,7 @@ export class CustomerController extends BaseController{
             }
         }
 
-        const key = await this._imageUploadService.uploadImage(req.file.buffer, 'profiles')
+        const key = await this._imageUploadService.uploadImage(req.file.buffer, UPLOAD_FOLDERS.PROFILES)
         
         await this._updateCustomerProfileUseCase.execute({
             id: req.user?.userId!, 
@@ -99,7 +101,7 @@ export class CustomerController extends BaseController{
 
         await this._updateCustomerProfileUseCase.execute({
             id: req.user?.userId!, 
-            data: { profile_image: "" }
+            data: { profile_image: STRING_LITERALS.EMPTY }
         })
 
         return this.sendSuccess(res,RESPONSE_MESSAGES.USER_MANAGEMENT.DELETED, { profile_image: null })
@@ -108,7 +110,7 @@ export class CustomerController extends BaseController{
     sendBecomeProviderOtp = async (req:Request,res:Response) => {
         const userId = req.user!.userId
         const response = await this._sendBecomeProviderOtpUseCase.execute(userId)
-        res.cookie("registration_id", response.registrationId, registrationCookie)
+        res.cookie(COOKIE_NAMES.REGISTRATION_ID, response.registrationId, registrationCookie)
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn })
     }
 
@@ -118,9 +120,9 @@ export class CustomerController extends BaseController{
         const { businessName, experience, bio, services } = req.body
         await this._becomeProviderUseCase.execute({ registrationId, businessName, experience, bio, services })
         
-        const newToken = await this._jwtService.generate({ userId: user.userId, role: "PROVIDER" })
-        res.cookie("access_token", newToken, accessTokenCookie)
-        if (registrationId) res.clearCookie("registration_id")
+        const newToken = await this._jwtService.generate({ userId: user.userId, role: USER_ROLES.PROVIDER })
+        res.cookie(COOKIE_NAMES.ACCESS_TOKEN, newToken, accessTokenCookie)
+        if (registrationId) res.clearCookie(COOKIE_NAMES.REGISTRATION_ID)
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SWITCHED_TO_PROVIDER)
     }
 

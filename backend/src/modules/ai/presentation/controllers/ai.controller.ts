@@ -17,6 +17,7 @@ import { AiChatMessage } from "../../domain/entities/aiMessage.entity";
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiMessageMapper } from "../../application/mappers/aiMessage.mapper";
 import { AiSessionMapper } from "../../application/mappers/aiSession.mapper";
+import { AI_LIMIT_KEYS } from "../../../../shared/constants/domain";
 
 export class AiController extends BaseController {
     constructor(
@@ -50,8 +51,8 @@ export class AiController extends BaseController {
         const role = req.user?.role;
         const { message, serviceRequestId, sessionId } = req.body;
 
-        const contextFeature = req.subscription?.features?.find((f) => f.code === "ai_context_length");
-        const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
+        const contextFeature = req.subscription?.features?.find((f) => f.code === AI_LIMIT_KEYS.CONTEXT_LENGTH);
+        const sessionsFeature = req.subscription?.features?.find((f) => f.code === AI_LIMIT_KEYS.SESSIONS_LIMIT);
 
         const response = await this._chatUseCase.execute({
             userId: userId!,
@@ -100,7 +101,7 @@ export class AiController extends BaseController {
     createSession = async (req: Request, res: Response) => {
         const userId = req.user?.userId;
         const { title } = req.body;
-        const sessionsFeature = req.subscription?.features?.find((f) => f.code === "ai_sessions_limit");
+        const sessionsFeature = req.subscription?.features?.find((f) => f.code === AI_LIMIT_KEYS.SESSIONS_LIMIT);
 
         const session = await this._createSessionUseCase.execute({
             userId: userId!,

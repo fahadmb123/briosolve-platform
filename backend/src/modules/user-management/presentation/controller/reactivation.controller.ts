@@ -5,6 +5,7 @@ import { registrationCookie } from "../../../../shared/utils/cookieConfig";
 import { CreateAccountReactivationRequestUseCase } from "../../application/use-cases/reactivation/createAccountReactivationRequest.useCase";
 import { GetReactivationRequestsUseCase } from "../../application/use-cases/reactivation/getReactivationRequests.useCase";
 import { SendReactivationOtpUseCase } from "../../application/use-cases/reactivation/sendReactivationOtp.useCase";
+import { COOKIE_NAMES, SORT_ORDERS } from "../../../../shared/constants/http";
 
 export class ReactivationController extends BaseController {
     constructor(
@@ -18,7 +19,7 @@ export class ReactivationController extends BaseController {
     sendOtp = async (req: Request, res: Response) => {
         const { email } = req.body;
         const response = await this._sendReactivationOtpUseCase.execute({ email });
-        res.cookie("registration_id", response.registrationId, registrationCookie);
+        res.cookie(COOKIE_NAMES.REGISTRATION_ID, response.registrationId, registrationCookie);
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn });
     };
 
@@ -31,7 +32,7 @@ export class ReactivationController extends BaseController {
             registrationId
         });
         if (registrationId) {
-            res.clearCookie("registration_id");
+            res.clearCookie(COOKIE_NAMES.REGISTRATION_ID);
         }
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SUCCESS, result);
     };
@@ -42,7 +43,7 @@ export class ReactivationController extends BaseController {
         const search = req.query.search as string | undefined;
         const filter = req.query.filter as string | undefined;
         const role = req.query.role as string | undefined;
-        const sort = (req.query.sort as "asc" | "desc") || "desc";
+        const sort = (req.query.sort as typeof SORT_ORDERS.ASC | typeof SORT_ORDERS.DESC) || typeof SORT_ORDERS.DESC;
 
         const result = await this._getReactivationRequestsUseCase.execute({
             page,

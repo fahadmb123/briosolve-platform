@@ -7,6 +7,7 @@ import { UpdateTicketStatusRequestDto } from "../../application/dtos/request/upd
 import { TicketResponseDto } from "../../application/dtos/response/ticket-response.dto";
 import { GetMyTicketsRequestDto, UserTicketsResponseDto } from "../../application/use-cases/creation/getMyTickets.useCase";
 import { GetAdminTicketsRequestDto, AdminTicketsResponseDto } from "../../application/use-cases/management/getAdminTickets.useCase";
+import { USER_ROLES, SUPPORT_CONSTANTS } from "../../../../shared/constants/domain";
 
 export class SupportController extends BaseController {
   constructor(
@@ -20,7 +21,7 @@ export class SupportController extends BaseController {
 
   createTicket = async (req: Request, res: Response) => {
       const userId = req.user?.userId;
-      const role = (req.user?.role || "CUSTOMER") as "CUSTOMER" | "PROVIDER";
+      const role = (req.user?.role || typeof USER_ROLES.CUSTOMER) as typeof USER_ROLES.CUSTOMER | typeof USER_ROLES.PROVIDER;
       const {
     targetType,
     targetId,
@@ -36,7 +37,7 @@ export class SupportController extends BaseController {
     authorName
       } = req.body;
 
-      const resolvedTargetType = targetType || (bookingId || bookingNumber ? "BOOKING" : "GENERAL");
+      const resolvedTargetType = targetType || (bookingId || bookingNumber ? SUPPORT_CONSTANTS.BOOKING : SUPPORT_CONSTANTS.GENERAL);
       const resolvedTargetId = targetId || bookingId || null;
       const resolvedTargetNumber = targetNumber || bookingNumber || null;
       const resolvedMetadata = {
@@ -50,12 +51,12 @@ export class SupportController extends BaseController {
     targetType: resolvedTargetType,
     targetId: resolvedTargetId,
     targetNumber: resolvedTargetNumber,
-    category: category || "GENERAL_INQUIRY",
-    categoryLabel: categoryLabel || "General Inquiry",
+    category: category || SUPPORT_CONSTANTS.GENERAL_INQUIRY,
+    categoryLabel: categoryLabel || SUPPORT_CONSTANTS.GENERAL_INQUIRY_LABEL,
     subject,
     description,
     metadata: resolvedMetadata,
-    authorName: authorName || (role === "PROVIDER" ? "Provider" : "Customer")
+    authorName: authorName || (role === USER_ROLES.PROVIDER ? SUPPORT_CONSTANTS.PROVIDER_LABEL : SUPPORT_CONSTANTS.CUSTOMER_LABEL)
       });
 
       return this.sendSuccess(res, RESPONSE_MESSAGES.SUPPORT.TICKET_CREATED_SUCCESSFULLY, response, 201);

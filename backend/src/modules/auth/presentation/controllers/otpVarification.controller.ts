@@ -7,6 +7,8 @@ import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { registrationCookie } from "../../../../shared/utils/cookieConfig";
 import { OtpVarificationInput } from "../../application/dtos/request/otp-verification.dto";
 import { UserResponseDto } from "../../application/dtos/response/user.dto";
+import { COOKIE_NAMES, STRING_LITERALS } from "../../../../shared/constants/http";
+import { OTP_PURPOSES } from "../../../../shared/constants/domain";
 
 class OtpVarificationController extends BaseController {
     constructor(
@@ -23,15 +25,15 @@ class OtpVarificationController extends BaseController {
         
         const response = await this._otpVarificationUseCase.execute({ registrationId, otp });
 
-        response.for === "FORGOT_PASSWORD" ? res.cookie("reset_password", registrationId, registrationCookie) : null;
+        response.for === OTP_PURPOSES.FORGOT_PASSWORD ? res.cookie(COOKIE_NAMES.RESET_PASSWORD, registrationId, registrationCookie) : null;
 
-        let message = "Verification Success";
-        if (response.for === "CREATE_PROVIDER" || response.for === "REACTIVATE_ACCOUNT" || response.for === "BECOME_PROVIDER" || response.for === "BECOME_CUSTOMER") {
-            message = "Email Verified Successfully";
-        } else if (response.for.includes("UPDATE")) {
-            message = "Updated";
-        } else if (response.for === "CREATE_CUSTOMER") {
-            message = "Account Created";
+        let message: string = RESPONSE_MESSAGES.AUTH.OTP_VERIFICATION_SUCCESS;
+        if (response.for === OTP_PURPOSES.CREATE_PROVIDER || response.for === OTP_PURPOSES.REACTIVATE_ACCOUNT || response.for === OTP_PURPOSES.BECOME_PROVIDER || response.for === OTP_PURPOSES.BECOME_CUSTOMER) {
+            message = RESPONSE_MESSAGES.AUTH.EMAIL_VERIFIED_SUCCESSFULLY;
+        } else if (response.for.includes(OTP_PURPOSES.UPDATE)) {
+            message = RESPONSE_MESSAGES.AUTH.UPDATED;
+        } else if (response.for === OTP_PURPOSES.CREATE_CUSTOMER) {
+            message = RESPONSE_MESSAGES.AUTH.ACCOUNT_CREATED;
         }
 
         const base = response.response || {};
@@ -59,7 +61,7 @@ class OtpVarificationController extends BaseController {
 
         if (response && response.otpExpiresAt) expiresIn = Math.max(0, Math.floor((response.otpExpiresAt - Date.now()) / 1000));
 
-        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.SUCCESS, { attempts: response?.attempts || 0, expiresIn, email: response?.email || "", phone: response?.phone || "", for: response?.for || "" });
+        return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.SUCCESS, { attempts: response?.attempts || 0, expiresIn, email: response?.email || STRING_LITERALS.EMPTY, phone: response?.phone || STRING_LITERALS.EMPTY, for: response?.for || STRING_LITERALS.EMPTY });
     };
 }
 

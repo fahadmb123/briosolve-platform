@@ -9,6 +9,8 @@ import { AddServiceUseCaseInputDto } from "../../application/dtos/service/reques
 import { UpdateServiceUseCaseDto } from "../../application/dtos/service/request/update-service.dto";
 import { GetServicesDto } from "../../application/dtos/category/response/get-service.dto";
 import { ServiceResponseDto } from "../../application/dtos/service/response/service.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../shared/constants/http";
+import { TYPE_NAMES } from "../../../../shared/constants/domain";
 
 export class ServiceController extends BaseController {
     constructor(
@@ -20,10 +22,10 @@ export class ServiceController extends BaseController {
     ) { super(); }
     
     addService = async (req: Request, res: Response) => {
-        if (!req.file) throw new ApplicationError("NOT_FOUND", ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_IMAGE_IS_REQUIRED, "NOT_FOUND");
+        if (!req.file) throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_IMAGE_IS_REQUIRED, ERROR_KINDS.NOT_FOUND);
 
         let questions = req.body.questions;
-        if (typeof questions === "string") {
+        if (typeof questions === TYPE_NAMES.STRING) {
             try {
                 questions = JSON.parse(questions);
             } catch {
@@ -42,10 +44,10 @@ export class ServiceController extends BaseController {
 
     updateService = async (req: Request, res: Response) => {
         const id = req.params.id;
-        if (!id) throw new ApplicationError("BAD_REQUEST", ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_ID_IS_REQUIRED, "UNSUPPORTED");
+        if (!id) throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_ID_IS_REQUIRED, ERROR_KINDS.UNSUPPORTED);
 
         let questions = req.body.questions;
-        if (typeof questions === "string") {
+        if (typeof questions === TYPE_NAMES.STRING) {
             try {
                 questions = JSON.parse(questions);
             } catch {
@@ -83,7 +85,7 @@ export class ServiceController extends BaseController {
 
     deleteService = async (req: Request, res: Response) => {
         const id = req.params.id;
-        if (!id) throw new ApplicationError("BAD_REQUEST", ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_ID_IS_REQUIRED, "UNSUPPORTED");
+        if (!id) throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_ID_IS_REQUIRED, ERROR_KINDS.UNSUPPORTED);
 
         const response = await this._deleteServiceUseCase.execute(id as string);
         return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.SERVICE_DELETED_SUCCESSFULLY, response);

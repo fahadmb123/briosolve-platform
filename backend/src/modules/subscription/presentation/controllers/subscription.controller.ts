@@ -17,6 +17,7 @@ import { CreateSubscriptionOrderUseCaseDto } from "../../application/dtos/reques
 import { SubscriptionOrderResponseDto } from "../../application/dtos/response/subscription-order-response.dto";
 import { VerifySubscriptionPaymentUseCaseDto } from "../../application/dtos/request/verify-subscription-payment.dto";
 import { PlanTargetRole } from "../../domain/entities/subscription-plan.entity";
+import { STRING_LITERALS } from "../../../../shared/constants/http";
 
 export class SubscriptionController extends BaseController {
     constructor(
@@ -37,7 +38,7 @@ export class SubscriptionController extends BaseController {
 
     getPlans = async (req: Request, res: Response) => {
         const targetRole = req.query.targetRole as PlanTargetRole | undefined;
-        const activeOnly = req.query.activeOnly === "true";
+        const activeOnly = req.query.activeOnly === STRING_LITERALS.TRUE;
 
         const plans = await this._getPlansUseCase.execute({
             targetRole,

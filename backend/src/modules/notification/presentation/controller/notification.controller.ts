@@ -8,6 +8,7 @@ import { GetNotificationRequestDto, PaginatedNotificationsResponseDto } from "..
 import { UpdateNotificationRequestDto } from "../../application/dtos/request/update-notificsation.dto";
 import { SavePushSubscriptionRequestDto } from "../../application/dtos/request/save-push-subscription.dto";
 import { DeletePushSubscriptionRequestDto } from "../../application/dtos/request/delete-push-subscription.dto";
+import { STRING_LITERALS } from "../../../../shared/constants/http";
 
 export class NotificationController extends BaseController {
     constructor(
@@ -35,7 +36,7 @@ export class NotificationController extends BaseController {
     getNotifications = async (req: Request, res: Response): Promise<void> => {
         const page = req.query.page !== undefined ? Number(req.query.page) : undefined;
         const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
-        const unreadOnly = req.query.unreadOnly !== undefined ? req.query.unreadOnly === "true" : undefined;
+        const unreadOnly = req.query.unreadOnly !== undefined ? req.query.unreadOnly === STRING_LITERALS.TRUE : undefined;
 
         const notifications = await this._getNotificationsUseCase.execute({
             recipientId: req.user?.userId as string,

@@ -12,6 +12,8 @@ import { ReviewResponseDto } from "../../application/dtos/response/review-respon
 import { ProviderReviewsSummaryResponseDto } from "../../application/dtos/response/provider-reviews-summary-response.dto";
 import { CustomerReviewsResponseDto } from "../../application/dtos/response/customer-reviews-response.dto";
 import { AdminReviewsResponseDto } from "../../application/dtos/response/admin-reviews-response.dto";
+import { STRING_LITERALS } from "../../../../shared/constants/http";
+import { REVIEW_FILTERS } from "../../../../shared/constants/domain";
 
 export class ReviewController extends BaseController {
   constructor(
@@ -47,7 +49,7 @@ export class ReviewController extends BaseController {
       const search = req.query.search ? String(req.query.search) : undefined;
       const rating = req.query.rating ? Number(req.query.rating) : undefined;
       const replied =
-    req.query.replied === "REPLIED" || req.query.replied === "UNREPLIED"
+    req.query.replied === REVIEW_FILTERS.REPLIED || req.query.replied === REVIEW_FILTERS.UNREPLIED
       ? req.query.replied
       : undefined;
       const page = req.query.page ? Number(req.query.page) : 1;
@@ -100,8 +102,8 @@ export class ReviewController extends BaseController {
   getAdminReviews = async (req: Request, res: Response) => {
       const search = req.query.search ? String(req.query.search) : undefined;
       const rating = req.query.rating ? Number(req.query.rating) : undefined;
-      const isReported = req.query.isReported !== undefined ? req.query.isReported === "true" : undefined;
-      const isHidden = req.query.isHidden !== undefined ? req.query.isHidden === "true" : undefined;
+      const isReported = req.query.isReported !== undefined ? req.query.isReported === STRING_LITERALS.TRUE : undefined;
+      const isHidden = req.query.isHidden !== undefined ? req.query.isHidden === STRING_LITERALS.TRUE : undefined;
       const page = req.query.page ? Number(req.query.page) : 1;
       const limit = req.query.limit ? Number(req.query.limit) : 20;
 
