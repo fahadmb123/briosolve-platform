@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
@@ -19,7 +20,7 @@ export class ServiceController extends BaseController {
     ) { super(); }
     
     addService = async (req: Request, res: Response) => {
-        if (!req.file) throw new ApplicationError("NOT_FOUND", "Service image is required", "NOT_FOUND");
+        if (!req.file) throw new ApplicationError("NOT_FOUND", ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_IMAGE_IS_REQUIRED, "NOT_FOUND");
 
         let questions = req.body.questions;
         if (typeof questions === "string") {
@@ -41,7 +42,7 @@ export class ServiceController extends BaseController {
 
     updateService = async (req: Request, res: Response) => {
         const id = req.params.id;
-        if (!id) throw new ApplicationError("BAD_REQUEST", "Service ID is required", "UNSUPPORTED");
+        if (!id) throw new ApplicationError("BAD_REQUEST", ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_ID_IS_REQUIRED, "UNSUPPORTED");
 
         let questions = req.body.questions;
         if (typeof questions === "string") {
@@ -82,7 +83,7 @@ export class ServiceController extends BaseController {
 
     deleteService = async (req: Request, res: Response) => {
         const id = req.params.id;
-        if (!id) throw new ApplicationError("BAD_REQUEST", "Service ID is required", "UNSUPPORTED");
+        if (!id) throw new ApplicationError("BAD_REQUEST", ERROR_MESSAGES.SERVICE_CATALOG.SERVICE_ID_IS_REQUIRED, "UNSUPPORTED");
 
         const response = await this._deleteServiceUseCase.execute(id as string);
         return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.SERVICE_DELETED_SUCCESSFULLY, response);

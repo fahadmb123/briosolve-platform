@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
@@ -31,7 +32,7 @@ export class ServiceRequestController extends BaseController {
     createServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const response = await this._createServiceRequestUseCase.execute({
@@ -45,7 +46,7 @@ export class ServiceRequestController extends BaseController {
     getMyServiceRequests = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const page = Number(req.query.page) || 1;
@@ -69,7 +70,7 @@ export class ServiceRequestController extends BaseController {
     getProviderServiceRequests = async (req: Request, res: Response) => {
         const userId = req.user?.userId;
         if (!userId) {
-            throw new ApplicationError("UNAUTHORIZED", "Provider user ID is required", "AUTHENTICATION");
+            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.PROVIDER_USER_ID_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const page = Number(req.query.page) || 1;
@@ -97,7 +98,7 @@ export class ServiceRequestController extends BaseController {
     updateServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const requestId = req.params.id as string;
@@ -114,7 +115,7 @@ export class ServiceRequestController extends BaseController {
     cancelServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const requestId = req.params.id as string;
@@ -129,7 +130,7 @@ export class ServiceRequestController extends BaseController {
     reopenServiceRequest = async (req: Request, res: Response) => {
         const customerId = req.user?.userId;
         if (!customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const requestId = req.params.id as string;

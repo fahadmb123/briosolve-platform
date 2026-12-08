@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
@@ -33,7 +34,7 @@ export class VerificationController extends BaseController {
         }
 
         if (uploadedFiles.length === 0) {
-            throw new ApplicationError("BAD_REQUEST", "At least one verification document file is required", "VALIDATION");
+            throw new ApplicationError("BAD_REQUEST", ERROR_MESSAGES.KYC_VERIFICATION.AT_LEAST_ONE_VERIFICATION_DOCUMENT_FILE_IS_REQUIRED, "VALIDATION");
         }
 
         const input: UploadVerificationInputDto = {
@@ -55,7 +56,7 @@ export class VerificationController extends BaseController {
         const user = req.user!;
         const id = req.params.id;
         if (!id) {
-            throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
+            throw new ApplicationError("BAD_REQUEST", ERROR_MESSAGES.KYC_VERIFICATION.DOCUMENT_ID_IS_REQUIRED, "VALIDATION");
         }
 
         const uploadedFiles: Express.Multer.File[] = [];
@@ -98,7 +99,7 @@ export class VerificationController extends BaseController {
         const user = req.user!;
         const id = req.params.id;
         if (!id) {
-            throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
+            throw new ApplicationError("BAD_REQUEST", ERROR_MESSAGES.KYC_VERIFICATION.DOCUMENT_ID_IS_REQUIRED, "VALIDATION");
         }
 
         await this._deleteVerificationDocumentUseCase.execute({

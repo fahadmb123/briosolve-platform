@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { NextFunction, Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
@@ -70,7 +71,7 @@ export class ProviderController extends BaseController {
     register = async (req: Request, res: Response, next: NextFunction) => {
         const registrationId = req.cookies.registration_id;
         if (!registrationId) {
-            return this.sendError(res, "Registration session expired. Please start over.", 401);
+            return this.sendError(res, ERROR_MESSAGES.USER_MANAGEMENT.REGISTRATION_SESSION_EXPIRED_PLEASE_START_OVER, 401);
         }
 
         const payload: CompleteProviderRegistrationInput = {
@@ -133,7 +134,7 @@ export class ProviderController extends BaseController {
     }
 
     uploadProfileImage = async (req: Request, res: Response, next: NextFunction) => {
-        if (!req.file) throw new ApplicationError("NO_DATA", "No image uploaded", "NOT_FOUND");
+        if (!req.file) throw new ApplicationError("NO_DATA", ERROR_MESSAGES.USER_MANAGEMENT.NO_IMAGE_UPLOADED, "NOT_FOUND");
 
         if (this._providerRepository) {
             const existing = await this._providerRepository.findById(req.user?.userId!);

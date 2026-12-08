@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import type { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
@@ -16,7 +17,7 @@ export class CommunicationController extends BaseController {
     generateCallToken = async (req: Request, res: Response): Promise<void> => {
         const userId = req.user?.userId;
         if (!userId) {
-            throw new ApplicationError("UNAUTHORIZED", "User ID is required", "AUTHENTICATION");
+            throw new ApplicationError("UNAUTHORIZED", ERROR_MESSAGES.COMMUNICATION.USER_ID_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const response = await this._generateCallTokenUseCase.execute({

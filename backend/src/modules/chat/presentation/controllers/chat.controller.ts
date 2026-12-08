@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
@@ -87,11 +88,11 @@ export class ChatController extends BaseController {
 
     uploadAttachment = async (req: Request, res: Response): Promise<void> => {
         if (!req.file) {
-            throw new ApplicationError("NO_FILE_PROVIDED", "No image file provided", "VALIDATION");
+            throw new ApplicationError("NO_FILE_PROVIDED", ERROR_MESSAGES.CHAT.NO_IMAGE_FILE_PROVIDED, "VALIDATION");
         }
 
         if (!this._imageUploadService) {
-            throw new ApplicationError("UPLOAD_SERVICE_UNAVAILABLE", "Image upload service not available", "INTERNAL");
+            throw new ApplicationError("UPLOAD_SERVICE_UNAVAILABLE", ERROR_MESSAGES.CHAT.IMAGE_UPLOAD_SERVICE_NOT_AVAILABLE, "INTERNAL");
         }
 
         const key = await this._imageUploadService.uploadImage(req.file.buffer, "chat");

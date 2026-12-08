@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Response, Request } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
@@ -50,7 +51,7 @@ export class AuthController extends BaseController {
         const refreshToken = req.cookies.refresh_token;
 
         if (!refreshToken) {
-            throw new ApplicationError("TOKEN_REQUIRED", "Refresh token is required", "AUTHENTICATION");
+            throw new ApplicationError("TOKEN_REQUIRED", ERROR_MESSAGES.AUTH.REFRESH_TOKEN_IS_REQUIRED, "AUTHENTICATION");
         }
 
         const response = await this._refreshTokenUseCase.execute({

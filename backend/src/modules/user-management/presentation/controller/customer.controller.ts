@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request,Response } from "express"
 import { accessTokenCookie } from "../../../../shared/utils/cookieConfig"
@@ -63,7 +64,7 @@ export class CustomerController extends BaseController{
     }
     
     uploadProfileImage = async (req:Request,res:Response) => {
-        if (!req.file) throw new ApplicationError("NO_DATA","No image uploaded","NOT_FOUND")
+        if (!req.file) throw new ApplicationError("NO_DATA",ERROR_MESSAGES.USER_MANAGEMENT.NO_IMAGE_UPLOADED,"NOT_FOUND")
 
         if (this._customerRepository) {
             const existing = await this._customerRepository.findById(req.user?.userId!);
