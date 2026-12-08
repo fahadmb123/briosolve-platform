@@ -43,7 +43,7 @@ export default function RequestService() {
   const [selectedSubservice, setSelectedSubservice] = useState<ServiceItem | null>(null);
   const [addresses, setAddresses] = useState<AddressPayload[]>([]);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [answers, setAnswers] = useState<Record<string, string | number | boolean | string[]>>({});
   const [questionErrors, setQuestionErrors] = useState<Record<string, string>>({});
   const createServiceRequestMutation = useCreateServiceRequest();
   const isSubmitting = createServiceRequestMutation.isPending;

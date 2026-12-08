@@ -51,7 +51,7 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
             return [];
         }
 
-        const userMap = new Map<string, any>();
+        const userMap = new Map<string, FeaturedRow>();
         for (const u of users) {
             userMap.set(u.id, u);
         }

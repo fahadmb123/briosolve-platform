@@ -35,7 +35,7 @@ export const EditRequestModal: React.FC<EditRequestModalProps> = ({
   const [availableTimeTo, setAvailableTimeTo] = useState<string>("17:00");
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [selectedPreviewImage, setSelectedPreviewImage] = useState<string | null>(null);
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [answers, setAnswers] = useState<Record<string, string | number | boolean | string[]>>({});
   const [questionErrors, setQuestionErrors] = useState<Record<string, string>>({});
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -77,7 +77,7 @@ export const EditRequestModal: React.FC<EditRequestModalProps> = ({
     const existingImgs = (request.images || []).map((img) => img.image_key);
     setUploadedImages(existingImgs);
 
-    const initialAnswers: Record<string, any> = {};
+    const initialAnswers: Record<string, string | number | boolean | string[]> = {};
     if (request.answers && Array.isArray(request.answers)) {
       for (const a of request.answers) {
         initialAnswers[a.question_id] = a.answer;
@@ -278,7 +278,7 @@ export const EditRequestModal: React.FC<EditRequestModalProps> = ({
             answers[q.id] !== undefined &&
             answers[q.id] !== null &&
             answers[q.id] !== "" &&
-            (!Array.isArray(answers[q.id]) || answers[q.id].length > 0)
+            (!Array.isArray(answers[q.id]) || (answers[q.id] as string[]).length > 0)
         )
         .map((q) => ({
           question_id: q.id,
@@ -489,7 +489,7 @@ export const EditRequestModal: React.FC<EditRequestModalProps> = ({
                             type="number"
                             className={`myreq-edit-input ${hasError ? "border-danger" : ""}`}
                             placeholder={q.placeholder || "e.g. 2"}
-                            value={currentVal !== undefined && currentVal !== null ? currentVal : ""}
+                            value={currentVal !== undefined && currentVal !== null && typeof currentVal !== "boolean" ? currentVal : ""}
                             onChange={(e) =>
                               handleAnswerChange(
                                 q.id,
