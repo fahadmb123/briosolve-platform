@@ -7,6 +7,7 @@ import { ResetPasswordDto } from "../../application/dtos/request/reset-password.
 import { SendSmsOtpUseCaseOutputDto } from "../../application/dtos/response/send-sms-otp.dto";
 import { UpdatePasswordInputDto } from "../../application/dtos/request/update-password.dto";
 import { SendSmsOtpUseCaseInputDto } from "../../application/dtos/request/send-sms-otp.dto";
+import { COOKIE_NAMES } from "../../../../shared/constants/http";
 
 export class SecurityController extends BaseController {
     constructor (
@@ -31,7 +32,7 @@ export class SecurityController extends BaseController {
         
         const response = await this._sendSmsOtpUseCase.execute({phone:req.body.phone,path,id:user.userId})
         
-        res.cookie("registration_id",response.registrationId,registrationCookie)
+        res.cookie(COOKIE_NAMES.REGISTRATION_ID,response.registrationId,registrationCookie)
         
         return this.sendSuccess(res,RESPONSE_MESSAGES.AUTH.OTP_SENT_SUCCESSFULLY,{expiresIn: response.expiresIn}) 
     }

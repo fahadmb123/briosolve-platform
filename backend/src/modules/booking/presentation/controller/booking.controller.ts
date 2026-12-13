@@ -10,6 +10,7 @@ import { BookingResponseDto } from "../../application/dtos/response/booking-resp
 import { CustomerBookingsResponseDto } from "../../application/dtos/response/customer-bookings-response.dto";
 import { ProviderBookingsResponseDto } from "../../application/dtos/response/provider-bookings-response.dto";
 import { AdminBookingsResponseDto } from "../../application/dtos/response/admin-bookings-response.dto";
+import { TYPE_NAMES, BOOKING_ACTIONS } from "../../../../shared/constants/domain";
 
 export class BookingController extends BaseController {
     constructor(
@@ -129,7 +130,7 @@ export class BookingController extends BaseController {
             bookingId,
             providerUserId: providerUserId!,
             diagnosis,
-            visitFee: typeof visitFee === "number" ? visitFee : (visitFee ? Number(visitFee) : undefined),
+            visitFee: typeof visitFee === TYPE_NAMES.NUMBER ? visitFee : (visitFee ? Number(visitFee) : undefined),
             suggestedCategory,
             suggestedCategoryId
         });
@@ -148,6 +149,6 @@ export class BookingController extends BaseController {
             action
         });
 
-        return this.sendSuccess(res, action === "ACCEPT" ? "Diagnosis accepted and booking closed" : "Diagnosis report declined", response, 200);
+        return this.sendSuccess(res, action === BOOKING_ACTIONS.ACCEPT ? RESPONSE_MESSAGES.BOOKING.DIAGNOSIS_ACCEPTED_AND_BOOKING_CLOSED : RESPONSE_MESSAGES.BOOKING.DIAGNOSIS_REPORT_DECLINED, response, 200);
     };
 }

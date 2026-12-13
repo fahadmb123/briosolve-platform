@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
@@ -9,6 +10,8 @@ import { UploadVerificationInputDto } from "../../application/dtos/verification/
 import { UploadVerificationDocumentResponseDto } from "../../application/dtos/verification/response/upload-verification-document.dto";
 import { GetAdminKycRequestsInput } from "../../application/dtos/admin/request/get-admin-kyc.dto";
 import { GetAdminKycResponse } from "../../application/dtos/admin/response/get-admin-kyc.dto";
+import { ERROR_CODES, ERROR_KINDS, SORT_ORDERS } from "../../../../shared/constants/http";
+import { TYPE_NAMES } from "../../../../shared/constants/domain";
 
 export class VerificationController extends BaseController {
     constructor(
@@ -33,7 +36,7 @@ export class VerificationController extends BaseController {
         }
 
         if (uploadedFiles.length === 0) {
-            throw new ApplicationError("BAD_REQUEST", "At least one verification document file is required", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.KYC_VERIFICATION.AT_LEAST_ONE_VERIFICATION_DOCUMENT_FILE_IS_REQUIRED, ERROR_KINDS.VALIDATION);
         }
 
         const input: UploadVerificationInputDto = {
@@ -55,7 +58,7 @@ export class VerificationController extends BaseController {
         const user = req.user!;
         const id = req.params.id;
         if (!id) {
-            throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.KYC_VERIFICATION.DOCUMENT_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
         }
 
         const uploadedFiles: Express.Multer.File[] = [];
@@ -68,7 +71,7 @@ export class VerificationController extends BaseController {
         let keptFileIds: string[] | undefined = undefined;
         if (req.body.kept_file_ids !== undefined) {
             try {
-                keptFileIds = typeof req.body.kept_file_ids === "string"
+                keptFileIds = typeof req.body.kept_file_ids === TYPE_NAMES.STRING
                     ? JSON.parse(req.body.kept_file_ids)
                     : req.body.kept_file_ids;
             } catch {
@@ -98,7 +101,7 @@ export class VerificationController extends BaseController {
         const user = req.user!;
         const id = req.params.id;
         if (!id) {
-            throw new ApplicationError("BAD_REQUEST", "Document ID is required", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.KYC_VERIFICATION.DOCUMENT_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
         }
 
         await this._deleteVerificationDocumentUseCase.execute({
@@ -119,7 +122,7 @@ export class VerificationController extends BaseController {
         const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
         const search = req.query.search as string | undefined;
         const status = req.query.status as string | undefined;
-        const sort = req.query.sort as "asc" | "desc" | undefined;
+        const sort = req.query.sort as typeof SORT_ORDERS.ASC | typeof SORT_ORDERS.DESC | undefined;
 
         const result = await this._getAdminVerificationsUseCase.execute({
             page,

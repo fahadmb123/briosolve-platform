@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
@@ -53,7 +54,7 @@ export class PaymentController extends BaseController {
         const bookingId = req.body?.bookingId;
 
         if (!this._createBookingPaymentOrderUseCase) {
-            return this.sendError(res, "Service unavailable", 500);
+            return this.sendError(res, ERROR_MESSAGES.PAYMENT.SERVICE_UNAVAILABLE, 500);
         }
 
         const response = await this._createBookingPaymentOrderUseCase.execute({
@@ -69,7 +70,7 @@ export class PaymentController extends BaseController {
         const { bookingId, razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body;
 
         if (!this._verifyBookingPaymentUseCase) {
-            return this.sendError(res, "Service unavailable", 500);
+            return this.sendError(res, ERROR_MESSAGES.PAYMENT.SERVICE_UNAVAILABLE, 500);
         }
 
         const response = await this._verifyBookingPaymentUseCase.execute({

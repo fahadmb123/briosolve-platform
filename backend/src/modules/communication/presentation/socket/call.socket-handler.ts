@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Server, Socket } from "socket.io";
+import type { DefaultEventsMap, Server, Socket } from "socket.io";
 import type { SocketData } from "../../../../shared/realtime/types/socket-data.types";
 import type { INotificationDelivery } from "../../../notification/application/interfaces/INotificationDelivery";
 
@@ -35,7 +35,7 @@ export class CallSocketHandler {
         private readonly _pushDelivery?: INotificationDelivery
     ) {}
 
-    register(socket: Socket<any, any, any, SocketData>): void {
+    register(socket: Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, SocketData>): void {
         const userId = socket.data.user?.userId;
         const normalizedUserId = String(userId).trim();
 

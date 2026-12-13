@@ -13,7 +13,7 @@ interface Level2RequirementsStepProps {
   onPrev: () => void;
   onNext: () => void;
   questions?: ServiceQuestion[] | null;
-  answers: Record<string, any>;
+  answers: Record<string, string | number | boolean | string[]>;
   onAnswerChange: (questionId: string, value: string | number | boolean | string[]) => void;
   questionErrors?: Record<string, string>;
   subserviceName?: string;
@@ -133,7 +133,7 @@ export function Level2RequirementsStep({
                       type="number"
                       className={`request-form-input ${hasError ? "border-danger" : ""}`}
                       placeholder={q.placeholder || "e.g. 2"}
-                      value={currentVal !== undefined && currentVal !== null ? currentVal : ""}
+                      value={currentVal !== undefined && currentVal !== null && typeof currentVal !== "boolean" ? currentVal : ""}
                       onChange={(e) => onAnswerChange(q.id, e.target.value === "" ? "" : Number(e.target.value))}
                     />
                   )}

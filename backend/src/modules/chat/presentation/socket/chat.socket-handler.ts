@@ -1,4 +1,4 @@
-import type { Socket } from "socket.io";
+import type { DefaultEventsMap, Socket } from "socket.io";
 import { JoinConversationUseCase } from "../../application/use-cases/conversation/joinConversation.useCase";
 import type { SocketData } from "../../../../shared/realtime/types/socket-data.types";
 
@@ -7,7 +7,7 @@ export class ChatSocketHandler {
         private readonly _joinConversationUseCase: JoinConversationUseCase
     ) { }
 
-    register(socket: Socket<any, any, any, SocketData>): void {
+    register(socket: Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, SocketData>): void {
         socket.on("conversation:join", async (conversationId: string) => {
             try {
                 const userId = socket.data.user?.userId ?? (socket.data as { userId?: string })?.userId;

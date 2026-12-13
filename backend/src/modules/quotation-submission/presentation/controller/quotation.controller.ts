@@ -13,6 +13,8 @@ import { AcceptQuotationInputDto } from "../../application/dtos/request/accept-q
 import { AcceptQuotationResponseDto } from "../../application/dtos/response/accept-quotation-response.dto";
 import { RejectQuotationInputDto } from "../../application/dtos/request/reject-quotation.dto";
 import { RejectQuotationResponseDto } from "../../application/dtos/response/reject-quotation-response.dto";
+import { SORT_ORDERS } from "../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../shared/constants/domain";
 
 export class QuotationController extends BaseController {
     constructor(
@@ -42,8 +44,8 @@ export class QuotationController extends BaseController {
 
         const page = parseInt(req.query.page as string) || 1;
         const limit = parseInt(req.query.limit as string) || 10;
-        const status = (req.query.status as string) || "ALL";
-        const sortBy = (req.query.sortBy as "NEWEST" | "OLDEST") || "NEWEST";
+        const status = (req.query.status as string) || typeof SORT_ORDERS.ALL;
+        const sortBy = (req.query.sortBy as typeof SORT_ORDERS.NEWEST | typeof SORT_ORDERS.OLDEST) || typeof SORT_ORDERS.NEWEST;
 
         const response = await this._getProviderQuotationsUseCase.execute({
             providerUserId: providerUserId!,
@@ -71,7 +73,7 @@ export class QuotationController extends BaseController {
 
     getRequestQuotations = async (req: Request, res: Response) => {
         const userId = req.user?.userId;
-        const userRole = req.user?.role || "CUSTOMER";
+        const userRole = req.user?.role || typeof USER_ROLES.CUSTOMER;
         const serviceRequestId = String(req.params.serviceRequestId);
 
         const response = await this._getRequestQuotationsUseCase.execute({

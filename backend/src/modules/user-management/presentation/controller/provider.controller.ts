@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { NextFunction, Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
@@ -22,6 +23,8 @@ import { CompleteProviderRegistrationInput } from "../../application/dtos/reques
 import { BecomeCustomerInputDto } from "../../application/dtos/request/onboading/become-customer.dto";
 import { IJwtService } from "../../../../shared/interfaces/jwtDto.service";
 import { IProviderRepository } from "../../domain/repositories/IProviderRepository";
+import { COOKIE_NAMES, ERROR_CODES, ERROR_KINDS, UPLOAD_FOLDERS, STRING_LITERALS } from "../../../../shared/constants/http";
+import { USER_ROLES, ACCOUNT_STATUS } from "../../../../shared/constants/domain";
 
 export class ProviderController extends BaseController {
     constructor(
@@ -43,12 +46,12 @@ export class ProviderController extends BaseController {
 
     getProviders = async (req: Request, res: Response, next: NextFunction) => {
         const currentUser = req.user;
-        const isCustomer = currentUser?.role === "CUSTOMER";
+        const isCustomer = currentUser?.role === USER_ROLES.CUSTOMER;
 
         const response = await this._getProvidersUseCase.execute({
             page: Number(req.query.page) || 1,
             limit: Number(req.query.limit) || (isCustomer ? 12 : 10),
-            filter: isCustomer ? "ACTIVE" : (req.query.filter as string | undefined),
+            filter: isCustomer ? ACCOUNT_STATUS.ACTIVE : (req.query.filter as string | undefined),
             search: req.query.search as string | undefined
         });
 
@@ -62,7 +65,7 @@ export class ProviderController extends BaseController {
     preRegister = async (req: Request, res: Response, next: NextFunction) => {
         const response = await this._preRegisterProviderUseCase.execute(req.body);
 
-        res.cookie("registration_id", response.registrationId, registrationCookie);
+        res.cookie(COOKIE_NAMES.REGISTRATION_ID, response.registrationId, registrationCookie);
 
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn });
     }
@@ -70,7 +73,7 @@ export class ProviderController extends BaseController {
     register = async (req: Request, res: Response, next: NextFunction) => {
         const registrationId = req.cookies.registration_id;
         if (!registrationId) {
-            return this.sendError(res, "Registration session expired. Please start over.", 401);
+            return this.sendError(res, ERROR_MESSAGES.USER_MANAGEMENT.REGISTRATION_SESSION_EXPIRED_PLEASE_START_OVER, 401);
         }
 
         const payload: CompleteProviderRegistrationInput = {
@@ -82,7 +85,7 @@ export class ProviderController extends BaseController {
 
         const user = await this._registerProviderUseCase.execute(payload);
 
-        res.clearCookie("registration_id");
+        res.clearCookie(COOKIE_NAMES.REGISTRATION_ID);
 
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.PROVIDER_ACCOUNT_CREATED_SUCCESSFULLY_PLEASE_SIGN_IN_TO_CONT, {
             user: UserMapper.toDto(user)
@@ -133,7 +136,7 @@ export class ProviderController extends BaseController {
     }
 
     uploadProfileImage = async (req: Request, res: Response, next: NextFunction) => {
-        if (!req.file) throw new ApplicationError("NO_DATA", "No image uploaded", "NOT_FOUND");
+        if (!req.file) throw new ApplicationError(ERROR_CODES.NO_DATA, ERROR_MESSAGES.USER_MANAGEMENT.NO_IMAGE_UPLOADED, ERROR_KINDS.NOT_FOUND);
 
         if (this._providerRepository) {
             const existing = await this._providerRepository.findById(req.user?.userId!);
@@ -142,7 +145,7 @@ export class ProviderController extends BaseController {
             }
         }
     
-        const key = await this._imageUploadService!.uploadImage(req.file.buffer, 'profiles');
+        const key = await this._imageUploadService!.uploadImage(req.file.buffer, UPLOAD_FOLDERS.PROFILES);
 
         await this._updateProviderProfileUseCase.execute({
             id: req.user?.userId!,
@@ -162,7 +165,7 @@ export class ProviderController extends BaseController {
 
         await this._updateProviderProfileUseCase.execute({
             id: req.user?.userId!,
-            data: { profile_image: "" }
+            data: { profile_image: STRING_LITERALS.EMPTY }
         });
 
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.DELETED, { profile_image: null });
@@ -171,7 +174,7 @@ export class ProviderController extends BaseController {
     sendBecomeCustomerOtp = async (req:Request,res:Response,next:NextFunction) => {
         const userId = req.user!.userId
         const response = await this._sendBecomeCustomerOtpUseCase.execute(userId)
-        res.cookie("registration_id", response.registrationId, registrationCookie)
+        res.cookie(COOKIE_NAMES.REGISTRATION_ID, response.registrationId, registrationCookie)
         return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn })
     }
 
@@ -181,12 +184,12 @@ export class ProviderController extends BaseController {
             const registrationId = req.cookies.registration_id
             await this._becomeCustomerUseCase.execute({registrationId})
             
-            const newToken = await this._jwtService.generate({ userId: user.userId, role: "CUSTOMER" })
-            res.cookie("access_token", newToken, accessTokenCookie)
-            if (registrationId) res.clearCookie("registration_id")
+            const newToken = await this._jwtService.generate({ userId: user.userId, role: USER_ROLES.CUSTOMER })
+            res.cookie(COOKIE_NAMES.ACCESS_TOKEN, newToken, accessTokenCookie)
+            if (registrationId) res.clearCookie(COOKIE_NAMES.REGISTRATION_ID)
             return this.sendSuccess(res, RESPONSE_MESSAGES.USER_MANAGEMENT.SWITCHED_TO_CUSTOMER)
         } catch (err) {
-            console.error("becomeProvider error:", err)
+            console.error(ERROR_MESSAGES.USER_MANAGEMENT.BECOME_PROVIDER_LOG_PREFIX, err)
             next(err)
         }
     }

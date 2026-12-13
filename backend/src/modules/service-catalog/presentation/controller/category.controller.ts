@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { BaseController } from "../../../../shared/base/controller/baseController";
 import type { Request, Response } from "express";
@@ -8,6 +9,7 @@ import { AddCategoryUseCaseInputDto } from "../../application/dtos/category/requ
 import { GetCategoriesDto } from "../../application/dtos/category/response/get-categories.dto";
 import { UpdateCategoryUseCaseDto } from "../../application/dtos/category/request/update-category.dto";
 import { CategoryResponseDto } from "../../application/dtos/category/response/category.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../shared/constants/http";
 
 export class CategoryController extends BaseController {
     constructor(
@@ -19,7 +21,7 @@ export class CategoryController extends BaseController {
     ) { super(); }
     
     addCategory = async (req: Request, res: Response) => {
-        if (!req.file) throw new ApplicationError("NOT_FOUND", "Category image is required", "NOT_FOUND");
+        if (!req.file) throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SERVICE_CATALOG.CATEGORY_IMAGE_IS_REQUIRED, ERROR_KINDS.NOT_FOUND);
 
         const response = await this._addCategoryUseCase.execute({
             ...req.body,
@@ -31,7 +33,7 @@ export class CategoryController extends BaseController {
 
     updateCategory = async (req: Request, res: Response) => {
         const id = req.params.id;
-        if (!id) throw new ApplicationError("BAD_REQUEST", "Category ID is required", "UNSUPPORTED");
+        if (!id) throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.SERVICE_CATALOG.CATEGORY_ID_IS_REQUIRED, ERROR_KINDS.UNSUPPORTED);
 
         const response = await this._updateCategoryUseCase.execute({
             id: id as string,
@@ -61,7 +63,7 @@ export class CategoryController extends BaseController {
 
     deleteCategory = async (req: Request, res: Response) => {
         const id = req.params.id;
-        if (!id) throw new ApplicationError("BAD_REQUEST", "Category ID is required", "UNSUPPORTED");
+        if (!id) throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.SERVICE_CATALOG.CATEGORY_ID_IS_REQUIRED, ERROR_KINDS.UNSUPPORTED);
 
         const response = await this._deleteCategoryUseCase.execute(id as string);
         return this.sendSuccess(res, RESPONSE_MESSAGES.SERVICE_CATALOG.CATEGORY_DELETED_SUCCESSFULLY, response);

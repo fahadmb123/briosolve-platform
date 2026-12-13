@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Request, Response } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
@@ -11,6 +12,8 @@ import { SendMessageRequestDto } from "../../application/dtos/request/message/se
 import { MarkMessagesAsReadRequestDto } from "../../application/dtos/request/message/mark-messages-as-read.dto";
 import { ImageUploadService } from "../../../../shared/interfaces/services/IImageUpload.service";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
+import { ERROR_CODES, ERROR_KINDS, UPLOAD_FOLDERS } from "../../../../shared/constants/http";
+import { TYPE_NAMES, CHAT_MESSAGE_TYPES } from "../../../../shared/constants/domain";
 
 export class ChatController extends BaseController {
     constructor(
@@ -67,7 +70,7 @@ export class ChatController extends BaseController {
             conversationId,
             senderId,
             content: req.body.content,
-            messageType: req.body.messageType ?? "TEXT"
+            messageType: req.body.messageType ?? CHAT_MESSAGE_TYPES.TEXT
         });
 
         this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.MESSAGE_SENT_SUCCESSFULLY, message, 201);
@@ -87,14 +90,14 @@ export class ChatController extends BaseController {
 
     uploadAttachment = async (req: Request, res: Response): Promise<void> => {
         if (!req.file) {
-            throw new ApplicationError("NO_FILE_PROVIDED", "No image file provided", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.NO_FILE_PROVIDED, ERROR_MESSAGES.CHAT.NO_IMAGE_FILE_PROVIDED, ERROR_KINDS.VALIDATION);
         }
 
         if (!this._imageUploadService) {
-            throw new ApplicationError("UPLOAD_SERVICE_UNAVAILABLE", "Image upload service not available", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.UPLOAD_SERVICE_UNAVAILABLE, ERROR_MESSAGES.CHAT.IMAGE_UPLOAD_SERVICE_NOT_AVAILABLE, ERROR_KINDS.INTERNAL);
         }
 
-        const key = await this._imageUploadService.uploadImage(req.file.buffer, "chat");
+        const key = await this._imageUploadService.uploadImage(req.file.buffer, UPLOAD_FOLDERS.CHAT);
         this.sendSuccess(res, RESPONSE_MESSAGES.CHAT.IMAGE_UPLOADED_SUCCESSFULLY, { imageUrl: key, key });
     };
 }

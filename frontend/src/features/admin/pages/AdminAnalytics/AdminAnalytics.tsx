@@ -801,6 +801,16 @@ export default function AdminAnalytics() {
                 </button>
                 <button
                   type="button"
+                  className="ana-btn-export"
+                  onClick={() => {
+                    setShowExportModal(false);
+                    setTimeout(() => window.print(), 150);
+                  }}
+                >
+                  <i className="fas fa-file-pdf"></i> Download PDF
+                </button>
+                <button
+                  type="button"
                   className="ana-btn-refresh"
                   onClick={() => setShowExportModal(false)}
                 >

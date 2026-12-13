@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
 import { RESPONSE_MESSAGES } from "../../../../shared/constants/messages";
 import { Response, Request } from "express";
 import { BaseController } from "../../../../shared/base/controller/baseController";
@@ -16,6 +17,8 @@ import { RefreshTokenInputDto } from "../../application/dtos/request/refresh-tok
 import { RefreshTokenOutputDto } from "../../application/dtos/response/refresh-token.dto";
 import { LogoutInputDto } from "../../application/dtos/request/logout.dto";
 import { UserResponseDto } from "../../application/dtos/response/user.dto";
+import { HEADER_NAMES, COOKIE_NAMES, ERROR_CODES, ERROR_KINDS, STRING_LITERALS } from "../../../../shared/constants/http";
+import { OTP_PURPOSES } from "../../../../shared/constants/domain";
 
 export class AuthController extends BaseController {
     constructor(
@@ -33,12 +36,12 @@ export class AuthController extends BaseController {
         const response = await this._loginUseCase.execute({
             email: req.body.email,
             password: req.body.password,
-            userAgent: req.headers["user-agent"] || null,
+            userAgent: req.headers[HEADER_NAMES.USER_AGENT] || null,
             ipAddress: req.ip || null
         });
 
-        res.cookie("access_token", response.accessToken, accessTokenCookie);
-        res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
+        res.cookie(COOKIE_NAMES.ACCESS_TOKEN, response.accessToken, accessTokenCookie);
+        res.cookie(COOKIE_NAMES.REFRESH_TOKEN, response.refreshToken, refreshTokenCookie);
 
         return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.AUTHENTICATED, {
             accessToken: response.accessToken,
@@ -50,17 +53,17 @@ export class AuthController extends BaseController {
         const refreshToken = req.cookies.refresh_token;
 
         if (!refreshToken) {
-            throw new ApplicationError("TOKEN_REQUIRED", "Refresh token is required", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.TOKEN_REQUIRED, ERROR_MESSAGES.AUTH.REFRESH_TOKEN_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const response = await this._refreshTokenUseCase.execute({
             refreshToken,
-            userAgent: req.headers["user-agent"] || null,
+            userAgent: req.headers[HEADER_NAMES.USER_AGENT] || null,
             ipAddress: req.ip || null
         });
 
-        res.cookie("access_token", response.accessToken, accessTokenCookie);
-        res.cookie("refresh_token", response.refreshToken, refreshTokenCookie);
+        res.cookie(COOKIE_NAMES.ACCESS_TOKEN, response.accessToken, accessTokenCookie);
+        res.cookie(COOKIE_NAMES.REFRESH_TOKEN, response.refreshToken, refreshTokenCookie);
 
         return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.TOKEN_REFRESHED_SUCCESSFULLY);
     };
@@ -72,8 +75,8 @@ export class AuthController extends BaseController {
             await this._logoutUseCase.execute({ refreshToken });
         }
 
-        res.clearCookie("access_token", clearAccessTokenCookieOptions);
-        res.clearCookie("refresh_token", clearRefreshTokenCookieOptions);
+        res.clearCookie(COOKIE_NAMES.ACCESS_TOKEN, clearAccessTokenCookieOptions);
+        res.clearCookie(COOKIE_NAMES.REFRESH_TOKEN, clearRefreshTokenCookieOptions);
 
         return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.LOGGED_OUT);
     };
@@ -86,17 +89,17 @@ export class AuthController extends BaseController {
     };
 
     emailVerify = async (req: Request, res: Response) => {
-        const work = req.query.work || "";
+        const work = req.query.work || STRING_LITERALS.EMPTY;
         let response = null;
 
-        if (work === "UPDATE") {
+        if (work === OTP_PURPOSES.UPDATE) {
             const user = req.user!;
             response = await this._updateEmailUseCase.execute({ email: req.body.email, userId: user.userId });
         } else {
             response = await this._emailVerification.execute({ email: req.body.email });
         }
 
-        res.cookie("registration_id", response.registrationId, registrationCookie);
+        res.cookie(COOKIE_NAMES.REGISTRATION_ID, response.registrationId, registrationCookie);
 
         return this.sendSuccess(res, RESPONSE_MESSAGES.AUTH.OTP_SENT_SUCCESSFULLY, { expiresIn: response.expiresIn });
     };
