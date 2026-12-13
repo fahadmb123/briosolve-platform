@@ -154,6 +154,89 @@ export default function AdminAuditLogs() {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportPdf = () => {
+    if (logs.length === 0) {
+      alert('No audit logs available to export.');
+      return;
+    }
+    const escapeHtml = (val: string) =>
+      val
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const headers = ['ID', 'Type', 'Title', 'Message', 'Actor', 'Severity', 'Timestamp'];
+    const headerRow = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('');
+    const bodyRows = logs
+      .map((l, idx) => {
+        const bg = idx % 2 === 0 ? '#ffffff' : '#fff7ed';
+        const formattedDate = l.createdAt ? new Date(l.createdAt).toLocaleString() : '';
+        const cells = [
+          l.id,
+          l.type,
+          l.title,
+          l.message,
+          l.actor || 'Platform',
+          l.severity || 'INFO',
+          formattedDate,
+        ];
+        return `<tr style="background-color:${bg};">${cells
+          .map((c) => `<td>${escapeHtml(String(c))}</td>`)
+          .join('')}</tr>`;
+      })
+      .join('');
+
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>BrioSolve Audit Trail Report</title>
+  <style>
+    @page { size: A4 landscape; margin: 14mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; font-size: 11px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #f97316; padding-bottom: 8px; margin-bottom: 12px; }
+    .header h1 { margin: 0; font-size: 18px; color: #111827; }
+    .meta { font-size: 10px; color: #6b7280; text-align: right; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th { background-color: #f97316; color: #ffffff; font-weight: bold; padding: 7px 8px; border: 1px solid #ea580c; text-align: left; font-size: 10px; }
+    td { padding: 6px 8px; border: 1px solid #e5e7eb; vertical-align: top; word-wrap: break-word; font-size: 10px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>BrioSolve — Audit Trail Report</h1>
+    <div class="meta">Generated: ${escapeHtml(new Date().toLocaleString())}<br/>Records: ${logs.length}</div>
+  </div>
+  <table>
+    <thead><tr>${headerRow}</tr></thead>
+    <tbody>${bodyRows}</tbody>
+  </table>
+</body>
+</html>`;
+
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (doc) {
+      doc.open();
+      doc.write(html);
+      doc.close();
+      iframe.contentWindow?.focus();
+      setTimeout(() => {
+        iframe.contentWindow?.print();
+        setTimeout(() => document.body.removeChild(iframe), 1000);
+      }, 250);
+    }
+  };
+
   return (
     <div className="admin-audit-logs-page">
       <div className="aal-header-row">
@@ -183,6 +266,15 @@ export default function AdminAuditLogs() {
             title="Export CSV audit records"
           >
             <i className="fas fa-file-csv"></i> Export CSV
+          </button>
+
+          <button
+            type="button"
+            className="aal-btn-export"
+            onClick={handleExportPdf}
+            title="Export PDF audit records"
+          >
+            <i className="fas fa-file-pdf"></i> Export PDF
           </button>
 
           <button onClick={() => refetch()} className="aal-btn-refresh" title="Refresh Live Audit Stream">
