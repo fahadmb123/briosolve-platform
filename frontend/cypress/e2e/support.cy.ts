@@ -78,7 +78,8 @@ describe("Support Tickets CRUD E2E", () => {
         cy.wait("@getMe");
         cy.wait("@getMyTickets");
 
-        cy.get('textarea[name="description"]').type("Need help with my account settings");
+        cy.contains("button", "Raise Concern").click();
+        cy.get('textarea[name="description"]').should("be.visible").type("Need help with my account settings");
         cy.get('button[type="submit"]').click();
 
         cy.wait("@createTicket");

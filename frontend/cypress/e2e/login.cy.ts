@@ -60,17 +60,9 @@ describe("Login E2E", () => {
             }
         }).as("loginRequest");
 
-        cy.intercept("GET", "**/api/auth/me", {
-            statusCode: 200,
-            body: {
-                success: true,
-                data: mockUser
-            }
-        }).as("getMeSuccess");
-
         cy.visit("/login");
 
-        cy.get("#email").type("customer@example.com");
+        cy.get("#email").should("be.visible").type("customer@example.com");
         cy.get("#password").type("secret123");
         cy.contains("button", "Login").click();
 
