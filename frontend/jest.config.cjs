@@ -1,19 +1,21 @@
 module.exports = {
     preset: "ts-jest",
-    testEnvironment: "jsdom",
+    testEnvironment: "jest-fixed-jsdom",
     setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
     testMatch: ["<rootDir>/src/tests/**/*.test.{ts,tsx}"],
+    transformIgnorePatterns: [
+        "node_modules/(?!.*(msw|until-async|rettime|cookie))"
+    ],
     transform: {
-        "^.+\\.tsx?$": [
+        "^.+\\.tsx?$": "<rootDir>/jest.tsTransformer.cjs",
+        "^.+\\.m?js$": [
             "ts-jest",
             {
+                diagnostics: false,
                 tsconfig: {
+                    allowJs: true,
                     module: "commonjs",
-                    moduleResolution: "node",
-                    jsx: "react-jsx",
-                    verbatimModuleSyntax: false,
-                    esModuleInterop: true,
-                    types: ["jest", "node", "@testing-library/jest-dom"]
+                    moduleResolution: "node"
                 }
             }
         ]
