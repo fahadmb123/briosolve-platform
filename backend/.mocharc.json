@@ -1,0 +1,8 @@
+{
+  "node-option": ["import=tsx"],
+  "extension": ["ts"],
+  "spec": ["src/tests/**/*.test.ts"],
+  "require": ["src/tests/setup/testEnv.ts"],
+  "timeout": 10000,
+  "exit": true
+}

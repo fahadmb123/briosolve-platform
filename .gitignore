@@ -63,4 +63,8 @@ dist/
 .agents/
 .claude/
 .cursor/
-.devin/
+.devin/
+
+# Test coverage
+coverage/
+.nyc_output/
