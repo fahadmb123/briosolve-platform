@@ -29,7 +29,22 @@ describe("Support Tickets CRUD E2E", () => {
 
         cy.intercept("GET", "**/api/bookings/**", {
             statusCode: 200,
-            body: { success: true, data: { bookings: [], total: 0, totalPages: 0 } }
+            body: {
+                success: true,
+                data: {
+                    bookings: [
+                        {
+                            id: "booking-1",
+                            serviceName: "AC Repair",
+                            providerName: "John Doe",
+                            status: "COMPLETED",
+                            scheduledDate: "2026-01-01T00:00:00.000Z"
+                        }
+                    ],
+                    total: 1,
+                    totalPages: 1
+                }
+            }
         }).as("getBookings");
 
         cy.intercept("GET", "**/api/notifications/**", {
@@ -79,6 +94,8 @@ describe("Support Tickets CRUD E2E", () => {
         cy.wait("@getMyTickets");
 
         cy.contains("button", "Raise Concern").click();
+        cy.contains("AC Repair").click();
+        cy.contains("button", "Technician did not show up on time").click();
         cy.get('textarea[name="description"]').should("be.visible").type("Need help with my account settings");
         cy.get('button[type="submit"]').click();
 
