@@ -27,7 +27,7 @@ describe("Support Tickets CRUD E2E", () => {
             body: { success: true, data: null }
         }).as("getSubscription");
 
-        cy.intercept("GET", "**/api/bookings/**", {
+        cy.intercept("GET", "**/api/booking/customer*", {
             statusCode: 200,
             body: {
                 success: true,
@@ -35,7 +35,8 @@ describe("Support Tickets CRUD E2E", () => {
                     bookings: [
                         {
                             id: "booking-1",
-                            serviceName: "AC Repair",
+                            bookingNumber: "BK-1001",
+                            serviceRequestTitle: "AC Repair",
                             providerName: "John Doe",
                             status: "COMPLETED",
                             scheduledDate: "2026-01-01T00:00:00.000Z"
@@ -60,9 +61,11 @@ describe("Support Tickets CRUD E2E", () => {
                     data: {
                         tickets,
                         total: tickets.length,
-                        page: 1,
-                        limit: 10,
-                        totalPages: 1
+                        counts: {
+                            all: tickets.length,
+                            active: tickets.length,
+                            resolved: 0
+                        }
                     }
                 }
             });
@@ -72,8 +75,10 @@ describe("Support Tickets CRUD E2E", () => {
             const created = {
                 id: "ticket-1",
                 ticketNumber: "TK-1001",
-                category: "GENERAL_INQUIRY",
-                categoryLabel: "General Inquiry",
+                bookingNumber: req.body.bookingNumber || "BK-1001",
+                category: req.body.category || "PAYMENT_REFUND",
+                categoryLabel: req.body.categoryLabel || "Booking Dispute",
+                subject: req.body.subject || "Technician did not show up on time (BK-1001)",
                 description: req.body.description,
                 status: "OPEN",
                 createdAt: "2026-01-01T00:00:00.000Z"
@@ -94,7 +99,7 @@ describe("Support Tickets CRUD E2E", () => {
         cy.wait("@getMyTickets");
 
         cy.contains("button", "Raise Concern").click();
-        cy.contains("AC Repair").click();
+        cy.get(".clean-item-row").first().should("contain.text", "AC Repair").click();
         cy.contains("button", "Technician did not show up on time").click();
         cy.get('textarea[name="description"]').should("be.visible").type("Need help with my account settings");
         cy.get('button[type="submit"]').click();
@@ -102,6 +107,8 @@ describe("Support Tickets CRUD E2E", () => {
         cy.wait("@createTicket");
         cy.wait("@getMyTickets");
 
-        cy.contains("Need help with my account settings").should("be.visible");
+        cy.get(".clean-modal-close").click();
+        cy.get(".clean-table-body").should("contain.text", "Need help with my account settings");
+        cy.get(".clean-table-body").should("contain.text", "#TK-1001");
     });
 });
