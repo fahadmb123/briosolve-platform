@@ -67,4 +67,5 @@ describe("StatusBadge", () => {
 
         expect(container.querySelector("i")).not.toBeInTheDocument();
     });
+
 });
