@@ -1,0 +1,44 @@
+services:
+  briosolve-db:
+    image: postgres:16-alpine
+    container_name: briosolve-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1234"
+      POSTGRES_DB: briosolve
+    volumes:
+      - briosolve-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d briosolve"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  briosolve-redis:
+    image: redis:7-alpine
+    container_name: briosolve-redis
+
+  briosolve-backend:
+    build:
+      context: ./backend
+    image: fahadmb/project-backend:1.0
+    container_name: briosolve-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      DATABASE_URL: "postgresql://postgres:1234@briosolve-db:5432/briosolve?schema=public"
+      DIRECT_URL: "postgresql://postgres:1234@briosolve-db:5432/briosolve?schema=public"
+      REDIS_URL: "redis://briosolve-redis:6379"
+    depends_on:
+      briosolve-db:
+        condition: service_healthy
+      briosolve-redis:
+        condition: service_started
+
+volumes:
+  briosolve-pg-data:
+    external: true
