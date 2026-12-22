@@ -8,10 +8,10 @@ COPY package*.json ./
 RUN npm ci
 
 COPY prisma ./prisma
+COPY prisma.config.ts ./
 COPY tsconfig.json ./
 COPY src ./src
 
-RUN npx prisma generate --schema=prisma/contract.prisma
 RUN npm run build
 
 FROM node:22-bookworm-slim AS runtime
