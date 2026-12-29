@@ -1,0 +1,7 @@
+export const KYC_VERIFICATION_VALIDATION = {
+  IDENTITY: "IDENTITY",
+  CERTIFICATE: "CERTIFICATE",
+  DOCUMENT_TYPE_MUST_BE_IDENTITY_OR_CERTIFICATE: "Document type must be IDENTITY or CERTIFICATE",
+  DOCUMENT_NAME_MUST_BE_AT_LEAST_2_CHARACTERS: "Document name must be at least 2 characters",
+  DOCUMENT_NAME_MUST_NOT_EXCEED_100_CHARACTERS: "Document name must not exceed 100 characters",
+} as const;

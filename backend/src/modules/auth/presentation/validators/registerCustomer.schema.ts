@@ -1,33 +1,34 @@
 import { z } from "zod";
+import { VALIDATION_MESSAGES } from "../../../../shared/constants/validation";
 
 export const customerRegistrationSchema = z.object({
   name: z
-    .string({ message: "Name is required" })
+    .string({ message: VALIDATION_MESSAGES.AUTH.NAME_IS_REQUIRED })
     .trim()
-    .min(2, { message: "Name must be at least 2 characters" })
-    .max(50, { message: "Name cannot exceed 50 characters" }),
+    .min(2, { message: VALIDATION_MESSAGES.AUTH.NAME_MUST_BE_AT_LEAST_2_CHARACTERS })
+    .max(50, { message: VALIDATION_MESSAGES.AUTH.NAME_CANNOT_EXCEED_50_CHARACTERS }),
     
   email: z
-    .string({ message: "Email is required" })
+    .string({ message: VALIDATION_MESSAGES.AUTH.EMAIL_IS_REQUIRED })
     .trim()
     .toLowerCase()
-    .email({ message: "Invalid email address format" }),
+    .email({ message: VALIDATION_MESSAGES.AUTH.INVALID_EMAIL_ADDRESS_FORMAT }),
     
   password: z
-    .string({ message: "Password is required" })
-    .min(8, { message: "Password must be at least 8 characters" })
-    .max(64, { message: "Password cannot exceed 64 characters" })
-    .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter" })
-    .regex(/[a-z]/, { message: "Password must contain at least one lowercase letter" })
-    .regex(/[0-9]/, { message: "Password must contain at least one number" })
-    .regex(/[^A-Za-z0-9]/, { message: "Password must contain at least one special character" }),
+    .string({ message: VALIDATION_MESSAGES.AUTH.PASSWORD_IS_REQUIRED })
+    .min(8, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_BE_AT_LEAST_8_CHARACTERS })
+    .max(64, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_CANNOT_EXCEED_64_CHARACTERS })
+    .regex(/[A-Z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_UPPERCASE_LET })
+    .regex(/[a-z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_LOWERCASE_LET })
+    .regex(/[0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_NUMBER })
+    .regex(/[^A-Za-z0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_SPECIAL_CHARA }),
 });
 
 
 export const otpSchema = z.object({
     otp:z.string()
-    .length(6, { message: "OTP must be exactly 6 digits" })
-    .regex(/^\d{6}$/, { message: "OTP must contain only numbers" })
+    .length(6, { message: VALIDATION_MESSAGES.AUTH.OTP_MUST_BE_EXACTLY_6_DIGITS })
+    .regex(/^\d{6}$/, { message: VALIDATION_MESSAGES.AUTH.OTP_MUST_CONTAIN_ONLY_NUMBERS })
   })
 
 
@@ -35,12 +36,12 @@ export const profileSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, { message: "Name must be at least 2 characters" })
-    .max(50, { message: "Name cannot exceed 50 characters" })
+    .min(2, { message: VALIDATION_MESSAGES.AUTH.NAME_MUST_BE_AT_LEAST_2_CHARACTERS })
+    .max(50, { message: VALIDATION_MESSAGES.AUTH.NAME_CANNOT_EXCEED_50_CHARACTERS })
     .optional(),
   about: z
     .string()
-    .max(500, { message: "Description cannot exceed 500 characters" })
+    .max(500, { message: VALIDATION_MESSAGES.AUTH.DESCRIPTION_CANNOT_EXCEED_500_CHARACTERS })
     .optional(),
   service_radius_km: z
     .number()

@@ -1,22 +1,23 @@
 import z from "zod";
+import { VALIDATION_MESSAGES } from "../../../../shared/constants/validation";
 
 
 export const addressSchema = z.object({
-  house_no: z.string().min(1, "House number is required"),
-  area: z.string().min(1, "Area is required"),
-  city: z.string().min(1, "City is required"),
-  district: z.string().min(1, "District is required"),
-  state: z.string().min(1, "State is required"),
-  country: z.string().min(1, "Country is required"),
-  pincode: z.string().length(6, "Pincode must be exactly 6 characters"),
+  house_no: z.string().min(1, VALIDATION_MESSAGES.USER_MANAGEMENT.HOUSE_NUMBER_IS_REQUIRED),
+  area: z.string().min(1, VALIDATION_MESSAGES.USER_MANAGEMENT.AREA_IS_REQUIRED),
+  city: z.string().min(1, VALIDATION_MESSAGES.USER_MANAGEMENT.CITY_IS_REQUIRED),
+  district: z.string().min(1, VALIDATION_MESSAGES.USER_MANAGEMENT.DISTRICT_IS_REQUIRED),
+  state: z.string().min(1, VALIDATION_MESSAGES.USER_MANAGEMENT.STATE_IS_REQUIRED),
+  country: z.string().min(1, VALIDATION_MESSAGES.USER_MANAGEMENT.COUNTRY_IS_REQUIRED),
+  pincode: z.string().length(6, VALIDATION_MESSAGES.USER_MANAGEMENT.PINCODE_MUST_BE_EXACTLY_6_CHARACTERS),
   landmark: z.string().optional(),
-  type: z.string().min(1, "Type is required"),
+  type: z.string().min(1, VALIDATION_MESSAGES.USER_MANAGEMENT.TYPE_IS_REQUIRED),
   latitude: z.number()
-    .min(-90, "Latitude must be between -90 and 90")
-    .max(90, "Latitude must be between -90 and 90"),
+    .min(-90, VALIDATION_MESSAGES.USER_MANAGEMENT.LATITUDE_MUST_BE_BETWEEN_90_AND_90)
+    .max(90, VALIDATION_MESSAGES.USER_MANAGEMENT.LATITUDE_MUST_BE_BETWEEN_90_AND_90),
   longitude: z.number()
-    .min(-180, "Longitude must be between -180 and 180")
-    .max(180, "Longitude must be between -180 and 180"),
+    .min(-180, VALIDATION_MESSAGES.USER_MANAGEMENT.LONGITUDE_MUST_BE_BETWEEN_180_AND_180)
+    .max(180, VALIDATION_MESSAGES.USER_MANAGEMENT.LONGITUDE_MUST_BE_BETWEEN_180_AND_180),
 })
 
 

@@ -1,19 +1,20 @@
 import { z } from "zod";
+import { VALIDATION_MESSAGES } from "../../../../shared/constants/validation";
 
 export const weekdayEnum = z.enum([
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-    "SUNDAY"
+    VALIDATION_MESSAGES.USER_MANAGEMENT.MONDAY,
+    VALIDATION_MESSAGES.USER_MANAGEMENT.TUESDAY,
+    VALIDATION_MESSAGES.USER_MANAGEMENT.WEDNESDAY,
+    VALIDATION_MESSAGES.USER_MANAGEMENT.THURSDAY,
+    VALIDATION_MESSAGES.USER_MANAGEMENT.FRIDAY,
+    VALIDATION_MESSAGES.USER_MANAGEMENT.SATURDAY,
+    VALIDATION_MESSAGES.USER_MANAGEMENT.SUNDAY
 ]);
 
 export const availabilitySlotSchema = z.object({
     day_of_week: weekdayEnum,
-    start_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid start time format (HH:MM)"),
-    end_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid end time format (HH:MM)")
+    start_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, VALIDATION_MESSAGES.USER_MANAGEMENT.INVALID_START_TIME_FORMAT_HH_MM),
+    end_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, VALIDATION_MESSAGES.USER_MANAGEMENT.INVALID_END_TIME_FORMAT_HH_MM)
 });
 
 export const setProviderAvailabilitySchema = z.object({
@@ -24,9 +25,9 @@ export type SetProviderAvailabilityInputType = z.infer<typeof setProviderAvailab
 
 export const createAvailabilityOverrideSchema = z.object({
     override_date: z.string(),
-    type: z.enum(["DAY_OFF", "CUSTOM_HOURS"]),
-    start_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid start time format (HH:MM)").optional().nullable(),
-    end_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid end time format (HH:MM)").optional().nullable(),
+    type: z.enum([VALIDATION_MESSAGES.USER_MANAGEMENT.DAY_OFF, VALIDATION_MESSAGES.USER_MANAGEMENT.CUSTOM_HOURS]),
+    start_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, VALIDATION_MESSAGES.USER_MANAGEMENT.INVALID_START_TIME_FORMAT_HH_MM).optional().nullable(),
+    end_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, VALIDATION_MESSAGES.USER_MANAGEMENT.INVALID_END_TIME_FORMAT_HH_MM).optional().nullable(),
     reason: z.string().max(255).optional().nullable()
 });
 

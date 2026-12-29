@@ -1,6 +1,7 @@
 export const USER_ROLES = {
   CUSTOMER: "CUSTOMER",
   PROVIDER: "PROVIDER",
+  ADMIN: "ADMIN",
 } as const;
 
 export const ACCOUNT_STATUS = {

@@ -1,47 +1,48 @@
 import z from "zod";
+import { VALIDATION_MESSAGES } from "../../../../shared/constants/validation";
 
 export const loginSchema = z.object({
-    email: z.string().min(1, { message: "Email is required" }).email({ message: "Invalid email address" }),
-    password: z.string().min(1, { message: "Password is required" }).min(6, { message: "Password must be at least 6 characters" }),
+    email: z.string().min(1, { message: VALIDATION_MESSAGES.AUTH.EMAIL_IS_REQUIRED }).email({ message: VALIDATION_MESSAGES.AUTH.INVALID_EMAIL_ADDRESS }),
+    password: z.string().min(1, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_IS_REQUIRED }).min(6, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_BE_AT_LEAST_6_CHARACTERS }),
 })
 export const emailSchema = z.object({
-    email: z.string().min(1, { message: "Email is required" }).email({ message: "Invalid email address" })
+    email: z.string().min(1, { message: VALIDATION_MESSAGES.AUTH.EMAIL_IS_REQUIRED }).email({ message: VALIDATION_MESSAGES.AUTH.INVALID_EMAIL_ADDRESS })
 })
 export const phoneSchema = z.object({
-    phone: z.string().min(1, { message: "Phone number is required" }).regex(/^\+[1-9]\d{4,14}$/, { message: "Invalid phone number format" })
+    phone: z.string().min(1, { message: VALIDATION_MESSAGES.AUTH.PHONE_NUMBER_IS_REQUIRED }).regex(/^\+[1-9]\d{4,14}$/, { message: VALIDATION_MESSAGES.AUTH.INVALID_PHONE_NUMBER_FORMAT })
 })
 
 export const resetPasswordSchema = z.object({
     password: z
         .string()
-        .min(1, { message: "Password is required" })
-        .min(8, { message: "Password must be at least 8 characters" })
-        .max(64, { message: "Password cannot exceed 64 characters" })
-        .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter" })
-        .regex(/[a-z]/, { message: "Password must contain at least one lowercase letter" })
-        .regex(/[0-9]/, { message: "Password must contain at least one number" })
-        .regex(/[^A-Za-z0-9]/, { message: "Password must contain at least one special character" })
+        .min(1, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_IS_REQUIRED })
+        .min(8, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_BE_AT_LEAST_8_CHARACTERS })
+        .max(64, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_CANNOT_EXCEED_64_CHARACTERS })
+        .regex(/[A-Z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_UPPERCASE_LET })
+        .regex(/[a-z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_LOWERCASE_LET })
+        .regex(/[0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_NUMBER })
+        .regex(/[^A-Za-z0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_SPECIAL_CHARA })
 })
 
 export const updatePasswordSchema = z.object({
     currentPassword: z
         .string()
-        .min(1, { message: "Password is required" })
-        .min(8, { message: "Password must be at least 8 characters" })
-        .max(64, { message: "Password cannot exceed 64 characters" })
-        .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter" })
-        .regex(/[a-z]/, { message: "Password must contain at least one lowercase letter" })
-        .regex(/[0-9]/, { message: "Password must contain at least one number" })
-        .regex(/[^A-Za-z0-9]/, { message: "Password must contain at least one special character" }),
+        .min(1, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_IS_REQUIRED })
+        .min(8, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_BE_AT_LEAST_8_CHARACTERS })
+        .max(64, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_CANNOT_EXCEED_64_CHARACTERS })
+        .regex(/[A-Z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_UPPERCASE_LET })
+        .regex(/[a-z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_LOWERCASE_LET })
+        .regex(/[0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_NUMBER })
+        .regex(/[^A-Za-z0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_SPECIAL_CHARA }),
     newPassword: z
         .string()
-        .min(1, { message: "Password is required" })
-        .min(8, { message: "Password must be at least 8 characters" })
-        .max(64, { message: "Password cannot exceed 64 characters" })
-        .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter" })
-        .regex(/[a-z]/, { message: "Password must contain at least one lowercase letter" })
-        .regex(/[0-9]/, { message: "Password must contain at least one number" })
-        .regex(/[^A-Za-z0-9]/, { message: "Password must contain at least one special character" })
+        .min(1, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_IS_REQUIRED })
+        .min(8, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_BE_AT_LEAST_8_CHARACTERS })
+        .max(64, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_CANNOT_EXCEED_64_CHARACTERS })
+        .regex(/[A-Z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_UPPERCASE_LET })
+        .regex(/[a-z]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_LOWERCASE_LET })
+        .regex(/[0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_NUMBER })
+        .regex(/[^A-Za-z0-9]/, { message: VALIDATION_MESSAGES.AUTH.PASSWORD_MUST_CONTAIN_AT_LEAST_ONE_SPECIAL_CHARA })
 })
 
 
