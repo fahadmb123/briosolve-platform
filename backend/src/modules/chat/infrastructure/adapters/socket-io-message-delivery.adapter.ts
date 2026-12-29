@@ -2,6 +2,7 @@ import type { Server } from "socket.io";
 import type { IMessageDelivery } from "../../application/interfaces/IMessageDelivery";
 import type { Message } from "../../domain/entities/message.entity";
 import type { INotificationDelivery } from "../../../notification/application/interfaces/INotificationDelivery";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class SocketIoMessageDeliveryAdapter implements IMessageDelivery {
     constructor(
@@ -19,7 +20,7 @@ export class SocketIoMessageDeliveryAdapter implements IMessageDelivery {
 
         this._io
             .to(rooms)
-            .emit("message:new", message);
+            .emit(INFRASTRUCTURE_CONSTANTS.CHAT.MESSAGE_NEW, message);
 
         if (this._pushDelivery && recipientUserIds && recipientUserIds.length > 0) {
             const activeSockets = await this._io.in(`conversation:${conversationId}`).fetchSockets();
@@ -38,8 +39,8 @@ export class SocketIoMessageDeliveryAdapter implements IMessageDelivery {
                 this._pushDelivery.deliver({
                     id: message.id,
                     recipient_id: recipientId,
-                    type: "INFO",
-                    title: "New Message",
+                    type: INFRASTRUCTURE_CONSTANTS.CHAT.INFO,
+                    title: INFRASTRUCTURE_CONSTANTS.CHAT.NEW_MESSAGE,
                     message: message.content,
                     is_read: false,
                     read_at: null,
@@ -59,7 +60,7 @@ export class SocketIoMessageDeliveryAdapter implements IMessageDelivery {
 
         this._io
             .to(rooms)
-            .emit("conversation:read", {
+            .emit(INFRASTRUCTURE_CONSTANTS.CHAT.CONVERSATION_READ, {
                 conversation_id: conversationId,
                 read_by: readByUserId,
                 read_at: new Date().toISOString()

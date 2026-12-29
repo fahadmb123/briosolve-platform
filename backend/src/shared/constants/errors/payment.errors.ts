@@ -10,4 +10,5 @@ export const PAYMENT_ERRORS = {
   THIS_QUOTATION_HAS_EXPIRED_AND_CAN_NO_LONGER_BE_: "This quotation has expired and can no longer be accepted",
   SERVICE_REQUEST_NOT_FOUND: "Service request not found",
   YOU_ARE_NOT_AUTHORIZED_TO_MAKE_PAYMENT_FOR_THIS__2: "You are not authorized to make payment for this request",
+  RAZORPAY_CREDENTIALS_NOT_CONFIGURED_IN_ENVIRONME: "Razorpay credentials not configured in environment",
 } as const;

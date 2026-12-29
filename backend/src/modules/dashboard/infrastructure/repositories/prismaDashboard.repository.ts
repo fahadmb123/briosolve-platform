@@ -7,6 +7,7 @@ import {
   ProviderDashboardRawData,
   AdminDashboardRawData,
 } from "../../application/mappers/dashboard.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaDashboardRepository implements IDashboardRepository {
   async getProviderDashboardData(userId: string): Promise<ProviderDashboardResponseDto> {
@@ -192,7 +193,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
       .all();
 
     const availableRequests = await db.orm.public.service_requests
-      .where((r) => r.status.in(["PENDING", "ACTIVE"]))
+      .where((r) => r.status.in([INFRASTRUCTURE_CONSTANTS.DASHBOARD.PENDING, INFRASTRUCTURE_CONSTANTS.DASHBOARD.ACTIVE]))
       .orderBy((r) => r.created_at.desc())
       .limit(10)
       .all();
@@ -219,7 +220,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
       .all();
 
     const acceptedBookings = allBookings.filter((b) =>
-      ["CONFIRMED", "EN_ROUTE", "INSPECTION", "IN_PROGRESS", "PAYMENT_PENDING"].includes(b.status)
+      ([INFRASTRUCTURE_CONSTANTS.DASHBOARD.CONFIRMED, INFRASTRUCTURE_CONSTANTS.DASHBOARD.EN_ROUTE, INFRASTRUCTURE_CONSTANTS.DASHBOARD.INSPECTION, INFRASTRUCTURE_CONSTANTS.DASHBOARD.IN_PROGRESS, INFRASTRUCTURE_CONSTANTS.DASHBOARD.PAYMENT_PENDING] as readonly string[]).includes(b.status)
     );
 
     const bookingRequestIds = Array.from(new Set(acceptedBookings.map((b) => b.service_request_id).filter(Boolean)));
@@ -241,7 +242,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
     try {
       reviews = await db.orm.public.reviews
         .where({ provider_id: profile.id as never, is_hidden: false })
-        .select("rating")
+        .select(INFRASTRUCTURE_CONSTANTS.DASHBOARD.RATING)
         .all();
     } catch {
       reviews = [];
@@ -304,7 +305,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
     let openInvestigations = 0;
     try {
       const tickets = await db.orm.public.support_tickets
-        .where((t) => t.status.in(["OPEN", "UNDER_REVIEW"]))
+        .where((t) => t.status.in([INFRASTRUCTURE_CONSTANTS.DASHBOARD.OPEN, INFRASTRUCTURE_CONSTANTS.DASHBOARD.UNDER_REVIEW]))
         .all();
       openInvestigations = tickets.length;
     } catch {

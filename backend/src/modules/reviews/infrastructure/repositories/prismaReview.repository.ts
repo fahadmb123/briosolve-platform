@@ -15,6 +15,7 @@ import {
 import { ReviewMapper } from "../../application/mappers/review.mapper";
 import { ReviewRatingService } from "../../application/services/review-rating.service";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaReviewRepository implements IReviewRepository {
   async findBookingEligibility(bookingId: string): Promise<ReviewBookingEligibility | null> {
@@ -162,8 +163,8 @@ export class PrismaReviewRepository implements IReviewRepository {
 
       const allPopulated = await this.populateExtras(records);
       const matched = allPopulated.filter((rev) => {
-        if (params.replied === "REPLIED" && !rev.providerReply) return false;
-        if (params.replied === "UNREPLIED" && rev.providerReply) return false;
+        if (params.replied === INFRASTRUCTURE_CONSTANTS.REVIEWS.REPLIED && !rev.providerReply) return false;
+        if (params.replied === INFRASTRUCTURE_CONSTANTS.REVIEWS.UNREPLIED && rev.providerReply) return false;
         if (!searchTerm) return true;
         return (
           (rev.customerName && rev.customerName.toLowerCase().includes(searchTerm)) ||
@@ -213,7 +214,7 @@ export class PrismaReviewRepository implements IReviewRepository {
 
     const allCustomerRecords = await db.orm.public.reviews
       .where({ customer_id: params.customerId as never })
-      .select("rating")
+      .select(INFRASTRUCTURE_CONSTANTS.REVIEWS.RATING)
       .all();
 
     const ratingCounts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -433,9 +434,9 @@ export class PrismaReviewRepository implements IReviewRepository {
       const b = bookingMap.get(r.booking_id);
 
       return ReviewMapper.toDomain(r, {
-        customerName: c?.name || "Customer",
+        customerName: c?.name || INFRASTRUCTURE_CONSTANTS.REVIEWS.CUSTOMER,
         customerAvatar: c?.avatar || null,
-        providerName: p?.name || "Provider",
+        providerName: p?.name || INFRASTRUCTURE_CONSTANTS.REVIEWS.PROVIDER,
         providerBusinessName: p?.businessName || null,
         providerAvatar: p?.avatar || null,
         providerUserId: p?.userId || null,
@@ -459,7 +460,7 @@ export class PrismaReviewRepository implements IReviewRepository {
       for (const u of users) {
         if (customerIds.includes(u.id)) {
           map.set(u.id, {
-            name: (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).name || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).email || "Customer",
+            name: (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).name || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).email || INFRASTRUCTURE_CONSTANTS.REVIEWS.CUSTOMER,
             avatar: StorageUtil.getPublicUrl(avatarByUserId.get(u.id) || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).avatar_url || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).avatar || null)
           });
         }
@@ -473,11 +474,11 @@ export class PrismaReviewRepository implements IReviewRepository {
       const profiles = await db.orm.public.provider_profiles.all();
       for (const p of profiles) {
         if (providerIds.includes(p.id)) {
-          let name = "Provider";
+          let name: string = INFRASTRUCTURE_CONSTANTS.REVIEWS.PROVIDER;
           if (p.user_id) {
             try {
               const u = await db.orm.public.users.where({ id: p.user_id as never }).first();
-              if (u) name = (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).name || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).email || "Provider";
+              if (u) name = (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).name || (u as unknown as { title?: string; name?: string; email?: string; business_name?: string; profile_image?: string; avatar_url?: string; avatar?: string }).email || INFRASTRUCTURE_CONSTANTS.REVIEWS.PROVIDER;
             } catch {}
           }
           map.set(p.id, {

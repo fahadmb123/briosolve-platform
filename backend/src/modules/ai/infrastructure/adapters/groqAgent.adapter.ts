@@ -8,6 +8,9 @@ import { ApplicationError } from "../../../../shared/errors/applicationError";
 import { envConfig } from "../../../../shared/config/env.config";
 import { logger } from "../../../../shared/logger/logger";
 import { AGENT_SYSTEM_INSTRUCTION } from "../../application/prompts";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class GroqAgentAdapter implements IAgentAdapter {
     private readonly _client: Groq;
@@ -17,11 +20,11 @@ export class GroqAgentAdapter implements IAgentAdapter {
     constructor(apiKey?: string, primaryModel?: string, fallbackModel?: string) {
         const key = apiKey || envConfig.GROQ_API_KEY || process.env.GROQ_API_KEY;
         if (!key) {
-            throw new ApplicationError("MISSING_AI_CONFIG", "Groq API key is not configured", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.MISSING_AI_CONFIG, ERROR_MESSAGES.AI.GROQ_API_KEY_IS_NOT_CONFIGURED, ERROR_KINDS.INTERNAL);
         }
         this._client = new Groq({ apiKey: key });
-        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
-        this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
+        this._primaryModel = primaryModel || envConfig.GROQ_MODEL || process.env.GROQ_MODEL || INFRASTRUCTURE_CONSTANTS.AI.QWEN_QWEN3_8_27B;
+        this._fallbackModel = fallbackModel || envConfig.GROQ_FALLBACK_MODEL || process.env.GROQ_FALLBACK_MODEL || INFRASTRUCTURE_CONSTANTS.AI.OPENAI_GPT_OSS_20B;
     }
 
     async chat(userPrompt: string, history: AiChatMessage[], tools: IAgentTool[], context?: ToolExecutionContext): Promise<AgentResponse> {
@@ -34,7 +37,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 : rawParams;
             const { $schema, ...parameters } = schemaObj;
             return {
-                type: "function" as const,
+                type: INFRASTRUCTURE_CONSTANTS.AI.FUNCTION,
                 function: {
                     name: tool.name,
                     description: tool.description,
@@ -45,27 +48,27 @@ export class GroqAgentAdapter implements IAgentAdapter {
 
         const messages: ChatCompletionMessageParam[] = [
             {
-                role: "system",
+                role: INFRASTRUCTURE_CONSTANTS.AI.SYSTEM,
                 content: AGENT_SYSTEM_INSTRUCTION,
             },
         ];
 
         for (const msg of history) {
-            const cleanContent = typeof msg.content === "string" ? msg.content.trim() : "";
+            const cleanContent = typeof msg.content === "string" ? msg.content.trim() : INFRASTRUCTURE_CONSTANTS.AI.EMPTY;
             if (!cleanContent) continue;
             messages.push({
-                role: msg.role === "model" ? "assistant" : "user",
-                content: cleanContent.length > 500 ? cleanContent.slice(0, 500) + "..." : cleanContent,
+                role: msg.role === INFRASTRUCTURE_CONSTANTS.AI.MODEL ? INFRASTRUCTURE_CONSTANTS.AI.ASSISTANT : INFRASTRUCTURE_CONSTANTS.AI.USER,
+                content: cleanContent.length > 500 ? cleanContent.slice(0, 500) + INFRASTRUCTURE_CONSTANTS.AI.STR_ : cleanContent,
             });
         }
 
         messages.push({
-            role: "user",
+            role: INFRASTRUCTURE_CONSTANTS.AI.USER,
             content: userPrompt,
         });
 
         const executedToolCalls: AgentToolCallRecord[] = [];
-        let finalText = "";
+        let finalText: string = INFRASTRUCTURE_CONSTANTS.AI.EMPTY;
         const maxTurns = 5;
         const modelState = { current: this._primaryModel };
 
@@ -75,8 +78,8 @@ export class GroqAgentAdapter implements IAgentAdapter {
             const errObj = err as { headers?: { get?: (k: string) => string | null; [k: string]: unknown } };
             try {
                 const headerVal = errObj?.headers?.get
-                    ? errObj.headers.get("x-ratelimit-reset-tokens") || errObj.headers.get("retry-after")
-                    : errObj?.headers?.["x-ratelimit-reset-tokens"] || errObj?.headers?.["retry-after"];
+                    ? errObj.headers.get(INFRASTRUCTURE_CONSTANTS.AI.X_RATELIMIT_RESET_TOKENS) || errObj.headers.get(INFRASTRUCTURE_CONSTANTS.AI.RETRY_AFTER)
+                    : errObj?.headers?.[INFRASTRUCTURE_CONSTANTS.AI.X_RATELIMIT_RESET_TOKENS] || errObj?.headers?.[INFRASTRUCTURE_CONSTANTS.AI.RETRY_AFTER];
                 if (typeof headerVal === "string") {
                     const secMatch = headerVal.match(/([\d.]+)\s*s/i);
                     if (secMatch) {
@@ -112,12 +115,12 @@ export class GroqAgentAdapter implements IAgentAdapter {
                     });
                 } catch (error: unknown) {
                     attempts++;
-                    const isRateLimit = (error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes("429"));
+                    const isRateLimit = (error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes(INFRASTRUCTURE_CONSTANTS.AI.STR_429));
                     if (isRateLimit && attempts < maxAttempts) {
                         const delayMs = parseRetryDelayMs(error);
                         logger.warn(
                             { model: modelState.current, attempt: attempts, delayMs },
-                            "Groq rate limit reached (429), pausing for token refill"
+                            INFRASTRUCTURE_CONSTANTS.AI.GROQ_RATE_LIMIT_REACHED_429_PAUSING_FOR_TOKEN_RE
                         );
                         await sleep(delayMs);
                         if (modelState.current !== this._fallbackModel && attempts >= 2) {
@@ -128,14 +131,14 @@ export class GroqAgentAdapter implements IAgentAdapter {
                     throw error;
                 }
             }
-            throw new ApplicationError("AI_RATE_LIMIT", "The AI assistant is receiving a high volume of requests right now. Please wait a moment and try again.", "RATE_LIMIT");
+            throw new ApplicationError(ERROR_CODES.AI_RATE_LIMIT, ERROR_MESSAGES.AI.THE_AI_ASSISTANT_IS_RECEIVING_A_HIGH_VOLUME_OF_R, ERROR_KINDS.RATE_LIMIT);
         };
 
         try {
             for (let turn = 0; turn < maxTurns; turn++) {
                 const isFirstTurn = turn === 0;
                 const toolsForTurn = isFirstTurn && groqTools.length > 0 ? groqTools : undefined;
-                const toolChoiceForTurn = isFirstTurn && groqTools.length > 0 ? "auto" : undefined;
+                const toolChoiceForTurn = isFirstTurn && groqTools.length > 0 ? INFRASTRUCTURE_CONSTANTS.AI.AUTO : undefined;
 
                 const response = await createChatCompletion({
                     messages,
@@ -148,12 +151,12 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 if (!message) break;
 
                 const hasToolCalls =
-                    choice.finish_reason === "tool_calls" ||
+                    choice.finish_reason === INFRASTRUCTURE_CONSTANTS.AI.TOOL_CALLS ||
                     (message.tool_calls && message.tool_calls.length > 0);
 
                 if (hasToolCalls && message.tool_calls && message.tool_calls.length > 0) {
                     messages.push({
-                        role: "assistant",
+                        role: INFRASTRUCTURE_CONSTANTS.AI.ASSISTANT,
                         content: message.content || null,
                         tool_calls: message.tool_calls,
                     });
@@ -162,7 +165,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         const tool = toolMap.get(call.function.name);
                         let parsedArgs: Record<string, unknown> = {};
                         try {
-                            parsedArgs = JSON.parse(call.function.arguments || "{}");
+                            parsedArgs = JSON.parse(call.function.arguments || INFRASTRUCTURE_CONSTANTS.AI.STR__2);
                         } catch {
                             parsedArgs = {};
                         }
@@ -170,10 +173,10 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         let result: unknown = null;
                         if (tool) {
                             try {
-                                result = await tool.execute(parsedArgs, context || { userId: "" });
+                                result = await tool.execute(parsedArgs, context || { userId: INFRASTRUCTURE_CONSTANTS.AI.EMPTY });
                             } catch (err) {
                                 result = {
-                                    error: err instanceof Error ? err.message : "Tool execution failed",
+                                    error: err instanceof Error ? err.message : INFRASTRUCTURE_CONSTANTS.AI.TOOL_EXECUTION_FAILED,
                                 };
                             }
                         } else {
@@ -189,7 +192,7 @@ export class GroqAgentAdapter implements IAgentAdapter {
                         });
 
                         messages.push({
-                            role: "tool",
+                            role: INFRASTRUCTURE_CONSTANTS.AI.TOOL,
                             tool_call_id: call.id,
                             content: typeof result === "string" ? result : JSON.stringify(result),
                         });
@@ -198,14 +201,14 @@ export class GroqAgentAdapter implements IAgentAdapter {
                     continue;
                 }
 
-                finalText = message.content || "";
+                finalText = message.content || INFRASTRUCTURE_CONSTANTS.AI.EMPTY;
                 const glitchIndex = finalText.search(/(?:\n|^)\s*(?:Please let\s*(?:\.{2,}|\…|\*)|(?:\.{3,}|\…|\?)\s*\(Note:|\(Note:|\(Oops|Which\s*\?\s*Which|Apologies|Oops|Sorry|I’m sorry|I'm sorry)/i);
                 if (glitchIndex > 0) {
                     finalText = finalText.slice(0, glitchIndex).trim();
                 }
-                finalText = finalText.replace(/(?:(?:\.{3,}|\…|\?)\s*){2,}.*$/is, "").trim();
-                finalText = finalText.replace(/\[\s*$/g, "").trim();
-                finalText = finalText.replace(/Which\s*\?\s*Which(?:\s+the)?\s*\?\s*$/i, "").trim();
+                finalText = finalText.replace(/(?:(?:\.{3,}|\…|\?)\s*){2,}.*$/is, INFRASTRUCTURE_CONSTANTS.AI.EMPTY).trim();
+                finalText = finalText.replace(/\[\s*$/g, INFRASTRUCTURE_CONSTANTS.AI.EMPTY).trim();
+                finalText = finalText.replace(/Which\s*\?\s*Which(?:\s+the)?\s*\?\s*$/i, INFRASTRUCTURE_CONSTANTS.AI.EMPTY).trim();
                 break;
             }
 
@@ -214,9 +217,9 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,
             };
         } catch (error: unknown) {
-            if ((error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes("429"))) {
+            if ((error as { status?: number })?.status === 429 || (error instanceof Error && error.message.includes(INFRASTRUCTURE_CONSTANTS.AI.STR_429))) {
                 return {
-                    content: "The AI assistant is receiving a high volume of requests right now. Please wait a moment and try again.",
+                    content: INFRASTRUCTURE_CONSTANTS.AI.THE_AI_ASSISTANT_IS_RECEIVING_A_HIGH_VOLUME_OF_R,
                     toolCalls: executedToolCalls.length > 0 ? executedToolCalls : undefined,
                 };
             }
@@ -225,8 +228,8 @@ export class GroqAgentAdapter implements IAgentAdapter {
                 throw error;
             }
 
-            const rawMsg = error instanceof Error ? error.message : "AI generation failed";
-            throw new ApplicationError("AI_GENERATION_FAILED", rawMsg, "INTERNAL");
+            const rawMsg = error instanceof Error ? error.message : INFRASTRUCTURE_CONSTANTS.AI.AI_GENERATION_FAILED;
+            throw new ApplicationError(ERROR_CODES.AI_GENERATION_FAILED, rawMsg, ERROR_KINDS.INTERNAL);
         }
     }
 }

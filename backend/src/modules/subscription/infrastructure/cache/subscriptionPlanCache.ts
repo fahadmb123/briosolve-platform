@@ -1,7 +1,8 @@
 import { redisClient } from "../../../../shared/database/redis.client";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 const CACHE_TTL_SECONDS = 86400;
-const CACHE_PREFIX = "subscription:plans:";
+const CACHE_PREFIX = INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.SUBSCRIPTION_PLANS;
 
 export async function getSubscriptionPlansCache<T>(key: string): Promise<T | null> {
     if (!redisClient.isReady) return null;

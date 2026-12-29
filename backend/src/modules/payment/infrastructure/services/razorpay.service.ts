@@ -3,6 +3,9 @@ import crypto from "node:crypto";
 import { envConfig } from "../../../../shared/config/env.config";
 import { IRazorpayService, CreateOrderParams } from "../../domain/services/IRazorpayService";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class RazorpayService implements IRazorpayService {
     private _client: Razorpay | null = null;
@@ -13,7 +16,7 @@ export class RazorpayService implements IRazorpayService {
             const keySecret = envConfig.RAZORPAY_KEY_SECRET;
 
             if (!keyId || !keySecret) {
-                throw new ApplicationError("CONFIGURATION_ERROR", "Razorpay credentials not configured in environment", "INTERNAL");
+                throw new ApplicationError(ERROR_CODES.CONFIGURATION_ERROR, ERROR_MESSAGES.PAYMENT.RAZORPAY_CREDENTIALS_NOT_CONFIGURED_IN_ENVIRONME, ERROR_KINDS.INTERNAL);
             }
 
             this._client = new Razorpay({
@@ -25,7 +28,7 @@ export class RazorpayService implements IRazorpayService {
     }
 
     getKeyId(): string {
-        return envConfig.RAZORPAY_KEY_ID || "";
+        return envConfig.RAZORPAY_KEY_ID || INFRASTRUCTURE_CONSTANTS.PAYMENT.EMPTY;
     }
 
     async createOrder(params: CreateOrderParams): Promise<{ id: string; amount: number; currency: string }> {
@@ -53,9 +56,9 @@ export class RazorpayService implements IRazorpayService {
 
         const body = `${orderId}|${paymentId}`;
         const expectedSignature = crypto
-            .createHmac("sha256", keySecret)
+            .createHmac(INFRASTRUCTURE_CONSTANTS.PAYMENT.SHA256, keySecret)
             .update(body)
-            .digest("hex");
+            .digest(INFRASTRUCTURE_CONSTANTS.PAYMENT.HEX);
 
         return expectedSignature === signature;
     }

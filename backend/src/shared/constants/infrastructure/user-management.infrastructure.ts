@@ -1,0 +1,17 @@
+export const USER_MANAGEMENT_INFRASTRUCTURE = {
+  PENDING: "PENDING",
+  ALL: "ALL",
+  ID: "id",
+  ASC: "asc",
+  USER: "user",
+  CUSTOMER_PROFILE: "customer_profile",
+  PROVIDER_PROFILE: "provider_profile",
+  BLOCK: "block",
+  REVIEWER: "reviewer",
+  EMPTY: "",
+  SERVICES: "services",
+  SERVICE: "service",
+  CURRENT_ADDRESS: "current_address",
+  USER_NOT_FOUND_AFTER_UPDATE: "User not found after update",
+  ACTIVE: "ACTIVE",
+} as const;

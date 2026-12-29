@@ -2,6 +2,7 @@ import { IFeaturedProvidersRepository } from "../../domain/repositories/IFeature
 import { RawProviderCandidate } from "../../domain/entities/rawProviderCandidate";
 import { db } from "../../../../shared/database/client";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 interface FeaturedRow {
     id: string;
@@ -58,13 +59,13 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
 
         const categoryMap = new Map<string, string>();
         for (const c of categories) {
-            categoryMap.set(c.id, c.name ?? "");
+            categoryMap.set(c.id, c.name ?? INFRASTRUCTURE_CONSTANTS.AI.EMPTY);
         }
 
         const serviceToCategoryMap = new Map<string, { categoryId: string; categoryName: string }>();
         for (const s of services) {
             const catId = s.category_id;
-            const catName = categoryMap.get(catId) || "General Services";
+            const catName = categoryMap.get(catId) || INFRASTRUCTURE_CONSTANTS.AI.GENERAL_SERVICES;
             serviceToCategoryMap.set(s.id, { categoryId: catId, categoryName: catName });
         }
 
@@ -97,8 +98,8 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
         const completedBookingsMap = new Map<string, number>();
         for (const b of bookings) {
             const providerId = b.provider_id;
-            const status = String(b.status || "").toUpperCase();
-            if (providerId && status === "COMPLETED") {
+            const status = String(b.status || INFRASTRUCTURE_CONSTANTS.AI.EMPTY).toUpperCase();
+            if (providerId && status === INFRASTRUCTURE_CONSTANTS.AI.COMPLETED) {
                 const count = completedBookingsMap.get(providerId) || 0;
                 completedBookingsMap.set(providerId, count + 1);
             }
@@ -113,8 +114,8 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
             const isBlocked = Boolean(user.is_blocked);
             if (isBlocked) continue;
 
-            const userStatus = String(user.status || "").toUpperCase();
-            if (userStatus === "SUSPENDED" || userStatus === "DEACTIVATED") continue;
+            const userStatus = String(user.status || INFRASTRUCTURE_CONSTANTS.AI.EMPTY).toUpperCase();
+            if (userStatus === INFRASTRUCTURE_CONSTANTS.AI.SUSPENDED || userStatus === INFRASTRUCTURE_CONSTANTS.AI.DEACTIVATED) continue;
 
             const stats = reviewStatsMap.get(p.id) || reviewStatsMap.get(p.user_id) || { totalRating: 0, count: 0 };
             const averageRating = stats.count > 0 ? Number((stats.totalRating / stats.count).toFixed(1)) : 5.0;
@@ -127,11 +128,11 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
                 candidates.push({
                     id: p.id,
                     userId: p.user_id,
-                    name: user.name || p.business_name || "Service Provider",
+                    name: user.name || p.business_name || INFRASTRUCTURE_CONSTANTS.AI.SERVICE_PROVIDER,
                     businessName: p.business_name || null,
                     avatar: StorageUtil.getPublicUrl(p.profile_image || user.avatar_url || null),
-                    categoryId: "general",
-                    categoryName: "Home Services",
+                    categoryId: INFRASTRUCTURE_CONSTANTS.AI.GENERAL,
+                    categoryName: INFRASTRUCTURE_CONSTANTS.AI.HOME_SERVICES,
                     averageRating,
                     totalReviews,
                     completedBookings: completedCount
@@ -141,7 +142,7 @@ export class PrismaFeaturedProvidersRepository implements IFeaturedProvidersRepo
                     candidates.push({
                         id: p.id,
                         userId: p.user_id,
-                        name: user.name || p.business_name || "Service Provider",
+                        name: user.name || p.business_name || INFRASTRUCTURE_CONSTANTS.AI.SERVICE_PROVIDER,
                         businessName: p.business_name || null,
                         avatar: StorageUtil.getPublicUrl(p.profile_image || user.avatar_url || null),
                         categoryId: cat.categoryId,

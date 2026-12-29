@@ -1,0 +1,17 @@
+export const KYC_VERIFICATION_INFRASTRUCTURE = {
+  FILES: "files",
+  PENDING: "PENDING",
+  NOT_SUBMITTED: "NOT_SUBMITTED",
+  IDENTITY: "IDENTITY",
+  APPROVED: "APPROVED",
+  CERTIFICATE: "CERTIFICATE",
+  REJECTED: "REJECTED",
+  USER: "user",
+  SERVICES: "services",
+  SERVICE: "service",
+  VERIFICATION_DOCUMENTS: "verification_documents",
+  ALL: "ALL",
+  ASC: "asc",
+  PROVIDER_PROFILE_NOT_FOUND: "Provider profile not found",
+  VERIFICATION_REJECTED: "Verification rejected",
+} as const;

@@ -13,6 +13,7 @@ import { GetCustomerBookingsInputDto, GetProviderBookingsInputDto } from "../../
 import { BookingCountsDto } from "../../application/dtos/response/customer-bookings-response.dto";
 import { BookingMapper } from "../../application/mappers/booking.mapper";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaBookingRepository implements IBookingRepository {
     async findById(id: string): Promise<Booking | null> {
@@ -92,37 +93,37 @@ export class PrismaBookingRepository implements IBookingRepository {
 
         const statusRows = await db.orm.public.bookings
             .where({ customer_id: customerId as never })
-            .select("status")
+            .select(INFRASTRUCTURE_CONSTANTS.BOOKING.STATUS)
             .all();
 
         const counts: BookingCountsDto = {
             ALL: statusRows.length,
-            CONFIRMED: statusRows.filter((b) => b.status === "CONFIRMED").length,
-            EN_ROUTE: statusRows.filter((b) => b.status === "EN_ROUTE").length,
-            INSPECTION: statusRows.filter((b) => b.status === "INSPECTION").length,
-            IN_PROGRESS: statusRows.filter((b) => b.status === "IN_PROGRESS").length,
-            PAYMENT_PENDING: statusRows.filter((b) => b.status === "PAYMENT_PENDING").length,
-            COMPLETED: statusRows.filter((b) => b.status === "COMPLETED").length,
-            CLOSED: statusRows.filter((b) => b.status === "CLOSED").length,
-            CANCELLED: statusRows.filter((b) => b.status === "CANCELLED").length
+            CONFIRMED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CONFIRMED).length,
+            EN_ROUTE: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.EN_ROUTE).length,
+            INSPECTION: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.INSPECTION).length,
+            IN_PROGRESS: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.IN_PROGRESS).length,
+            PAYMENT_PENDING: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.PAYMENT_PENDING).length,
+            COMPLETED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.COMPLETED).length,
+            CLOSED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CLOSED).length,
+            CANCELLED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED).length
         };
 
         let query = db.orm.public.bookings.where({ customer_id: customerId as never });
 
-        if (status && status !== "ALL") {
+        if (status && status !== INFRASTRUCTURE_CONSTANTS.BOOKING.ALL) {
             query = query.where({ status: status as never });
         }
 
         if (search && search.trim()) {
             const trimmed = search.trim();
             const term = `%${trimmed}%`;
-            if (trimmed.toUpperCase().startsWith("BK")) {
+            if (trimmed.toUpperCase().startsWith(INFRASTRUCTURE_CONSTANTS.BOOKING.BK)) {
                 query = query.where((b) => b.booking_number.ilike(term));
             } else {
                 const matchingSrs = await db.orm.public.service_requests
                     .where({ customer_id: customerId as never })
                     .where((sr) => sr.title.ilike(term))
-                    .select("id")
+                    .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                     .all();
                 const srIds = matchingSrs.map((s) => s.id);
                 if (srIds.length > 0) {
@@ -162,36 +163,36 @@ export class PrismaBookingRepository implements IBookingRepository {
 
         const statusRows = await db.orm.public.bookings
             .where({ provider_id: providerProfileId as never })
-            .select("status")
+            .select(INFRASTRUCTURE_CONSTANTS.BOOKING.STATUS)
             .all();
 
         const counts: BookingCountsDto = {
             ALL: statusRows.length,
-            CONFIRMED: statusRows.filter((b) => b.status === "CONFIRMED").length,
-            EN_ROUTE: statusRows.filter((b) => b.status === "EN_ROUTE").length,
-            INSPECTION: statusRows.filter((b) => b.status === "INSPECTION").length,
-            IN_PROGRESS: statusRows.filter((b) => b.status === "IN_PROGRESS").length,
-            PAYMENT_PENDING: statusRows.filter((b) => b.status === "PAYMENT_PENDING").length,
-            COMPLETED: statusRows.filter((b) => b.status === "COMPLETED").length,
-            CLOSED: statusRows.filter((b) => b.status === "CLOSED").length,
-            CANCELLED: statusRows.filter((b) => b.status === "CANCELLED").length
+            CONFIRMED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CONFIRMED).length,
+            EN_ROUTE: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.EN_ROUTE).length,
+            INSPECTION: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.INSPECTION).length,
+            IN_PROGRESS: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.IN_PROGRESS).length,
+            PAYMENT_PENDING: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.PAYMENT_PENDING).length,
+            COMPLETED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.COMPLETED).length,
+            CLOSED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CLOSED).length,
+            CANCELLED: statusRows.filter((b) => b.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED).length
         };
 
         let query = db.orm.public.bookings.where({ provider_id: providerProfileId as never });
 
-        if (status && status !== "ALL") {
+        if (status && status !== INFRASTRUCTURE_CONSTANTS.BOOKING.ALL) {
             query = query.where({ status: status as never });
         }
 
         if (search && search.trim()) {
             const trimmed = search.trim();
             const term = `%${trimmed}%`;
-            if (trimmed.toUpperCase().startsWith("BK")) {
+            if (trimmed.toUpperCase().startsWith(INFRASTRUCTURE_CONSTANTS.BOOKING.BK)) {
                 query = query.where((b) => b.booking_number.ilike(term));
             } else {
                 const matchingSrs = await db.orm.public.service_requests
                     .where((sr) => sr.title.ilike(term))
-                    .select("id")
+                    .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                     .all();
                 const srIds = matchingSrs.map((s) => s.id);
                 if (srIds.length > 0) {
@@ -229,7 +230,7 @@ export class PrismaBookingRepository implements IBookingRepository {
             const records = await db.orm.public.bookings
                 .where({
                     provider_id: providerProfileId as never,
-                    status: "CANCELLED" as never
+                    status: INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED as never
                 })
                 .all();
 
@@ -242,23 +243,23 @@ export class PrismaBookingRepository implements IBookingRepository {
                 try {
                     const parsed = JSON.parse(record.notes);
                     if (parsed && typeof parsed === "object") {
-                        if (parsed.mismatchReport && parsed.mismatchReport.status === "ACCEPTED") {
+                        if (parsed.mismatchReport && parsed.mismatchReport.status === INFRASTRUCTURE_CONSTANTS.BOOKING.ACCEPTED) {
                             continue;
                         }
                     }
                     if (Array.isArray(parsed)) {
-                        const cancelItem = parsed.find((item) => item.status === "CANCELLED");
-                        if (cancelItem && cancelItem.authorName && (cancelItem.authorName.toLowerCase() === "customer" || cancelItem.authorName.toLowerCase().includes("diagnosis closed"))) {
+                        const cancelItem = parsed.find((item) => item.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED);
+                        if (cancelItem && cancelItem.authorName && (cancelItem.authorName.toLowerCase() === INFRASTRUCTURE_CONSTANTS.BOOKING.CUSTOMER || cancelItem.authorName.toLowerCase().includes(INFRASTRUCTURE_CONSTANTS.BOOKING.DIAGNOSIS_CLOSED))) {
                             continue;
                         }
                     } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.history)) {
-                        const cancelItem = parsed.history.find((item: { status?: string; authorName?: string }) => item.status === "CANCELLED");
-                        if (cancelItem && cancelItem.authorName && (cancelItem.authorName.toLowerCase() === "customer" || cancelItem.authorName.toLowerCase().includes("diagnosis closed"))) {
+                        const cancelItem = parsed.history.find((item: { status?: string; authorName?: string }) => item.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED);
+                        if (cancelItem && cancelItem.authorName && (cancelItem.authorName.toLowerCase() === INFRASTRUCTURE_CONSTANTS.BOOKING.CUSTOMER || cancelItem.authorName.toLowerCase().includes(INFRASTRUCTURE_CONSTANTS.BOOKING.DIAGNOSIS_CLOSED))) {
                             continue;
                         }
                     }
                 } catch {
-                    if (record.notes.toLowerCase().includes("customer") || record.notes.toLowerCase().includes("diagnosis closed")) {
+                    if (record.notes.toLowerCase().includes(INFRASTRUCTURE_CONSTANTS.BOOKING.CUSTOMER) || record.notes.toLowerCase().includes(INFRASTRUCTURE_CONSTANTS.BOOKING.DIAGNOSIS_CLOSED)) {
                         continue;
                     }
                 }
@@ -275,7 +276,7 @@ export class PrismaBookingRepository implements IBookingRepository {
             const records = await db.orm.public.bookings
                 .where({
                     customer_id: customerId as never,
-                    status: "CANCELLED" as never
+                    status: INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED as never
                 })
                 .all();
 
@@ -287,25 +288,25 @@ export class PrismaBookingRepository implements IBookingRepository {
                 try {
                     const parsed = JSON.parse(record.notes);
                     if (parsed && typeof parsed === "object") {
-                        if (parsed.mismatchReport && parsed.mismatchReport.status === "ACCEPTED") {
+                        if (parsed.mismatchReport && parsed.mismatchReport.status === INFRASTRUCTURE_CONSTANTS.BOOKING.ACCEPTED) {
                             continue;
                         }
                     }
                     if (Array.isArray(parsed)) {
-                        const cancelItem = parsed.find((item) => item.status === "CANCELLED");
-                        if (cancelItem && cancelItem.authorName && cancelItem.authorName.toLowerCase() === "customer") {
+                        const cancelItem = parsed.find((item) => item.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED);
+                        if (cancelItem && cancelItem.authorName && cancelItem.authorName.toLowerCase() === INFRASTRUCTURE_CONSTANTS.BOOKING.CUSTOMER) {
                             count++;
                             continue;
                         }
                     } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.history)) {
-                        const cancelItem = parsed.history.find((item: { status?: string; authorName?: string }) => item.status === "CANCELLED");
-                        if (cancelItem && cancelItem.authorName && cancelItem.authorName.toLowerCase() === "customer") {
+                        const cancelItem = parsed.history.find((item: { status?: string; authorName?: string }) => item.status === INFRASTRUCTURE_CONSTANTS.BOOKING.CANCELLED);
+                        if (cancelItem && cancelItem.authorName && cancelItem.authorName.toLowerCase() === INFRASTRUCTURE_CONSTANTS.BOOKING.CUSTOMER) {
                             count++;
                             continue;
                         }
                     }
                 } catch {
-                    if (record.notes.toLowerCase().includes("customer") && !record.notes.toLowerCase().includes("diagnosis closed")) {
+                    if (record.notes.toLowerCase().includes(INFRASTRUCTURE_CONSTANTS.BOOKING.CUSTOMER) && !record.notes.toLowerCase().includes(INFRASTRUCTURE_CONSTANTS.BOOKING.DIAGNOSIS_CLOSED)) {
                         count++;
                         continue;
                     }
@@ -360,8 +361,8 @@ export class PrismaBookingRepository implements IBookingRepository {
 
                 const sr = await db.orm.public.service_requests
                     .where({ id: booking.service_request_id as never })
-                    .include("category")
-                    .include("address")
+                    .include(INFRASTRUCTURE_CONSTANTS.BOOKING.CATEGORY)
+                    .include(INFRASTRUCTURE_CONSTANTS.BOOKING.ADDRESS)
                     .first();
                 if (sr) {
                     serviceRequestTitle = sr.title;
@@ -369,7 +370,7 @@ export class PrismaBookingRepository implements IBookingRepository {
                     if (sr.address) {
                         addressText = [sr.address.house_no, sr.address.area, sr.address.city]
                             .filter(Boolean)
-                            .join(", ");
+                            .join(INFRASTRUCTURE_CONSTANTS.BOOKING.STR_);
                     }
                 }
 
@@ -432,8 +433,8 @@ export class PrismaBookingRepository implements IBookingRepository {
                 if (quote) {
                     quotationType = quote.quotation_type;
                     requiresInspection =
-                        quote.quotation_type === "INSPECTION_REQUIRED" ||
-                        quote.quotation_type === "ESTIMATED";
+                        quote.quotation_type === INFRASTRUCTURE_CONSTANTS.BOOKING.INSPECTION_REQUIRED ||
+                        quote.quotation_type === INFRASTRUCTURE_CONSTANTS.BOOKING.ESTIMATED;
                     quoteAmount = Number(quote.amount);
                 }
 
@@ -484,66 +485,66 @@ export class PrismaBookingRepository implements IBookingRepository {
 
         let query = db.orm.public.bookings;
 
-        if (status && status !== "ALL") {
+        if (status && status !== INFRASTRUCTURE_CONSTANTS.BOOKING.ALL) {
             query = query.where({ status: status as never });
         }
 
-        if (paymentStatus && paymentStatus !== "ALL") {
+        if (paymentStatus && paymentStatus !== INFRASTRUCTURE_CONSTANTS.BOOKING.ALL) {
             query = query.where({ payment_status: paymentStatus as never });
         }
 
         if (search) {
             const term = `%${search}%`;
-            if (search.toUpperCase().startsWith("BK")) {
+            if (search.toUpperCase().startsWith(INFRASTRUCTURE_CONSTANTS.BOOKING.BK)) {
                 query = query.where((b) => b.booking_number.ilike(term));
             } else {
                 const matchingBookingIds = new Set<string>();
 
                 const byNumber = await db.orm.public.bookings
                     .where((b) => b.booking_number.ilike(term))
-                    .select("id")
+                    .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                     .all();
                 for (const b of byNumber) matchingBookingIds.add(b.id);
 
                 const usersByName = await db.orm.public.users
                     .where((u) => u.name.ilike(term))
-                    .select("id")
+                    .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                     .all();
                 const usersByEmail = await db.orm.public.users
                     .where((u) => u.email.ilike(term))
-                    .select("id")
+                    .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                     .all();
                 const userIds = Array.from(new Set([...usersByName.map((u) => u.id), ...usersByEmail.map((u) => u.id)]));
                 if (userIds.length > 0) {
                     const byCustomer = await db.orm.public.bookings
                         .where((b) => b.customer_id.in(userIds))
-                        .select("id")
+                        .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                         .all();
                     for (const b of byCustomer) matchingBookingIds.add(b.id);
                 }
 
                 const matchingProviders = await db.orm.public.provider_profiles
                     .where((p) => p.business_name.ilike(term))
-                    .select("id")
+                    .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                     .all();
                 const providerIds = matchingProviders.map((p) => p.id);
                 if (providerIds.length > 0) {
                     const byProvider = await db.orm.public.bookings
                         .where((b) => b.provider_id.in(providerIds))
-                        .select("id")
+                        .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                         .all();
                     for (const b of byProvider) matchingBookingIds.add(b.id);
                 }
 
                 const matchingSrs = await db.orm.public.service_requests
                     .where((sr) => sr.title.ilike(term))
-                    .select("id")
+                    .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                     .all();
                 const srIds = matchingSrs.map((s) => s.id);
                 if (srIds.length > 0) {
                     const bySr = await db.orm.public.bookings
                         .where((b) => b.service_request_id.in(srIds))
-                        .select("id")
+                        .select(INFRASTRUCTURE_CONSTANTS.BOOKING.ID)
                         .all();
                     for (const b of bySr) matchingBookingIds.add(b.id);
                 }
@@ -551,7 +552,7 @@ export class PrismaBookingRepository implements IBookingRepository {
                 if (matchingBookingIds.size > 0) {
                     query = query.where((b) => b.id.in(Array.from(matchingBookingIds)));
                 } else {
-                    query = query.where((b) => b.id.in(["00000000-0000-0000-0000-000000000000"]));
+                    query = query.where((b) => b.id.in([INFRASTRUCTURE_CONSTANTS.BOOKING.STR_00000000_0000_0000_0000_000000000000]));
                 }
             }
         }

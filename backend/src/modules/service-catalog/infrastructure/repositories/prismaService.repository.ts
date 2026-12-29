@@ -6,11 +6,12 @@ import { ServiceMapper } from "../../application/mappers/service.mapper";
 import { AddServiceUseCaseInputDto } from "../../application/dtos/service/request/add-service.dto";
 import { UpdateServiceUseCaseDto } from "../../application/dtos/service/request/update-service.dto";
 import { GetServicesDto } from "../../application/dtos/category/response/get-service.dto";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class ServiceRepository implements IServiceRepository{
     async findById(id: string): Promise<Service | null> {
         const service = await db.orm.public.services
-            .include("category")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.CATEGORY)
             .where({ id })
             .first()
         if (!service) return null
@@ -20,12 +21,12 @@ export class ServiceRepository implements IServiceRepository{
     async findByName(name:string):Promise<Service | null> {
         const trimmed = name.trim().toLowerCase();
         let service = await db.orm.public.services
-            .include("category")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.CATEGORY)
             .where({ name: trimmed as Varchar<150> })
             .first();
         if (!service) {
             service = await db.orm.public.services
-                .include("category")
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.CATEGORY)
                 .where((s) => s.name.ilike(trimmed))
                 .first();
         }
@@ -47,7 +48,7 @@ export class ServiceRepository implements IServiceRepository{
         }
 
         const services = await query
-            .include("category")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.CATEGORY)
             .orderBy((service) => service.updated_at.desc())
             .offset(skip)
             .limit(limit)

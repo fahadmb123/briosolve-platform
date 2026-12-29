@@ -7,6 +7,7 @@ import {
     GetReactivationRequestsInput
 } from "../../domain/repositories/IAccountReactivationRequestRepository";
 import { AccountReactivationRequestMapper } from "../../application/mappers/accountReactivationRequest.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class AccountReactivationRequestRepository implements IAccountReactivationRequestRepository {
     async create(data: CreateReactivationRequestInput): Promise<AccountReactivationRequest> {
@@ -19,7 +20,7 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
 
     async findPendingByUserId(userId: string): Promise<AccountReactivationRequest | null> {
         const record = await db.orm.public.account_reactivation_requests
-            .where({ user_id: userId, status: "PENDING" as never })
+            .where({ user_id: userId, status: INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.PENDING as never })
             .first();
 
         if (!record) return null;
@@ -40,15 +41,15 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
         const skip = (page - 1) * limit;
 
         let targetUserIds: string[] | null = null;
-        if ((search && search.trim()) || (role && role !== "ALL")) {
+        if ((search && search.trim()) || (role && role !== INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.ALL)) {
             let userQuery = db.orm.public.users;
-            if (role && role !== "ALL") {
+            if (role && role !== INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.ALL) {
                 userQuery = userQuery.where({ role: role as never });
             }
             if (search && search.trim()) {
                 userQuery = userQuery.where((u) => u.email.ilike(`%${search.trim()}%`));
             }
-            const matchingUsers = await userQuery.select("id").all();
+            const matchingUsers = await userQuery.select(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.ID).all();
             targetUserIds = matchingUsers.map((u) => u.id);
             if (targetUserIds.length === 0) {
                 return { requests: [], total: 0 };
@@ -57,7 +58,7 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
 
         let query = db.orm.public.account_reactivation_requests;
 
-        if (filter && filter !== "ALL") {
+        if (filter && filter !== INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.ALL) {
             query = query.where({ status: filter as never });
         }
 
@@ -65,7 +66,7 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
             query = query.where((req) => req.user_id.in(targetUserIds!));
         }
 
-        if (sort === "asc") {
+        if (sort === INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.ASC) {
             query = query.orderBy((req) => req.updated_at.asc());
         } else {
             query = query.orderBy((req) => req.updated_at.desc());
@@ -73,9 +74,9 @@ export class AccountReactivationRequestRepository implements IAccountReactivatio
 
         const totalResult = await query.aggregate((agg) => ({ total: agg.count() }));
         const records = await query
-            .include("user", (u) => u.include("customer_profile").include("provider_profile"))
-            .include("block")
-            .include("reviewer")
+            .include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.USER, (u) => u.include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.CUSTOMER_PROFILE).include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.PROVIDER_PROFILE))
+            .include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.BLOCK)
+            .include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.REVIEWER)
             .offset(skip)
             .limit(limit)
             .all();

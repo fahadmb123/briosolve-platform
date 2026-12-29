@@ -14,4 +14,6 @@ export const SERVICE_REQUEST_ERRORS = {
   SUBSERVICE_CANNOT_BE_MODIFIED_ONCE_QUOTATIONS_HA: "Subservice cannot be modified once quotations have been received",
   SERVICE_LOCATION_CANNOT_BE_MODIFIED_ONCE_QUOTATI: "Service location cannot be modified once quotations have been received",
   FAILED_TO_RETRIEVE_UPDATED_SERVICE_REQUEST: "Failed to retrieve updated service request",
+  ONLY_PENDING_OR_OPEN_REQUESTS_CAN_BE_CANCELLED: "Only pending or open requests can be cancelled",
+  ONLY_EXPIRED_REQUESTS_CAN_BE_REOPENED: "Only expired requests can be reopened",
 } as const;

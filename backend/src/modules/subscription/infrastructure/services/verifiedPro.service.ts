@@ -1,11 +1,12 @@
 import { db } from "../../../../shared/database/client";
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export async function isProviderVerifiedPro(userId: string): Promise<boolean> {
     if (!userId) return false;
     const now = new Date();
     const activeSub = await db.orm.public.subscriptions
-        .where({ user_id: userId as never, status: "ACTIVE" as never })
+        .where({ user_id: userId as never, status: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.ACTIVE as never })
         .orderBy((s) => s.created_at.desc())
         .first();
 
@@ -14,7 +15,7 @@ export async function isProviderVerifiedPro(userId: string): Promise<boolean> {
     }
 
     const plan = await db.orm.public.subscription_plans.where({ id: activeSub.plan_id }).first();
-    return Boolean(plan && (plan.tier === "PRO" || plan.tier === "PREMIUM"));
+    return Boolean(plan && (plan.tier === INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PRO || plan.tier === INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PREMIUM));
 }
 
 export async function batchCheckVerifiedProStatus(userIds: string[]): Promise<Map<string, boolean>> {
@@ -25,7 +26,7 @@ export async function batchCheckVerifiedProStatus(userIds: string[]): Promise<Ma
     const now = new Date();
 
     const activeSubs = await db.orm.public.subscriptions
-        .where({ status: "ACTIVE" as never })
+        .where({ status: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.ACTIVE as never })
         .all();
 
     const validSubs = activeSubs.filter(
@@ -41,7 +42,7 @@ export async function batchCheckVerifiedProStatus(userIds: string[]): Promise<Ma
     const allPlans = await db.orm.public.subscription_plans.all();
     const proPlanIds = new Set(
         allPlans
-            .filter((p) => planIds.includes(p.id) && (p.tier === "PRO" || p.tier === "PREMIUM"))
+            .filter((p) => planIds.includes(p.id) && (p.tier === INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PRO || p.tier === INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PREMIUM))
             .map((p) => p.id)
     );
 

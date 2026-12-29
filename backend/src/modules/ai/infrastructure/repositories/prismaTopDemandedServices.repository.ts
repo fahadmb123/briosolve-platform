@@ -1,6 +1,7 @@
 import { ITopDemandedServicesRepository } from "../../domain/repositories/ITopDemandedServicesRepository";
 import { TopDemandedServiceItemDto } from "../../application/dtos/response/top-demanded-services.response.dto";
 import { db } from "../../../../shared/database/client";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 interface TopDemandedRow {
     id: string;
@@ -55,12 +56,12 @@ export class PrismaTopDemandedServicesRepository implements ITopDemandedServices
 
         const categoryMap = new Map<string, string>();
         for (const cat of categories) {
-            if (cat.status === "ACTIVE") {
+            if (cat.status === INFRASTRUCTURE_CONSTANTS.AI.ACTIVE) {
                 categoryMap.set(cat.id, cat.name);
             }
         }
 
-        let activeServices = services.filter((s) => s.status === "ACTIVE" && categoryMap.has(s.category_id));
+        let activeServices = services.filter((s) => s.status === INFRASTRUCTURE_CONSTANTS.AI.ACTIVE && categoryMap.has(s.category_id));
         if (targetCategoryId) {
             activeServices = activeServices.filter((s) => s.category_id === targetCategoryId);
         }
@@ -90,10 +91,10 @@ export class PrismaTopDemandedServicesRepository implements ITopDemandedServices
         const results: TopDemandedServiceItemDto[] = [];
 
         for (const s of activeServices) {
-            const catName = categoryMap.get(s.category_id) || "General";
+            const catName = categoryMap.get(s.category_id) || INFRASTRUCTURE_CONSTANTS.AI.GENERAL_2;
             const reqList = requestsByService.get(s.id) || [];
             const requestCount = reqList.length;
-            const completedCount = reqList.filter((r) => r.status === "COMPLETED").length;
+            const completedCount = reqList.filter((r) => r.status === INFRASTRUCTURE_CONSTANTS.AI.COMPLETED).length;
 
             const allPrices: number[] = [];
             for (const r of reqList) {
@@ -108,22 +109,22 @@ export class PrismaTopDemandedServicesRepository implements ITopDemandedServices
             const isOfferedByProvider = offeredServiceIds.has(s.id);
             const demandScore = requestCount * 20 + completedCount * 30 + (allPrices.length > 0 ? 10 : 0);
 
-            let demandLevel: "VERY_HIGH" | "HIGH" | "MODERATE" = "MODERATE";
+            let demandLevel: "VERY_HIGH" | "HIGH" | "MODERATE" = INFRASTRUCTURE_CONSTANTS.AI.MODERATE;
             if (requestCount >= 3 || completedCount >= 2) {
-                demandLevel = "VERY_HIGH";
+                demandLevel = INFRASTRUCTURE_CONSTANTS.AI.VERY_HIGH;
             } else if (requestCount >= 1 || completedCount >= 1) {
-                demandLevel = "HIGH";
+                demandLevel = INFRASTRUCTURE_CONSTANTS.AI.HIGH;
             }
 
-            let recommendationReason = "";
+            let recommendationReason: string = INFRASTRUCTURE_CONSTANTS.AI.EMPTY;
             if (isOfferedByProvider) {
                 recommendationReason = requestCount > 0
                     ? `Already in your profile with ${requestCount} active customer requests recorded in our database.`
-                    : "Active in your profile. In-demand across local service requests.";
+                    : INFRASTRUCTURE_CONSTANTS.AI.ACTIVE_IN_YOUR_PROFILE_IN_DEMAND_ACROSS_LOCAL_SE;
             } else {
                 recommendationReason = requestCount > 0
                     ? `High demand! ${requestCount} customer requests logged. Add to your profile to receive quotes & bookings.`
-                    : "Popular service in this category. Adding it to your profile expands your lead opportunities.";
+                    : INFRASTRUCTURE_CONSTANTS.AI.POPULAR_SERVICE_IN_THIS_CATEGORY_ADDING_IT_TO_YO;
             }
 
             results.push({

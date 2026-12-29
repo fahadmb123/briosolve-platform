@@ -4,6 +4,8 @@ import { User } from "../../domain/entities/user.entity";
 import { IUserRepository, GetUsersWithRoleInput } from "../../domain/repositories/IUserRepository";
 import { UserMapper } from "../../application/mappers/user.mapper";
 import { UpdateUserRepositoryInput } from "../../application/dtos/request/user/update-user-repository.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 
 type UserStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";
@@ -14,10 +16,10 @@ export class UserRepository implements IUserRepository{
 
         let query = db.orm.public.users.where({ role });
 
-        if (role === "PROVIDER") {
-            query = query.include("provider_profile", (p) => p.include("services", (s) => s.include("service"))).include("current_address");
-        } else if (role === "CUSTOMER") {
-            query = query.include("customer_profile").include("current_address");
+        if (role === USER_ROLES.PROVIDER) {
+            query = query.include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.PROVIDER_PROFILE, (p) => p.include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.SERVICES, (s) => s.include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.SERVICE))).include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.CURRENT_ADDRESS);
+        } else if (role === USER_ROLES.CUSTOMER) {
+            query = query.include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.CUSTOMER_PROFILE).include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.CURRENT_ADDRESS);
         }
 
         if (search) {
@@ -48,7 +50,7 @@ export class UserRepository implements IUserRepository{
     
 
     async findById(id:string):Promise<User | null>{
-        const data = await db.orm.public.users.where({id}).include("current_address").first()
+        const data = await db.orm.public.users.where({id}).include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.CURRENT_ADDRESS).first()
         if (!data) return null
       
         return UserMapper.toDomain(data)
@@ -59,15 +61,15 @@ export class UserRepository implements IUserRepository{
     async update(id:string,data:UpdateUserRepositoryInput):Promise<User>{
         await db.orm.public.users.where({id: id as Varchar<255>}).update(data as never)
         const updatedUser = await this.findById(id)
-        if (!updatedUser) throw new Error("User not found after update")
+        if (!updatedUser) throw new Error(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.USER_NOT_FOUND_AFTER_UPDATE)
         return updatedUser
     }
 
     async getActiveProviders(): Promise<User[]> {
         const users = await db.orm.public.users
-            .where({ role: "PROVIDER", status: "ACTIVE" })
-            .include("provider_profile", (p) => p.include("services", (s) => s.include("service")))
-            .include("current_address")
+            .where({ role: USER_ROLES.PROVIDER, status: INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.ACTIVE })
+            .include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.PROVIDER_PROFILE, (p) => p.include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.SERVICES, (s) => s.include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.SERVICE)))
+            .include(INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.CURRENT_ADDRESS)
             .all();
 
         return users
@@ -76,7 +78,7 @@ export class UserRepository implements IUserRepository{
 
     async getAllActiveUsers(): Promise<User[]> {
         const users = await db.orm.public.users
-            .where({ status: "ACTIVE" })
+            .where({ status: INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.ACTIVE })
             .all();
 
         return users.map(user => UserMapper.toDomain(user));

@@ -11,6 +11,9 @@ import {
 import { GetCustomerServiceRequestsInputDto } from "../../application/use-cases/queries/getCustomerServiceRequests.useCase";
 import { ServiceRequestMapper } from "../../application/mappers/serviceRequest.mapper";
 import { ApplicationError } from "../../../../shared/errors/applicationError";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class ServiceRequestRepository implements IServiceRequestRepository {
     private async syncExpiredRequests(): Promise<void> {
@@ -20,7 +23,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
             const endOfTodayInstant = Temporal.Instant.fromEpochMilliseconds(endOfToday.getTime());
 
             const records = await db.orm.public.service_requests
-                .where((req) => req.status.in(["PENDING", "ACTIVE"]))
+                .where((req) => req.status.in([INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PENDING, INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ACTIVE]))
                 .where((req) => req.specific_date.isNotNull())
                 .where((req) => req.specific_date.lte(endOfTodayInstant as never))
                 .all();
@@ -38,7 +41,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
                 if (isNaN(dateVal.getTime())) continue;
 
-                let timeStr = "23:59:59";
+                let timeStr: string = INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.STR_23_59_59;
                 if (req.available_time_to) {
                     timeStr = req.available_time_to.toString();
                     if (timeStr.length === 5) {
@@ -46,7 +49,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
                     }
                 }
 
-                const [hours, minutes] = timeStr.split(":").map(Number);
+                const [hours, minutes] = timeStr.split(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.STR_).map(Number);
                 const deadline = new Date(dateVal);
                 deadline.setHours(
                     hours !== undefined && !isNaN(hours) ? hours : 23,
@@ -65,7 +68,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
             await db.orm.public.service_requests
                 .where((req) => req.id.in(expiredIds))
                 .updateAll({
-                    status: "EXPIRED" as never,
+                    status: INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.EXPIRED as never,
                     updated_at: Temporal.Now.instant()
                 } as never);
 
@@ -81,7 +84,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
         await this.syncExpiredRequests();
         const record = await db.orm.public.service_requests
             .where({ id: id as never })
-            .include("images")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
             .first();
 
         if (!record) return null;
@@ -92,13 +95,13 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
         await this.syncExpiredRequests();
         const record = await db.orm.public.service_requests
             .where({ id: id as never, customer_id: customerId as never })
-            .include("images")
-            .include("category")
-            .include("subservice")
-            .include("address")
-            .include("customer", (c) => c.include("customer_profile"))
-            .include("providers")
-            .include("bookings")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CATEGORY)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.SUBSERVICE)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ADDRESS)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CUSTOMER, (c) => c.include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CUSTOMER_PROFILE))
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PROVIDERS)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.BOOKINGS)
             .first();
 
         if (!record) return null;
@@ -109,12 +112,12 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
         input: GetCustomerServiceRequestsInputDto
     ): Promise<{ requests: ServiceRequestDetailsDto[]; total: number; counts: Record<string, number> }> {
         await this.syncExpiredRequests();
-        const { customerId, page = 1, limit = 10, search, status, sortBy = "NEWEST" } = input;
+        const { customerId, page = 1, limit = 10, search, status, sortBy = INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.NEWEST } = input;
         const skip = (page - 1) * limit;
 
         let query = db.orm.public.service_requests.where({ customer_id: customerId as never });
 
-        if (status && status !== "ALL") {
+        if (status && status !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ALL) {
             query = query.where({ status: status as never });
         }
 
@@ -122,20 +125,20 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
             query = query.where((req) => req.title.ilike(`%${search.trim()}%`));
         }
 
-        if (sortBy === "OLDEST") {
+        if (sortBy === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.OLDEST) {
             query = query.orderBy((req) => req.updated_at.asc());
         } else {
             query = query.orderBy((req) => req.updated_at.desc());
         }
 
         const records = await query
-            .include("images")
-            .include("category")
-            .include("subservice")
-            .include("address")
-            .include("customer", (c) => c.include("customer_profile"))
-            .include("providers")
-            .include("bookings")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CATEGORY)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.SUBSERVICE)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ADDRESS)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CUSTOMER, (c) => c.include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CUSTOMER_PROFILE))
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PROVIDERS)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.BOOKINGS)
             .offset(skip)
             .limit(limit)
             .all();
@@ -144,22 +147,22 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
         const allRecords = await db.orm.public.service_requests
             .where({ customer_id: customerId as never })
-            .include("bookings")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.BOOKINGS)
             .all();
 
         const isBookingDiagnosisClosed = (b: { status?: string; notes?: unknown }) => {
-            if (b.status === "CLOSED") return true;
+            if (b.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CLOSED) return true;
             if (b.notes) {
                 try {
                     const parsed = typeof b.notes === "string" ? JSON.parse(b.notes) : b.notes;
                     if (parsed && typeof parsed === "object") {
-                        if (parsed.mismatchReport && parsed.mismatchReport.status === "ACCEPTED") {
+                        if (parsed.mismatchReport && parsed.mismatchReport.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ACCEPTED) {
                             return true;
                         }
                         if (Array.isArray(parsed.history)) {
                             const isDiagItem = parsed.history.some((h: { authorName?: string; note?: string }) => 
-                                h.authorName === "System (Diagnosis Closed)" || 
-                                (h.note && h.note.toLowerCase().includes("diagnosis accepted"))
+                                h.authorName === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.SYSTEM_DIAGNOSIS_CLOSED || 
+                                (h.note && h.note.toLowerCase().includes(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.DIAGNOSIS_ACCEPTED))
                             );
                             if (isDiagItem) return true;
                         }
@@ -171,18 +174,18 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
         for (const r of allRecords) {
             const hasDiagnosisClosedBooking = Array.isArray(r.bookings) && r.bookings.some(isBookingDiagnosisClosed);
-            if (hasDiagnosisClosedBooking && (r.status as string) !== "CLOSED") {
+            if (hasDiagnosisClosedBooking && (r.status as string) !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CLOSED) {
                 await db.orm.public.service_requests
                     .where({ id: r.id as never })
-                    .update({ status: "CLOSED" as never, updated_at: Temporal.Now.instant() });
-                r.status = "CLOSED" as never;
+                    .update({ status: INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CLOSED as never, updated_at: Temporal.Now.instant() });
+                r.status = INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CLOSED as never;
             } else {
-                const hasCompletedBooking = Array.isArray(r.bookings) && r.bookings.some((b: { status?: string }) => b.status === "COMPLETED");
-                if (hasCompletedBooking && r.status !== "COMPLETED") {
+                const hasCompletedBooking = Array.isArray(r.bookings) && r.bookings.some((b: { status?: string }) => b.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.COMPLETED);
+                if (hasCompletedBooking && r.status !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.COMPLETED) {
                     await db.orm.public.service_requests
                         .where({ id: r.id as never })
-                        .update({ status: "COMPLETED" as never, updated_at: Temporal.Now.instant() });
-                    r.status = "COMPLETED" as never;
+                        .update({ status: INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.COMPLETED as never, updated_at: Temporal.Now.instant() });
+                    r.status = INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.COMPLETED as never;
                 }
             }
         }
@@ -237,7 +240,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
             const record = await tx.orm.public.service_requests
                 .where({ id: id as never })
-                .include("images")
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
                 .first();
 
             if (!record) return null;
@@ -252,14 +255,14 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
         if (!existing) return null;
 
-        if (existing.status !== "PENDING" && existing.status !== "ACTIVE") {
-            throw new ApplicationError("INVALID_STATE", "Only pending or open requests can be cancelled", "VALIDATION");
+        if (existing.status !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PENDING && existing.status !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ACTIVE) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, ERROR_MESSAGES.SERVICE_REQUEST.ONLY_PENDING_OR_OPEN_REQUESTS_CAN_BE_CANCELLED, ERROR_KINDS.VALIDATION);
         }
 
         const updated = await db.orm.public.service_requests
             .where({ id: id as never })
             .update({
-                status: "CANCELLED" as never,
+                status: INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CANCELLED as never,
                 updated_at: Temporal.Now.instant()
             });
 
@@ -267,7 +270,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
         const record = await db.orm.public.service_requests
             .where({ id: id as never })
-            .include("images")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
             .first();
 
         if (!record) return null;
@@ -292,7 +295,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
             const finalRecord = await tx.orm.public.service_requests
                 .where({ id: recordId as never })
-                .include("images")
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
                 .first();
 
             if (!finalRecord) return null;
@@ -317,12 +320,12 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
             if (!existing) return null;
 
-            if (existing.status !== "EXPIRED") {
-                throw new ApplicationError("INVALID_STATE", "Only expired requests can be reopened", "VALIDATION");
+            if (existing.status !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.EXPIRED) {
+                throw new ApplicationError(ERROR_CODES.INVALID_STATE, ERROR_MESSAGES.SERVICE_REQUEST.ONLY_EXPIRED_REQUESTS_CAN_BE_REOPENED, ERROR_KINDS.VALIDATION);
             }
 
             const updatePayload: Record<string, unknown> = {
-                status: "PENDING" as never,
+                status: INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PENDING as never,
                 urgency: data.urgency as never,
                 specific_date: data.specificDate ? Temporal.Instant.fromEpochMilliseconds(data.specificDate.getTime()) : null,
                 updated_at: Temporal.Now.instant()
@@ -344,11 +347,11 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
             await tx.orm.public.service_request_providers
                 .where({ service_request_id: id as never })
-                .update({ status: "MATCHED" as never });
+                .update({ status: INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.MATCHED as never });
 
             const updated = await tx.orm.public.service_requests
                 .where({ id: id as never })
-                .include("images")
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
                 .first();
 
             if (!updated) return null;
@@ -368,7 +371,7 @@ export class ServiceRequestRepository implements IServiceRequestRepository {
 
         const record = await db.orm.public.service_requests
             .where({ id: id as never })
-            .include("images")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
             .first();
 
         if (!record) return null;

@@ -5,6 +5,8 @@ import { ConversationMapper } from "../../application/mappers/conversation.mappe
 import { ConversationResponseDto } from "../../application/dtos/response/conversation/conversation-response.dto";
 import { PresenceTracker } from "../../../../shared/realtime/services/presence.tracker";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 function parseDate(val: unknown): Date {
     if (!val) return new Date();
@@ -58,7 +60,7 @@ export class ConversationRepository implements IConversationRepository {
         }
 
         const conv = await db.orm.public.conversations
-            .where({ id: sharedConvId as never, type: "DIRECT" as never })
+            .where({ id: sharedConvId as never, type: INFRASTRUCTURE_CONSTANTS.CHAT.DIRECT as never })
             .first();
 
         return conv ? ConversationMapper.toDomain(conv) : null;
@@ -67,7 +69,7 @@ export class ConversationRepository implements IConversationRepository {
     async findByUserId(userId: string): Promise<Conversation[]> {
         const participantRecords = await db.orm.public.conversation_participants
             .where({ user_id: userId as never })
-            .include("conversation")
+            .include(INFRASTRUCTURE_CONSTANTS.CHAT.CONVERSATION)
             .all();
 
         return participantRecords
@@ -80,7 +82,7 @@ export class ConversationRepository implements IConversationRepository {
     async findByUserIdWithDetails(userId: string): Promise<ConversationResponseDto[]> {
         const participantRecords = await db.orm.public.conversation_participants
             .where({ user_id: userId as never })
-            .include("conversation")
+            .include(INFRASTRUCTURE_CONSTANTS.CHAT.CONVERSATION)
             .all();
 
         const dtos = await Promise.all(
@@ -95,7 +97,7 @@ export class ConversationRepository implements IConversationRepository {
     async findByIdWithDetails(conversationId: string, userId: string): Promise<ConversationResponseDto | null> {
         const userPart = await db.orm.public.conversation_participants
             .where({ conversation_id: conversationId as never, user_id: userId as never })
-            .include("conversation")
+            .include(INFRASTRUCTURE_CONSTANTS.CHAT.CONVERSATION)
             .first();
 
         if (!userPart || !userPart.conversation) {
@@ -108,7 +110,7 @@ export class ConversationRepository implements IConversationRepository {
     private async buildConversationDetails(conv: { id: string; participants?: Array<{ user_id: string; last_read_at?: unknown }>; created_at?: unknown; updated_at?: unknown; status: string }, userPart: { user_id: string; last_read_at?: unknown } | null | undefined, userId: string): Promise<ConversationResponseDto> {
         const allParticipants = await db.orm.public.conversation_participants
             .where({ conversation_id: conv.id as never })
-            .include("user")
+            .include(INFRASTRUCTURE_CONSTANTS.CHAT.USER)
             .all();
 
         const otherPart = allParticipants.find((p) => p.user_id !== userId);
@@ -123,14 +125,14 @@ export class ConversationRepository implements IConversationRepository {
             let businessName: string | null = null;
             let isVerified = true;
 
-            if (otherUser.role === "PROVIDER") {
+            if (otherUser.role === USER_ROLES.PROVIDER) {
                 providerProfile = await db.orm.public.provider_profiles
                     .where({ user_id: otherUser.id as never })
                     .first();
                 if (providerProfile) {
                     businessName = providerProfile.business_name || null;
                     avatar = StorageUtil.getPublicUrl(providerProfile.profile_image);
-                    isVerified = providerProfile.kyc_status === "APPROVED";
+                    isVerified = providerProfile.kyc_status === INFRASTRUCTURE_CONSTANTS.CHAT.APPROVED;
                 }
                 customerId = userId;
             } else {
@@ -169,8 +171,8 @@ export class ConversationRepository implements IConversationRepository {
             : 0;
 
         let lastMessageDto: ConversationResponseDto["last_message"] = {
-            text: "",
-            sender_id: "",
+            text: INFRASTRUCTURE_CONSTANTS.CHAT.EMPTY,
+            sender_id: INFRASTRUCTURE_CONSTANTS.CHAT.EMPTY,
             created_at: parseDate(conv.created_at),
             is_unread: false
         };
@@ -184,19 +186,19 @@ export class ConversationRepository implements IConversationRepository {
             const computedStatus: "SENT" | "DELIVERED" | "READ" =
                 latestMsg.sender_id === userId
                     ? otherLastReadTime >= msgTime
-                        ? "READ"
+                        ? INFRASTRUCTURE_CONSTANTS.CHAT.READ
                         : isOtherOnline
-                            ? "DELIVERED"
-                            : "SENT"
-                    : "READ";
+                            ? INFRASTRUCTURE_CONSTANTS.CHAT.DELIVERED
+                            : INFRASTRUCTURE_CONSTANTS.CHAT.SENT
+                    : INFRASTRUCTURE_CONSTANTS.CHAT.READ;
 
             lastMessageDto = {
-                text: latestMsg.message_type === "IMAGE" ? "Photo" : latestMsg.content,
+                text: latestMsg.message_type === INFRASTRUCTURE_CONSTANTS.CHAT.IMAGE ? INFRASTRUCTURE_CONSTANTS.CHAT.PHOTO : latestMsg.content,
                 sender_id: latestMsg.sender_id,
                 created_at: parseDate(latestMsg.created_at),
                 is_unread: latestMsg.sender_id !== userId && msgTime > lastReadTime,
                 status: computedStatus,
-                message_type: (latestMsg.message_type as "TEXT" | "IMAGE" | "FILE") || "TEXT"
+                message_type: (latestMsg.message_type as "TEXT" | "IMAGE" | "FILE") || INFRASTRUCTURE_CONSTANTS.CHAT.TEXT
             };
         }
 
@@ -217,9 +219,9 @@ export class ConversationRepository implements IConversationRepository {
                     providerMatches.map((pm) =>
                         db.orm.public.service_requests
                             .where({ id: pm.service_request_id as never, customer_id: customerId as never })
-                            .include("category")
-                            .include("subservice")
-                            .include("address")
+                            .include(INFRASTRUCTURE_CONSTANTS.CHAT.CATEGORY)
+                            .include(INFRASTRUCTURE_CONSTANTS.CHAT.SUBSERVICE)
+                            .include(INFRASTRUCTURE_CONSTANTS.CHAT.ADDRESS)
                             .first()
                     )
                 );
@@ -232,7 +234,7 @@ export class ConversationRepository implements IConversationRepository {
                     const activeReq = validRequests[0];
                     const loc = [activeReq.address?.area, activeReq.address?.city]
                         .filter(Boolean)
-                        .join(", ");
+                        .join(INFRASTRUCTURE_CONSTANTS.CHAT.STR_);
                     const scheduledTime =
                         activeReq.available_time_from && activeReq.available_time_to
                             ? `${activeReq.available_time_from} - ${activeReq.available_time_to}`
@@ -241,7 +243,7 @@ export class ConversationRepository implements IConversationRepository {
                     linkedRequestDto = {
                         id: activeReq.id,
                         title: activeReq.title,
-                        category_name: activeReq.category?.name || "Services",
+                        category_name: activeReq.category?.name || INFRASTRUCTURE_CONSTANTS.CHAT.SERVICES,
                         subservice_name: activeReq.subservice?.name || null,
                         urgency: activeReq.urgency,
                         status: activeReq.status,

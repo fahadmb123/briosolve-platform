@@ -7,12 +7,13 @@ import { ProviderProfile } from "../../domain/entities/providerProfile.entity";
 import { UserMapper } from "../../application/mappers/user.mapper";
 import { ProviderProfileMapper, ProviderProfileRaw } from "../../application/mappers/providerProfile.mapper";
 import { UpdateProviderProfileInputDto } from "../../application/dtos/request/provider/update-provider-profile.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
 
 export class ProviderRepository implements IProviderRepository {
     async createProvider(data: CreateProviderInput): Promise<User> {
         return await db.transaction(async (tx) => {
             const user = await tx.orm.public.users.create(
-                UserMapper.toPersistence(data, "PROVIDER") as never
+                UserMapper.toPersistence(data, USER_ROLES.PROVIDER) as never
             );
 
             const profile = await tx.orm.public.provider_profiles.create(

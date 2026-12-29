@@ -4,6 +4,7 @@ import { IUserRepository } from "../../domain/repositories/user.repository";
 import { db } from "../../../../shared/database/client";
 import { Varchar } from "@prisma/orm-postgres/target/codec-types";
 import { UserMapper } from "../../application/mappers/user.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 type userPartial = Partial<User>;
 
@@ -11,9 +12,9 @@ export class PrismaUserRepository implements IUserRepository {
     async findByEmail(email: string): Promise<User | null> {
         const user = await db.orm.public.users
             .where({ email: email as Varchar<255> })
-            .include("current_address")
-            .include("customer_profile")
-            .include("provider_profile", (p) => p.include("services", (s) => s.include("service")))
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.CURRENT_ADDRESS)
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.CUSTOMER_PROFILE)
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.PROVIDER_PROFILE, (p) => p.include(INFRASTRUCTURE_CONSTANTS.AUTH.SERVICES, (s) => s.include(INFRASTRUCTURE_CONSTANTS.AUTH.SERVICE)))
             .first();
         if (!user) return null;
         return UserMapper.toDomain(user);
@@ -22,9 +23,9 @@ export class PrismaUserRepository implements IUserRepository {
     async findById(id: string): Promise<User | null> {
         const user = await db.orm.public.users
             .where({ id: id as Varchar<255> })
-            .include("current_address")
-            .include("customer_profile")
-            .include("provider_profile", (p) => p.include("services", (s) => s.include("service")))
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.CURRENT_ADDRESS)
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.CUSTOMER_PROFILE)
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.PROVIDER_PROFILE, (p) => p.include(INFRASTRUCTURE_CONSTANTS.AUTH.SERVICES, (s) => s.include(INFRASTRUCTURE_CONSTANTS.AUTH.SERVICE)))
             .first();
         if (!user) return null;
         return UserMapper.toDomain(user);
@@ -33,9 +34,9 @@ export class PrismaUserRepository implements IUserRepository {
     async findByPhone(phone: string): Promise<User | null> {
         const response = await db.orm.public.users
             .where({ phone: phone as Varchar<20> })
-            .include("current_address")
-            .include("customer_profile")
-            .include("provider_profile", (p) => p.include("services", (s) => s.include("service")))
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.CURRENT_ADDRESS)
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.CUSTOMER_PROFILE)
+            .include(INFRASTRUCTURE_CONSTANTS.AUTH.PROVIDER_PROFILE, (p) => p.include(INFRASTRUCTURE_CONSTANTS.AUTH.SERVICES, (s) => s.include(INFRASTRUCTURE_CONSTANTS.AUTH.SERVICE)))
             .first();
         if (!response) return null;
 
