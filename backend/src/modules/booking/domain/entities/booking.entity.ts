@@ -1,3 +1,5 @@
+import { BOOKING_PAYMENT_STATUS } from "../../../../shared/constants/domain";
+
 export type BookingStatus = "CONFIRMED" | "EN_ROUTE" | "INSPECTION" | "IN_PROGRESS" | "PAYMENT_PENDING" | "COMPLETED" | "CANCELLED" | "CLOSED";
 export type BookingPaymentStatus = "PENDING" | "ADVANCE_PAID" | "PAID" | "REFUNDED";
 
@@ -19,7 +21,7 @@ export class Booking {
         public readonly notes: string | null,
         public readonly created_at: Date,
         public readonly updated_at: Date,
-        public readonly payment_status: BookingPaymentStatus = "ADVANCE_PAID",
+        public readonly payment_status: BookingPaymentStatus = BOOKING_PAYMENT_STATUS.ADVANCE_PAID,
         public readonly advance_amount: number = 0
     ) {}
 }
