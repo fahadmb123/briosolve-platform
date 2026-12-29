@@ -5,13 +5,15 @@ import { GetProviderReviewsRequestDto } from "../../dtos/request/get-provider-re
 import { ProviderReviewsSummaryResponseDto } from "../../dtos/response/provider-reviews-summary-response.dto";
 import { ReviewMapper } from "../../mappers/review.mapper";
 import { ReviewRatingService } from "../../services/review-rating.service";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class GetProviderReviewsUseCase implements IUseCase<GetProviderReviewsRequestDto, ProviderReviewsSummaryResponseDto> {
   constructor(private readonly _reviewRepo: IReviewRepository) {}
 
   async execute(input: GetProviderReviewsRequestDto): Promise<ProviderReviewsSummaryResponseDto> {
     if (!input.providerId) {
-      throw new ApplicationError("MISSING_PROVIDER_ID", "Provider ID is required", "VALIDATION");
+      throw new ApplicationError(ERROR_CODES.MISSING_PROVIDER_ID, ERROR_MESSAGES.REVIEWS.PROVIDER_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
     }
 
     const page = input.page && input.page > 0 ? input.page : 1;

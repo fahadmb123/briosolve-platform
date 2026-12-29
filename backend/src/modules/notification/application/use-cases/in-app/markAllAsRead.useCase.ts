@@ -4,6 +4,8 @@ import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
 import { IUserRepository } from "../../../../auth/public";
 import { NotificationMapper } from "../../mappers/notification.mapper";
 import { NotificationResponseDto } from "../../dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 
 export class MarkAllAsReadUseCase implements IUseCase<string,NotificationResponseDto[]>{
@@ -17,9 +19,9 @@ export class MarkAllAsReadUseCase implements IUseCase<string,NotificationRespons
 
         if (!user){
             throw new ApplicationError(
-                "USER_NOT_FOUND",
-                "User Not Found",
-                "NOT_FOUND"
+                ERROR_CODES.USER_NOT_FOUND,
+                ERROR_MESSAGES.NOTIFICATION.USER_NOT_FOUND,
+                ERROR_KINDS.NOT_FOUND
             )
         }
 
@@ -27,9 +29,9 @@ export class MarkAllAsReadUseCase implements IUseCase<string,NotificationRespons
 
         if (!notifications) {
             throw new ApplicationError(
-                "FAILED_TO_UPDATE_ALL",
-                "Failed To Update All",
-                "INTERNAL"
+                ERROR_CODES.FAILED_TO_UPDATE_ALL,
+                ERROR_MESSAGES.NOTIFICATION.FAILED_TO_UPDATE_ALL,
+                ERROR_KINDS.INTERNAL
             )
         }
 

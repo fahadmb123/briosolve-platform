@@ -2,22 +2,24 @@ import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTo
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetCustomerBookingsInputDto } from "../../../booking/application/dtos/request/get-booking.dto";
 import { CustomerBookingsResponseDto } from "../../../booking/application/dtos/response/customer-bookings-response.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface GetMyBookingsToolArgs {
     status?: "ACTIVE" | "COMPLETED" | "ALL";
 }
 
 export class GetMyBookingsTool implements IAgentTool<GetMyBookingsToolArgs> {
-    readonly name = "get_my_bookings";
-    readonly supportedRoles = ["CUSTOMER"] as const;
-    readonly description = "Retrieves the user's active and past service bookings.";
+    readonly name = APPLICATION_CONSTANTS.AI.GET_MY_BOOKINGS;
+    readonly supportedRoles = [USER_ROLES.CUSTOMER] as const;
+    readonly description = APPLICATION_CONSTANTS.AI.RETRIEVES_THE_USER_S_ACTIVE_AND_PAST_SERVICE_BOO;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {
             status: {
-                type: "string",
-                enum: ["ACTIVE", "COMPLETED", "ALL"],
-                description: "Filter bookings by status: ACTIVE, COMPLETED, or ALL",
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                enum: [APPLICATION_CONSTANTS.AI.ACTIVE, APPLICATION_CONSTANTS.AI.COMPLETED, APPLICATION_CONSTANTS.AI.ALL],
+                description: APPLICATION_CONSTANTS.AI.FILTER_BOOKINGS_BY_STATUS_ACTIVE_COMPLETED_OR_AL,
             },
         },
     };
@@ -29,12 +31,12 @@ export class GetMyBookingsTool implements IAgentTool<GetMyBookingsToolArgs> {
     async execute(args: GetMyBookingsToolArgs, context: ToolExecutionContext): Promise<unknown> {
         if (!context?.userId) {
             return {
-                error: "User authentication required to retrieve bookings",
+                error: APPLICATION_CONSTANTS.AI.USER_AUTHENTICATION_REQUIRED_TO_RETRIEVE_BOOKING,
             };
         }
 
         try {
-            const statusFilter = args?.status === "ALL" ? undefined : args?.status;
+            const statusFilter = args?.status === APPLICATION_CONSTANTS.AI.ALL ? undefined : args?.status;
             const result = await this._getUserBookingsUseCase.execute({
                 customerId: context.userId,
                 status: statusFilter,
@@ -44,7 +46,7 @@ export class GetMyBookingsTool implements IAgentTool<GetMyBookingsToolArgs> {
 
             if (!result?.bookings || result.bookings.length === 0) {
                 return {
-                    message: "No bookings found matching your request.",
+                    message: APPLICATION_CONSTANTS.AI.NO_BOOKINGS_FOUND_MATCHING_YOUR_REQUEST,
                     bookings: [],
                 };
             }
@@ -71,7 +73,7 @@ export class GetMyBookingsTool implements IAgentTool<GetMyBookingsToolArgs> {
                 })),
             };
         } catch (error) {
-            const msg = error instanceof Error ? error.message : "Failed to retrieve bookings";
+            const msg = error instanceof Error ? error.message : APPLICATION_CONSTANTS.AI.FAILED_TO_RETRIEVE_BOOKINGS;
             return {
                 error: msg,
             };

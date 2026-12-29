@@ -1,4 +1,16 @@
 export const CHAT_ERRORS = {
   "NO_IMAGE_FILE_PROVIDED": "No image file provided",
-  "IMAGE_UPLOAD_SERVICE_NOT_AVAILABLE": "Image upload service not available"
+  "IMAGE_UPLOAD_SERVICE_NOT_AVAILABLE": "Image upload service not available",
+  USER_ID_IS_REQUIRED: "User ID is required",
+  CONVERSATION_ID_AND_USER_ID_ARE_REQUIRED: "Conversation ID and User ID are required",
+  YOU_ARE_NOT_A_PARTICIPANT_OF_THIS_CONVERSATION: "You are not a participant of this conversation",
+  USER_ID_AND_RECIPIENT_ID_ARE_REQUIRED: "User ID and Recipient ID are required",
+  YOU_CANNOT_START_A_CONVERSATION_WITH_YOURSELF: "You cannot start a conversation with yourself",
+  FAILED_TO_CREATE_CONVERSATION: "Failed to create conversation",
+  YOU_ARE_NOT_ALLOWED_TO_ACCESS_THIS_CONVERSATION: "You are not allowed to access this conversation",
+  CONVERSATION_ID_AND_SENDER_ID_ARE_REQUIRED: "Conversation ID and Sender ID are required",
+  MESSAGE_CONTENT_CANNOT_BE_EMPTY: "Message content cannot be empty",
+  CONVERSATION_NOT_FOUND: "Conversation not found",
+  THIS_CONVERSATION_IS_NOT_ACTIVE: "This conversation is not active",
+  FAILED_TO_SEND_MESSAGE: "Failed to send message",
 } as const;

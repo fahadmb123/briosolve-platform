@@ -3,6 +3,8 @@ import { IPasswordHasher } from "../../../../../shared/interfaces/services/IPass
 import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase"
 import { IUserRepository } from "../../../domain/repositories/user.repository"
 import { UpdatePasswordInputDto } from "../../dtos/request/update-password.dto"
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 
 
@@ -19,11 +21,11 @@ export default class UpdatePasswordUseCase implements IUseCase<UpdatePasswordInp
     async execute(input: UpdatePasswordInputDto): Promise<void> {
         const user = await this._userRepository.findById(input.id)
 
-        if (!user) throw new ApplicationError("USER_NOT_FOUND", "User not found","AUTHORIZATION")
+        if (!user) throw new ApplicationError(ERROR_CODES.USER_NOT_FOUND, ERROR_MESSAGES.AUTH.USER_NOT_FOUND,ERROR_KINDS.AUTHORIZATION)
         
         const isMatch = await this._passwordHasher.compare(input.data.currentPassword,user.passwordHash)
 
-        if (!isMatch) throw new ApplicationError("INCORRECT_PASSWORD", "Incorrect password","NOT_FOUND")
+        if (!isMatch) throw new ApplicationError(ERROR_CODES.INCORRECT_PASSWORD, ERROR_MESSAGES.AUTH.INCORRECT_PASSWORD,ERROR_KINDS.NOT_FOUND)
         
         const hashPassword = await this._passwordHasher.hash(input.data.newPassword)
 

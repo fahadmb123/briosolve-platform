@@ -2,6 +2,7 @@ import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTo
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { AcceptQuotationInputDto } from "../../../quotation-submission/application/dtos/request/accept-quotation.dto";
 import { AcceptQuotationResponseDto } from "../../../quotation-submission/application/dtos/response/accept-quotation-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface AcceptQuotationToolArgs {
     quotationId: string;
@@ -9,21 +10,21 @@ export interface AcceptQuotationToolArgs {
 }
 
 export class AcceptQuotationTool implements IAgentTool<AcceptQuotationToolArgs> {
-    readonly name = "accept_quotation";
-    readonly description = "Accepts a provider's quotation for a service request on behalf of the customer. Assigns the provider, marks the quotation as ACCEPTED, rejects competing pending quotations, and updates the service request status. ONLY call this when the customer explicitly confirmed they want to accept the quotation.";
+    readonly name = APPLICATION_CONSTANTS.AI.ACCEPT_QUOTATION;
+    readonly description = APPLICATION_CONSTANTS.AI.ACCEPTS_A_PROVIDER_S_QUOTATION_FOR_A_SERVICE_REQ;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {
             quotationId: {
-                type: "string",
-                description: "The unique ID of the quotation to accept",
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                description: APPLICATION_CONSTANTS.AI.THE_UNIQUE_ID_OF_THE_QUOTATION_TO_ACCEPT,
             },
             serviceRequestId: {
-                type: "string",
-                description: "Optional ID of the service request the quotation belongs to",
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                description: APPLICATION_CONSTANTS.AI.OPTIONAL_ID_OF_THE_SERVICE_REQUEST_THE_QUOTATION,
             },
         },
-        required: ["quotationId"],
+        required: [APPLICATION_CONSTANTS.AI.QUOTATIONID],
     };
 
     constructor(
@@ -33,13 +34,13 @@ export class AcceptQuotationTool implements IAgentTool<AcceptQuotationToolArgs> 
     async execute(args: AcceptQuotationToolArgs, context: ToolExecutionContext): Promise<unknown> {
         if (!context?.userId) {
             return {
-                error: "User authentication required to accept a quotation",
+                error: APPLICATION_CONSTANTS.AI.USER_AUTHENTICATION_REQUIRED_TO_ACCEPT_A_QUOTATI,
             };
         }
 
         if (!args?.quotationId) {
             return {
-                error: "quotationId is required to accept a quotation",
+                error: APPLICATION_CONSTANTS.AI.QUOTATIONID_IS_REQUIRED_TO_ACCEPT_A_QUOTATION,
             };
         }
 
@@ -54,10 +55,10 @@ export class AcceptQuotationTool implements IAgentTool<AcceptQuotationToolArgs> 
                 quotationId: result.id,
                 status: result.status,
                 serviceRequestId: result.serviceRequestId,
-                message: "The quotation has been successfully accepted! Competing quotations were rejected and the service request is now accepted.",
+                message: APPLICATION_CONSTANTS.AI.THE_QUOTATION_HAS_BEEN_SUCCESSFULLY_ACCEPTED_COM,
             };
         } catch (error) {
-            const msg = error instanceof Error ? error.message : "Failed to accept quotation";
+            const msg = error instanceof Error ? error.message : APPLICATION_CONSTANTS.AI.FAILED_TO_ACCEPT_QUOTATION;
             return {
                 error: msg,
             };

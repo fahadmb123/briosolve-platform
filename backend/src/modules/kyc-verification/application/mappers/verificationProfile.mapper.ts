@@ -3,6 +3,7 @@ import { VerificationProfile } from "../../domain/entities/verificationProfile.e
 import { VerificationDocumentMapper, VerificationDocumentRecord } from "./verificationDocument.mapper";
 import { AdminKycDossier } from "../dtos/admin/response/get-admin-kyc.dto";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type VerificationProfileRecord = Prisma.ProviderProfileGetPayload<{}>;
 
@@ -26,22 +27,22 @@ export class VerificationProfileMapper {
         return new VerificationProfile(
             record.id,
             record.user_id,
-            record.business_name || "",
-            record.experience || "",
-            record.bio || "",
+            record.business_name || APPLICATION_CONSTANTS.KYC_VERIFICATION.EMPTY,
+            record.experience || APPLICATION_CONSTANTS.KYC_VERIFICATION.EMPTY,
+            record.bio || APPLICATION_CONSTANTS.KYC_VERIFICATION.EMPTY,
             StorageUtil.getPublicUrl(record.profile_image),
-            record.kyc_status || "NOT_SUBMITTED",
+            record.kyc_status || APPLICATION_CONSTANTS.KYC_VERIFICATION.NOT_SUBMITTED,
             createdAt,
             updatedAt,
             {
-                id: record.user?.id || "",
-                name: record.user?.name || "",
-                email: record.user?.email || "",
+                id: record.user?.id || APPLICATION_CONSTANTS.KYC_VERIFICATION.EMPTY,
+                name: record.user?.name || APPLICATION_CONSTANTS.KYC_VERIFICATION.EMPTY,
+                email: record.user?.email || APPLICATION_CONSTANTS.KYC_VERIFICATION.EMPTY,
                 phone: record.user?.phone ?? null,
             },
             (record.services || []).map((s: { id: string; service_id?: string; service?: { id: string; name: string } | null }) => ({
                 id: s.service?.id || s.id,
-                name: s.service?.name || "Service",
+                name: s.service?.name || APPLICATION_CONSTANTS.KYC_VERIFICATION.SERVICE,
             })),
             documents
         );

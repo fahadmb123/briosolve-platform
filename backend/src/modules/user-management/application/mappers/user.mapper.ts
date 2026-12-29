@@ -4,6 +4,8 @@ import { CustomerProfileMapper, CustomerProfileRecord } from "./customerProfile.
 import { ProviderProfileMapper, ProviderProfileRecord } from "./providerProfile.mapper";
 import { UserResponseDto } from "../dtos/response/user/user-dto";
 import { CreateProviderInput } from "../../domain/repositories/IProviderRepository";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type UserRecord = Prisma.UserGetPayload<{}>;
 
@@ -47,13 +49,13 @@ export class UserMapper {
         };
     }
 
-    static toPersistence(data: CreateProviderInput, role: "CUSTOMER" | "ADMIN" | "INVESTIGATOR" | "PROVIDER" = "PROVIDER") {
+    static toPersistence(data: CreateProviderInput, role: "CUSTOMER" | "ADMIN" | "INVESTIGATOR" | "PROVIDER" = USER_ROLES.PROVIDER) {
         return {
             name: data.name as never,
             email: data.email as never,
-            password_hash: (data.password || "") as never,
+            password_hash: (data.password || APPLICATION_CONSTANTS.USER_MANAGEMENT.EMPTY) as never,
             role: role as never,
-            status: "ACTIVE" as never,
+            status: APPLICATION_CONSTANTS.USER_MANAGEMENT.ACTIVE as never,
             email_verified: true,
             phone_verified: false
         };

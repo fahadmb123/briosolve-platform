@@ -2,21 +2,23 @@ import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTo
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetProviderQuotationsInputDto } from "../../../quotation-submission/application/dtos/request/get-provider-quotations.dto";
 import { ProviderQuotationsResponseDto } from "../../../quotation-submission/application/dtos/response/provider-quotations-response.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface GetProviderQuotationsToolArgs {
     status?: string;
 }
 
 export class GetProviderQuotationsTool implements IAgentTool<GetProviderQuotationsToolArgs> {
-    readonly name = "get_provider_quotations";
-    readonly supportedRoles = ["PROVIDER"] as const;
-    readonly description = "Retrieves quotations and bids submitted by this provider for customer service requests, including pending, accepted, rejected, or expired bids.";
+    readonly name = APPLICATION_CONSTANTS.AI.GET_PROVIDER_QUOTATIONS;
+    readonly supportedRoles = [USER_ROLES.PROVIDER] as const;
+    readonly description = APPLICATION_CONSTANTS.AI.RETRIEVES_QUOTATIONS_AND_BIDS_SUBMITTED_BY_THIS_;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {
             status: {
-                type: "string",
-                description: "Optional filter by quotation status: 'PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED', or 'ALL'",
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                description: APPLICATION_CONSTANTS.AI.OPTIONAL_FILTER_BY_QUOTATION_STATUS_PENDING_ACCE,
             },
         },
     };
@@ -28,7 +30,7 @@ export class GetProviderQuotationsTool implements IAgentTool<GetProviderQuotatio
     async execute(args: GetProviderQuotationsToolArgs, context: ToolExecutionContext): Promise<unknown> {
         if (!context?.userId) {
             return {
-                error: "User authentication required to retrieve provider quotations",
+                error: APPLICATION_CONSTANTS.AI.USER_AUTHENTICATION_REQUIRED_TO_RETRIEVE_PROVIDE_3,
             };
         }
 
@@ -37,7 +39,7 @@ export class GetProviderQuotationsTool implements IAgentTool<GetProviderQuotatio
                 providerUserId: context.userId,
                 page: 1,
                 limit: 10,
-                status: args?.status && args.status !== "ALL" ? args.status : undefined,
+                status: args?.status && args.status !== APPLICATION_CONSTANTS.AI.ALL ? args.status : undefined,
             });
 
             return {
@@ -46,18 +48,18 @@ export class GetProviderQuotationsTool implements IAgentTool<GetProviderQuotatio
                 quotations: (result.quotations || []).map((q) => ({
                     id: q.id,
                     serviceRequestId: q.serviceRequestId,
-                    requestTitle: q.serviceRequestTitle || "Service Request",
-                    category: q.categoryName || "",
+                    requestTitle: q.serviceRequestTitle || APPLICATION_CONSTANTS.AI.SERVICE_REQUEST,
+                    category: q.categoryName || APPLICATION_CONSTANTS.AI.EMPTY,
                     amount: q.amount,
                     quotationType: q.quotationType,
                     status: q.status,
-                    workDescription: q.workDescription || "",
-                    estimatedDuration: q.estimatedDuration || "",
+                    workDescription: q.workDescription || APPLICATION_CONSTANTS.AI.EMPTY,
+                    estimatedDuration: q.estimatedDuration || APPLICATION_CONSTANTS.AI.EMPTY,
                     createdAt: q.createdAt,
                 })),
             };
         } catch (error) {
-            const msg = error instanceof Error ? error.message : "Failed to retrieve provider quotations";
+            const msg = error instanceof Error ? error.message : APPLICATION_CONSTANTS.AI.FAILED_TO_RETRIEVE_PROVIDER_QUOTATIONS;
             return {
                 error: msg,
             };

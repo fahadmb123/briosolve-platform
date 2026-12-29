@@ -4,13 +4,15 @@ import { IReviewRepository } from "../../../domain/repositories/IReview.reposito
 import { GetCustomerReviewsRequestDto } from "../../dtos/request/get-customer-reviews.request.dto";
 import { CustomerReviewsResponseDto } from "../../dtos/response/customer-reviews-response.dto";
 import { ReviewMapper } from "../../mappers/review.mapper";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class GetCustomerReviewsUseCase implements IUseCase<GetCustomerReviewsRequestDto, CustomerReviewsResponseDto> {
   constructor(private readonly _reviewRepo: IReviewRepository) {}
 
   async execute(input: GetCustomerReviewsRequestDto): Promise<CustomerReviewsResponseDto> {
     if (!input.customerId) {
-      throw new ApplicationError("MISSING_CUSTOMER_ID", "Customer ID is required", "VALIDATION");
+      throw new ApplicationError(ERROR_CODES.MISSING_CUSTOMER_ID, ERROR_MESSAGES.REVIEWS.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
     }
 
     const page = input.page && input.page > 0 ? input.page : 1;

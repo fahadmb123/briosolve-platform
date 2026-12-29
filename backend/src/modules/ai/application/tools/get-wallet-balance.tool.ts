@@ -2,14 +2,15 @@ import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTo
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetWalletDetailsInputDto } from "../../../wallet/application/dtos/response/get-wallet-details.dto";
 import { WalletResponseDto } from "../../../wallet/application/dtos/response/wallet-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface GetWalletBalanceToolArgs {}
 
 export class GetWalletBalanceTool implements IAgentTool<GetWalletBalanceToolArgs> {
-    readonly name = "get_wallet_balance";
-    readonly description = "Retrieves the user's current wallet balance and recent transactions.";
+    readonly name = APPLICATION_CONSTANTS.AI.GET_WALLET_BALANCE;
+    readonly description = APPLICATION_CONSTANTS.AI.RETRIEVES_THE_USER_S_CURRENT_WALLET_BALANCE_AND_;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {},
     };
 
@@ -20,7 +21,7 @@ export class GetWalletBalanceTool implements IAgentTool<GetWalletBalanceToolArgs
     async execute(_args: GetWalletBalanceToolArgs, context: ToolExecutionContext): Promise<unknown> {
         if (!context?.userId) {
             return {
-                error: "User authentication required to retrieve wallet balance",
+                error: APPLICATION_CONSTANTS.AI.USER_AUTHENTICATION_REQUIRED_TO_RETRIEVE_WALLET_,
             };
         }
 
@@ -44,7 +45,7 @@ export class GetWalletBalanceTool implements IAgentTool<GetWalletBalanceToolArgs
                 })),
             };
         } catch (error) {
-            const msg = error instanceof Error ? error.message : "Failed to retrieve wallet balance";
+            const msg = error instanceof Error ? error.message : APPLICATION_CONSTANTS.AI.FAILED_TO_RETRIEVE_WALLET_BALANCE;
             return {
                 error: msg,
             };

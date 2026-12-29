@@ -3,6 +3,8 @@ import { IServiceRequestProviderRepository } from "../../../domain/repositories/
 import { IProviderRepository } from "../../../../user-management/domain/repositories/IProviderRepository";
 import { GetProviderRequestsOutputDto } from "../../dtos/response/service-request.dto";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export interface GetProviderServiceRequestsInputDto {
     userId: string;
@@ -23,7 +25,7 @@ export class GetProviderServiceRequestsUseCase implements IUseCase<GetProviderSe
 
     async execute(input: GetProviderServiceRequestsInputDto): Promise<GetProviderRequestsOutputDto> {
         if (!input.userId) {
-            throw new ApplicationError("UNAUTHORIZED", "Provider user ID is required", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.PROVIDER_USER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const profile = await this._providerRepository.findProfileByUserId(input.userId);

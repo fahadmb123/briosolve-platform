@@ -8,6 +8,8 @@ import {
     PaginatedNotificationsResponseDto
 } from "../../dtos/request/get-notifications.dto";
 import { IUserRepository } from "../../../../auth/public";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class GetNotificationsUseCase implements IUseCase<GetNotificationRequestDto, PaginatedNotificationsResponseDto | NotificationResponseDto[]> {
     constructor(
@@ -20,9 +22,9 @@ export class GetNotificationsUseCase implements IUseCase<GetNotificationRequestD
 
         if (!user) {
             throw new ApplicationError(
-                "USER_NOT_FOUND",
-                "User Not Found",
-                "NOT_FOUND"
+                ERROR_CODES.USER_NOT_FOUND,
+                ERROR_MESSAGES.NOTIFICATION.USER_NOT_FOUND,
+                ERROR_KINDS.NOT_FOUND
             );
         }
 
@@ -50,9 +52,9 @@ export class GetNotificationsUseCase implements IUseCase<GetNotificationRequestD
 
         if (!notifications) {
             throw new ApplicationError(
-                "DATABASE_FAILED",
-                "Database Failed",
-                "INTERNAL",
+                ERROR_CODES.DATABASE_FAILED,
+                ERROR_MESSAGES.NOTIFICATION.DATABASE_FAILED,
+                ERROR_KINDS.INTERNAL,
             );
         }
 

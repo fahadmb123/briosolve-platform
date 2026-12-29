@@ -11,6 +11,9 @@ import { CreateNotificationRequestDto } from "../../../../notification/applicati
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
 import { WalletResponseDto } from "../../../../wallet/application/dtos/response/wallet-response.dto";
 import type { CreditWalletInputDto } from "../../../../wallet/application/dtos/request/credit-wallet.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBookingStatusInputDto, BookingResponseDto> {
     constructor(
@@ -25,35 +28,35 @@ export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBook
     async execute(input: AdminUpdateBookingStatusInputDto): Promise<BookingResponseDto> {
         const details = await this._bookingRepository.findDetailsById(input.bookingId);
         if (!details) {
-            throw new ApplicationError("BOOKING_NOT_FOUND", "Booking not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.BOOKING_NOT_FOUND, ERROR_MESSAGES.BOOKING.BOOKING_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const currentStatus = details.booking.status;
 
-        if (currentStatus === "CANCELLED" || currentStatus === "CLOSED") {
+        if (currentStatus === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2 || currentStatus === APPLICATION_CONSTANTS.BOOKING.CLOSED) {
             throw new ApplicationError(
-                "TERMINAL_STATE",
+                ERROR_CODES.TERMINAL_STATE,
                 `Booking #${details.booking.booking_number} is ${currentStatus} and cannot be modified.`,
-                "VALIDATION"
+                ERROR_KINDS.VALIDATION
             );
         }
 
-        if (currentStatus === "COMPLETED") {
-            if (input.status === "CLOSED") {
+        if (currentStatus === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2) {
+            if (input.status === APPLICATION_CONSTANTS.BOOKING.CLOSED) {
             } else {
                 throw new ApplicationError(
-                    "BOOKING_ALREADY_COMPLETED",
+                    ERROR_CODES.BOOKING_ALREADY_COMPLETED,
                     `Booking #${details.booking.booking_number} is already completed. Completed bookings cannot be cancelled or reverted to protect wallet and escrow transactions.`,
-                    "VALIDATION"
+                    ERROR_KINDS.VALIDATION
                 );
             }
         }
 
-        if (input.status === "COMPLETED" && currentStatus !== "IN_PROGRESS" && currentStatus !== "PAYMENT_PENDING") {
+        if (input.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2 && currentStatus !== APPLICATION_CONSTANTS.BOOKING.IN_PROGRESS && currentStatus !== APPLICATION_CONSTANTS.BOOKING.PAYMENT_PENDING_2) {
             throw new ApplicationError(
-                "INVALID_STATUS_TRANSITION",
+                ERROR_CODES.INVALID_STATUS_TRANSITION,
                 `Cannot release escrow or complete booking from ${currentStatus}. Work must be in progress or payment pending.`,
-                "VALIDATION"
+                ERROR_KINDS.VALIDATION
             );
         }
 
@@ -71,7 +74,7 @@ export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBook
                     status: details.booking.status,
                     note: details.booking.notes,
                     timestamp: details.booking.updated_at.toISOString(),
-                    authorName: "System"
+                    authorName: APPLICATION_CONSTANTS.BOOKING.SYSTEM
                 }];
             }
         }
@@ -81,23 +84,23 @@ export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBook
             status: input.status,
             note: `[Admin Action] ${noteText}`,
             timestamp: new Date().toISOString(),
-            authorName: "Platform Administrator"
+            authorName: APPLICATION_CONSTANTS.BOOKING.PLATFORM_ADMINISTRATOR
         });
 
         let updatedPaymentStatus = details.booking.payment_status;
 
-        if (input.status === "CANCELLED") {
-            updatedPaymentStatus = "REFUNDED";
+        if (input.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2) {
+            updatedPaymentStatus = APPLICATION_CONSTANTS.BOOKING.REFUNDED;
             if (this._serviceRequestRepository) {
-                await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, "EXPIRED").catch(() => null);
+                await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, APPLICATION_CONSTANTS.BOOKING.EXPIRED).catch(() => null);
             }
             if (this._quotationRepository) {
                 await this._quotationRepository.update(details.booking.quotation_id, {
-                    status: "WITHDRAWN",
+                    status: APPLICATION_CONSTANTS.BOOKING.WITHDRAWN,
                     rejectionReason: `Booking cancelled by Administrator: ${noteText}`
                 }).catch(() => null);
             }
-            if (this._creditWalletUseCase && details.booking.payment_status !== "REFUNDED") {
+            if (this._creditWalletUseCase && details.booking.payment_status !== APPLICATION_CONSTANTS.BOOKING.REFUNDED) {
                 const refundAmount = details.booking.advance_amount && details.booking.advance_amount > 0
                     ? Number(details.booking.advance_amount)
                     : Number(details.booking.total_amount);
@@ -105,21 +108,21 @@ export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBook
                     await this._creditWalletUseCase.execute({
                         userId: details.booking.customer_id,
                         amount: refundAmount,
-                        category: "REFUND",
+                        category: APPLICATION_CONSTANTS.BOOKING.REFUND,
                         bookingId: details.booking.id,
                         description: `Admin refund for cancelled booking #${details.booking.booking_number}`,
                         referenceId: details.booking.booking_number
                     }).catch(() => null);
                 }
             }
-        } else if (input.status === "COMPLETED") {
-            updatedPaymentStatus = "PAID";
+        } else if (input.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2) {
+            updatedPaymentStatus = APPLICATION_CONSTANTS.BOOKING.PAID;
             if (this._serviceRequestRepository) {
-                await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, "COMPLETED").catch(() => null);
+                await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, APPLICATION_CONSTANTS.BOOKING.COMPLETED_2).catch(() => null);
             }
             await this._providerRepository.incrementCompletedJobs(details.booking.provider_id).catch(() => null);
 
-            if (this._creditWalletUseCase && details.booking.payment_status !== "PAID") {
+            if (this._creditWalletUseCase && details.booking.payment_status !== APPLICATION_CONSTANTS.BOOKING.PAID) {
                 const profile = await this._providerRepository.findById(details.booking.provider_id);
                 if (profile && profile.user_id) {
                     const finalTotal = details.booking.total_amount;
@@ -133,7 +136,7 @@ export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBook
                         await this._creditWalletUseCase.execute({
                             userId: profile.user_id,
                             amount: earnings,
-                            category: "EARNINGS",
+                            category: APPLICATION_CONSTANTS.BOOKING.EARNINGS,
                             bookingId: details.booking.id,
                             description: `Admin payout for completed booking #${details.booking.booking_number}`,
                             referenceId: details.booking.booking_number
@@ -150,7 +153,7 @@ export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBook
         });
 
         if (!updated) {
-            throw new ApplicationError("UPDATE_FAILED", "Failed to update booking status", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.UPDATE_FAILED, ERROR_MESSAGES.BOOKING.FAILED_TO_UPDATE_BOOKING_STATUS, ERROR_KINDS.INTERNAL);
         }
 
         if (this._createNotificationUseCase) {
@@ -159,9 +162,9 @@ export class AdminUpdateBookingStatusUseCase implements IUseCase<AdminUpdateBook
 
             const notifyPayload = (recipientId: string) => ({
                 recipientId,
-                type: "BOOKING_STATUS_UPDATED",
+                type: APPLICATION_CONSTANTS.BOOKING.BOOKING_STATUS_UPDATED,
                 title: `Booking #${details.booking.booking_number} Updated by Admin`,
-                title_code: "BOOKING_STATUS_UPDATED",
+                title_code: APPLICATION_CONSTANTS.BOOKING.BOOKING_STATUS_UPDATED,
                 message: `Booking #${details.booking.booking_number} has been set to ${input.status} by platform administration. Note: ${noteText}`
             });
 

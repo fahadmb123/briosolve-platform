@@ -11,6 +11,10 @@ import { IServiceRequestRepository } from "../../../../service-request/domain/re
 import { IQuotationRepository } from "../../../../quotation-submission/domain/repositories/IQuotationRepository";
 import { WalletResponseDto } from "../../../../wallet/application/dtos/response/wallet-response.dto";
 import type { CreditWalletInputDto } from "../../../../wallet/application/dtos/request/credit-wallet.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusInputDto, BookingResponseDto> {
     constructor(
@@ -25,7 +29,7 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
     async execute(input: UpdateBookingStatusInputDto): Promise<BookingResponseDto> {
         const details = await this._bookingRepository.findDetailsById(input.bookingId);
         if (!details) {
-            throw new ApplicationError("BOOKING_NOT_FOUND", "Booking not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.BOOKING_NOT_FOUND, ERROR_MESSAGES.BOOKING.BOOKING_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const providerProfile = await this._providerRepository.findProfileByUserId(input.userId);
@@ -41,34 +45,34 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
         const isAuthorized = isCustomerAction || isProviderAction;
 
         if (!isAuthorized) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to update this booking", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.BOOKING.YOU_ARE_NOT_AUTHORIZED_TO_UPDATE_THIS_BOOKING, ERROR_KINDS.AUTHENTICATION);
         }
 
         const currentBookingStatus = details.booking.status;
-        if (currentBookingStatus === "COMPLETED" || currentBookingStatus === "CANCELLED" || currentBookingStatus === "CLOSED") {
-            throw new ApplicationError("TERMINAL_STATE", `This booking is ${currentBookingStatus.toLowerCase()} and cannot be modified.`, "VALIDATION");
+        if (currentBookingStatus === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2 || currentBookingStatus === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2 || currentBookingStatus === APPLICATION_CONSTANTS.BOOKING.CLOSED) {
+            throw new ApplicationError(ERROR_CODES.TERMINAL_STATE, `This booking is ${currentBookingStatus.toLowerCase()} and cannot be modified.`, ERROR_KINDS.VALIDATION);
         }
 
-        if (isCustomerAction && input.status !== "CANCELLED") {
-            throw new ApplicationError("FORBIDDEN", "Customers can only cancel bookings.", "AUTHENTICATION");
+        if (isCustomerAction && input.status !== APPLICATION_CONSTANTS.BOOKING.CANCELLED_2) {
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.BOOKING.CUSTOMERS_CAN_ONLY_CANCEL_BOOKINGS, ERROR_KINDS.AUTHENTICATION);
         }
 
-        if (input.status === "CANCELLED") {
+        if (input.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2) {
             if (isProviderAction) {
-                if (details.booking.status !== "CONFIRMED") {
-                    throw new ApplicationError("CANNOT_CANCEL", "Provider can only cancel before dispatching or travelling.", "VALIDATION");
+                if (details.booking.status !== APPLICATION_CONSTANTS.BOOKING.CONFIRMED_2) {
+                    throw new ApplicationError(ERROR_CODES.CANNOT_CANCEL, ERROR_MESSAGES.BOOKING.PROVIDER_CAN_ONLY_CANCEL_BEFORE_DISPATCHING_OR_T, ERROR_KINDS.VALIDATION);
                 }
                 const priorCancellations = await this._bookingRepository.countProviderCancellations(details.booking.provider_id);
                 if (priorCancellations >= 2) {
-                    throw new ApplicationError("PROVIDER_CANCELLATION_LIMIT_EXCEEDED", "You have already reached the maximum limit of 2 cancellations. You cannot cancel this booking.", "VALIDATION");
+                    throw new ApplicationError(ERROR_CODES.PROVIDER_CANCELLATION_LIMIT_EXCEEDED, ERROR_MESSAGES.BOOKING.YOU_HAVE_ALREADY_REACHED_THE_MAXIMUM_LIMIT_OF_2_, ERROR_KINDS.VALIDATION);
                 }
             } else if (isCustomerAction) {
-                if (details.booking.status !== "CONFIRMED" && details.booking.status !== "EN_ROUTE") {
-                    throw new ApplicationError("CANNOT_CANCEL", "Booking cannot be cancelled once work or inspection has commenced.", "VALIDATION");
+                if (details.booking.status !== APPLICATION_CONSTANTS.BOOKING.CONFIRMED_2 && details.booking.status !== APPLICATION_CONSTANTS.BOOKING.EN_ROUTE) {
+                    throw new ApplicationError(ERROR_CODES.CANNOT_CANCEL, ERROR_MESSAGES.BOOKING.BOOKING_CANNOT_BE_CANCELLED_ONCE_WORK_OR_INSPECT, ERROR_KINDS.VALIDATION);
                 }
             }
             if (!input.notes || !input.notes.trim()) {
-                throw new ApplicationError("CANCELLATION_REASON_REQUIRED", "Please provide a reason for cancelling this booking.", "VALIDATION");
+                throw new ApplicationError(ERROR_CODES.CANCELLATION_REASON_REQUIRED, ERROR_MESSAGES.BOOKING.PLEASE_PROVIDE_A_REASON_FOR_CANCELLING_THIS_BOOK, ERROR_KINDS.VALIDATION);
             }
         }
 
@@ -105,21 +109,21 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
                 status: input.status,
                 note: input.notes.trim(),
                 timestamp: new Date().toISOString(),
-                authorName: isProviderAction ? (providerProfile?.business_name || "Provider") : "Customer"
+                authorName: isProviderAction ? (providerProfile?.business_name || APPLICATION_CONSTANTS.BOOKING.PROVIDER) : APPLICATION_CONSTANTS.BOOKING.CUSTOMER
             });
         }
 
         const serializedNotes = history.length > 0 ? JSON.stringify(history) : details.booking.notes;
 
         const nextPaymentStatus = input.paymentStatus || (
-            input.status === "COMPLETED"
-                ? "PAID"
-                : input.status === "CANCELLED"
-                    ? "REFUNDED"
+            input.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2
+                ? APPLICATION_CONSTANTS.BOOKING.PAID
+                : input.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2
+                    ? APPLICATION_CONSTANTS.BOOKING.REFUNDED
                     : details.booking.payment_status
         );
 
-        const isFixedQuote = details.quotationType === "FIXED";
+        const isFixedQuote = details.quotationType === APPLICATION_CONSTANTS.BOOKING.FIXED;
         let resolvedTotalAmount: number | undefined = undefined;
         if (input.totalAmount !== undefined && Number(input.totalAmount) > 0) {
             if (!isFixedQuote) {
@@ -135,15 +139,15 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
         });
 
         if (!updated) {
-            throw new ApplicationError("UPDATE_FAILED", "Failed to update booking status", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.UPDATE_FAILED, ERROR_MESSAGES.BOOKING.FAILED_TO_UPDATE_BOOKING_STATUS, ERROR_KINDS.INTERNAL);
         }
 
-        if (input.status === "CANCELLED") {
-            const cancelActorName = isProviderAction ? (providerProfile?.business_name || "Provider") : "Customer";
-            await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, "EXPIRED").catch(() => null);
+        if (input.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2) {
+            const cancelActorName = isProviderAction ? (providerProfile?.business_name || APPLICATION_CONSTANTS.BOOKING.PROVIDER) : APPLICATION_CONSTANTS.BOOKING.CUSTOMER;
+            await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, APPLICATION_CONSTANTS.BOOKING.EXPIRED).catch(() => null);
             await this._quotationRepository.update(details.booking.quotation_id, {
-                status: "WITHDRAWN",
-                rejectionReason: `Booking cancelled by ${cancelActorName}: ${input.notes || "No cancellation reason provided"}`
+                status: APPLICATION_CONSTANTS.BOOKING.WITHDRAWN,
+                rejectionReason: `Booking cancelled by ${cancelActorName}: ${input.notes || APPLICATION_CONSTANTS.BOOKING.NO_CANCELLATION_REASON_PROVIDED}`
             }).catch(() => null);
             const advancePaid = details.booking.advance_amount && details.booking.advance_amount > 0
                 ? details.booking.advance_amount
@@ -154,7 +158,7 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
                     await this._creditWalletUseCase.execute({
                         userId: details.booking.customer_id,
                         amount: advancePaid,
-                        category: "REFUND",
+                        category: APPLICATION_CONSTANTS.BOOKING.REFUND,
                         bookingId: details.booking.id,
                         description: `Refund for cancelled booking #${details.booking.booking_number}`,
                         referenceId: details.booking.booking_number
@@ -162,7 +166,7 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
                 } else {
                     const priorCustomerCancellations = await this._bookingRepository.countCustomerCancellations(details.booking.customer_id);
                     const policy = calculateCancellationPolicy({
-                        role: "CUSTOMER",
+                        role: USER_ROLES.CUSTOMER,
                         status: details.booking.status,
                         quotationType: details.quotationType,
                         advancePaid,
@@ -174,7 +178,7 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
                         await this._creditWalletUseCase.execute({
                             userId: details.booking.customer_id,
                             amount: policy.refundableAmount,
-                            category: "REFUND",
+                            category: APPLICATION_CONSTANTS.BOOKING.REFUND,
                             bookingId: details.booking.id,
                             description: `Refund for cancelled booking #${details.booking.booking_number}`,
                             referenceId: details.booking.booking_number
@@ -187,7 +191,7 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
                             await this._creditWalletUseCase.execute({
                                 userId: providerProfileRecord.user_id,
                                 amount: policy.cancellationFee,
-                                category: "EARNINGS",
+                                category: APPLICATION_CONSTANTS.BOOKING.EARNINGS,
                                 bookingId: details.booking.id,
                                 description: `Cancellation compensation fee for booking #${details.booking.booking_number}`,
                                 referenceId: details.booking.booking_number
@@ -198,11 +202,11 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
             }
         }
 
-        if (input.status === "COMPLETED") {
-            await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, "COMPLETED").catch(() => null);
+        if (input.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2) {
+            await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, APPLICATION_CONSTANTS.BOOKING.COMPLETED_2).catch(() => null);
             await this._providerRepository.incrementCompletedJobs(details.booking.provider_id).catch(() => null);
 
-            if (this._creditWalletUseCase && details.booking.payment_status !== "PAID") {
+            if (this._creditWalletUseCase && details.booking.payment_status !== APPLICATION_CONSTANTS.BOOKING.PAID) {
                 const profile = await this._providerRepository.findById(details.booking.provider_id);
                 if (profile && profile.user_id) {
                     const finalTotal = resolvedTotalAmount || details.booking.total_amount;
@@ -218,7 +222,7 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
                         await this._creditWalletUseCase.execute({
                             userId: profile.user_id,
                             amount: earnings,
-                            category: "EARNINGS",
+                            category: APPLICATION_CONSTANTS.BOOKING.EARNINGS,
                             bookingId: details.booking.id,
                             description: `Earnings for completed booking #${details.booking.booking_number} (net of 5% platform commission)`,
                             referenceId: details.booking.booking_number
@@ -243,21 +247,21 @@ export class UpdateBookingStatusUseCase implements IUseCase<UpdateBookingStatusI
             if (targetRecipientId) {
                 let message: string;
                 let title = `Booking ${BookingStatusToTitle[input.status] || input.status}`;
-                let type = "BOOKING_STATUS_UPDATED";
+                let type: string = APPLICATION_CONSTANTS.BOOKING.BOOKING_STATUS_UPDATED;
 
-                if (input.status === "CANCELLED") {
-                    type = "BOOKING_CANCELLED";
+                if (input.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2) {
+                    type = APPLICATION_CONSTANTS.BOOKING.BOOKING_CANCELLED;
                     if (isProviderAction) {
-                        title = "Booking Cancelled by Provider";
-                        message = `Booking #${details.booking.booking_number} for "${details.serviceRequestTitle || "Service"}" was cancelled by the provider. Reason: ${input.notes || "Emergency / Schedule conflict"}. A full refund has been initiated to your account.`;
+                        title = APPLICATION_CONSTANTS.BOOKING.BOOKING_CANCELLED_BY_PROVIDER;
+                        message = `Booking #${details.booking.booking_number} for "${details.serviceRequestTitle || APPLICATION_CONSTANTS.BOOKING.SERVICE}" was cancelled by the provider. Reason: ${input.notes || APPLICATION_CONSTANTS.BOOKING.EMERGENCY_SCHEDULE_CONFLICT}. A full refund has been initiated to your account.`;
                     } else {
-                        title = "Booking Cancelled by Customer";
-                        message = `Booking #${details.booking.booking_number} for "${details.serviceRequestTitle || "Service"}" was cancelled by the customer before dispatch. Reason: ${input.notes || "Customer requested cancellation"}.`;
+                        title = APPLICATION_CONSTANTS.BOOKING.BOOKING_CANCELLED_BY_CUSTOMER;
+                        message = `Booking #${details.booking.booking_number} for "${details.serviceRequestTitle || APPLICATION_CONSTANTS.BOOKING.SERVICE}" was cancelled by the customer before dispatch. Reason: ${input.notes || APPLICATION_CONSTANTS.BOOKING.CUSTOMER_REQUESTED_CANCELLATION}.`;
                     }
-                } else if (input.status === "PAYMENT_PENDING") {
-                    message = `Booking #${details.booking.booking_number} total confirmed at ₹${(resolvedTotalAmount || details.booking.total_amount).toLocaleString("en-IN")}. Please review and settle the remaining balance.`;
+                } else if (input.status === APPLICATION_CONSTANTS.BOOKING.PAYMENT_PENDING_2) {
+                    message = `Booking #${details.booking.booking_number} total confirmed at ₹${(resolvedTotalAmount || details.booking.total_amount).toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)}. Please review and settle the remaining balance.`;
                 } else {
-                    message = `Booking #${details.booking.booking_number} for "${details.serviceRequestTitle || "Service"}" has been marked as ${input.status}.`;
+                    message = `Booking #${details.booking.booking_number} for "${details.serviceRequestTitle || APPLICATION_CONSTANTS.BOOKING.SERVICE}" has been marked as ${input.status}.`;
                 }
 
                 await this._createNotificationUseCase.execute({

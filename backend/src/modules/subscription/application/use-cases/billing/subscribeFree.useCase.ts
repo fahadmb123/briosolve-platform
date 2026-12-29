@@ -5,6 +5,9 @@ import { ISubscriptionPlanRepository } from "../../../domain/repositories/ISubsc
 import { MySubscriptionResponseDto } from "../../dtos/response/my-subscription-response.dto";
 import { SubscriptionMapper } from "../../mappers/subscription.mapper";
 import { SubscribeFreeUseCaseDto } from "../../dtos/request/subscribe-free.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class SubscribeFreeUseCase implements IUseCase<SubscribeFreeUseCaseDto, MySubscriptionResponseDto> {
     constructor(
@@ -15,11 +18,11 @@ export class SubscribeFreeUseCase implements IUseCase<SubscribeFreeUseCaseDto, M
     async execute(input: SubscribeFreeUseCaseDto): Promise<MySubscriptionResponseDto> {
         const plan = await this._planRepository.findById(input.planId);
         if (!plan) {
-            throw new ApplicationError("NOT_FOUND", "Subscription plan not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_PLAN_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (plan.price > 0 || plan.tier !== "FREE") {
-            throw new ApplicationError("BAD_REQUEST", "Selected plan is not a free plan", "VALIDATION");
+        if (plan.price > 0 || plan.tier !== APPLICATION_CONSTANTS.SUBSCRIPTION.FREE) {
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.SUBSCRIPTION.SELECTED_PLAN_IS_NOT_A_FREE_PLAN, ERROR_KINDS.VALIDATION);
         }
 
         const now = new Date();
@@ -31,7 +34,7 @@ export class SubscribeFreeUseCase implements IUseCase<SubscribeFreeUseCaseDto, M
         if (existingSub) {
             subscription = await this._userSubscriptionRepository.update(existingSub.id, {
                 planId: plan.id,
-                status: "ACTIVE",
+                status: APPLICATION_CONSTANTS.SUBSCRIPTION.ACTIVE,
                 currentPeriodStart: now,
                 currentPeriodEnd: tenYearsLater,
                 cancelAtPeriodEnd: false,
@@ -41,7 +44,7 @@ export class SubscribeFreeUseCase implements IUseCase<SubscribeFreeUseCaseDto, M
             subscription = await this._userSubscriptionRepository.create({
                 userId: input.userId,
                 planId: plan.id,
-                status: "ACTIVE",
+                status: APPLICATION_CONSTANTS.SUBSCRIPTION.ACTIVE,
                 currentPeriodStart: now,
                 currentPeriodEnd: tenYearsLater,
                 cancelAtPeriodEnd: false

@@ -3,6 +3,7 @@ import { Temporal } from "@js-temporal/polyfill";
 import { CustomerProfile } from "../../domain/entities/customerProfile.entity";
 import { UpdateCustomerProfileInputDataDto } from "../dtos/request/customer/update-customer-profile.dto";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type CustomerProfileRecord = Prisma.CustomerProfileGetPayload<{}>;
 
@@ -23,7 +24,7 @@ export class CustomerProfileMapper {
     }
 
     static toPersistence(userId: string, data?: UpdateCustomerProfileInputDataDto | string) {
-        const aboutStr = typeof data === "string" ? data : (data?.about ?? "");
+        const aboutStr = typeof data === "string" ? data : (data?.about ?? APPLICATION_CONSTANTS.USER_MANAGEMENT.EMPTY);
         const imageStr = typeof data === "object" && data !== null ? (data.profile_image ?? null) : null;
         return {
             user_id: userId as never,

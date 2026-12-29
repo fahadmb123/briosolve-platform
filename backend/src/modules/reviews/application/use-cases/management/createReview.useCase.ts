@@ -7,6 +7,9 @@ import { ReviewResponseDto } from "../../dtos/response/review-response.dto";
 import { ReviewMapper } from "../../mappers/review.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class CreateReviewUseCase implements IUseCase<CreateReviewRequestDto, ReviewResponseDto> {
   constructor(
@@ -16,31 +19,31 @@ export class CreateReviewUseCase implements IUseCase<CreateReviewRequestDto, Rev
 
   async execute(input: CreateReviewRequestDto): Promise<ReviewResponseDto> {
     if (!input.bookingId) {
-      throw new ApplicationError("MISSING_BOOKING_ID", "Booking ID is required", "VALIDATION");
+      throw new ApplicationError(ERROR_CODES.MISSING_BOOKING_ID, ERROR_MESSAGES.REVIEWS.BOOKING_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
     }
     if (!input.rating || input.rating < 1 || input.rating > 5) {
-      throw new ApplicationError("INVALID_RATING", "Rating must be an integer between 1 and 5", "VALIDATION");
+      throw new ApplicationError(ERROR_CODES.INVALID_RATING, ERROR_MESSAGES.REVIEWS.RATING_MUST_BE_AN_INTEGER_BETWEEN_1_AND_5, ERROR_KINDS.VALIDATION);
     }
     if (!input.comment || !input.comment.trim()) {
-      throw new ApplicationError("MISSING_COMMENT", "Review comment cannot be empty", "VALIDATION");
+      throw new ApplicationError(ERROR_CODES.MISSING_COMMENT, ERROR_MESSAGES.REVIEWS.REVIEW_COMMENT_CANNOT_BE_EMPTY, ERROR_KINDS.VALIDATION);
     }
 
     const booking = await this._reviewRepo.findBookingEligibility(input.bookingId);
     if (!booking) {
-      throw new ApplicationError("BOOKING_NOT_FOUND", "Associated booking not found", "NOT_FOUND");
+      throw new ApplicationError(ERROR_CODES.BOOKING_NOT_FOUND, ERROR_MESSAGES.REVIEWS.ASSOCIATED_BOOKING_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
     }
 
     if (booking.customerId !== input.customerId) {
-      throw new ApplicationError("FORBIDDEN_REVIEW", "You can only review bookings made by your account", "AUTHORIZATION");
+      throw new ApplicationError(ERROR_CODES.FORBIDDEN_REVIEW, ERROR_MESSAGES.REVIEWS.YOU_CAN_ONLY_REVIEW_BOOKINGS_MADE_BY_YOUR_ACCOUN, ERROR_KINDS.AUTHORIZATION);
     }
 
-    if (booking.status !== "COMPLETED") {
-      throw new ApplicationError("BOOKING_NOT_COMPLETED", "Only completed bookings can be reviewed", "PRECONDITION");
+    if (booking.status !== APPLICATION_CONSTANTS.REVIEWS.COMPLETED) {
+      throw new ApplicationError(ERROR_CODES.BOOKING_NOT_COMPLETED, ERROR_MESSAGES.REVIEWS.ONLY_COMPLETED_BOOKINGS_CAN_BE_REVIEWED, ERROR_KINDS.PRECONDITION);
     }
 
     const existingReview = await this._reviewRepo.findByBookingId(input.bookingId);
     if (existingReview) {
-      throw new ApplicationError("REVIEW_ALREADY_EXISTS", "A review has already been submitted for this booking", "CONFLICT");
+      throw new ApplicationError(ERROR_CODES.REVIEW_ALREADY_EXISTS, ERROR_MESSAGES.REVIEWS.A_REVIEW_HAS_ALREADY_BEEN_SUBMITTED_FOR_THIS_BOO, ERROR_KINDS.CONFLICT);
     }
 
     const reviewId = randomUUID();
@@ -57,12 +60,12 @@ export class CreateReviewUseCase implements IUseCase<CreateReviewRequestDto, Rev
 
     if (this._notificationUseCase && booking.providerUserId) {
       try {
-        const customerDisplayName = booking.customerName || "A customer";
+        const customerDisplayName = booking.customerName || APPLICATION_CONSTANTS.REVIEWS.A_CUSTOMER;
         await this._notificationUseCase.execute({
           recipientId: booking.providerUserId,
-          type: "REVIEW_RECEIVED",
-          title_code: "REVIEW_RECEIVED",
-          title: "New Review Received",
+          type: APPLICATION_CONSTANTS.REVIEWS.REVIEW_RECEIVED,
+          title_code: APPLICATION_CONSTANTS.REVIEWS.REVIEW_RECEIVED,
+          title: APPLICATION_CONSTANTS.REVIEWS.NEW_REVIEW_RECEIVED,
           message: `${customerDisplayName} left a ${createdReview.rating}-star review for booking #${booking.bookingNumber}.`
         });
       } catch {}

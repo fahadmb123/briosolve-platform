@@ -3,6 +3,8 @@ import { IProviderRepository } from "../../../../user-management/domain/reposito
 import { ImageUploadService } from "../../../../../shared/interfaces/services/IImageUpload.service";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 interface DeleteVerificationInputDto {
     id: string;
@@ -19,16 +21,16 @@ export class DeleteVerificationDocumentUseCase implements IUseCase<DeleteVerific
     async execute(input: DeleteVerificationInputDto): Promise<boolean> {
         const provider = await this._providerRepository.findById(input.userId);
         if (!provider) {
-            throw new ApplicationError("NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.KYC_VERIFICATION.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const existingDoc = await this._verificationDocumentRepository.findById(input.id);
         if (!existingDoc) {
-            throw new ApplicationError("NOT_FOUND", "Verification document not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.KYC_VERIFICATION.VERIFICATION_DOCUMENT_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (existingDoc.provider_id !== provider.id) {
-            throw new ApplicationError("FORBIDDEN", "Unauthorized access to document", "AUTHORIZATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.KYC_VERIFICATION.UNAUTHORIZED_ACCESS_TO_DOCUMENT, ERROR_KINDS.AUTHORIZATION);
         }
 
         if (existingDoc.files && existingDoc.files.length > 0) {
@@ -39,7 +41,7 @@ export class DeleteVerificationDocumentUseCase implements IUseCase<DeleteVerific
 
         const deleted = await this._verificationDocumentRepository.deleteDocument(input.id);
         if (!deleted) {
-            throw new ApplicationError("BAD_REQUEST", "Failed to delete verification document", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.KYC_VERIFICATION.FAILED_TO_DELETE_VERIFICATION_DOCUMENT, ERROR_KINDS.INTERNAL);
         }
 
         return true;

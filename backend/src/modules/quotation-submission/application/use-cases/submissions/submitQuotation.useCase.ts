@@ -9,6 +9,9 @@ import { QuotationResponseDto } from "../../dtos/response/quotation-response.dto
 import { QuotationMapper } from "../../mappers/quotation.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class SubmitQuotationUseCase implements IUseCase<SubmitQuotationInputDto, QuotationResponseDto> {
     constructor(
@@ -22,42 +25,42 @@ export class SubmitQuotationUseCase implements IUseCase<SubmitQuotationInputDto,
     async execute(input: SubmitQuotationInputDto): Promise<QuotationResponseDto> {
         const providerProfile = await this._providerRepository.findProfileByUserId(input.providerUserId);
         if (!providerProfile) {
-            throw new ApplicationError("PROVIDER_NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.PROVIDER_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const serviceRequest = await this._serviceRequestRepository.findById(input.serviceRequestId);
         if (!serviceRequest) {
-            throw new ApplicationError("REQUEST_NOT_FOUND", "Service request not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.REQUEST_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.SERVICE_REQUEST_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (serviceRequest.status === "ACCEPTED" || serviceRequest.status === "IN_PROGRESS") {
-            throw new ApplicationError("REQUEST_ACCEPTED", "This service request has already been accepted by another provider and is no longer accepting quotations", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED || serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.IN_PROGRESS) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_ACCEPTED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_ALREADY_BEEN_ACCEPTED_B, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "COMPLETED") {
-            throw new ApplicationError("REQUEST_COMPLETED", "This service request has already been completed and is no longer accepting quotations", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.COMPLETED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_COMPLETED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_ALREADY_BEEN_COMPLETED_, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "EXPIRED") {
-            throw new ApplicationError("REQUEST_EXPIRED", "This service request has expired and is no longer accepting quotations", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.EXPIRED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_EXPIRED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_EXPIRED_AND_IS_NO_LONGE, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "CANCELLED") {
-            throw new ApplicationError("REQUEST_CANCELLED", "This service request has been cancelled and is no longer accepting quotations", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.CANCELLED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_CANCELLED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_BEEN_CANCELLED_AND_IS_N, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "CLOSED") {
-            throw new ApplicationError("REQUEST_CLOSED", "This service request has been closed via diagnosis settlement and is no longer accepting quotations", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.CLOSED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_CLOSED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_BEEN_CLOSED_VIA_DIAGNOS, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status !== "PENDING" && serviceRequest.status !== "ACTIVE") {
-            throw new ApplicationError("INVALID_STATE", "Cannot quote on a non-active service request", "VALIDATION");
+        if (serviceRequest.status !== APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.PENDING && serviceRequest.status !== APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACTIVE) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, ERROR_MESSAGES.QUOTATION_SUBMISSION.CANNOT_QUOTE_ON_A_NON_ACTIVE_SERVICE_REQUEST, ERROR_KINDS.VALIDATION);
         }
 
         const allExistingQuotes = await this._quotationRepository.findByServiceRequestId(input.serviceRequestId);
-        const acceptedQuote = allExistingQuotes.find((q) => q.status === "ACCEPTED");
+        const acceptedQuote = allExistingQuotes.find((q) => q.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED);
         if (acceptedQuote) {
-            throw new ApplicationError("REQUEST_ACCEPTED", "This service request has already been accepted by another provider and is no longer accepting quotations", "CONFLICT");
+            throw new ApplicationError(ERROR_CODES.REQUEST_ACCEPTED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_ALREADY_BEEN_ACCEPTED_B, ERROR_KINDS.CONFLICT);
         }
 
         const existingQuote = await this._quotationRepository.findByRequestIdAndProviderId(
@@ -65,7 +68,7 @@ export class SubmitQuotationUseCase implements IUseCase<SubmitQuotationInputDto,
             providerProfile.id
         );
         if (existingQuote) {
-            throw new ApplicationError("ALREADY_QUOTED", "You have already submitted a quotation for this request", "CONFLICT");
+            throw new ApplicationError(ERROR_CODES.ALREADY_QUOTED, ERROR_MESSAGES.QUOTATION_SUBMISSION.YOU_HAVE_ALREADY_SUBMITTED_A_QUOTATION_FOR_THIS_, ERROR_KINDS.CONFLICT);
         }
 
         const created = await this._quotationRepository.create({
@@ -74,13 +77,13 @@ export class SubmitQuotationUseCase implements IUseCase<SubmitQuotationInputDto,
         });
 
         if (!created) {
-            throw new ApplicationError("CREATION_FAILED", "Failed to create quotation record", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.CREATION_FAILED, ERROR_MESSAGES.QUOTATION_SUBMISSION.FAILED_TO_CREATE_QUOTATION_RECORD, ERROR_KINDS.INTERNAL);
         }
 
         await this._serviceRequestProviderRepository.updateStatus(
             input.serviceRequestId,
             providerProfile.id,
-            "QUOTED"
+            APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTED
         );
 
         if (this._createNotificationUseCase) {
@@ -88,9 +91,9 @@ export class SubmitQuotationUseCase implements IUseCase<SubmitQuotationInputDto,
                 
                 await this._createNotificationUseCase.execute({
                     recipientId: serviceRequest.customer_id,
-                    type: "INFO",
-                    title_code: "NEW_QUOTATION",
-                    title: "New Quotation Received",
+                    type: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.INFO,
+                    title_code: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.NEW_QUOTATION,
+                    title: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.NEW_QUOTATION_RECEIVED,
                     message: `A provider submitted a quotation of ₹${input.amount} for "${serviceRequest.title}".`
                 });
             } catch {

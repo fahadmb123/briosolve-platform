@@ -5,13 +5,16 @@ import { ICategoryRepository } from "../../../domain/repositories/ICategoryRepos
 import { GetCategoriesDto } from "../../dtos/category/response/get-categories.dto";
 import { CategoryResponseDto } from "../../dtos/category/response/category.dto";
 import { getCatalogCache, setCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class GetCategoriesUseCase implements IUseCase<GetCategoriesDto,{categories:CategoryResponseDto[], total: number, totalPages: number}>{
     constructor(
         private readonly _categoryRepository : ICategoryRepository
     ){}
     async execute(input: GetCategoriesDto): Promise<{categories:CategoryResponseDto[], total: number, totalPages: number}> {
-        const useCache = input.filter === "ACTIVE";
+        const useCache = input.filter === APPLICATION_CONSTANTS.SERVICE_CATALOG.ACTIVE;
         const cacheKey = `catalog:categories:${JSON.stringify(input)}`;
         if (useCache) {
             const cached = await getCatalogCache<{categories:CategoryResponseDto[], total: number, totalPages: number}>(cacheKey);
@@ -20,7 +23,7 @@ export class GetCategoriesUseCase implements IUseCase<GetCategoriesDto,{categori
 
         const response = await this._categoryRepository.get(input)
 
-        if (!response.categories) throw new ApplicationError("FAILED","failed","INTERNAL")
+        if (!response.categories) throw new ApplicationError(ERROR_CODES.FAILED,ERROR_MESSAGES.SERVICE_CATALOG.FAILED,ERROR_KINDS.INTERNAL)
             
         const totalPages = Math.ceil(response.total / input.limit);
         const result = {

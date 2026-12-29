@@ -1,23 +1,24 @@
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { IEmbeddingService } from "../../domain/services/IEmbeddingService";
 import { IKnowledgeBaseRepository } from "../../domain/repositories/IKnowledgeBaseRepository";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface SearchKnowledgeBaseToolArgs {
     query: string;
 }
 
 export class SearchKnowledgeBaseTool implements IAgentTool<SearchKnowledgeBaseToolArgs> {
-    readonly name = "search_knowledge_base";
-    readonly description = "Use this tool to search platform policies, FAQs, and rules (like Escrow, Privacy Policy, Refunds).";
+    readonly name = APPLICATION_CONSTANTS.AI.SEARCH_KNOWLEDGE_BASE;
+    readonly description = APPLICATION_CONSTANTS.AI.USE_THIS_TOOL_TO_SEARCH_PLATFORM_POLICIES_FAQS_A;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {
             query: {
-                type: "string",
-                description: "Search query or topic about platform policies, FAQs, terms, or rules",
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                description: APPLICATION_CONSTANTS.AI.SEARCH_QUERY_OR_TOPIC_ABOUT_PLATFORM_POLICIES_FA,
             },
         },
-        required: ["query"],
+        required: [APPLICATION_CONSTANTS.AI.QUERY],
     };
 
     constructor(
@@ -29,7 +30,7 @@ export class SearchKnowledgeBaseTool implements IAgentTool<SearchKnowledgeBaseTo
         const query = args?.query?.trim();
         if (!query) {
             return {
-                error: "Search query is required",
+                error: APPLICATION_CONSTANTS.AI.SEARCH_QUERY_IS_REQUIRED,
             };
         }
 
@@ -39,15 +40,15 @@ export class SearchKnowledgeBaseTool implements IAgentTool<SearchKnowledgeBaseTo
 
             if (!chunks || chunks.length === 0) {
                 return {
-                    results: "No relevant policies, FAQs, or rules found in the knowledge base.",
+                    results: APPLICATION_CONSTANTS.AI.NO_RELEVANT_POLICIES_FAQS_OR_RULES_FOUND_IN_THE_,
                 };
             }
 
             return {
-                results: chunks.join("\n\n---\n\n"),
+                results: chunks.join(APPLICATION_CONSTANTS.AI.STR__2),
             };
         } catch (error) {
-            const msg = error instanceof Error ? error.message : "Knowledge base search failed";
+            const msg = error instanceof Error ? error.message : APPLICATION_CONSTANTS.AI.KNOWLEDGE_BASE_SEARCH_FAILED;
             return {
                 error: msg,
             };

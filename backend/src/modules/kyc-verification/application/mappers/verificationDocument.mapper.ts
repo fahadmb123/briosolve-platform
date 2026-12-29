@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { VerificationDocument, VerificationDocumentType, VerificationDocumentStatus } from "../../domain/entities/verificationDocument.entity";
 import { VerificationFileMapper, VerificationFileRecord } from "./verificationFile.mapper";
 import { CreateVerificationDocumentInputDto } from "../dtos/verification-document/request/create-verification-document.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type VerificationDocumentRecord = Prisma.VerificationDocumentGetPayload<{}>;
 export type VerificationDocumentRaw = VerificationDocumentRecord;
@@ -33,7 +34,7 @@ export class VerificationDocumentMapper {
             provider_id: input.provider_id as never,
             document_type: input.document_type as never,
             document_name: input.document_name as never,
-            status: "PENDING" as never,
+            status: APPLICATION_CONSTANTS.KYC_VERIFICATION.PENDING as never,
             rejection_reason: null as never
         };
     }

@@ -5,6 +5,9 @@ import { ImageUploadService } from "../../../../../shared/interfaces/services/II
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { UploadVerificationInputDto } from "../../dtos/verification/request/upload-verification.dto";
 import { UploadVerificationDocumentResponseDto } from "../../dtos/verification/response/upload-verification-document.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class UploadVerificationDocumentUseCase implements IUseCase<UploadVerificationInputDto, UploadVerificationDocumentResponseDto> {
     constructor(
@@ -16,11 +19,11 @@ export class UploadVerificationDocumentUseCase implements IUseCase<UploadVerific
     async execute(input: UploadVerificationInputDto): Promise<UploadVerificationDocumentResponseDto> {
         const provider = await this._providerRepository.findById(input.userId);
         if (!provider) {
-            throw new ApplicationError("NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.KYC_VERIFICATION.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (!input.files || input.files.length === 0) {
-            throw new ApplicationError("BAD_REQUEST", "At least one verification document file is required", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.KYC_VERIFICATION.AT_LEAST_ONE_VERIFICATION_DOCUMENT_FILE_IS_REQUIRED, ERROR_KINDS.VALIDATION);
         }
 
         const existingDoc = await this._verificationDocumentRepository.findByProviderAndType(
@@ -29,7 +32,7 @@ export class UploadVerificationDocumentUseCase implements IUseCase<UploadVerific
         );
 
         const fileUrls = await Promise.all(
-            input.files.map((file) => this._imageUploadService.uploadImage(file.buffer, "verifications"))
+            input.files.map((file) => this._imageUploadService.uploadImage(file.buffer, APPLICATION_CONSTANTS.KYC_VERIFICATION.VERIFICATIONS))
         );
 
         if (existingDoc && existingDoc.files && existingDoc.files.length > 0) {

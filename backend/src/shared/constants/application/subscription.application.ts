@@ -1,0 +1,17 @@
+export const SUBSCRIPTION_APPLICATION = {
+  EMPTY: "",
+  INR: "INR",
+  BOOLEAN: "BOOLEAN",
+  AI_ASSISTANT_ACCESS: "ai_assistant_access",
+  ACTIVE: "ACTIVE",
+  TRIALING: "TRIALING",
+  FREE: "FREE",
+  EXPIRED: "EXPIRED",
+  YEARLY: "YEARLY",
+  COMPLETED: "COMPLETED",
+  RAZORPAY_ONLINE: "Razorpay Online",
+  SUBSCRIPTION_PLAN_UPDATED: "Subscription Plan Updated",
+  SUBSCRIPTION_PLAN_UPDATED_2: "SUBSCRIPTION_PLAN_UPDATED",
+  INFO: "INFO",
+  FAILED_TO_DISPATCH_SUBSCRIPTION_PLAN_UPDATE_NOTI: "Failed to dispatch subscription plan update notifications",
+} as const;

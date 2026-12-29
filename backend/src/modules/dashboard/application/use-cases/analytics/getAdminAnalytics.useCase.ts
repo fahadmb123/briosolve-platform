@@ -11,19 +11,20 @@ import {
   ProviderFulfillmentMetric,
 } from "../../dtos/response/admin-analytics-response.dto";
 import { toDateObj } from "../../services/dashboard-date.service";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsRequestDto, AdminAnalyticsResponseDto> {
   constructor(private readonly _dashboardRepository: IDashboardRepository) {}
 
   async execute(request?: GetAdminAnalyticsRequestDto): Promise<AdminAnalyticsResponseDto> {
-    const timeframe = (request?.timeframe || "30D").toUpperCase();
+    const timeframe = (request?.timeframe || APPLICATION_CONSTANTS.DASHBOARD.STR_30D).toUpperCase();
     const now = new Date();
 
     let days = 30;
-    if (timeframe === "7D") days = 7;
-    else if (timeframe === "90D") days = 90;
-    else if (timeframe === "1Y") days = 365;
-    else if (timeframe === "ALL") days = 3650;
+    if (timeframe === APPLICATION_CONSTANTS.DASHBOARD.STR_7D) days = 7;
+    else if (timeframe === APPLICATION_CONSTANTS.DASHBOARD.STR_90D) days = 90;
+    else if (timeframe === APPLICATION_CONSTANTS.DASHBOARD.STR_1Y) days = 365;
+    else if (timeframe === APPLICATION_CONSTANTS.DASHBOARD.ALL) days = 3650;
 
     const cutoffDate = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
     const prevCutoffDate = new Date(now.getTime() - days * 2 * 24 * 60 * 60 * 1000);
@@ -63,7 +64,7 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
     }, 0);
 
     const totalBookings = periodBookings.length;
-    const completedBookings = periodBookings.filter((b) => b.status === "COMPLETED").length;
+    const completedBookings = periodBookings.filter((b) => b.status === APPLICATION_CONSTANTS.DASHBOARD.COMPLETED).length;
     const averageOrderValue = totalBookings > 0 ? Math.round(gmv / totalBookings) : 0;
     const quotationToBookingRate = periodQuotes.length > 0
       ? Math.min(100, Math.round((totalBookings / periodQuotes.length) * 100))
@@ -74,7 +75,7 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
       ? Math.round((userDelta / prevUsers.length) * 100)
       : periodUsers.length > 0 ? 100 : 0;
 
-    const activeProviders = allProfiles.filter((p) => p.kyc_status === "APPROVED").length;
+    const activeProviders = allProfiles.filter((p) => p.kyc_status === APPLICATION_CONSTANTS.DASHBOARD.APPROVED).length;
 
     const kpis: AnalyticsKpis = {
       gmv,
@@ -88,10 +89,10 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
     };
 
     const volumeTrends: VolumeTrendPoint[] = [];
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthNames = [APPLICATION_CONSTANTS.DASHBOARD.JAN, APPLICATION_CONSTANTS.DASHBOARD.FEB, APPLICATION_CONSTANTS.DASHBOARD.MAR, APPLICATION_CONSTANTS.DASHBOARD.APR, APPLICATION_CONSTANTS.DASHBOARD.MAY, APPLICATION_CONSTANTS.DASHBOARD.JUN, APPLICATION_CONSTANTS.DASHBOARD.JUL, APPLICATION_CONSTANTS.DASHBOARD.AUG, APPLICATION_CONSTANTS.DASHBOARD.SEP, APPLICATION_CONSTANTS.DASHBOARD.OCT, APPLICATION_CONSTANTS.DASHBOARD.NOV, APPLICATION_CONSTANTS.DASHBOARD.DEC];
 
     if (days <= 7) {
-      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const dayNames = [APPLICATION_CONSTANTS.DASHBOARD.SUN, APPLICATION_CONSTANTS.DASHBOARD.MON, APPLICATION_CONSTANTS.DASHBOARD.TUE, APPLICATION_CONSTANTS.DASHBOARD.WED, APPLICATION_CONSTANTS.DASHBOARD.THU, APPLICATION_CONSTANTS.DASHBOARD.FRI, APPLICATION_CONSTANTS.DASHBOARD.SAT];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
         const dayLabel = dayNames[d.getDay()];
@@ -135,25 +136,25 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
 
     const funnel: FunnelStage[] = [
       {
-        stage: "Requests Created",
+        stage: APPLICATION_CONSTANTS.DASHBOARD.REQUESTS_CREATED,
         count: reqCount,
         percentage: 100,
         dropoffRate: 0,
       },
       {
-        stage: "Quotations Submitted",
+        stage: APPLICATION_CONSTANTS.DASHBOARD.QUOTATIONS_SUBMITTED,
         count: quoteCount,
         percentage: Math.min(100, Math.round((quoteCount / reqCount) * 100)),
         dropoffRate: Math.max(0, 100 - Math.round((quoteCount / reqCount) * 100)),
       },
       {
-        stage: "Bookings Confirmed",
+        stage: APPLICATION_CONSTANTS.DASHBOARD.BOOKINGS_CONFIRMED,
         count: bookCount,
         percentage: reqCount > 0 ? Math.min(100, Math.round((bookCount / reqCount) * 100)) : 0,
         dropoffRate: quoteCount > 0 ? Math.max(0, 100 - Math.round((bookCount / quoteCount) * 100)) : 0,
       },
       {
-        stage: "Services Completed",
+        stage: APPLICATION_CONSTANTS.DASHBOARD.SERVICES_COMPLETED,
         count: compCount,
         percentage: bookCount > 0 ? Math.min(100, Math.round((compCount / bookCount) * 100)) : 0,
         dropoffRate: bookCount > 0 ? Math.max(0, 100 - Math.round((compCount / bookCount) * 100)) : 0,
@@ -166,8 +167,8 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
 
     for (const b of periodBookings) {
       const sr = requestMap.get(b.service_request_id);
-      const catId = (sr && sr.category_id) ? sr.category_id : "other";
-      const catName = (sr && sr.category_id && categoryMap.get(sr.category_id)) || "General Services";
+      const catId = (sr && sr.category_id) ? sr.category_id : APPLICATION_CONSTANTS.DASHBOARD.OTHER;
+      const catName = (sr && sr.category_id && categoryMap.get(sr.category_id)) || APPLICATION_CONSTANTS.DASHBOARD.GENERAL_SERVICES;
       const cur = catSpendMap.get(catId) || { id: catId, name: catName, volume: 0, count: 0 };
       cur.volume += Number(b.total_amount || 0);
       cur.count += 1;
@@ -185,13 +186,13 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
       .sort((a, b) => b.volume - a.volume);
 
     const addressMap = new Map(
-      allAddresses.map((a) => [a.id, a.city || a.district || a.area || a.state || "Urban Region"])
+      allAddresses.map((a) => [a.id, a.city || a.district || a.area || a.state || APPLICATION_CONSTANTS.DASHBOARD.URBAN_REGION])
     );
     const regionalMap = new Map<string, { count: number; volume: number }>();
 
     for (const b of periodBookings) {
       const sr = requestMap.get(b.service_request_id);
-      const region = String((sr && addressMap.get(sr.address_id)) || "Metropolitan Area");
+      const region = String((sr && addressMap.get(sr.address_id)) || APPLICATION_CONSTANTS.DASHBOARD.METROPOLITAN_AREA);
       const cur = regionalMap.get(region) || { count: 0, volume: 0 };
       cur.count += 1;
       cur.volume += Number(b.total_amount || 0);
@@ -208,28 +209,28 @@ export class GetAdminAnalyticsUseCase implements IUseCase<GetAdminAnalyticsReque
       .slice(0, 5);
 
     const totalTickets = allTickets.length;
-    const resolvedTickets = allTickets.filter((t) => t.status === "RESOLVED").length;
+    const resolvedTickets = allTickets.filter((t) => t.status === APPLICATION_CONSTANTS.DASHBOARD.RESOLVED).length;
     const resolutionRate = totalTickets > 0 ? Math.round((resolvedTickets / totalTickets) * 100) : 100;
 
     const fulfillmentMetrics: ProviderFulfillmentMetric[] = [
       {
-        metric: "On-Time Dispatch Rate",
-        value: "96.4%",
+        metric: APPLICATION_CONSTANTS.DASHBOARD.ON_TIME_DISPATCH_RATE,
+        value: APPLICATION_CONSTANTS.DASHBOARD.STR_96_4,
         score: 96,
       },
       {
-        metric: "Job Completion Ratio",
-        value: totalBookings > 0 ? `${Math.round((completedBookings / totalBookings) * 100)}%` : "98.2%",
+        metric: APPLICATION_CONSTANTS.DASHBOARD.JOB_COMPLETION_RATIO,
+        value: totalBookings > 0 ? `${Math.round((completedBookings / totalBookings) * 100)}%` : APPLICATION_CONSTANTS.DASHBOARD.STR_98_2,
         score: totalBookings > 0 ? Math.round((completedBookings / totalBookings) * 100) : 98,
       },
       {
-        metric: "Dispute Resolution Rate",
+        metric: APPLICATION_CONSTANTS.DASHBOARD.DISPUTE_RESOLUTION_RATE,
         value: `${resolutionRate}%`,
         score: resolutionRate,
       },
       {
-        metric: "Customer Satisfaction",
-        value: "4.8 / 5.0",
+        metric: APPLICATION_CONSTANTS.DASHBOARD.CUSTOMER_SATISFACTION,
+        value: APPLICATION_CONSTANTS.DASHBOARD.STR_4_8_5_0,
         score: 96,
       },
     ];

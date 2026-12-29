@@ -7,6 +7,7 @@ import { ProviderQuotationItemDto, ProviderQuotationsResponseDto } from "../dtos
 import { RequestQuotationItemDto, RequestQuotationsResponseDto } from "../dtos/response/request-quotations-response.dto";
 import { AcceptQuotationResponseDto } from "../dtos/response/accept-quotation-response.dto";
 import { RejectQuotationResponseDto } from "../dtos/response/reject-quotation-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export class QuotationMapper {
     static toDomain(record: Record<string, unknown>): Quotation {
@@ -124,11 +125,11 @@ export class QuotationMapper {
             providerId: entity.provider_id,
             provider: {
                 id: providerProfile?.id ?? entity.provider_id,
-                userId: providerProfile?.user_id || providerUser?.id || "",
-                name: providerUser?.name || providerProfile?.business_name || "Service Provider",
-                businessName: providerProfile?.business_name || providerUser?.name || "Service Provider",
+                userId: providerProfile?.user_id || providerUser?.id || APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.EMPTY,
+                name: providerUser?.name || providerProfile?.business_name || APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.SERVICE_PROVIDER,
+                businessName: providerProfile?.business_name || providerUser?.name || APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.SERVICE_PROVIDER,
                 profileImage: providerProfile?.profile_image || providerUser?.avatarUrl || null,
-                experience: providerProfile?.experience ?? "",
+                experience: providerProfile?.experience ?? APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.EMPTY,
                 completedJobs: providerProfile?.completed_jobs ?? 0,
                 phone: providerUser?.phone ?? null,
                 email: providerUser?.email ?? null,
@@ -205,11 +206,11 @@ export class QuotationMapper {
     static toPersistence(data: CreateQuotationRepoDto) {
         const now = new Date();
         let validUntilHours = 24;
-        if (data.validUntil === "HOURS_48") {
+        if (data.validUntil === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.HOURS_48) {
             validUntilHours = 48;
-        } else if (data.validUntil === "DAYS_3") {
+        } else if (data.validUntil === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.DAYS_3) {
             validUntilHours = 72;
-        } else if (data.validUntil === "DAYS_7") {
+        } else if (data.validUntil === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.DAYS_7) {
             validUntilHours = 168;
         }
 
@@ -229,7 +230,7 @@ export class QuotationMapper {
             valid_until: data.validUntil,
             valid_until_date: validUntilInstant,
             extra_charge_policy: data.extraChargePolicy,
-            status: "PENDING",
+            status: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.PENDING,
             created_at: Temporal.Now.instant()
         };
     }
@@ -239,11 +240,11 @@ export class QuotationMapper {
         if (data.validUntil !== undefined) {
             const now = new Date();
             let validUntilHours = 24;
-            if (data.validUntil === "HOURS_48") {
+            if (data.validUntil === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.HOURS_48) {
                 validUntilHours = 48;
-            } else if (data.validUntil === "DAYS_3") {
+            } else if (data.validUntil === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.DAYS_3) {
                 validUntilHours = 72;
-            } else if (data.validUntil === "DAYS_7") {
+            } else if (data.validUntil === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.DAYS_7) {
                 validUntilHours = 168;
             }
 

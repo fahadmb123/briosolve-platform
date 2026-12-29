@@ -7,6 +7,9 @@ import { BookingResponseDto } from "../../dtos/response/booking-response.dto";
 import { BookingMapper } from "../../mappers/booking.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class CreateBookingUseCase implements IUseCase<CreateBookingInputDto, BookingResponseDto> {
     constructor(
@@ -26,7 +29,7 @@ export class CreateBookingUseCase implements IUseCase<CreateBookingInputDto, Boo
         const booking = await this._bookingRepository.create(createRepoDto);
 
         if (!booking) {
-            throw new ApplicationError("BOOKING_CREATION_FAILED", "Failed to create booking", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.BOOKING_CREATION_FAILED, ERROR_MESSAGES.BOOKING.FAILED_TO_CREATE_BOOKING, ERROR_KINDS.INTERNAL);
         }
 
         const details = await this._bookingRepository.findDetailsById(booking.id);
@@ -42,19 +45,19 @@ export class CreateBookingUseCase implements IUseCase<CreateBookingInputDto, Boo
             if (providerUserId) {
                 await this._createNotificationUseCase.execute({
                     recipientId: providerUserId,
-                    type: "BOOKING_CREATED",
-                    title: "New Booking Confirmed!",
-                    title_code: "BOOKING_CREATED",
-                    message: `New booking #${booking.booking_number} confirmed for "${details?.serviceRequestTitle || "Service Request"}". Customer: ${details?.customerName || "Customer"}. Amount: ₹${booking.total_amount}.`
+                    type: APPLICATION_CONSTANTS.BOOKING.BOOKING_CREATED,
+                    title: APPLICATION_CONSTANTS.BOOKING.NEW_BOOKING_CONFIRMED,
+                    title_code: APPLICATION_CONSTANTS.BOOKING.BOOKING_CREATED,
+                    message: `New booking #${booking.booking_number} confirmed for "${details?.serviceRequestTitle || APPLICATION_CONSTANTS.BOOKING.SERVICE_REQUEST}". Customer: ${details?.customerName || APPLICATION_CONSTANTS.BOOKING.CUSTOMER}. Amount: ₹${booking.total_amount}.`
                 }).catch(() => null);
             }
 
             await this._createNotificationUseCase.execute({
                 recipientId: input.customerId,
-                type: "BOOKING_CONFIRMED",
-                title: "Booking Confirmed!",
-                title_code: "BOOKING_CONFIRMED",
-                message: `Payment successful! Your booking #${booking.booking_number} with ${details?.providerBusinessName || details?.providerName || "Service Provider"} is confirmed with 15-day service warranty.`
+                type: APPLICATION_CONSTANTS.BOOKING.BOOKING_CONFIRMED,
+                title: APPLICATION_CONSTANTS.BOOKING.BOOKING_CONFIRMED_2,
+                title_code: APPLICATION_CONSTANTS.BOOKING.BOOKING_CONFIRMED,
+                message: `Payment successful! Your booking #${booking.booking_number} with ${details?.providerBusinessName || details?.providerName || APPLICATION_CONSTANTS.BOOKING.SERVICE_PROVIDER} is confirmed with 15-day service warranty.`
             }).catch(() => null);
         }
 

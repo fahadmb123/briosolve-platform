@@ -2,6 +2,8 @@ import { INotificationRepository } from "../../../domain/repositories/INotificat
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
 import { IUserRepository } from "../../../../auth/public";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 
 
@@ -16,9 +18,9 @@ export class GetUnreadCountUseCase implements IUseCase<string,number>{
 
         if (!user){
             throw new ApplicationError(
-                "USER_NOT_FOUND",
-                "User Not Found",
-                "NOT_FOUND"
+                ERROR_CODES.USER_NOT_FOUND,
+                ERROR_MESSAGES.NOTIFICATION.USER_NOT_FOUND,
+                ERROR_KINDS.NOT_FOUND
             )
         }
 

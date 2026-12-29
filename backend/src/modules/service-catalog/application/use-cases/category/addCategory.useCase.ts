@@ -6,6 +6,9 @@ import { AddCategoryUseCaseInputDto } from "../../dtos/category/request/add-cate
 import { CategoryResponseDto } from "../../dtos/category/response/category.dto";
 import { ImageUploadService } from "../../../../../shared/interfaces/services/IImageUpload.service";
 import { invalidateCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class AddCategoryUseCase implements IUseCase<AddCategoryUseCaseInputDto, CategoryResponseDto> {
     constructor(
@@ -18,22 +21,22 @@ export class AddCategoryUseCase implements IUseCase<AddCategoryUseCaseInputDto, 
         const isName = await this._categoryRepository.findByName(normalizedName);
 
         if (isName) {
-            throw new ApplicationError("NAME_ALREADY_EXIST", "Category with this name already exists", "CONFLICT");
+            throw new ApplicationError(ERROR_CODES.NAME_ALREADY_EXIST, ERROR_MESSAGES.SERVICE_CATALOG.CATEGORY_WITH_THIS_NAME_ALREADY_EXISTS, ERROR_KINDS.CONFLICT);
         }
 
         input.name = normalizedName;
 
         if (input.imageBuffer) {
-            input.image = await this._imageUploadService.uploadImage(input.imageBuffer, "categories");
+            input.image = await this._imageUploadService.uploadImage(input.imageBuffer, APPLICATION_CONSTANTS.SERVICE_CATALOG.CATEGORIES);
         }
 
         const category = await this._categoryRepository.add(input);
 
         if (!category) {
-            throw new ApplicationError("FAILED", "Failed to add category", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.FAILED, ERROR_MESSAGES.SERVICE_CATALOG.FAILED_TO_ADD_CATEGORY, ERROR_KINDS.INTERNAL);
         }
 
-        await invalidateCatalogCache("catalog:categories:");
+        await invalidateCatalogCache(APPLICATION_CONSTANTS.SERVICE_CATALOG.CATALOG_CATEGORIES);
         return category;
     }
 }

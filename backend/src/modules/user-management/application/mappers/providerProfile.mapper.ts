@@ -4,6 +4,7 @@ import { ProviderProfile, KycStatus } from "../../domain/entities/providerProfil
 import { CreateProviderInput, CreateProviderProfileInput } from "../../domain/repositories/IProviderRepository";
 import { UpdateProviderProfileInputDataDto } from "../dtos/request/provider/update-provider-profile.dto";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type ProviderProfileRecord = Prisma.ProviderProfileGetPayload<{}>;
 export type ProviderProfileRaw = ProviderProfileRecord;
@@ -26,7 +27,7 @@ export class ProviderProfileMapper {
             record.accepting_leads !== undefined ? Boolean(record.accepting_leads) : true,
             record.travel_buffer_minutes !== undefined && record.travel_buffer_minutes !== null ? Number(record.travel_buffer_minutes) : 30,
             record.completed_jobs !== undefined && record.completed_jobs !== null ? Number(record.completed_jobs) : 0,
-            (record.kyc_status as KycStatus) || "NOT_SUBMITTED",
+            (record.kyc_status as KycStatus) || APPLICATION_CONSTANTS.USER_MANAGEMENT.NOT_SUBMITTED,
             record.skills || null,
             (record as { services?: unknown[] }).services ?? []
         );
@@ -34,9 +35,9 @@ export class ProviderProfileMapper {
 
     static toPersistence(userId: string, data: CreateProviderInput | CreateProviderProfileInput | UpdateProviderProfileInputDataDto) {
         const d = data as UpdateProviderProfileInputDataDto & Partial<CreateProviderInput>;
-        const businessName = d.business_name ?? d.businessName ?? "";
-        const experience = d.experience ?? "";
-        const bio = d.bio ?? "";
+        const businessName = d.business_name ?? d.businessName ?? APPLICATION_CONSTANTS.USER_MANAGEMENT.EMPTY;
+        const experience = d.experience ?? APPLICATION_CONSTANTS.USER_MANAGEMENT.EMPTY;
+        const bio = d.bio ?? APPLICATION_CONSTANTS.USER_MANAGEMENT.EMPTY;
         const profileImage = d.profile_image ?? null;
         const serviceRadiusKm = d.service_radius_km !== undefined && d.service_radius_km !== null ? d.service_radius_km : 20;
         const acceptingLeads = d.accepting_leads !== undefined && d.accepting_leads !== null ? d.accepting_leads : true;

@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { Conversation, ConversationStatus } from "../../domain/entities/conversation.entity";
 import { ConversationResponseDto } from "../dtos/response/conversation/conversation-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type ConversationRecord = Prisma.ConversationGetPayload<{}>;
 
@@ -35,7 +36,7 @@ export class ConversationMapper {
         };
     }
 
-    static toPersistence(type: "DIRECT" | "GROUP" = "DIRECT", status: "ACTIVE" | "ARCHIVED" = "ACTIVE") {
+    static toPersistence(type: "DIRECT" | "GROUP" = APPLICATION_CONSTANTS.CHAT.DIRECT, status: "ACTIVE" | "ARCHIVED" = APPLICATION_CONSTANTS.CHAT.ACTIVE) {
         return {
             type,
             status

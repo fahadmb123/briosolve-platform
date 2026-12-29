@@ -6,6 +6,9 @@ import { IProviderAvailabilityRepository } from "../../../domain/repositories/IP
 import { UserMapper } from "../../mappers/user.mapper";
 import { UserResponseDto } from "../../dtos/response/user/user-dto";
 import { CompleteProviderRegistrationInput } from "../../dtos/request/provider/complete-provider-registration.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export default class RegisterProviderUseCase implements IUseCase<CompleteProviderRegistrationInput, UserResponseDto> {
     constructor(
@@ -17,9 +20,9 @@ export default class RegisterProviderUseCase implements IUseCase<CompleteProvide
     async execute(input: CompleteProviderRegistrationInput): Promise<UserResponseDto> {
         const pendingData = await this._pendingRegistrationStore.get(input.registrationId);
         
-        if (!pendingData)  throw new ApplicationError("REGISTRATION_EXPIRED", "Registration session expired", "AUTHENTICATION")
+        if (!pendingData)  throw new ApplicationError(ERROR_CODES.REGISTRATION_EXPIRED, ERROR_MESSAGES.USER_MANAGEMENT.REGISTRATION_SESSION_EXPIRED, ERROR_KINDS.AUTHENTICATION)
 
-        if (pendingData.for !== "CREATE_PROVIDER") throw new ApplicationError("INVALID_REGISTRATION", "Invalid registration type", "AUTHENTICATION")
+        if (pendingData.for !== APPLICATION_CONSTANTS.USER_MANAGEMENT.CREATE_PROVIDER) throw new ApplicationError(ERROR_CODES.INVALID_REGISTRATION, ERROR_MESSAGES.USER_MANAGEMENT.INVALID_REGISTRATION_TYPE, ERROR_KINDS.AUTHENTICATION)
 
         const user = await this._providerRepository.createProvider({
             name: pendingData.name,
@@ -32,12 +35,12 @@ export default class RegisterProviderUseCase implements IUseCase<CompleteProvide
         })
 
         const availabilitySlots = [
-            { day_of_week: 'MONDAY' as const, start_time: '09:00', end_time: '17:00' },
-            { day_of_week: 'TUESDAY' as const, start_time: '09:00', end_time: '17:00' },
-            { day_of_week: 'WEDNESDAY' as const, start_time: '09:00', end_time: '17:00' },
-            { day_of_week: 'THURSDAY' as const, start_time: '09:00', end_time: '17:00' },
-            { day_of_week: 'FRIDAY' as const, start_time: '09:00', end_time: '17:00' },
-            { day_of_week: 'SATURDAY' as const, start_time: '09:00', end_time: '17:00' }
+            { day_of_week: APPLICATION_CONSTANTS.USER_MANAGEMENT.MONDAY, start_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_09_00, end_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_17_00 },
+            { day_of_week: APPLICATION_CONSTANTS.USER_MANAGEMENT.TUESDAY, start_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_09_00, end_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_17_00 },
+            { day_of_week: APPLICATION_CONSTANTS.USER_MANAGEMENT.WEDNESDAY, start_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_09_00, end_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_17_00 },
+            { day_of_week: APPLICATION_CONSTANTS.USER_MANAGEMENT.THURSDAY, start_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_09_00, end_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_17_00 },
+            { day_of_week: APPLICATION_CONSTANTS.USER_MANAGEMENT.FRIDAY, start_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_09_00, end_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_17_00 },
+            { day_of_week: APPLICATION_CONSTANTS.USER_MANAGEMENT.SATURDAY, start_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_09_00, end_time: APPLICATION_CONSTANTS.USER_MANAGEMENT.STR_17_00 }
         ];
 
         const profile = await this._providerRepository.findById(user.id)

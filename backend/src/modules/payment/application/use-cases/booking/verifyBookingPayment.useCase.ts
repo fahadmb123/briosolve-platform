@@ -11,6 +11,9 @@ import { WalletResponseDto } from "../../../../wallet/application/dtos/response/
 import type { CreditWalletInputDto } from "../../../../wallet/application/dtos/request/credit-wallet.dto";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class VerifyBookingPaymentUseCase implements IUseCase<VerifyBookingPaymentInputDto, VerifyBookingPaymentResponseDto> {
     constructor(
@@ -30,20 +33,20 @@ export class VerifyBookingPaymentUseCase implements IUseCase<VerifyBookingPaymen
         );
 
         if (!isValid) {
-            throw new ApplicationError("INVALID_SIGNATURE", "Payment verification failed. Invalid signature", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.INVALID_SIGNATURE, ERROR_MESSAGES.PAYMENT.PAYMENT_VERIFICATION_FAILED_INVALID_SIGNATURE, ERROR_KINDS.VALIDATION);
         }
 
         const details = await this._bookingRepository.findDetailsById(input.bookingId);
         if (!details) {
-            throw new ApplicationError("BOOKING_NOT_FOUND", "Booking not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.BOOKING_NOT_FOUND, ERROR_MESSAGES.PAYMENT.BOOKING_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (details.booking.customer_id !== input.customerId) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized for this payment", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.PAYMENT.YOU_ARE_NOT_AUTHORIZED_FOR_THIS_PAYMENT, ERROR_KINDS.AUTHENTICATION);
         }
 
-        if (details.booking.status !== "PAYMENT_PENDING") {
-            throw new ApplicationError("INVALID_STATE", `Booking is not awaiting payment (current: ${details.booking.status})`, "VALIDATION");
+        if (details.booking.status !== APPLICATION_CONSTANTS.PAYMENT.PAYMENT_PENDING) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, `Booking is not awaiting payment (current: ${details.booking.status})`, ERROR_KINDS.VALIDATION);
         }
 
         let history: BookingStatusHistoryItem[] = [];
@@ -67,7 +70,7 @@ export class VerifyBookingPaymentUseCase implements IUseCase<VerifyBookingPaymen
             }
         }
 
-        const isFixed = details.quotationType === "FIXED";
+        const isFixed = details.quotationType === APPLICATION_CONSTANTS.PAYMENT.FIXED;
         const advanceAmount = isFixed
             ? Number(details.booking.total_amount || 0)
             : (details.quoteAmount
@@ -80,23 +83,23 @@ export class VerifyBookingPaymentUseCase implements IUseCase<VerifyBookingPaymen
         const remainingAmount = Math.max(0, totalAmount - advanceAmount);
 
         history.push({
-            status: "COMPLETED",
-            note: `Remaining balance of ₹${remainingAmount.toLocaleString("en-IN")} paid via Razorpay (Payment ID: ${input.razorpayPaymentId}).`,
+            status: APPLICATION_CONSTANTS.PAYMENT.COMPLETED,
+            note: `Remaining balance of ₹${remainingAmount.toLocaleString(APPLICATION_CONSTANTS.PAYMENT.EN_IN)} paid via Razorpay (Payment ID: ${input.razorpayPaymentId}).`,
             timestamp: new Date().toISOString(),
-            authorName: "Customer"
+            authorName: APPLICATION_CONSTANTS.PAYMENT.CUSTOMER
         });
 
         const updated = await this._bookingRepository.update(details.booking.id, {
-            status: "COMPLETED",
-            paymentStatus: "PAID",
+            status: APPLICATION_CONSTANTS.PAYMENT.COMPLETED,
+            paymentStatus: APPLICATION_CONSTANTS.PAYMENT.PAID,
             notes: JSON.stringify(history)
         });
 
         if (!updated) {
-            throw new ApplicationError("UPDATE_FAILED", "Failed to update booking status", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.UPDATE_FAILED, ERROR_MESSAGES.PAYMENT.FAILED_TO_UPDATE_BOOKING_STATUS, ERROR_KINDS.INTERNAL);
         }
 
-        await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, "COMPLETED").catch(() => null);
+        await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, APPLICATION_CONSTANTS.PAYMENT.COMPLETED).catch(() => null);
         await this._providerRepository.incrementCompletedJobs(details.booking.provider_id).catch(() => null);
 
         if (this._creditWalletUseCase) {
@@ -115,7 +118,7 @@ export class VerifyBookingPaymentUseCase implements IUseCase<VerifyBookingPaymen
                     await this._creditWalletUseCase.execute({
                         userId: profile.user_id,
                         amount: earnings,
-                        category: "EARNINGS",
+                        category: APPLICATION_CONSTANTS.PAYMENT.EARNINGS,
                         bookingId: details.booking.id,
                         description: `Earnings for completed booking #${details.booking.booking_number} (net of 5% platform commission)`,
                         referenceId: details.booking.booking_number
@@ -129,27 +132,27 @@ export class VerifyBookingPaymentUseCase implements IUseCase<VerifyBookingPaymen
             if (profile) {
                 await this._createNotificationUseCase.execute({
                     recipientId: profile.user_id,
-                    type: "BOOKING_CONFIRMED",
-                    title: "Booking Balance Settled & Completed!",
-                    title_code: "BOOKING_CONFIRMED",
-                    message: `Customer paid the remaining balance of ₹${remainingAmount.toLocaleString("en-IN")}. Booking #${details.booking.booking_number} is completed and earnings are credited to your wallet.`
+                    type: APPLICATION_CONSTANTS.PAYMENT.BOOKING_CONFIRMED,
+                    title: APPLICATION_CONSTANTS.PAYMENT.BOOKING_BALANCE_SETTLED_COMPLETED,
+                    title_code: APPLICATION_CONSTANTS.PAYMENT.BOOKING_CONFIRMED,
+                    message: `Customer paid the remaining balance of ₹${remainingAmount.toLocaleString(APPLICATION_CONSTANTS.PAYMENT.EN_IN)}. Booking #${details.booking.booking_number} is completed and earnings are credited to your wallet.`
                 }).catch(() => null);
             }
 
             await this._createNotificationUseCase.execute({
                 recipientId: input.customerId,
-                type: "BOOKING_CONFIRMED",
-                title: "Booking Completed!",
-                title_code: "BOOKING_CONFIRMED",
-                message: `Payment of ₹${remainingAmount.toLocaleString("en-IN")} successful. Booking #${details.booking.booking_number} is now marked as Completed.`
+                type: APPLICATION_CONSTANTS.PAYMENT.BOOKING_CONFIRMED,
+                title: APPLICATION_CONSTANTS.PAYMENT.BOOKING_COMPLETED,
+                title_code: APPLICATION_CONSTANTS.PAYMENT.BOOKING_CONFIRMED,
+                message: `Payment of ₹${remainingAmount.toLocaleString(APPLICATION_CONSTANTS.PAYMENT.EN_IN)} successful. Booking #${details.booking.booking_number} is now marked as Completed.`
             }).catch(() => null);
         }
 
         return {
             success: true,
             bookingId: details.booking.id,
-            status: "COMPLETED",
-            paymentStatus: "PAID"
+            status: APPLICATION_CONSTANTS.PAYMENT.COMPLETED,
+            paymentStatus: APPLICATION_CONSTANTS.PAYMENT.PAID
         };
     }
 }

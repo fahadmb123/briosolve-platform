@@ -7,6 +7,9 @@ import { IRazorpayService } from "../../../domain/services/IRazorpayService";
 import { CreatePaymentOrderInputDto } from "../../dtos/request/create-payment-order.dto";
 import { CreatePaymentOrderResponseDto } from "../../dtos/response/create-payment-order-response.dto";
 import { PaymentMapper } from "../../mappers/payment.mapper";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class CreatePaymentOrderUseCase implements IUseCase<CreatePaymentOrderInputDto, CreatePaymentOrderResponseDto> {
     constructor(
@@ -19,32 +22,32 @@ export class CreatePaymentOrderUseCase implements IUseCase<CreatePaymentOrderInp
     async execute(input: CreatePaymentOrderInputDto): Promise<CreatePaymentOrderResponseDto> {
         const quotation = await this._quotationRepository.findById(input.quotationId);
         if (!quotation) {
-            throw new ApplicationError("QUOTATION_NOT_FOUND", "Quotation not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.QUOTATION_NOT_FOUND, ERROR_MESSAGES.PAYMENT.QUOTATION_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (quotation.status !== "PENDING") {
-            throw new ApplicationError("INVALID_STATE", `Quotation is currently ${quotation.status.toLowerCase()}`, "VALIDATION");
+        if (quotation.status !== APPLICATION_CONSTANTS.PAYMENT.PENDING) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, `Quotation is currently ${quotation.status.toLowerCase()}`, ERROR_KINDS.VALIDATION);
         }
 
         if (quotation.valid_until_date && new Date().getTime() > new Date(quotation.valid_until_date).getTime()) {
             await this._quotationRepository.update(quotation.id, {
-                status: "EXPIRED",
-                rejectionReason: "Quotation validity expired"
+                status: APPLICATION_CONSTANTS.PAYMENT.EXPIRED,
+                rejectionReason: APPLICATION_CONSTANTS.PAYMENT.QUOTATION_VALIDITY_EXPIRED
             });
-            throw new ApplicationError("QUOTATION_EXPIRED", "This quotation has expired and can no longer be accepted", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.QUOTATION_EXPIRED, ERROR_MESSAGES.PAYMENT.THIS_QUOTATION_HAS_EXPIRED_AND_CAN_NO_LONGER_BE_, ERROR_KINDS.VALIDATION);
         }
 
         const serviceRequest = await this._serviceRequestRepository.findById(quotation.service_request_id);
         if (!serviceRequest) {
-            throw new ApplicationError("REQUEST_NOT_FOUND", "Service request not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.REQUEST_NOT_FOUND, ERROR_MESSAGES.PAYMENT.SERVICE_REQUEST_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (serviceRequest.customer_id !== input.customerId) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to make payment for this request", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.PAYMENT.YOU_ARE_NOT_AUTHORIZED_TO_MAKE_PAYMENT_FOR_THIS__2, ERROR_KINDS.AUTHENTICATION);
         }
 
-        if (serviceRequest.status === "CANCELLED" || serviceRequest.status === "EXPIRED" || serviceRequest.status === "COMPLETED") {
-            throw new ApplicationError("INVALID_STATE", `Cannot pay for a ${serviceRequest.status.toLowerCase()} service request`, "VALIDATION");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.PAYMENT.CANCELLED || serviceRequest.status === APPLICATION_CONSTANTS.PAYMENT.EXPIRED || serviceRequest.status === APPLICATION_CONSTANTS.PAYMENT.COMPLETED) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, `Cannot pay for a ${serviceRequest.status.toLowerCase()} service request`, ERROR_KINDS.VALIDATION);
         }
 
         const baseAmount = Number(quotation.amount);
@@ -56,7 +59,7 @@ export class CreatePaymentOrderUseCase implements IUseCase<CreatePaymentOrderInp
 
         const order = await this._razorpayService.createOrder({
             amountInPaise,
-            currency: "INR",
+            currency: APPLICATION_CONSTANTS.PAYMENT.INR,
             receipt: `rcpt_${quotation.id.slice(0, 8)}_${Date.now().toString().slice(-4)}`,
             notes: {
                 quotationId: quotation.id,

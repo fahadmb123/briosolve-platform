@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { CustomerProfile } from "../../domain/entities/customerProfile.entity";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type CustomerProfileRecord = Prisma.CustomerProfileGetPayload<{}>;
 
@@ -20,7 +21,7 @@ export class CustomerProfileMapper {
         );
     }
 
-    static toPersistence(userId: string, about: string = "") {
+    static toPersistence(userId: string, about: string = APPLICATION_CONSTANTS.AUTH.EMPTY) {
         return {
             user_id: userId as never,
             about: about as never

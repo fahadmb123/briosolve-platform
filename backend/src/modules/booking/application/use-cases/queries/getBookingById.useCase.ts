@@ -5,6 +5,9 @@ import { IProviderRepository } from "../../../../user-management/domain/reposito
 import { GetBookingByIdInputDto } from "../../dtos/request/get-booking.dto";
 import { BookingResponseDto } from "../../dtos/response/booking-response.dto";
 import { BookingMapper, calculateCancellationPolicy } from "../../mappers/booking.mapper";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class GetBookingByIdUseCase implements IUseCase<GetBookingByIdInputDto, BookingResponseDto> {
     constructor(
@@ -15,7 +18,7 @@ export class GetBookingByIdUseCase implements IUseCase<GetBookingByIdInputDto, B
     async execute(input: GetBookingByIdInputDto): Promise<BookingResponseDto> {
         const details = await this._bookingRepository.findDetailsById(input.bookingId);
         if (!details) {
-            throw new ApplicationError("BOOKING_NOT_FOUND", "Booking not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.BOOKING_NOT_FOUND, ERROR_MESSAGES.BOOKING.BOOKING_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const providerProfile = await this._providerRepository.findProfileByUserId(input.userId);
@@ -24,10 +27,10 @@ export class GetBookingByIdUseCase implements IUseCase<GetBookingByIdInputDto, B
         const isProvider = Boolean(providerProfile && providerProfile.id === details.booking.provider_id);
 
         if (!isCustomer && !isProvider) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to view this booking", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.BOOKING.YOU_ARE_NOT_AUTHORIZED_TO_VIEW_THIS_BOOKING, ERROR_KINDS.AUTHENTICATION);
         }
 
-        const role = isCustomer ? "CUSTOMER" : "PROVIDER";
+        const role = isCustomer ? USER_ROLES.CUSTOMER : USER_ROLES.PROVIDER;
         let cancellationsUsed = 0;
         if (isCustomer) {
             cancellationsUsed = await this._bookingRepository.countCustomerCancellations(input.userId);

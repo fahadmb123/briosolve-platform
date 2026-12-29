@@ -4,6 +4,7 @@ import { IServiceRepository } from "../../../domain/repositories/IServiceReposit
 import { GetServicesDto } from "../../dtos/category/response/get-service.dto";
 import { ServiceResponseDto } from "../../dtos/service/response/service.dto";
 import { getCatalogCache, setCatalogCache } from "../../../infrastructure/cache/serviceCatalogCache";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class GetServicesUseCase implements IUseCase<GetServicesDto, { services: ServiceResponseDto[], total: number }> {
     constructor(
@@ -11,7 +12,7 @@ export class GetServicesUseCase implements IUseCase<GetServicesDto, { services: 
     ){}
 
     async execute(input: GetServicesDto): Promise<{ services: ServiceResponseDto[], total: number }> {
-        const useCache = input.filter === "ACTIVE";
+        const useCache = input.filter === APPLICATION_CONSTANTS.SERVICE_CATALOG.ACTIVE;
         const cacheKey = `catalog:services:${JSON.stringify(input)}`;
         if (useCache) {
             const cached = await getCatalogCache<{ services: ServiceResponseDto[], total: number }>(cacheKey);

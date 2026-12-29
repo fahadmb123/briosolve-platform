@@ -5,6 +5,7 @@ import type { NotificationType } from "../../domain/entities/notification.entity
 import { CreateNotificationData, UpdateNotificationData } from "../../domain/repositories/INotification.repository";
 import { Varchar } from "@prisma/orm-postgres/target/codec-types";
 import { NotificationResponseDto } from "../dtos/response/notification-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 type NotificationPersistence = Prisma.notificationsGetPayload<{}>;
 
@@ -39,13 +40,13 @@ export class NotificationMapper {
 
     private static toNotificationType(value: string): NotificationType {
         switch (value) {
-            case "INFO":
-            case "SUCCESS":
-            case "WARNING":
-            case "ERROR":
+            case APPLICATION_CONSTANTS.NOTIFICATION.INFO:
+            case APPLICATION_CONSTANTS.NOTIFICATION.SUCCESS:
+            case APPLICATION_CONSTANTS.NOTIFICATION.WARNING:
+            case APPLICATION_CONSTANTS.NOTIFICATION.ERROR:
                 return value;
             default:
-                return "INFO";
+                return APPLICATION_CONSTANTS.NOTIFICATION.INFO;
         }
     }
 

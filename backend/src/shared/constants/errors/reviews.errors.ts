@@ -1,0 +1,17 @@
+export const REVIEWS_ERRORS = {
+  BOOKING_ID_IS_REQUIRED: "Booking ID is required",
+  RATING_MUST_BE_AN_INTEGER_BETWEEN_1_AND_5: "Rating must be an integer between 1 and 5",
+  REVIEW_COMMENT_CANNOT_BE_EMPTY: "Review comment cannot be empty",
+  ASSOCIATED_BOOKING_NOT_FOUND: "Associated booking not found",
+  YOU_CAN_ONLY_REVIEW_BOOKINGS_MADE_BY_YOUR_ACCOUN: "You can only review bookings made by your account",
+  ONLY_COMPLETED_BOOKINGS_CAN_BE_REVIEWED: "Only completed bookings can be reviewed",
+  A_REVIEW_HAS_ALREADY_BEEN_SUBMITTED_FOR_THIS_BOO: "A review has already been submitted for this booking",
+  CUSTOMER_ID_IS_REQUIRED: "Customer ID is required",
+  PROVIDER_ID_IS_REQUIRED: "Provider ID is required",
+  REVIEW_ID_IS_REQUIRED: "Review ID is required",
+  REVIEW_NOT_FOUND: "Review not found",
+  FAILED_TO_UPDATE_REVIEW_MODERATION_STATUS: "Failed to update review moderation status",
+  REPLY_TEXT_CANNOT_BE_EMPTY: "Reply text cannot be empty",
+  YOU_CAN_ONLY_REPLY_TO_YOUR_OWN_REVIEWS: "You can only reply to your own reviews",
+  FAILED_TO_RECORD_REPLY_TO_REVIEW: "Failed to record reply to review",
+} as const;

@@ -11,6 +11,9 @@ import { UserResponseDto } from "../../dtos/response/user/user-dto";
 import { CalculateDistance } from "../../../../../shared/utils/calculate-distance";
 import { IProviderServiceRepository } from "../../../../service-catalog/domain/repositories/IProviderServiceRepository";
 import { batchCheckVerifiedProStatus } from "../../../../subscription/infrastructure/services/verifiedPro.service";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 
 
@@ -24,7 +27,7 @@ export class GetNearbyProvidersUseCase implements IUseCase<GetNearbyProvidersDto
     async execute(input: GetNearbyProvidersDto): Promise<GetNearbyProvidersOutputDto> {
         const customer = await this._userRepository.findById(input.userId);
         if (!customer) {
-            throw new ApplicationError("NOT_FOUND", "Customer not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.CUSTOMER_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const customerRadius = input.radius ??  20;
@@ -51,8 +54,8 @@ export class GetNearbyProvidersUseCase implements IUseCase<GetNearbyProvidersDto
 
         for (const provider of providers) {
             if (provider.id === customer.id) continue;
-            if (provider.status !== "ACTIVE") continue;
-            if (provider.provider_profile?.kyc_status !== "APPROVED") continue
+            if (provider.status !== APPLICATION_CONSTANTS.USER_MANAGEMENT.ACTIVE) continue;
+            if (provider.provider_profile?.kyc_status !== APPLICATION_CONSTANTS.USER_MANAGEMENT.APPROVED) continue
             if (!provider.email_verified || !provider.phone_verified) continue
 
             const providerServices = await this._providerServiceRepository.getProviderServices(provider.provider_profile.id)

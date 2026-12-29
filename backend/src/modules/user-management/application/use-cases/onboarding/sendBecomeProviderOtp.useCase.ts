@@ -6,6 +6,10 @@ import type { IOtpGenerator } from "../../../../../shared/interfaces/services/IO
 import type { IEmailSender } from "../../../../../shared/interfaces/services/IEmailSender.service";
 import type { IPendingRegistrationStore } from "../../../../../shared/interfaces/IPendingRegistration-store";
 import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class SendBecomeProviderOtpUseCase implements IUseCase<string,{ registrationId: string; expiresIn: number }>{
     constructor(
@@ -18,10 +22,10 @@ export class SendBecomeProviderOtpUseCase implements IUseCase<string,{ registrat
 
     async execute(userId: string): Promise<{ registrationId: string; expiresIn: number }> {
         const user = await this._userRepository.findById(userId);
-        if (!user) throw new ApplicationError("NOT_FOUND", "User not found", "NOT_FOUND");
+        if (!user) throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.USER_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
 
-        if (user.role !== "CUSTOMER") {
-            throw new ApplicationError("BAD_REQUEST", "Only customers can become providers", "CONFLICT");
+        if (user.role !== USER_ROLES.CUSTOMER) {
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.USER_MANAGEMENT.ONLY_CUSTOMERS_CAN_BECOME_PROVIDERS, ERROR_KINDS.CONFLICT);
         }
 
         const otp = this._otpGenerate.generate();
@@ -30,15 +34,15 @@ export class SendBecomeProviderOtpUseCase implements IUseCase<string,{ registrat
         const otpExpiresIn = 60;
         const otpExpiresAt = Date.now() + otpExpiresIn * 1000;
         const registrationTtl = 10 * 60;
-        console.log("OTP : ",otp)
+        console.log(APPLICATION_CONSTANTS.USER_MANAGEMENT.OTP,otp)
         await this._pendingRegistrationStore.save(registrationId, {
             name: user.name,
             email: user.email,
             otpHash,
             attempts: 0,
-            path: "provider/settings",
+            path: APPLICATION_CONSTANTS.USER_MANAGEMENT.PROVIDER_SETTINGS,
             otpExpiresAt,
-            for: "BECOME_PROVIDER",
+            for: APPLICATION_CONSTANTS.USER_MANAGEMENT.BECOME_PROVIDER,
             userId: user.id
         }, registrationTtl);
 

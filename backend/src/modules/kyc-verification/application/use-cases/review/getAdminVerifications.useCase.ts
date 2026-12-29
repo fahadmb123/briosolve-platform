@@ -5,6 +5,7 @@ import {
 import { VerificationProfileMapper } from "../../mappers/verificationProfile.mapper";
 import { GetAdminKycRequestsInput } from "../../dtos/admin/request/get-admin-kyc.dto";
 import { AdminKycStats, GetAdminKycResponse } from "../../dtos/admin/response/get-admin-kyc.dto";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class GetAdminVerificationsUseCase implements IUseCase<GetAdminKycRequestsInput, GetAdminKycResponse> {
     constructor(
@@ -29,12 +30,12 @@ export class GetAdminVerificationsUseCase implements IUseCase<GetAdminKycRequest
 
         let filtered = submittedProfiles;
 
-        if (input.status && input.status !== "ALL") {
-            if (input.status === "PENDING") {
+        if (input.status && input.status !== APPLICATION_CONSTANTS.KYC_VERIFICATION.ALL) {
+            if (input.status === APPLICATION_CONSTANTS.KYC_VERIFICATION.PENDING) {
                 filtered = filtered.filter((p) => p.hasPendingDocuments());
-            } else if (input.status === "APPROVED") {
+            } else if (input.status === APPLICATION_CONSTANTS.KYC_VERIFICATION.APPROVED) {
                 filtered = filtered.filter((p) => p.areAllDocumentsApproved());
-            } else if (input.status === "REJECTED") {
+            } else if (input.status === APPLICATION_CONSTANTS.KYC_VERIFICATION.REJECTED) {
                 filtered = filtered.filter((p) => p.hasRejectedDocuments());
             }
         }
@@ -43,7 +44,7 @@ export class GetAdminVerificationsUseCase implements IUseCase<GetAdminKycRequest
             filtered = filtered.filter((p) => p.matchesSearch(input.search!));
         }
 
-        if (input.sort === "asc") {
+        if (input.sort === APPLICATION_CONSTANTS.KYC_VERIFICATION.ASC) {
             filtered.sort((a, b) => a.updated_at.getTime() - b.updated_at.getTime());
         } else {
             filtered.sort((a, b) => b.updated_at.getTime() - a.updated_at.getTime());

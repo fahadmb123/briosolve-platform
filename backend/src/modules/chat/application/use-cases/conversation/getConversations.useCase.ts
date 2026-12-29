@@ -3,6 +3,8 @@ import { ApplicationError } from "../../../../../shared/errors/applicationError"
 import { IConversationRepository } from "../../../domain/repositories/IConversationRepository";
 import { GetConversationsRequestDto } from "../../dtos/request/conversation/get-conversations.dto";
 import { ConversationResponseDto } from "../../dtos/response/conversation/conversation-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class GetConversationsUseCase implements IUseCase<GetConversationsRequestDto, ConversationResponseDto[]> {
     constructor(
@@ -12,9 +14,9 @@ export class GetConversationsUseCase implements IUseCase<GetConversationsRequest
     async execute(input: GetConversationsRequestDto): Promise<ConversationResponseDto[]> {
         if (!input.userId) {
             throw new ApplicationError(
-                "VALIDATION_ERROR",
-                "User ID is required",
-                "VALIDATION"
+                ERROR_CODES.VALIDATION_ERROR,
+                ERROR_MESSAGES.CHAT.USER_ID_IS_REQUIRED,
+                ERROR_KINDS.VALIDATION
             );
         }
 

@@ -4,6 +4,8 @@ import { IProviderServiceRepository } from "../../../domain/repositories/IProvid
 import { IProviderRepository } from "../../../../user-management/domain/repositories/IProviderRepository";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { ProviderServiceResponseDto } from "../../dtos/provider/response/provider-service.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class GetProviderServicesUseCase implements IUseCase<string, ProviderServiceResponseDto[]> {
     constructor(
@@ -14,7 +16,7 @@ export class GetProviderServicesUseCase implements IUseCase<string, ProviderServ
     async execute(userId: string): Promise<ProviderServiceResponseDto[]> {
         const profile = await this._providerRepository.findById(userId);
         if (!profile) {
-            throw new ApplicationError("NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SERVICE_CATALOG.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
         return await this._providerServiceRepository.getProviderServices(profile.id);
     }
