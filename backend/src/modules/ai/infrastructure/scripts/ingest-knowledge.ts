@@ -6,9 +6,10 @@ dotenv.config();
 
 import { GeminiEmbeddingAdapter } from "../adapters/geminiEmbedding.adapter";
 import { PrismaKnowledgeBaseRepository } from "../repositories/prismaKnowledgeBase.repository";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export function chunkText(text: string, chunkSize: number = 500, overlap: number = 50): string[] {
-    const cleanText = text.replace(/\r\n/g, "\n").trim();
+    const cleanText = text.replace(/\r\n/g, INFRASTRUCTURE_CONSTANTS.AI.STR__5).trim();
     if (!cleanText) return [];
 
     if (cleanText.length <= chunkSize) {
@@ -46,7 +47,7 @@ async function collectFiles(targetPath: string): Promise<string[]> {
             if (entry.isDirectory()) {
                 const subFiles = await collectFiles(fullPath);
                 files.push(...subFiles);
-            } else if (entry.isFile() && (entry.name.endsWith(".md") || entry.name.endsWith(".txt"))) {
+            } else if (entry.isFile() && (entry.name.endsWith(INFRASTRUCTURE_CONSTANTS.AI.MD) || entry.name.endsWith(INFRASTRUCTURE_CONSTANTS.AI.TXT))) {
                 files.push(fullPath);
             }
         }
@@ -57,8 +58,8 @@ async function collectFiles(targetPath: string): Promise<string[]> {
 }
 
 async function main(): Promise<void> {
-    const defaultKnowledgePath = path.join("src", "modules", "ai", "infrastructure", "assets", "knowledge");
-    const fallbackKnowledgePath = path.join("src", "modules", "ai", "knowledge");
+    const defaultKnowledgePath = path.join(INFRASTRUCTURE_CONSTANTS.AI.SRC, INFRASTRUCTURE_CONSTANTS.AI.MODULES, INFRASTRUCTURE_CONSTANTS.AI.AI, INFRASTRUCTURE_CONSTANTS.AI.INFRASTRUCTURE, INFRASTRUCTURE_CONSTANTS.AI.ASSETS, INFRASTRUCTURE_CONSTANTS.AI.KNOWLEDGE);
+    const fallbackKnowledgePath = path.join(INFRASTRUCTURE_CONSTANTS.AI.SRC, INFRASTRUCTURE_CONSTANTS.AI.MODULES, INFRASTRUCTURE_CONSTANTS.AI.AI, INFRASTRUCTURE_CONSTANTS.AI.KNOWLEDGE);
     let inputArg = process.argv[2];
     if (!inputArg) {
         inputArg = defaultKnowledgePath;
@@ -73,7 +74,7 @@ async function main(): Promise<void> {
             try {
                 targetFiles = await collectFiles(resolvedPath);
             } catch (err) {
-                console.error(`Failed to locate target files:`, err);
+                console.error(INFRASTRUCTURE_CONSTANTS.AI.FAILED_TO_LOCATE_TARGET_FILES, err);
                 process.exit(1);
             }
         } else {
@@ -98,7 +99,7 @@ async function main(): Promise<void> {
     for (const filePath of targetFiles) {
         const fileName = path.basename(filePath);
         console.log(`Reading ${fileName}...`);
-        const content = await fs.readFile(filePath, "utf-8");
+        const content = await fs.readFile(filePath, INFRASTRUCTURE_CONSTANTS.AI.UTF_8);
         const chunks = chunkText(content, 500, 50);
         totalChunks += chunks.length;
 
@@ -119,6 +120,6 @@ async function main(): Promise<void> {
     process.exit(0);
 }
 
-if (process.argv[1]?.includes("ingest-knowledge")) {
+if (process.argv[1]?.includes(INFRASTRUCTURE_CONSTANTS.AI.INGEST_KNOWLEDGE)) {
     main();
 }

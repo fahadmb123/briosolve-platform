@@ -7,6 +7,9 @@ import { BookingResponseDto, BookingStatusHistoryItem, MismatchReport } from "..
 import { BookingMapper } from "../../mappers/booking.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class ReportServiceMismatchUseCase implements IUseCase<ReportServiceMismatchInputDto, BookingResponseDto> {
     constructor(
@@ -18,25 +21,25 @@ export class ReportServiceMismatchUseCase implements IUseCase<ReportServiceMisma
     async execute(input: ReportServiceMismatchInputDto): Promise<BookingResponseDto> {
         const details = await this._bookingRepository.findDetailsById(input.bookingId);
         if (!details) {
-            throw new ApplicationError("BOOKING_NOT_FOUND", "Booking not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.BOOKING_NOT_FOUND, ERROR_MESSAGES.BOOKING.BOOKING_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const profile = await this._providerRepository.findById(details.booking.provider_id);
         if (!profile || profile.user_id !== input.providerUserId) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to update this booking", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.BOOKING.YOU_ARE_NOT_AUTHORIZED_TO_UPDATE_THIS_BOOKING, ERROR_KINDS.AUTHENTICATION);
         }
 
-        const allowedStatuses = ["EN_ROUTE", "INSPECTION"];
+        const allowedStatuses: readonly string[] = [APPLICATION_CONSTANTS.BOOKING.EN_ROUTE, APPLICATION_CONSTANTS.BOOKING.INSPECTION];
         if (!allowedStatuses.includes(details.booking.status)) {
-            throw new ApplicationError("INVALID_STATE", `Cannot report scope mismatch for booking with status ${details.booking.status}`, "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, `Cannot report scope mismatch for booking with status ${details.booking.status}`, ERROR_KINDS.VALIDATION);
         }
 
         if (!input.diagnosis || !input.diagnosis.trim()) {
-            throw new ApplicationError("DIAGNOSIS_REQUIRED", "Please provide a detailed diagnosis of the issue found on site", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.DIAGNOSIS_REQUIRED, ERROR_MESSAGES.BOOKING.PLEASE_PROVIDE_A_DETAILED_DIAGNOSIS_OF_THE_ISSUE, ERROR_KINDS.VALIDATION);
         }
 
-        const qType = String(details.quotationType || "").toUpperCase();
-        const isFixed = qType === "FIXED" || (!details.requiresInspection && qType !== "INSPECTION_REQUIRED" && qType !== "ESTIMATED");
+        const qType = String(details.quotationType || APPLICATION_CONSTANTS.BOOKING.EMPTY).toUpperCase();
+        const isFixed = qType === APPLICATION_CONSTANTS.BOOKING.FIXED || (!details.requiresInspection && qType !== APPLICATION_CONSTANTS.BOOKING.INSPECTION_REQUIRED && qType !== APPLICATION_CONSTANTS.BOOKING.ESTIMATED);
         const advanceAmount = isFixed
             ? Number(details.booking.total_amount || 0)
             : (details.quoteAmount
@@ -53,7 +56,7 @@ export class ReportServiceMismatchUseCase implements IUseCase<ReportServiceMisma
         const refundAmount = Math.max(0, advanceAmount - visitFee);
 
         const mismatchReport: MismatchReport = {
-            status: "PENDING",
+            status: APPLICATION_CONSTANTS.BOOKING.PENDING,
             diagnosis: input.diagnosis.trim(),
             suggestedCategory: input.suggestedCategory?.trim() || null,
             suggestedCategoryId: input.suggestedCategoryId || null,
@@ -80,7 +83,7 @@ export class ReportServiceMismatchUseCase implements IUseCase<ReportServiceMisma
             status: details.booking.status,
             note: `Technician reported service scope mismatch: "${input.diagnosis.trim()}"`,
             timestamp: new Date().toISOString(),
-            authorName: profile.business_name || "Provider"
+            authorName: profile.business_name || APPLICATION_CONSTANTS.BOOKING.PROVIDER
         });
 
         const serializedNotes = JSON.stringify({
@@ -95,9 +98,9 @@ export class ReportServiceMismatchUseCase implements IUseCase<ReportServiceMisma
         if (this._createNotificationUseCase) {
             await this._createNotificationUseCase.execute({
                 recipientId: details.booking.customer_id,
-                type: "SERVICE_MISMATCH_REPORTED",
-                title: "Technician Diagnosed a Different Issue",
-                title_code: "SERVICE_MISMATCH_REPORTED",
+                type: APPLICATION_CONSTANTS.BOOKING.SERVICE_MISMATCH_REPORTED,
+                title: APPLICATION_CONSTANTS.BOOKING.TECHNICIAN_DIAGNOSED_A_DIFFERENT_ISSUE,
+                title_code: APPLICATION_CONSTANTS.BOOKING.SERVICE_MISMATCH_REPORTED,
                 message: `Booking #${details.booking.booking_number}: Technician reported that your issue requires a different service. Please review the diagnosis.`
             }).catch(() => null);
         }

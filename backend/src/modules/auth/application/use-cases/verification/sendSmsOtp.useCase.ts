@@ -8,6 +8,9 @@ import { IPendingRegistrationStore } from "../../../../../shared/interfaces/IPen
 import { IUserRepository } from "../../../domain/repositories/user.repository";
 import { SendSmsOtpUseCaseOutputDto } from "../../dtos/response/send-sms-otp.dto";
 import { SendSmsOtpUseCaseInputDto } from "../../dtos/request/send-sms-otp.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 
 
@@ -24,13 +27,13 @@ export class SendSmsOtpUseCase implements IUseCase<SendSmsOtpUseCaseInputDto,Sen
     async execute(input:SendSmsOtpUseCaseInputDto):Promise<SendSmsOtpUseCaseOutputDto>{
         const user = await this._userRepository.findById(input.id)
 
-        if (!user) throw new ApplicationError("USER_NOT_FOUND","User not Found","NOT_FOUND")
+        if (!user) throw new ApplicationError(ERROR_CODES.USER_NOT_FOUND,ERROR_MESSAGES.AUTH.USER_NOT_FOUND_2,ERROR_KINDS.NOT_FOUND)
 
-        if(user.phone === input.phone) throw new ApplicationError("ALREADY_VERIFIED","Already verified","CONFLICT")
+        if(user.phone === input.phone) throw new ApplicationError(ERROR_CODES.ALREADY_VERIFIED,ERROR_MESSAGES.AUTH.ALREADY_VERIFIED,ERROR_KINDS.CONFLICT)
 
         const isPhoneExist = await this._userRepository.findByPhone(input.phone)
                 
-        if (isPhoneExist) throw new ApplicationError("USER_ALREADY_EXIST", "User with mobile already exist", "CONFLICT")
+        if (isPhoneExist) throw new ApplicationError(ERROR_CODES.USER_ALREADY_EXIST, ERROR_MESSAGES.AUTH.USER_WITH_MOBILE_ALREADY_EXIST, ERROR_KINDS.CONFLICT)
 
         const otp = this._otpGenerate.generate()
 
@@ -41,7 +44,7 @@ export class SendSmsOtpUseCase implements IUseCase<SendSmsOtpUseCaseInputDto,Sen
         const otpExpiresIn = 60
         const otpExpiresAt = Date.now() + otpExpiresIn * 1000
 
-        const forPath =  "UPDATE_PHONE"
+        const forPath =  APPLICATION_CONSTANTS.AUTH.UPDATE_PHONE
 
         await this._pendingRegistrationStore.save(registrationId,{
             name:user.name,

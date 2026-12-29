@@ -6,6 +6,8 @@ import { IServiceRequestRepository } from "../../../../service-request/domain/re
 import { GetProviderQuotationsInputDto } from "../../dtos/request/get-provider-quotations.dto";
 import { ProviderQuotationsResponseDto } from "../../dtos/response/provider-quotations-response.dto";
 import { QuotationMapper } from "../../mappers/quotation.mapper";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class GetProviderQuotationsUseCase implements IUseCase<GetProviderQuotationsInputDto, ProviderQuotationsResponseDto> {
     constructor(
@@ -16,12 +18,12 @@ export class GetProviderQuotationsUseCase implements IUseCase<GetProviderQuotati
 
     async execute(input: GetProviderQuotationsInputDto): Promise<ProviderQuotationsResponseDto> {
         if (!input.providerUserId) {
-            throw new ApplicationError("UNAUTHORIZED", "Provider user ID is required", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.QUOTATION_SUBMISSION.PROVIDER_USER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const providerProfile = await this._providerRepository.findProfileByUserId(input.providerUserId);
         if (!providerProfile) {
-            throw new ApplicationError("PROVIDER_NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.PROVIDER_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const result = await this._quotationRepository.findByProviderId(providerProfile.id, {

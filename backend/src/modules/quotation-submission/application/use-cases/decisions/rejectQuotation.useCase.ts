@@ -8,6 +8,9 @@ import { RejectQuotationResponseDto } from "../../dtos/response/reject-quotation
 import { QuotationMapper } from "../../mappers/quotation.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class RejectQuotationUseCase implements IUseCase<RejectQuotationInputDto, RejectQuotationResponseDto> {
     constructor(
@@ -20,26 +23,26 @@ export class RejectQuotationUseCase implements IUseCase<RejectQuotationInputDto,
     async execute(input: RejectQuotationInputDto): Promise<RejectQuotationResponseDto> {
         const quotation = await this._quotationRepository.findById(input.quotationId);
         if (!quotation) {
-            throw new ApplicationError("QUOTATION_NOT_FOUND", "Quotation not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.QUOTATION_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (quotation.status !== "PENDING") {
-            throw new ApplicationError("INVALID_STATE", `Cannot decline a quotation that is ${quotation.status}`, "VALIDATION");
+        if (quotation.status !== APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.PENDING) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, `Cannot decline a quotation that is ${quotation.status}`, ERROR_KINDS.VALIDATION);
         }
 
         const serviceRequest = await this._serviceRequestRepository.findById(quotation.service_request_id);
         if (!serviceRequest) {
-            throw new ApplicationError("REQUEST_NOT_FOUND", "Service request not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.REQUEST_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.SERVICE_REQUEST_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (serviceRequest.customer_id !== input.customerUserId) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to decline quotations for this request", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.QUOTATION_SUBMISSION.YOU_ARE_NOT_AUTHORIZED_TO_DECLINE_QUOTATIONS_FOR, ERROR_KINDS.AUTHENTICATION);
         }
 
-        const resolvedReason = input.reason && input.reason.trim() ? input.reason.trim() : "Declined by customer";
+        const resolvedReason = input.reason && input.reason.trim() ? input.reason.trim() : APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.DECLINED_BY_CUSTOMER;
 
         await this._quotationRepository.update(quotation.id, {
-            status: "REJECTED",
+            status: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.REJECTED,
             rejectionReason: resolvedReason
         });
 
@@ -49,9 +52,9 @@ export class RejectQuotationUseCase implements IUseCase<RejectQuotationInputDto,
             if (providerProfile) {
                 await this._createNotificationUseCase.execute({
                     recipientId: providerProfile.user_id,
-                    type: "QUOTATION_REJECTED",
-                    title: "Quotation Declined",
-                    title_code: "QUOTATION_REJECTED",
+                    type: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_REJECTED,
+                    title: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_DECLINED,
+                    title_code: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_REJECTED,
                     message: `The customer declined your quotation for "${serviceRequest.title}". Reason: ${resolvedReason}`
                 }).catch(() => null);
             }
@@ -59,7 +62,7 @@ export class RejectQuotationUseCase implements IUseCase<RejectQuotationInputDto,
 
         return QuotationMapper.toRejectQuotationResponseDto(
             quotation.id,
-            "REJECTED"
+            APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.REJECTED
         );
     }
 }

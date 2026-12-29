@@ -6,6 +6,10 @@ import { ISubscriptionPlanRepository } from "../../../../subscription/domain/rep
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { AddProviderServicesInputDto } from "../../dtos/provider/request/add-provider-service.dto";
 import { ProviderServiceResponseDto } from "../../dtos/provider/response/provider-service.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class AddProviderServicesUseCase implements IUseCase<AddProviderServicesInputDto, ProviderServiceResponseDto[]> {
     constructor(
@@ -18,7 +22,7 @@ export class AddProviderServicesUseCase implements IUseCase<AddProviderServicesI
     async execute(input: AddProviderServicesInputDto): Promise<ProviderServiceResponseDto[]> {
         const profile = await this._providerRepository.findById(input.userId);
         if (!profile) {
-            throw new ApplicationError("NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SERVICE_CATALOG.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (this._subscriptionRepository && this._planRepository) {
@@ -32,19 +36,19 @@ export class AddProviderServicesUseCase implements IUseCase<AddProviderServicesI
             const now = new Date();
             const isActive = Boolean(
                 sub &&
-                (sub.status === "ACTIVE" || sub.status === "TRIALING") &&
+                (sub.status === APPLICATION_CONSTANTS.SERVICE_CATALOG.ACTIVE || sub.status === APPLICATION_CONSTANTS.SERVICE_CATALOG.TRIALING) &&
                 new Date(sub.current_period_end) > now
             );
 
             if (isActive && sub) {
                 const plan = sub.plan || (await this._planRepository.findById(sub.plan_id));
-                const feat = plan?.features.find((f) => f.feature?.code === "provider_services_limit");
+                const feat = plan?.features.find((f) => f.feature?.code === APPLICATION_CONSTANTS.SERVICE_CATALOG.PROVIDER_SERVICES_LIMIT);
                 if (feat) {
                     allowedLimit = feat.limit_value ?? (feat.value ? Number(feat.value) : 3);
                 }
             } else {
-                const freePlan = await this._planRepository.findByTier("PROVIDER", "FREE");
-                const feat = freePlan?.features.find((f) => f.feature?.code === "provider_services_limit");
+                const freePlan = await this._planRepository.findByTier(USER_ROLES.PROVIDER, APPLICATION_CONSTANTS.SERVICE_CATALOG.FREE);
+                const feat = freePlan?.features.find((f) => f.feature?.code === APPLICATION_CONSTANTS.SERVICE_CATALOG.PROVIDER_SERVICES_LIMIT);
                 if (feat) {
                     allowedLimit = feat.limit_value ?? (feat.value ? Number(feat.value) : 3);
                 }
@@ -52,9 +56,9 @@ export class AddProviderServicesUseCase implements IUseCase<AddProviderServicesI
 
             if (allowedLimit !== -1 && totalCount > allowedLimit) {
                 throw new ApplicationError(
-                    "SUBSCRIPTION_LIMIT_EXCEEDED",
+                    ERROR_CODES.SUBSCRIPTION_LIMIT_EXCEEDED,
                     `Your current plan allows listing up to ${allowedLimit} services. You already have ${currentCount} active. Please upgrade your subscription to add more services.`,
-                    "AUTHORIZATION"
+                    ERROR_KINDS.AUTHORIZATION
                 );
             }
         }

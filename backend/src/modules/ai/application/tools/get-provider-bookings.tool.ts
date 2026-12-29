@@ -2,21 +2,23 @@ import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTo
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetProviderBookingsInputDto } from "../../../booking/application/dtos/request/get-booking.dto";
 import { ProviderBookingsResponseDto } from "../../../booking/application/dtos/response/provider-bookings-response.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface GetProviderBookingsToolArgs {
     status?: string;
 }
 
 export class GetProviderBookingsTool implements IAgentTool<GetProviderBookingsToolArgs> {
-    readonly name = "get_provider_bookings";
-    readonly supportedRoles = ["PROVIDER"] as const;
-    readonly description = "Retrieves assigned customer bookings and service jobs for this provider, including upcoming schedule, customer details, and job statuses.";
+    readonly name = APPLICATION_CONSTANTS.AI.GET_PROVIDER_BOOKINGS;
+    readonly supportedRoles = [USER_ROLES.PROVIDER] as const;
+    readonly description = APPLICATION_CONSTANTS.AI.RETRIEVES_ASSIGNED_CUSTOMER_BOOKINGS_AND_SERVICE;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {
             status: {
-                type: "string",
-                description: "Optional filter by status: 'CONFIRMED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', or 'ALL'",
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                description: APPLICATION_CONSTANTS.AI.OPTIONAL_FILTER_BY_STATUS_CONFIRMED_EN_ROUTE_IN_,
             },
         },
     };
@@ -28,7 +30,7 @@ export class GetProviderBookingsTool implements IAgentTool<GetProviderBookingsTo
     async execute(args: GetProviderBookingsToolArgs, context: ToolExecutionContext): Promise<unknown> {
         if (!context?.userId) {
             return {
-                error: "User authentication required to retrieve provider bookings",
+                error: APPLICATION_CONSTANTS.AI.USER_AUTHENTICATION_REQUIRED_TO_RETRIEVE_PROVIDE,
             };
         }
 
@@ -37,7 +39,7 @@ export class GetProviderBookingsTool implements IAgentTool<GetProviderBookingsTo
                 providerId: context.userId,
                 page: 1,
                 limit: 10,
-                status: args?.status && args.status !== "ALL" ? args.status : undefined,
+                status: args?.status && args.status !== APPLICATION_CONSTANTS.AI.ALL ? args.status : undefined,
             });
 
             return {
@@ -46,7 +48,7 @@ export class GetProviderBookingsTool implements IAgentTool<GetProviderBookingsTo
                 bookings: (result.bookings || []).map((b) => ({
                     id: b.id,
                     bookingNumber: b.bookingNumber,
-                    serviceTitle: b.serviceRequestTitle || b.categoryName || "Service Booking",
+                    serviceTitle: b.serviceRequestTitle || b.categoryName || APPLICATION_CONSTANTS.AI.SERVICE_BOOKING,
                     status: b.status,
                     scheduledDate: b.scheduledDate,
                     scheduledTime: b.scheduledTime,
@@ -57,7 +59,7 @@ export class GetProviderBookingsTool implements IAgentTool<GetProviderBookingsTo
                 })),
             };
         } catch (error) {
-            const msg = error instanceof Error ? error.message : "Failed to retrieve provider bookings";
+            const msg = error instanceof Error ? error.message : APPLICATION_CONSTANTS.AI.FAILED_TO_RETRIEVE_PROVIDER_BOOKINGS;
             return {
                 error: msg,
             };

@@ -6,6 +6,9 @@ import { ReviewResponseDto } from "../../dtos/response/review-response.dto";
 import { ReviewMapper } from "../../mappers/review.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class ReplyToReviewUseCase implements IUseCase<ReplyReviewRequestDto, ReviewResponseDto> {
   constructor(
@@ -15,15 +18,15 @@ export class ReplyToReviewUseCase implements IUseCase<ReplyReviewRequestDto, Rev
 
   async execute(input: ReplyReviewRequestDto): Promise<ReviewResponseDto> {
     if (!input.reviewId) {
-      throw new ApplicationError("MISSING_REVIEW_ID", "Review ID is required", "VALIDATION");
+      throw new ApplicationError(ERROR_CODES.MISSING_REVIEW_ID, ERROR_MESSAGES.REVIEWS.REVIEW_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
     }
     if (!input.replyText || !input.replyText.trim()) {
-      throw new ApplicationError("MISSING_REPLY_TEXT", "Reply text cannot be empty", "VALIDATION");
+      throw new ApplicationError(ERROR_CODES.MISSING_REPLY_TEXT, ERROR_MESSAGES.REVIEWS.REPLY_TEXT_CANNOT_BE_EMPTY, ERROR_KINDS.VALIDATION);
     }
 
     const existing = await this._reviewRepo.findById(input.reviewId);
     if (!existing) {
-      throw new ApplicationError("REVIEW_NOT_FOUND", "Review not found", "NOT_FOUND");
+      throw new ApplicationError(ERROR_CODES.REVIEW_NOT_FOUND, ERROR_MESSAGES.REVIEWS.REVIEW_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
     }
 
     if (
@@ -32,22 +35,22 @@ export class ReplyToReviewUseCase implements IUseCase<ReplyReviewRequestDto, Rev
       existing.providerUserId !== input.providerId &&
       existing.providerId !== input.providerId
     ) {
-      throw new ApplicationError("FORBIDDEN", "You can only reply to your own reviews", "AUTHORIZATION");
+      throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.REVIEWS.YOU_CAN_ONLY_REPLY_TO_YOUR_OWN_REVIEWS, ERROR_KINDS.AUTHORIZATION);
     }
 
     const updated = await this._reviewRepo.replyToReview(input.reviewId, input.replyText.trim());
     if (!updated) {
-      throw new ApplicationError("REPLY_FAILED", "Failed to record reply to review", "INTERNAL");
+      throw new ApplicationError(ERROR_CODES.REPLY_FAILED, ERROR_MESSAGES.REVIEWS.FAILED_TO_RECORD_REPLY_TO_REVIEW, ERROR_KINDS.INTERNAL);
     }
 
     if (this._notificationUseCase && existing.customerId) {
       try {
         await this._notificationUseCase.execute({
           recipientId: existing.customerId,
-          type: "REVIEW_REPLIED",
-          title_code: "REVIEW_REPLIED",
-          title: "Provider Replied to Your Review",
-          message: "The service provider has posted a public response to your review."
+          type: APPLICATION_CONSTANTS.REVIEWS.REVIEW_REPLIED,
+          title_code: APPLICATION_CONSTANTS.REVIEWS.REVIEW_REPLIED,
+          title: APPLICATION_CONSTANTS.REVIEWS.PROVIDER_REPLIED_TO_YOUR_REVIEW,
+          message: APPLICATION_CONSTANTS.REVIEWS.THE_SERVICE_PROVIDER_HAS_POSTED_A_PUBLIC_RESPONS
         });
       } catch {}
     }

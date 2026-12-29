@@ -4,6 +4,8 @@ import { IPasswordHasher } from "../../../../../shared/interfaces/services/IPass
 import type { IOtpGenerator } from "../../../../../shared/interfaces/services/IOtpGenerator.service";
 import type { IEmailSender } from "../../../../../shared/interfaces/services/IEmailSender.service";
 import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export type ResendOtpOutput = {
     expiresIn: number;
@@ -19,17 +21,17 @@ export default class ResendOtpUseCase implements IUseCase<string, ResendOtpOutpu
 
     async execute(registrationId: string): Promise<ResendOtpOutput> {
         if (!registrationId) {
-            throw new ApplicationError("REGISTRATION_EXPIRED", "Registration session expired", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.REGISTRATION_EXPIRED, ERROR_MESSAGES.AUTH.REGISTRATION_SESSION_EXPIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const data = await this._pendingRegistrationStore.get(registrationId);
         
         if (!data) {
-            throw new ApplicationError("REGISTRATION_EXPIRED", "Registration session expired", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.REGISTRATION_EXPIRED, ERROR_MESSAGES.AUTH.REGISTRATION_SESSION_EXPIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         if (data.attempts >= 5) {
-            throw new ApplicationError("MAX_ATTEMPTS", "Maximum attempts reached", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.MAX_ATTEMPTS, ERROR_MESSAGES.AUTH.MAXIMUM_ATTEMPTS_REACHED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const otp = this._otpGenerate.generate();

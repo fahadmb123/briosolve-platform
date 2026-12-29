@@ -6,6 +6,7 @@ import { CategoryMapper, CategoryRecord } from "../../application/mappers/catego
 import { GetCategoriesDto } from "../../application/dtos/category/response/get-categories.dto";
 import { AddCategoryUseCaseInputDto } from "../../application/dtos/category/request/add-category.dto";
 import { UpdateCategoryUseCaseDto } from "../../application/dtos/category/request/update-category.dto";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 
 
@@ -13,7 +14,7 @@ import { UpdateCategoryUseCaseDto } from "../../application/dtos/category/reques
 export class CategoryRepository implements ICategoryRepository{
     async findById(id: string): Promise<Category | null> {
         const category = await db.orm.public.categories
-            .include("services")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICES)
             .where({ id })
             .first()
         if (!category) return null
@@ -23,12 +24,12 @@ export class CategoryRepository implements ICategoryRepository{
     async findByName(name:string):Promise<Category | null> {
         const trimmed = name.trim().toLowerCase();
         let category = await db.orm.public.categories
-            .include("services")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICES)
             .where({ name: trimmed as Varchar<100> })
             .first();
         if (!category) {
             category = await db.orm.public.categories
-                .include("services")
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICES)
                 .where((c) => c.name.ilike(trimmed))
                 .first();
         }
@@ -50,7 +51,7 @@ export class CategoryRepository implements ICategoryRepository{
         }
 
         const categories = await query
-            .include("services")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICES)
             .orderBy((category) => category.updated_at.desc())
             .offset(skip)
             .limit(limit)

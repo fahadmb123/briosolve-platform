@@ -1,5 +1,6 @@
 import { CreatePaymentOrderResponseDto } from "../dtos/response/create-payment-order-response.dto";
 import { VerifyPaymentResponseDto } from "../dtos/response/verify-payment-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export class PaymentMapper {
     static toCreatePaymentOrderResponseDto(
@@ -19,9 +20,9 @@ export class PaymentMapper {
             keyId,
             quotationId,
             serviceRequestId,
-            customerName: customerUser?.name ?? "Customer",
-            customerEmail: customerUser?.email ?? "",
-            customerPhone: customerUser?.phone ?? ""
+            customerName: customerUser?.name ?? APPLICATION_CONSTANTS.PAYMENT.CUSTOMER,
+            customerEmail: customerUser?.email ?? APPLICATION_CONSTANTS.PAYMENT.EMPTY,
+            customerPhone: customerUser?.phone ?? APPLICATION_CONSTANTS.PAYMENT.EMPTY
         };
     }
 

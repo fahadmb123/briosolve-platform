@@ -1,5 +1,6 @@
 import { AiChatSession } from "../../domain/entities/aiSession.entity";
 import { AiChatSessionResponseDto } from "../dtos/response/chat-session.response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export class AiSessionMapper {
     private static parseDate(val: unknown): Date {
@@ -19,7 +20,7 @@ export class AiSessionMapper {
         return new AiChatSession({
             id: record.id,
             userId: record.user_id,
-            title: record.title ?? "",
+            title: record.title ?? APPLICATION_CONSTANTS.AI.EMPTY,
             createdAt: this.parseDate(record.created_at),
             updatedAt: this.parseDate(record.updated_at),
         });

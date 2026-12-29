@@ -7,6 +7,9 @@ import { MessageMapper } from "../../mappers/message.mapper";
 import { IMessageDelivery } from "../../interfaces/IMessageDelivery";
 import { SendMessageRequestDto } from "../../dtos/request/message/send-message.dto";
 import { MessageResponseDto } from "../../dtos/response/message/message-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class SendMessageUseCase implements IUseCase<SendMessageRequestDto, MessageResponseDto> {
     constructor(
@@ -19,17 +22,17 @@ export class SendMessageUseCase implements IUseCase<SendMessageRequestDto, Messa
     async execute(input: SendMessageRequestDto): Promise<MessageResponseDto> {
         if (!input.conversationId || !input.senderId) {
             throw new ApplicationError(
-                "VALIDATION_ERROR",
-                "Conversation ID and Sender ID are required",
-                "VALIDATION"
+                ERROR_CODES.VALIDATION_ERROR,
+                ERROR_MESSAGES.CHAT.CONVERSATION_ID_AND_SENDER_ID_ARE_REQUIRED,
+                ERROR_KINDS.VALIDATION
             );
         }
 
         if (!input.content || !input.content.trim()) {
             throw new ApplicationError(
-                "MESSAGE_CONTENT_REQUIRED",
-                "Message content cannot be empty",
-                "VALIDATION"
+                ERROR_CODES.MESSAGE_CONTENT_REQUIRED,
+                ERROR_MESSAGES.CHAT.MESSAGE_CONTENT_CANNOT_BE_EMPTY,
+                ERROR_KINDS.VALIDATION
             );
         }
 
@@ -37,17 +40,17 @@ export class SendMessageUseCase implements IUseCase<SendMessageRequestDto, Messa
 
         if (!conversation) {
             throw new ApplicationError(
-                "CONVERSATION_NOT_FOUND",
-                "Conversation not found",
-                "NOT_FOUND"
+                ERROR_CODES.CONVERSATION_NOT_FOUND,
+                ERROR_MESSAGES.CHAT.CONVERSATION_NOT_FOUND,
+                ERROR_KINDS.NOT_FOUND
             );
         }
 
-        if (conversation.status !== "ACTIVE") {
+        if (conversation.status !== APPLICATION_CONSTANTS.CHAT.ACTIVE) {
             throw new ApplicationError(
-                "CONVERSATION_INACTIVE",
-                "This conversation is not active",
-                "VALIDATION"
+                ERROR_CODES.CONVERSATION_INACTIVE,
+                ERROR_MESSAGES.CHAT.THIS_CONVERSATION_IS_NOT_ACTIVE,
+                ERROR_KINDS.VALIDATION
             );
         }
 
@@ -56,9 +59,9 @@ export class SendMessageUseCase implements IUseCase<SendMessageRequestDto, Messa
 
         if (!participant) {
             throw new ApplicationError(
-                "NOT_CONVERSATION_PARTICIPANT",
-                "You are not a participant of this conversation",
-                "AUTHORIZATION"
+                ERROR_CODES.NOT_CONVERSATION_PARTICIPANT,
+                ERROR_MESSAGES.CHAT.YOU_ARE_NOT_A_PARTICIPANT_OF_THIS_CONVERSATION,
+                ERROR_KINDS.AUTHORIZATION
             );
         }
 
@@ -71,9 +74,9 @@ export class SendMessageUseCase implements IUseCase<SendMessageRequestDto, Messa
 
         if (!message) {
             throw new ApplicationError(
-                "MESSAGE_SEND_FAILED",
-                "Failed to send message",
-                "INTERNAL"
+                ERROR_CODES.MESSAGE_SEND_FAILED,
+                ERROR_MESSAGES.CHAT.FAILED_TO_SEND_MESSAGE,
+                ERROR_KINDS.INTERNAL
             );
         }
 

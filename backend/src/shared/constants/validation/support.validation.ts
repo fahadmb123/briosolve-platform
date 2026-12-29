@@ -1,0 +1,15 @@
+export const SUPPORT_VALIDATION = {
+  CATEGORY_IS_REQUIRED: "Category is required",
+  CATEGORY_LABEL_IS_REQUIRED: "Category label is required",
+  SUBJECT_MUST_BE_AT_LEAST_5_CHARACTERS: "Subject must be at least 5 characters",
+  SUBJECT_CANNOT_EXCEED_200_CHARACTERS: "Subject cannot exceed 200 characters",
+  DESCRIPTION_MUST_BE_AT_LEAST_15_CHARACTERS: "Description must be at least 15 characters",
+  DESCRIPTION_CANNOT_EXCEED_2000_CHARACTERS: "Description cannot exceed 2000 characters",
+  BOOKING: "BOOKING",
+  PLEASE_SELECT_A_BOOKING_TO_LINK_WITH_THIS_TICKET: "Please select a booking to link with this ticket",
+  TARGETID: "targetId",
+  OPEN: "OPEN",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  RESOLVED: "RESOLVED",
+  CLOSED: "CLOSED",
+} as const;

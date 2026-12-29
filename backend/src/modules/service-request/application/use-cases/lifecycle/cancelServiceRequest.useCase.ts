@@ -8,6 +8,9 @@ import { CreateNotificationRequestDto } from "../../../../notification/applicati
 import { CreateBulkNotificationRequestDto } from "../../../../notification/application/dtos/request/create-bulk-notifications.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
 import { logger } from "../../../../../shared/logger/logger";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export interface CancelServiceRequestInputDto {
     customerId: string;
@@ -24,22 +27,22 @@ export class CancelServiceRequestUseCase implements IUseCase<CancelServiceReques
 
     async execute(input: CancelServiceRequestInputDto): Promise<ServiceRequestResponseDto> {
         if (!input.customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
         if (!input.requestId) {
-            throw new ApplicationError("VALIDATION", "Request ID is required", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.VALIDATION, ERROR_MESSAGES.SERVICE_REQUEST.REQUEST_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
         }
 
         const cancelled = await this._serviceRequestRepository.cancel(input.requestId, input.customerId);
         if (!cancelled) {
-            throw new ApplicationError("NOT_FOUND", "Service request not found or cannot be cancelled", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SERVICE_REQUEST.SERVICE_REQUEST_NOT_FOUND_OR_CANNOT_BE_CANCELLED, ERROR_KINDS.NOT_FOUND);
         }
 
         const customerNotification: CreateNotificationRequestDto = {
             recipientId: input.customerId,
-            type: "INFO",
-            title_code: "SERVICE_REQUEST_CANCELLED",
-            title: "Service Request Cancelled",
+            type: APPLICATION_CONSTANTS.SERVICE_REQUEST.INFO,
+            title_code: APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUEST_CANCELLED,
+            title: APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUEST_CANCELLED_2,
             message: `Your service request "${cancelled.title}" has been cancelled.`
         };
 
@@ -48,7 +51,7 @@ export class CancelServiceRequestUseCase implements IUseCase<CancelServiceReques
         } catch (error) {
             logger.error(
                 { err: error, customerId: input.customerId, requestId: input.requestId },
-                "Failed to create service request cancellation notification"
+                APPLICATION_CONSTANTS.SERVICE_REQUEST.FAILED_TO_CREATE_SERVICE_REQUEST_CANCELLATION_NO
             );
         }
 
@@ -61,17 +64,17 @@ export class CancelServiceRequestUseCase implements IUseCase<CancelServiceReques
             if (providerUserIds.length > 0) {
                 const bulkNotification: CreateBulkNotificationRequestDto = {
                     recipientIds: providerUserIds,
-                    title: "Service Request Cancelled",
-                    title_code: "SERVICE_REQUEST_CANCELLED",
+                    title: APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUEST_CANCELLED_2,
+                    title_code: APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUEST_CANCELLED,
                     message: `Service request "${cancelled.title}" has been cancelled by the customer.`,
-                    type: "INFO"
+                    type: APPLICATION_CONSTANTS.SERVICE_REQUEST.INFO
                 };
                 await this._createBulkNotificationUseCase.execute(bulkNotification);
             }
         } catch (error) {
             logger.error(
                 { err: error, requestId: input.requestId },
-                "Failed to notify matched providers about cancelled service request"
+                APPLICATION_CONSTANTS.SERVICE_REQUEST.FAILED_TO_NOTIFY_MATCHED_PROVIDERS_ABOUT_CANCELL
             );
         }
 

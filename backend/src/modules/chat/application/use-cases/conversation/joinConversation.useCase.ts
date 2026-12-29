@@ -2,6 +2,8 @@ import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { IConversationParticipantRepository } from "../../../domain/repositories/IConversationParticipantRepository";
 import { JoinConversationRequestDto } from "../../dtos/request/conversation/join-conversation.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class JoinConversationUseCase implements IUseCase<JoinConversationRequestDto, void> {
     constructor(
@@ -11,9 +13,9 @@ export class JoinConversationUseCase implements IUseCase<JoinConversationRequest
     async execute(input: JoinConversationRequestDto): Promise<void> {
         if (!input.conversationId || !input.userId) {
             throw new ApplicationError(
-                "VALIDATION_ERROR",
-                "Conversation ID and User ID are required",
-                "VALIDATION"
+                ERROR_CODES.VALIDATION_ERROR,
+                ERROR_MESSAGES.CHAT.CONVERSATION_ID_AND_USER_ID_ARE_REQUIRED,
+                ERROR_KINDS.VALIDATION
             );
         }
 
@@ -24,9 +26,9 @@ export class JoinConversationUseCase implements IUseCase<JoinConversationRequest
 
         if (!participant) {
             throw new ApplicationError(
-                "NOT_CONVERSATION_PARTICIPANT",
-                "You are not a participant of this conversation",
-                "AUTHORIZATION"
+                ERROR_CODES.NOT_CONVERSATION_PARTICIPANT,
+                ERROR_MESSAGES.CHAT.YOU_ARE_NOT_A_PARTICIPANT_OF_THIS_CONVERSATION,
+                ERROR_KINDS.AUTHORIZATION
             );
         }
     }

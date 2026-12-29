@@ -4,6 +4,7 @@ import { SupportTicket, SupportTicketMessage, TicketStatus } from "../../domain/
 import { ISupportTicketRepository, GetUserTicketsParams, UserTicketsResult, GetAdminTicketsParams, AdminTicketsResult } from "../../domain/repositories/ISupportTicket.repository";
 import { CreateTicketRequestDto } from "../../application/dtos/request/create-ticket.dto";
 import { SupportTicketMapper } from "../../application/mappers/support-ticket.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaSupportTicketRepository implements ISupportTicketRepository {
   async createTicket(input: CreateTicketRequestDto): Promise<SupportTicket> {
@@ -39,11 +40,11 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
       try {
         const u = await db.orm.public.users.where({ id: record.creator_id as never }).first();
         if (u) {
-          creatorName = (u as unknown as { name?: string; email?: string }).name || (u as unknown as { name?: string; email?: string }).email || "User";
+          creatorName = (u as unknown as { name?: string; email?: string }).name || (u as unknown as { name?: string; email?: string }).email || INFRASTRUCTURE_CONSTANTS.SUPPORT.USER;
           creatorEmail = (u as unknown as { name?: string; email?: string }).email || null;
         }
       } catch {
-        creatorName = "User";
+        creatorName = INFRASTRUCTURE_CONSTANTS.SUPPORT.USER;
       }
     }
 
@@ -57,11 +58,11 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
 
     let query = db.orm.public.support_tickets.where({ creator_id: params.userId as never });
 
-    if (params.status && params.status !== "ALL") {
-      if (params.status === "ACTIVE") {
-        query = query.where((t) => t.status.in(["OPEN", "UNDER_REVIEW"]));
-      } else if (params.status === "RESOLVED") {
-        query = query.where((t) => t.status.in(["RESOLVED", "CLOSED"]));
+    if (params.status && params.status !== INFRASTRUCTURE_CONSTANTS.SUPPORT.ALL) {
+      if (params.status === INFRASTRUCTURE_CONSTANTS.SUPPORT.ACTIVE) {
+        query = query.where((t) => t.status.in([INFRASTRUCTURE_CONSTANTS.SUPPORT.OPEN, INFRASTRUCTURE_CONSTANTS.SUPPORT.UNDER_REVIEW]));
+      } else if (params.status === INFRASTRUCTURE_CONSTANTS.SUPPORT.RESOLVED) {
+        query = query.where((t) => t.status.in([INFRASTRUCTURE_CONSTANTS.SUPPORT.RESOLVED, INFRASTRUCTURE_CONSTANTS.SUPPORT.CLOSED]));
       } else {
         query = query.where({ status: params.status as never });
       }
@@ -69,7 +70,7 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
 
     if (params.search && params.search.trim()) {
       const term = `%${params.search.trim()}%`;
-      if (params.search.trim().toUpperCase().startsWith("TK")) {
+      if (params.search.trim().toUpperCase().startsWith(INFRASTRUCTURE_CONSTANTS.SUPPORT.TK)) {
         query = query.where((t) => t.ticket_number.ilike(term));
       } else {
         query = query.where((t) => t.subject.ilike(term));
@@ -85,12 +86,12 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
 
     const activeCounts = await db.orm.public.support_tickets
       .where({ creator_id: params.userId as never })
-      .where((t) => t.status.in(["OPEN", "UNDER_REVIEW"]))
+      .where((t) => t.status.in([INFRASTRUCTURE_CONSTANTS.SUPPORT.OPEN, INFRASTRUCTURE_CONSTANTS.SUPPORT.UNDER_REVIEW]))
       .aggregate((agg) => ({ count: agg.count() }));
 
     const resolvedCounts = await db.orm.public.support_tickets
       .where({ creator_id: params.userId as never })
-      .where((t) => t.status.in(["RESOLVED", "CLOSED"]))
+      .where((t) => t.status.in([INFRASTRUCTURE_CONSTANTS.SUPPORT.RESOLVED, INFRASTRUCTURE_CONSTANTS.SUPPORT.CLOSED]))
       .aggregate((agg) => ({ count: agg.count() }));
 
     const counts = {
@@ -124,7 +125,7 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
 
     let query = db.orm.public.support_tickets;
 
-    if (params.status && params.status !== "ALL") {
+    if (params.status && params.status !== INFRASTRUCTURE_CONSTANTS.SUPPORT.ALL) {
       query = query.where({ status: params.status as never });
     }
 
@@ -134,7 +135,7 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
 
     if (params.search && params.search.trim()) {
       const term = `%${params.search.trim()}%`;
-      if (params.search.trim().toUpperCase().startsWith("TK")) {
+      if (params.search.trim().toUpperCase().startsWith(INFRASTRUCTURE_CONSTANTS.SUPPORT.TK)) {
         query = query.where((t) => t.ticket_number.ilike(term));
       } else {
         query = query.where((t) => t.subject.ilike(term));
@@ -145,7 +146,7 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
     const total = Number(totalResult?.total || 0);
 
     const openCountResult = await db.orm.public.support_tickets
-      .where({ status: "OPEN" as never })
+      .where({ status: INFRASTRUCTURE_CONSTANTS.SUPPORT.OPEN as never })
       .aggregate((agg) => ({ count: agg.count() }));
     const openCount = Number(openCountResult?.count || 0);
 
@@ -162,12 +163,12 @@ export class PrismaSupportTicketRepository implements ISupportTicketRepository {
         const u = await db.orm.public.users.where({ id: uid as never }).first();
         if (u) {
           usersMap.set(uid, {
-            name: (u as unknown as { name?: string; email?: string }).name || (u as unknown as { name?: string; email?: string }).email || "User",
-            email: (u as unknown as { name?: string; email?: string }).email || ""
+            name: (u as unknown as { name?: string; email?: string }).name || (u as unknown as { name?: string; email?: string }).email || INFRASTRUCTURE_CONSTANTS.SUPPORT.USER,
+            email: (u as unknown as { name?: string; email?: string }).email || INFRASTRUCTURE_CONSTANTS.SUPPORT.EMPTY
           });
         }
       } catch {
-        usersMap.set(uid, { name: "User", email: "" });
+        usersMap.set(uid, { name: INFRASTRUCTURE_CONSTANTS.SUPPORT.USER, email: INFRASTRUCTURE_CONSTANTS.SUPPORT.EMPTY });
       }
     }
 

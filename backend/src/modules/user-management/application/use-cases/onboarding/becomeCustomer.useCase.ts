@@ -9,6 +9,10 @@ import { BecomeCustomerInputDto } from "../../dtos/request/onboading/become-cust
 import { IProviderServiceRepository } from "../../../../service-catalog/domain/repositories/IProviderServiceRepository";
 import { IVerificationDocumentRepository } from "../../../../kyc-verification/domain/repositories/IVerificationDocumentRepository";
 import { IVerificationFileRepository } from "../../../../kyc-verification/domain/repositories/IVerificationFileRepository";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 
 
@@ -27,7 +31,7 @@ export class BecomeCustomerUseCase implements IUseCase<BecomeCustomerInputDto,vo
     async execute(input: BecomeCustomerInputDto): Promise<void> {
         const session = await this._pendingRegistrationStore.get(input.registrationId);
 
-        if (!session || session.for !== "BECOME_CUSTOMER" || !(session as { isVerified?: boolean }).isVerified) throw new ApplicationError("UNAUTHORIZED", "Please verify your email before proceeding", "AUTHENTICATION")
+        if (!session || session.for !== APPLICATION_CONSTANTS.USER_MANAGEMENT.BECOME_CUSTOMER || !(session as { isVerified?: boolean }).isVerified) throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.USER_MANAGEMENT.PLEASE_VERIFY_YOUR_EMAIL_BEFORE_PROCEEDING, ERROR_KINDS.AUTHENTICATION)
 
         const userId = (session as { userId: string }).userId;
 
@@ -35,11 +39,11 @@ export class BecomeCustomerUseCase implements IUseCase<BecomeCustomerInputDto,vo
         
         const providerProfile = await this._providerRepository.findProfileByUserId(userId)
 
-        if (!user) throw new ApplicationError("NOT_FOUND", "User not found", "NOT_FOUND");
+        if (!user) throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.USER_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
 
-        if (!providerProfile) throw new ApplicationError("NOT_FOUND", "Profile not found", "NOT_FOUND")
+        if (!providerProfile) throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND)
 
-        if (user.role !== "PROVIDER") throw new ApplicationError("BAD_REQUEST", "Only providers can become customers", "CONFLICT")
+        if (user.role !== USER_ROLES.PROVIDER) throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.USER_MANAGEMENT.ONLY_PROVIDERS_CAN_BECOME_CUSTOMERS, ERROR_KINDS.CONFLICT)
 
         const documents = await this._providerVerificationDocumentsRepository.findByProviderId(providerProfile.id);
 
@@ -59,7 +63,7 @@ export class BecomeCustomerUseCase implements IUseCase<BecomeCustomerInputDto,vo
 
         await this._providerRepository.deleteByUserId(userId);
 
-        await this._userRepository.update(userId, { role: "CUSTOMER" });
+        await this._userRepository.update(userId, { role: USER_ROLES.CUSTOMER });
 
         await this._customerRepository.createCustomerProfile(userId);
         

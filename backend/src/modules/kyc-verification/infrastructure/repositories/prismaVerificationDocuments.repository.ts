@@ -13,6 +13,7 @@ import { UpdateVerificationDocumentRepositoryDto } from "../../application/dtos/
 import { CreateVerificationDocumentInputDto } from "../../application/dtos/verification-document/request/create-verification-document.dto";
 import { GetAdminKycRequestsInput } from "../../application/dtos/admin/request/get-admin-kyc.dto";
 import { AdminKycStats, GetAdminKycResponse } from "../../application/dtos/admin/response/get-admin-kyc.dto";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 
 
@@ -22,7 +23,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
         
         const record = await db.orm.public.provider_verification_documents
             .where({ id: id as never })
-            .include("files")
+            .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.FILES)
             .first();
 
         if (!record) return null;
@@ -34,7 +35,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
         
         const records = await db.orm.public.provider_verification_documents
             .where({ provider_id: providerId as never })
-            .include("files")
+            .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.FILES)
             .orderBy((doc) => doc.updated_at.desc())
             .all();
 
@@ -46,7 +47,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
     async findByProviderAndType(providerId: string, documentType: VerificationDocumentType): Promise<VerificationDocument | null> {
         const record = await db.orm.public.provider_verification_documents
             .where({ provider_id: providerId as never, document_type: documentType as never })
-            .include("files")
+            .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.FILES)
             .first();
 
         if (!record) return null;
@@ -67,7 +68,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
                     .where({ id: documentId as never })
                     .update({
                         document_name: input.document_name,
-                        status: 'PENDING',
+                        status: INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PENDING,
                         rejection_reason: null,
                         updated_at: Temporal.Now.instant()
                     } as never);
@@ -103,14 +104,14 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
                 await tx.orm.public.provider_profiles
                     .where({ id: input.provider_id as never })
                     .update({
-                        kyc_status: 'PENDING',
+                        kyc_status: INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PENDING,
                         updated_at: Temporal.Now.instant()
                     } as never);
             }
 
             const record = await tx.orm.public.provider_verification_documents
                 .where({ id: documentId as never })
-                .include("files")
+                .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.FILES)
                 .first();
 
             return VerificationDocumentMapper.toDomain(record!);
@@ -120,7 +121,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
     async updateDocument(id: string, input: UpdateVerificationDocumentRepositoryDto): Promise<VerificationDocument | null> {
         return await db.transaction(async (tx) => {
             const updateData: Record<string, unknown> = {
-                status: 'PENDING',
+                status: INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PENDING,
                 rejection_reason: null,
                 updated_at: Temporal.Now.instant()
             };
@@ -157,7 +158,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
 
             const docRecord = await tx.orm.public.provider_verification_documents
                 .where({ id: id as never })
-                .include("files")
+                .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.FILES)
                 .first();
 
             if (docRecord) {
@@ -169,7 +170,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
                     await tx.orm.public.provider_profiles
                         .where({ id: docRecord.provider_id as never })
                         .update({
-                            kyc_status: 'PENDING',
+                            kyc_status: INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PENDING,
                             updated_at: Temporal.Now.instant()
                         } as never);
                 }
@@ -217,7 +218,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
 
             const remainingDocsRecords = await tx.orm.public.provider_verification_documents
                 .where({ provider_id: doc.provider_id as never })
-                .include("files")
+                .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.FILES)
                 .all();
 
             const remainingDocs = remainingDocsRecords.map((r) =>
@@ -228,15 +229,15 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
                 await tx.orm.public.provider_profiles
                     .where({ id: doc.provider_id as never })
                     .update({
-                        kyc_status: 'NOT_SUBMITTED',
+                        kyc_status: INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.NOT_SUBMITTED,
                         updated_at: Temporal.Now.instant()
                     } as never);
             } else {
-                const hasIdentityApproved = remainingDocs.some((d) => d.document_type === "IDENTITY" && d.status === "APPROVED");
-                const hasCertificateApproved = remainingDocs.some((d) => d.document_type === "CERTIFICATE" && d.status === "APPROVED");
+                const hasIdentityApproved = remainingDocs.some((d) => d.document_type === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.IDENTITY && d.status === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.APPROVED);
+                const hasCertificateApproved = remainingDocs.some((d) => d.document_type === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.CERTIFICATE && d.status === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.APPROVED);
                 const bothApproved = hasIdentityApproved && hasCertificateApproved;
-                const allRejected = remainingDocs.every((d) => d.status === "REJECTED");
-                const newKycStatus = bothApproved ? "APPROVED" : allRejected ? "REJECTED" : "PENDING";
+                const allRejected = remainingDocs.every((d) => d.status === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.REJECTED);
+                const newKycStatus = bothApproved ? INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.APPROVED : allRejected ? INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.REJECTED : INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PENDING;
                 await tx.orm.public.provider_profiles
                     .where({ id: doc.provider_id as never })
                     .update({
@@ -251,9 +252,9 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
 
     async getAllProfilesWithVerifications(): Promise<VerificationProfile[]> {
         const records = await db.orm.public.provider_profiles
-            .include("user")
-            .include("services", (s) => s.include("service"))
-            .include("verification_documents", (d) => d.include("files"))
+            .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.USER)
+            .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.SERVICES, (s) => s.include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.SERVICE))
+            .include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.VERIFICATION_DOCUMENTS, (d) => d.include(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.FILES))
             .all();
 
         return records.map((record) => VerificationProfileMapper.toDomain(record));
@@ -276,12 +277,12 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
 
         let filtered = submittedProfiles;
 
-        if (input.status && input.status !== "ALL") {
-            if (input.status === "PENDING") {
+        if (input.status && input.status !== INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.ALL) {
+            if (input.status === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PENDING) {
                 filtered = filtered.filter((p) => p.hasPendingDocuments());
-            } else if (input.status === "APPROVED") {
+            } else if (input.status === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.APPROVED) {
                 filtered = filtered.filter((p) => p.areAllDocumentsApproved());
-            } else if (input.status === "REJECTED") {
+            } else if (input.status === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.REJECTED) {
                 filtered = filtered.filter((p) => p.hasRejectedDocuments());
             }
         }
@@ -290,7 +291,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
             filtered = filtered.filter((p) => p.matchesSearch(input.search!));
         }
 
-        if (input.sort === "asc") {
+        if (input.sort === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.ASC) {
             filtered.sort((a, b) => a.updated_at.getTime() - b.updated_at.getTime());
         } else {
             filtered.sort((a, b) => b.updated_at.getTime() - a.updated_at.getTime());
@@ -317,7 +318,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
         }
 
         if (!profile) {
-            throw new Error("Provider profile not found");
+            throw new Error(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PROVIDER_PROFILE_NOT_FOUND);
         }
 
         return (profile as unknown as { id: string }).id as string;
@@ -335,7 +336,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
         }
 
         if (!profile) {
-            throw new Error("Provider profile not found");
+            throw new Error(INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.PROVIDER_PROFILE_NOT_FOUND);
         }
 
         return (profile as unknown as { user_id: string }).user_id as string;
@@ -346,7 +347,7 @@ export class VerificationDocumentRepository implements IVerificationDocumentRepo
             .where({ id: input.documentId as never })
             .update({
                 status: input.status as never,
-                rejection_reason: (input.status === "REJECTED" ? input.rejectionReason || "Verification rejected" : null) as never,
+                rejection_reason: (input.status === INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.REJECTED ? input.rejectionReason || INFRASTRUCTURE_CONSTANTS.KYC_VERIFICATION.VERIFICATION_REJECTED : null) as never,
                 updated_at: Temporal.Now.instant(),
             } as never);
     }

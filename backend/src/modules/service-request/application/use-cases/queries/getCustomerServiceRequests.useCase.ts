@@ -2,6 +2,8 @@ import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
 import { IServiceRequestRepository } from "../../../domain/repositories/IServiceRequestRepository";
 import { GetCustomerRequestsOutputDto } from "../../dtos/response/service-request.dto";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export interface GetCustomerServiceRequestsInputDto {
     customerId: string;
@@ -19,7 +21,7 @@ export class GetCustomerServiceRequestsUseCase implements IUseCase<GetCustomerSe
 
     async execute(input: GetCustomerServiceRequestsInputDto): Promise<GetCustomerRequestsOutputDto> {
         if (!input.customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const page = input.page || 1;

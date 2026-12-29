@@ -1,6 +1,7 @@
 export const USER_ROLES = {
   CUSTOMER: "CUSTOMER",
   PROVIDER: "PROVIDER",
+  ADMIN: "ADMIN",
 } as const;
 
 export const ACCOUNT_STATUS = {
@@ -47,4 +48,20 @@ export const AI_LIMIT_KEYS = {
 export const TYPE_NAMES = {
   STRING: "string",
   NUMBER: "number",
+} as const;
+
+
+export const BOOKING_PAYMENT_STATUS = {
+  ADVANCE_PAID: "ADVANCE_PAID",
+} as const;
+
+export const KYC_STATUS = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+} as const;
+
+export const KYC_DOCUMENT_TYPES = {
+  IDENTITY: "IDENTITY",
+  CERTIFICATE: "CERTIFICATE",
 } as const;

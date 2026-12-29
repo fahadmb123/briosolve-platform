@@ -10,6 +10,10 @@ import {
     buildQuotationComparisonUserPrompt,
     QuotationComparisonBidPayload
 } from "../../prompts";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsRequestDto, CompareQuotationsResponseDto> {
     constructor(
@@ -19,31 +23,31 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
 
     async execute(input: CompareQuotationsRequestDto): Promise<CompareQuotationsResponseDto> {
         if (!input.serviceRequestId) {
-            throw new ApplicationError("MISSING_SERVICE_REQUEST_ID", "Service request ID is required", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.MISSING_SERVICE_REQUEST_ID, ERROR_MESSAGES.AI.SERVICE_REQUEST_ID_IS_REQUIRED, ERROR_KINDS.VALIDATION);
         }
 
         const quotationResult = await this._getRequestQuotationsUseCase.execute({
             serviceRequestId: input.serviceRequestId,
             userId: input.userId,
-            userRole: "CUSTOMER"
+            userRole: USER_ROLES.CUSTOMER
         });
 
         const quotations = quotationResult.quotations || [];
         if (quotations.length === 0) {
-            throw new ApplicationError("NO_QUOTATIONS_AVAILABLE", "No quotations have been submitted for this request yet", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NO_QUOTATIONS_AVAILABLE, ERROR_MESSAGES.AI.NO_QUOTATIONS_HAVE_BEEN_SUBMITTED_FOR_THIS_REQUE, ERROR_KINDS.NOT_FOUND);
         }
 
         const activeQuotations = quotations.filter(
-            (q) => q.status !== "EXPIRED" && q.status !== "REJECTED" && q.status !== "WITHDRAWN"
+            (q) => q.status !== APPLICATION_CONSTANTS.AI.EXPIRED && q.status !== APPLICATION_CONSTANTS.AI.REJECTED && q.status !== APPLICATION_CONSTANTS.AI.WITHDRAWN
         );
-        const expiredCount = quotations.filter((q) => q.status === "EXPIRED").length;
+        const expiredCount = quotations.filter((q) => q.status === APPLICATION_CONSTANTS.AI.EXPIRED).length;
 
         if (activeQuotations.length === 0) {
             return {
-                recommendedWinnerId: "",
+                recommendedWinnerId: APPLICATION_CONSTANTS.AI.EMPTY,
                 rankings: quotations.map((q, idx) => ({
                     quotationId: q.id,
-                    providerName: q.provider.businessName || q.provider.name || "Provider",
+                    providerName: q.provider.businessName || q.provider.name || APPLICATION_CONSTANTS.AI.PROVIDER,
                     rank: idx + 1,
                     score: 0,
                     pros: [
@@ -52,7 +56,7 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
                     cons: [
                         `Quotation has ${q.status.toLowerCase()}`
                     ],
-                    verdict: `Expired on ${new Date(q.validUntilDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}. Cannot be accepted.`
+                    verdict: `Expired on ${new Date(q.validUntilDate).toLocaleDateString(APPLICATION_CONSTANTS.AI.EN_US, { month: APPLICATION_CONSTANTS.AI.SHORT, day: APPLICATION_CONSTANTS.AI.NUMERIC, year: APPLICATION_CONSTANTS.AI.NUMERIC })}. Cannot be accepted.`
                 })),
                 aiSummary: `All ${quotations.length} received quotation(s) for this request have expired or are no longer active. No active bids are available for comparison.`
             };
@@ -60,20 +64,20 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
 
         if (activeQuotations.length < 3) {
             return {
-                recommendedWinnerId: "",
+                recommendedWinnerId: APPLICATION_CONSTANTS.AI.EMPTY,
                 rankings: activeQuotations.map((q, idx) => ({
                     quotationId: q.id,
-                    providerName: q.provider.businessName || q.provider.name || "Provider",
+                    providerName: q.provider.businessName || q.provider.name || APPLICATION_CONSTANTS.AI.PROVIDER,
                     rank: idx + 1,
                     score: 0,
                     pros: [
                         `Price: ₹${q.amount}`,
-                        ...(q.includedItems && q.includedItems.length > 0 ? [`Includes: ${q.includedItems.join(", ")}`] : [])
+                        ...(q.includedItems && q.includedItems.length > 0 ? [`Includes: ${q.includedItems.join(APPLICATION_CONSTANTS.AI.STR__4)}`] : [])
                     ],
                     cons: [
                         `Fewer than 3 active quotations available for comparison (received ${activeQuotations.length})`
                     ],
-                    verdict: `Quotation of ₹${q.amount} from ${q.provider.businessName || q.provider.name || "Provider"}.`
+                    verdict: `Quotation of ₹${q.amount} from ${q.provider.businessName || q.provider.name || APPLICATION_CONSTANTS.AI.PROVIDER}.`
                 })),
                 aiSummary: `You have received ${activeQuotations.length} active quotation(s) so far. A comprehensive comparative ranking requires at least 3 active quotations to ensure a fair and competitive market comparison across price, ratings, and warranty. You can wait for more providers to submit quotes, or manually review the ${activeQuotations.length} quote(s) received so far.`
             };
@@ -110,17 +114,17 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
         );
 
         if (!result || !result.recommendedWinnerId || !Array.isArray(result.rankings)) {
-            throw new ApplicationError("AI_MALFORMED_OUTPUT", "AI model failed to format comparison properly", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.AI_MALFORMED_OUTPUT, ERROR_MESSAGES.AI.AI_MODEL_FAILED_TO_FORMAT_COMPARISON_PROPERLY, ERROR_KINDS.INTERNAL);
         }
 
         const boundedRankings = result.rankings.slice(0, topN).map((item, idx) => ({
             quotationId: item.quotationId,
-            providerName: item.providerName || "Provider",
+            providerName: item.providerName || APPLICATION_CONSTANTS.AI.PROVIDER,
             rank: idx + 1,
             score: typeof item.score === "number" ? item.score : 80,
             pros: Array.isArray(item.pros) ? item.pros : [],
             cons: Array.isArray(item.cons) ? item.cons : [],
-            verdict: item.verdict || ""
+            verdict: item.verdict || APPLICATION_CONSTANTS.AI.EMPTY
         }));
 
         const winnerExists = boundedRankings.some((r) => r.quotationId === result.recommendedWinnerId);
@@ -128,12 +132,12 @@ export class CompareQuotationsUseCase implements IUseCase<CompareQuotationsReque
 
         const summaryNote = expiredCount > 0
             ? ` (${expiredCount} expired quotation(s) excluded from active comparison)`
-            : "";
+            : APPLICATION_CONSTANTS.AI.EMPTY;
 
         return {
             recommendedWinnerId: resolvedWinnerId,
             rankings: boundedRankings,
-            aiSummary: (result.aiSummary || "Comparison completed based on price, provider experience, and scope of work.") + summaryNote
+            aiSummary: (result.aiSummary || APPLICATION_CONSTANTS.AI.COMPARISON_COMPLETED_BASED_ON_PRICE_PROVIDER_EXP) + summaryNote
         };
     }
 }

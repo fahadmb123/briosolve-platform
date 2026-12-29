@@ -2,6 +2,7 @@ import { User } from "../../../domain/entities/user.entity";
 import { IUserRepository } from "../../../domain/repositories/IUserRepository"
 import { getCustomersDto } from "../../dtos/request/customer/get-customers.dto";
 import { IGetCustomersUseCase } from "../../interfaces/use-cases/customers/get-customers.interface";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
 
 
 
@@ -13,7 +14,7 @@ export default class GetCustomersUseCase implements IGetCustomersUseCase{
 
     async execute (input:getCustomersDto):Promise<{users:User[],total:number,totalPages:number}>{
         const response = await this._userRepository.getUsersWithRole({
-            role: "CUSTOMER",
+            role: USER_ROLES.CUSTOMER,
             ...input
         });
 

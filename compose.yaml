@@ -39,6 +39,16 @@ services:
       briosolve-redis:
         condition: service_started
 
+  briosolve-frontend:
+    build:
+      context: ./frontend
+    image: fahadmb/project-frontend:1.0
+    container_name: briosolve-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - briosolve-backend 
+
 volumes:
   briosolve-pg-data:
     external: true

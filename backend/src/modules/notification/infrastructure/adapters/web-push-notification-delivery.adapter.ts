@@ -3,6 +3,7 @@ import type { INotificationDelivery } from "../../application/interfaces/INotifi
 import type { NotificationResponseDto } from "../../application/dtos/response/notification-response.dto";
 import type { IPushSubscriptionRepository } from "../../domain/repositories/IPushSubscription.respository";
 import { logger } from "../../../../shared/logger/logger";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class WebPushNotificationDeliveryAdapter implements INotificationDelivery {
     private _vapidConfigured = false;
@@ -14,9 +15,9 @@ export class WebPushNotificationDeliveryAdapter implements INotificationDelivery
     }
 
     private initVapid(): void {
-        const subject = process.env.VAPID_SUBJECT?.replace(/^["']|["']$/g, "");
-        const publicKey = process.env.VAPID_PUBLIC_KEY?.replace(/^["']|["']$/g, "");
-        const privateKey = process.env.VAPID_PRIVATE_KEY?.replace(/^["']|["']$/g, "");
+        const subject = process.env.VAPID_SUBJECT?.replace(/^["']|["']$/g, INFRASTRUCTURE_CONSTANTS.NOTIFICATION.EMPTY);
+        const publicKey = process.env.VAPID_PUBLIC_KEY?.replace(/^["']|["']$/g, INFRASTRUCTURE_CONSTANTS.NOTIFICATION.EMPTY);
+        const privateKey = process.env.VAPID_PRIVATE_KEY?.replace(/^["']|["']$/g, INFRASTRUCTURE_CONSTANTS.NOTIFICATION.EMPTY);
 
         if (subject && publicKey && privateKey) {
             webpush.setVapidDetails(subject, publicKey, privateKey);
@@ -26,7 +27,7 @@ export class WebPushNotificationDeliveryAdapter implements INotificationDelivery
 
     async deliver(notification: NotificationResponseDto): Promise<void> {
         await this.send(notification).catch((error) => {
-            logger.error({ error }, "Web push delivery error");
+            logger.error({ error }, INFRASTRUCTURE_CONSTANTS.NOTIFICATION.WEB_PUSH_DELIVERY_ERROR);
         });
     }
 
@@ -36,7 +37,7 @@ export class WebPushNotificationDeliveryAdapter implements INotificationDelivery
         }
 
         if (!this._vapidConfigured) {
-            logger.warn("Web push VAPID details not configured, skipping delivery");
+            logger.warn(INFRASTRUCTURE_CONSTANTS.NOTIFICATION.WEB_PUSH_VAPID_DETAILS_NOT_CONFIGURED_SKIPPING_D);
             return;
         }
 
@@ -75,7 +76,7 @@ export class WebPushNotificationDeliveryAdapter implements INotificationDelivery
                     if (statusCode === 404 || statusCode === 410) {
                         await this._pushSubscriptionRepository.deleteByEndpoint(sub.endpoint);
                     } else {
-                        logger.error({ error, endpoint: sub.endpoint }, "Web push send failed");
+                        logger.error({ error, endpoint: sub.endpoint }, INFRASTRUCTURE_CONSTANTS.NOTIFICATION.WEB_PUSH_SEND_FAILED);
                     }
                 }
             }),

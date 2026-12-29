@@ -9,6 +9,9 @@ import { CreateBulkNotificationRequestDto } from "../../../../notification/appli
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
 import { logger } from "../../../../../shared/logger/logger";
 import { invalidateSubscriptionPlansCache } from "../../../infrastructure/cache/subscriptionPlanCache";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class UpdateSubscriptionPlanUseCase implements IUseCase<UpdateSubscriptionPlanUseCaseDto, SubscriptionPlanResponseDto> {
     constructor(
@@ -20,10 +23,10 @@ export class UpdateSubscriptionPlanUseCase implements IUseCase<UpdateSubscriptio
     async execute({ id, input }: UpdateSubscriptionPlanUseCaseDto): Promise<SubscriptionPlanResponseDto> {
         const existing = await this._planRepository.findById(id);
         if (!existing) {
-            throw new ApplicationError("NOT_FOUND", "Subscription plan not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_PLAN_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        const isFree = existing.tier === "FREE";
+        const isFree = existing.tier === APPLICATION_CONSTANTS.SUBSCRIPTION.FREE;
         const price = isFree ? 0 : input.price;
         const isActive = isFree ? true : Boolean(input.isActive);
 
@@ -49,7 +52,7 @@ export class UpdateSubscriptionPlanUseCase implements IUseCase<UpdateSubscriptio
 
         const updated = await this._planRepository.findById(id);
         if (!updated) {
-            throw new ApplicationError("INTERNAL_ERROR", "Failed to retrieve updated plan", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.INTERNAL_ERROR, ERROR_MESSAGES.SUBSCRIPTION.FAILED_TO_RETRIEVE_UPDATED_PLAN, ERROR_KINDS.INTERNAL);
         }
 
         await invalidateSubscriptionPlansCache();
@@ -62,14 +65,14 @@ export class UpdateSubscriptionPlanUseCase implements IUseCase<UpdateSubscriptio
                 if (recipientIds.length > 0) {
                     await this._createBulkNotificationUseCase.execute({
                         recipientIds,
-                        title: "Subscription Plan Updated",
-                        title_code: "SUBSCRIPTION_PLAN_UPDATED",
+                        title: APPLICATION_CONSTANTS.SUBSCRIPTION.SUBSCRIPTION_PLAN_UPDATED,
+                        title_code: APPLICATION_CONSTANTS.SUBSCRIPTION.SUBSCRIPTION_PLAN_UPDATED_2,
                         message: `The ${updated.name} plan entitlements and terms have been updated.`,
-                        type: "INFO"
+                        type: APPLICATION_CONSTANTS.SUBSCRIPTION.INFO
                     });
                 }
             } catch (notifyErr) {
-                logger.error({ err: notifyErr, planId: id }, "Failed to dispatch subscription plan update notifications");
+                logger.error({ err: notifyErr, planId: id }, APPLICATION_CONSTANTS.SUBSCRIPTION.FAILED_TO_DISPATCH_SUBSCRIPTION_PLAN_UPDATE_NOTI);
             }
         }
 

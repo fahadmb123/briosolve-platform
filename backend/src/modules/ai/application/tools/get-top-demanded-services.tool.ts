@@ -2,6 +2,8 @@ import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTo
 import { IUseCase } from "../../../../shared/interfaces/use-cases/IUseCase";
 import { GetTopDemandedServicesInputDto } from "../use-cases/insights/getTopDemandedServices.useCase";
 import { GetTopDemandedServicesResponseDto } from "../dtos/response/top-demanded-services.response.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface GetTopDemandedServicesToolArgs {
     categoryId?: string;
@@ -9,19 +11,19 @@ export interface GetTopDemandedServicesToolArgs {
 }
 
 export class GetTopDemandedServicesTool implements IAgentTool<GetTopDemandedServicesToolArgs> {
-    readonly name = "get_top_demanded_services";
-    readonly supportedRoles = ["PROVIDER"] as const;
-    readonly description = "Retrieves top in-demand services based on customer service requests, booking volumes, and average pricing in the database. Use this tool when a provider asks what services are most popular, what services they should add to their profile to get more jobs, or wants to compare service demand.";
+    readonly name = APPLICATION_CONSTANTS.AI.GET_TOP_DEMANDED_SERVICES;
+    readonly supportedRoles = [USER_ROLES.PROVIDER] as const;
+    readonly description = APPLICATION_CONSTANTS.AI.RETRIEVES_TOP_IN_DEMAND_SERVICES_BASED_ON_CUSTOM;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {
             categoryId: {
-                type: "string",
-                description: "Optional category ID to filter services by trade category"
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                description: APPLICATION_CONSTANTS.AI.OPTIONAL_CATEGORY_ID_TO_FILTER_SERVICES_BY_TRADE
             },
             limit: {
-                type: "number",
-                description: "Number of top in-demand services to retrieve. Default is 5, max is 10"
+                type: APPLICATION_CONSTANTS.AI.NUMBER,
+                description: APPLICATION_CONSTANTS.AI.NUMBER_OF_TOP_IN_DEMAND_SERVICES_TO_RETRIEVE_DEF
             }
         }
     };
@@ -49,7 +51,7 @@ export class GetTopDemandedServicesTool implements IAgentTool<GetTopDemandedServ
                     categoryName: s.categoryName,
                     requestCount: s.requestCount,
                     completedBookings: s.completedCount,
-                    averagePrice: s.averagePrice > 0 ? `₹${s.averagePrice}` : "Variable",
+                    averagePrice: s.averagePrice > 0 ? `₹${s.averagePrice}` : APPLICATION_CONSTANTS.AI.VARIABLE,
                     demandLevel: s.demandLevel,
                     isOfferedByYou: s.isOfferedByProvider,
                     recommendation: s.recommendationReason
@@ -57,8 +59,8 @@ export class GetTopDemandedServicesTool implements IAgentTool<GetTopDemandedServ
             };
         } catch (error: unknown) {
             return {
-                error: "Unable to retrieve top demanded services at this time",
-                message: (error as { message?: string })?.message || "Unknown error"
+                error: APPLICATION_CONSTANTS.AI.UNABLE_TO_RETRIEVE_TOP_DEMANDED_SERVICES_AT_THIS,
+                message: (error as { message?: string })?.message || APPLICATION_CONSTANTS.AI.UNKNOWN_ERROR
             };
         }
     }

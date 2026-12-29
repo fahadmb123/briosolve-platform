@@ -1,21 +1,22 @@
 import { z } from "zod";
+import { VALIDATION_MESSAGES } from "../../../../shared/constants/validation";
 
-const normalizeValidity = (val: string): "HOURS_24" | "HOURS_48" | "DAYS_3" | "DAYS_7" => {
+const normalizeValidity = (val: string): typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_24 | typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_48 | typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_3 | typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_7 => {
     switch (val) {
-        case "24_HOURS":
-        case "HOURS_24":
-            return "HOURS_24";
-        case "48_HOURS":
-        case "HOURS_48":
-            return "HOURS_48";
-        case "3_DAYS":
-        case "DAYS_3":
-            return "DAYS_3";
-        case "7_DAYS":
-        case "DAYS_7":
-            return "DAYS_7";
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_24_HOURS:
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_24:
+            return VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_24;
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_48_HOURS:
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_48:
+            return VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_48;
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_3_DAYS:
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_3:
+            return VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_3;
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_7_DAYS:
+        case VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_7:
+            return VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_7;
         default:
-            return "HOURS_24";
+            return VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_24;
     }
 };
 
@@ -23,37 +24,37 @@ export const updateQuotationSchema = z.object({
     amount: z
         .union([z.string(), z.number()])
         .transform((val) => Number(val))
-        .refine((num) => !isNaN(num) && num >= 50, "Quotation amount must be at least ₹50")
-        .refine((num) => num <= 1000000, "Quotation amount cannot exceed ₹10,00,000")
+        .refine((num) => !isNaN(num) && num >= 50, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_AMOUNT_MUST_BE_AT_LEAST_50)
+        .refine((num) => num <= 1000000, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_AMOUNT_CANNOT_EXCEED_10_00_000)
         .optional(),
-    quotationType: z.enum(["FIXED", "ESTIMATED", "INSPECTION_REQUIRED"], {
-        message: "Quotation type must be FIXED, ESTIMATED, or INSPECTION_REQUIRED"
+    quotationType: z.enum([VALIDATION_MESSAGES.QUOTATION_SUBMISSION.FIXED, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.ESTIMATED, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.INSPECTION_REQUIRED], {
+        message: typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_TYPE_MUST_BE_FIXED_ESTIMATED_OR_INSPEC
     }).optional(),
     workDescription: z
         .string()
         .trim()
-        .min(15, "Work description must be at least 15 characters")
-        .max(1000, "Work description cannot exceed 1000 characters")
+        .min(15, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.WORK_DESCRIPTION_MUST_BE_AT_LEAST_15_CHARACTERS)
+        .max(1000, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.WORK_DESCRIPTION_CANNOT_EXCEED_1000_CHARACTERS)
         .optional(),
     includedItems: z
-        .array(z.string().trim().min(2, "Each included item must be at least 2 characters").max(100))
-        .min(1, "Please specify at least one included item or service")
+        .array(z.string().trim().min(2, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.EACH_INCLUDED_ITEM_MUST_BE_AT_LEAST_2_CHARACTERS).max(100))
+        .min(1, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.PLEASE_SPECIFY_AT_LEAST_ONE_INCLUDED_ITEM_OR_SER)
         .optional(),
     excludedItems: z
-        .array(z.string().trim().min(2, "Each excluded item must be at least 2 characters").max(100))
-        .min(1, "Please specify what is not included to avoid disputes")
+        .array(z.string().trim().min(2, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.EACH_EXCLUDED_ITEM_MUST_BE_AT_LEAST_2_CHARACTERS).max(100))
+        .min(1, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.PLEASE_SPECIFY_WHAT_IS_NOT_INCLUDED_TO_AVOID_DIS)
         .optional(),
     estimatedDuration: z.string().trim().max(60).optional().nullable(),
     availableDateTime: z.string().trim().max(80).optional().nullable(),
     validUntil: z
-        .enum(["24_HOURS", "48_HOURS", "3_DAYS", "7_DAYS", "HOURS_24", "HOURS_48", "DAYS_3", "DAYS_7"])
+        .enum([VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_24_HOURS, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_48_HOURS, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_3_DAYS, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.STR_7_DAYS, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_24, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.HOURS_48, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_3, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.DAYS_7])
         .transform(normalizeValidity)
         .optional(),
     extraChargePolicy: z
         .string()
         .trim()
-        .min(5, "Extra-charge policy must be at least 5 characters")
-        .max(300, "Extra-charge policy cannot exceed 300 characters")
+        .min(5, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.EXTRA_CHARGE_POLICY_MUST_BE_AT_LEAST_5_CHARACTER)
+        .max(300, typeof VALIDATION_MESSAGES.QUOTATION_SUBMISSION.EXTRA_CHARGE_POLICY_CANNOT_EXCEED_300_CHARACTERS)
         .optional()
 });
 

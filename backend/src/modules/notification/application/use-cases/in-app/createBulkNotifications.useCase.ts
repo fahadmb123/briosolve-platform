@@ -6,6 +6,8 @@ import { CreateBulkNotificationRequestDto } from "../../dtos/request/create-bulk
 import { CreateNotificationRequestDto } from "../../dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../dtos/response/notification-response.dto";
 import { INotificationDelivery } from "../../interfaces/INotificationDelivery";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 
 export class CreateBulkNotificationsUseCase implements IUseCase<CreateBulkNotificationRequestDto,NotificationResponseDto[]>{
@@ -27,7 +29,7 @@ export class CreateBulkNotificationsUseCase implements IUseCase<CreateBulkNotifi
 
         const notifications = await this._notificationRepository.createMany(notificationInputs)
 
-        if (!notifications) throw new ApplicationError("FAILED_TO_CREATE_DATA","Failed To Create Data","INTERNAL")
+        if (!notifications) throw new ApplicationError(ERROR_CODES.FAILED_TO_CREATE_DATA,ERROR_MESSAGES.NOTIFICATION.FAILED_TO_CREATE_DATA,ERROR_KINDS.INTERNAL)
 
         const response = notifications.map(notification =>
             NotificationMapper.toDto(notification),

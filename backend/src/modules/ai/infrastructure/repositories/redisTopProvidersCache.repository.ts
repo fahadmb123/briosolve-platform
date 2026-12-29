@@ -2,8 +2,9 @@ import { ITopProvidersCacheRepository } from "../../domain/repositories/ITopProv
 import { TopProvidersResponseDto } from "../../application/dtos/response/top-providers.response.dto";
 import { redisClient } from "../../../../shared/database/redis.client";
 import { logger } from "../../../../shared/logger/logger";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
-const REDIS_KEY = "marketplace:featured_top_providers";
+const REDIS_KEY = INFRASTRUCTURE_CONSTANTS.AI.MARKETPLACE_FEATURED_TOP_PROVIDERS;
 const DEFAULT_TTL_SECONDS = 26 * 60 * 60;
 
 export class RedisTopProvidersCacheRepository implements ITopProvidersCacheRepository {
@@ -13,7 +14,7 @@ export class RedisTopProvidersCacheRepository implements ITopProvidersCacheRepos
             if (!data) return null;
             return JSON.parse(data) as TopProvidersResponseDto;
         } catch (error) {
-            logger.warn({ error }, "Error retrieving top providers from Redis cache");
+            logger.warn({ error }, INFRASTRUCTURE_CONSTANTS.AI.ERROR_RETRIEVING_TOP_PROVIDERS_FROM_REDIS_CACHE);
             return null;
         }
     }
@@ -21,9 +22,9 @@ export class RedisTopProvidersCacheRepository implements ITopProvidersCacheRepos
     async set(data: TopProvidersResponseDto, ttlSeconds: number = DEFAULT_TTL_SECONDS): Promise<void> {
         try {
             await redisClient.set(REDIS_KEY, JSON.stringify(data), { EX: ttlSeconds });
-            logger.info("Top providers successfully cached in Redis");
+            logger.info(INFRASTRUCTURE_CONSTANTS.AI.TOP_PROVIDERS_SUCCESSFULLY_CACHED_IN_REDIS);
         } catch (error) {
-            logger.error({ error }, "Error caching top providers in Redis");
+            logger.error({ error }, INFRASTRUCTURE_CONSTANTS.AI.ERROR_CACHING_TOP_PROVIDERS_IN_REDIS);
         }
     }
 }

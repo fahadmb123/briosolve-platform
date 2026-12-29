@@ -1,4 +1,19 @@
 export const SERVICE_REQUEST_ERRORS = {
   "CUSTOMER_ID_IS_REQUIRED": "Customer ID is required",
-  "PROVIDER_USER_ID_IS_REQUIRED": "Provider user ID is required"
+  "PROVIDER_USER_ID_IS_REQUIRED": "Provider user ID is required",
+  REQUEST_ID_IS_REQUIRED: "Request ID is required",
+  SERVICE_REQUEST_NOT_FOUND_OR_CANNOT_BE_CANCELLED: "Service request not found or cannot be cancelled",
+  AT_LEAST_ONE_IMAGE_IS_REQUIRED: "At least one image is required",
+  MAXIMUM_5_IMAGES_ALLOWED: "Maximum 5 images allowed",
+  EACH_IMAGE_MUST_NOT_EXCEED_10MB: "Each image must not exceed 10MB",
+  FAILED_TO_CREATE_SERVICE_REQUEST: "Failed to create service request",
+  ADDRESS_NOT_FOUND: "Address Not Found",
+  SERVICE_REQUEST_NOT_FOUND_OR_CANNOT_BE_REOPENED: "Service request not found or cannot be reopened",
+  SERVICE_REQUEST_NOT_FOUND: "Service request not found",
+  SERVICE_CATEGORY_CANNOT_BE_MODIFIED_ONCE_QUOTATI: "Service category cannot be modified once quotations have been received",
+  SUBSERVICE_CANNOT_BE_MODIFIED_ONCE_QUOTATIONS_HA: "Subservice cannot be modified once quotations have been received",
+  SERVICE_LOCATION_CANNOT_BE_MODIFIED_ONCE_QUOTATI: "Service location cannot be modified once quotations have been received",
+  FAILED_TO_RETRIEVE_UPDATED_SERVICE_REQUEST: "Failed to retrieve updated service request",
+  ONLY_PENDING_OR_OPEN_REQUESTS_CAN_BE_CANCELLED: "Only pending or open requests can be cancelled",
+  ONLY_EXPIRED_REQUESTS_CAN_BE_REOPENED: "Only expired requests can be reopened",
 } as const;

@@ -2,6 +2,8 @@ import { Temporal } from "@js-temporal/polyfill";
 import { SupportTicket, SupportTicketMessage, TicketStatus, TicketCreatorRole } from "../../domain/entities/support-ticket.entity";
 import { CreateTicketRequestDto } from "../dtos/request/create-ticket.dto";
 import { TicketResponseDto, TicketMessageResponseDto } from "../dtos/response/ticket-response.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export class SupportTicketMapper {
   private static parseDate(val: unknown): Date {
@@ -57,7 +59,7 @@ export class SupportTicketMapper {
       record.ticket_number,
       record.creator_id,
       record.creator_role as TicketCreatorRole,
-      record.target_type || "GENERAL",
+      record.target_type || APPLICATION_CONSTANTS.SUPPORT.GENERAL,
       record.target_id ?? null,
       record.target_number ?? null,
       record.category,
@@ -104,7 +106,7 @@ export class SupportTicketMapper {
       ticket_number: ticketNumber as never,
       creator_id: input.creatorId as never,
       creator_role: input.creatorRole as never,
-      target_type: (input.targetType || "GENERAL") as never,
+      target_type: (input.targetType || APPLICATION_CONSTANTS.SUPPORT.GENERAL) as never,
       target_id: (input.targetId ?? null) as never,
       target_number: (input.targetNumber ?? null) as never,
       category: input.category as never,
@@ -112,8 +114,8 @@ export class SupportTicketMapper {
       subject: input.subject.trim() as never,
       description: input.description.trim() as never,
       metadata: (input.metadata ? JSON.stringify(input.metadata) : null) as never,
-      priority: "HIGH" as never,
-      status: "OPEN" as never
+      priority: APPLICATION_CONSTANTS.SUPPORT.HIGH as never,
+      status: APPLICATION_CONSTANTS.SUPPORT.OPEN as never
     };
   }
 
@@ -146,12 +148,12 @@ export class SupportTicketMapper {
   }
 
   static toDto(entity: SupportTicket): TicketResponseDto {
-    const isBooking = entity.targetType === "BOOKING";
+    const isBooking = entity.targetType === APPLICATION_CONSTANTS.SUPPORT.BOOKING;
     return {
       id: entity.id,
       ticketNumber: entity.ticketNumber,
       creatorId: entity.creatorId,
-      creatorName: entity.creatorName || (entity.creatorRole === "PROVIDER" ? "Service Provider" : "Customer"),
+      creatorName: entity.creatorName || (entity.creatorRole === USER_ROLES.PROVIDER ? APPLICATION_CONSTANTS.SUPPORT.SERVICE_PROVIDER : APPLICATION_CONSTANTS.SUPPORT.CUSTOMER),
       creatorEmail: entity.creatorEmail ?? null,
       creatorRole: entity.creatorRole,
       targetType: entity.targetType,

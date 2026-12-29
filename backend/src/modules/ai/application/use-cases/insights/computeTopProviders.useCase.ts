@@ -5,6 +5,7 @@ import { ITopProvidersCacheRepository } from "../../../domain/repositories/ITopP
 import { ILlmAdapter } from "../../../domain/adapters/ILlmAdapter";
 import { TopProviderItemDto, TopProvidersCategoryGroupDto, TopProvidersResponseDto } from "../../dtos/response/top-providers.response.dto";
 import { logger } from "../../../../../shared/logger/logger";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class ComputeTopProvidersUseCase implements IUseCase<void, TopProvidersResponseDto> {
     constructor(
@@ -23,25 +24,25 @@ export class ComputeTopProvidersUseCase implements IUseCase<void, TopProvidersRe
     private _getFallbackBadgeAndHighlight(c: RawProviderCandidate, rank: number): { badge: string; highlight: string } {
         if (rank === 0 && (c.completedBookings > 10 || c.totalReviews > 5)) {
             return {
-                badge: "Top Rated Specialist",
+                badge: APPLICATION_CONSTANTS.AI.TOP_RATED_SPECIALIST,
                 highlight: `Ranked #1 with a ${c.averageRating} star rating across verified bookings.`
             };
         }
         if (c.completedBookings >= 10) {
             return {
-                badge: "High Job Volume",
+                badge: APPLICATION_CONSTANTS.AI.HIGH_JOB_VOLUME,
                 highlight: `Experienced specialist with ${c.completedBookings}+ completed service bookings.`
             };
         }
         if (c.averageRating >= 4.8 && c.totalReviews > 0) {
             return {
-                badge: "Customer Favorite",
-                highlight: `Consistently praised for punctual arrival and high workmanship quality.`
+                badge: APPLICATION_CONSTANTS.AI.CUSTOMER_FAVORITE,
+                highlight: APPLICATION_CONSTANTS.AI.CONSISTENTLY_PRAISED_FOR_PUNCTUAL_ARRIVAL_AND_HI
             };
         }
         return {
-            badge: "Verified Pro",
-            highlight: "Fully KYC screened and licensed professional on BrioSolve."
+            badge: APPLICATION_CONSTANTS.AI.VERIFIED_PRO,
+            highlight: APPLICATION_CONSTANTS.AI.FULLY_KYC_SCREENED_AND_LICENSED_PROFESSIONAL_ON_
         };
     }
 
@@ -50,7 +51,7 @@ export class ComputeTopProvidersUseCase implements IUseCase<void, TopProvidersRe
         if (candidates.length === 0) return resultMap;
 
         try {
-            const systemPrompt = "You are an expert service marketplace analyst for BrioSolve. For each provider candidate, output a JSON array of objects with fields: 'id' (string), 'badge' (2-4 words, e.g. 'Top Rated Specialist', 'High Job Volume', 'Customer Favorite'), and 'highlight' (1 concise sentence explaining their excellence). Output strictly valid JSON with no markdown wrapping.";
+            const systemPrompt = APPLICATION_CONSTANTS.AI.YOU_ARE_AN_EXPERT_SERVICE_MARKETPLACE_ANALYST_FO;
             const userPrompt = JSON.stringify(candidates.map((c) => ({
                 id: c.id,
                 businessName: c.businessName || c.name,
@@ -70,13 +71,13 @@ export class ComputeTopProvidersUseCase implements IUseCase<void, TopProvidersRe
                     if (item && item.id && item.badge) {
                         resultMap.set(item.id, {
                             badge: String(item.badge).trim(),
-                            highlight: String(item.highlight || "").trim()
+                            highlight: String(item.highlight || APPLICATION_CONSTANTS.AI.EMPTY).trim()
                         });
                     }
                 }
             }
         } catch (err) {
-            logger.warn({ err }, "LLM enrichment for top providers had error, using deterministic fallback");
+            logger.warn({ err }, APPLICATION_CONSTANTS.AI.LLM_ENRICHMENT_FOR_TOP_PROVIDERS_HAD_ERROR_USING);
         }
 
         return resultMap;

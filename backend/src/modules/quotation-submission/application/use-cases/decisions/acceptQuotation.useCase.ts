@@ -8,6 +8,9 @@ import { AcceptQuotationResponseDto } from "../../dtos/response/accept-quotation
 import { QuotationMapper } from "../../mappers/quotation.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class AcceptQuotationUseCase implements IUseCase<AcceptQuotationInputDto, AcceptQuotationResponseDto> {
     constructor(
@@ -20,49 +23,49 @@ export class AcceptQuotationUseCase implements IUseCase<AcceptQuotationInputDto,
     async execute(input: AcceptQuotationInputDto): Promise<AcceptQuotationResponseDto> {
         const quotation = await this._quotationRepository.findById(input.quotationId);
         if (!quotation) {
-            throw new ApplicationError("QUOTATION_NOT_FOUND", "Quotation not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.QUOTATION_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (quotation.status !== "PENDING") {
-            throw new ApplicationError("INVALID_STATE", `Cannot accept a quotation that is ${quotation.status}`, "VALIDATION");
+        if (quotation.status !== APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.PENDING) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, `Cannot accept a quotation that is ${quotation.status}`, ERROR_KINDS.VALIDATION);
         }
 
         if (quotation.valid_until_date && new Date().getTime() > new Date(quotation.valid_until_date).getTime()) {
             await this._quotationRepository.update(quotation.id, {
-                status: "EXPIRED",
-                rejectionReason: "Quotation validity expired"
+                status: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.EXPIRED,
+                rejectionReason: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_VALIDITY_EXPIRED
             });
-            throw new ApplicationError("QUOTATION_EXPIRED", "This quotation has expired and can no longer be accepted", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.QUOTATION_EXPIRED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_QUOTATION_HAS_EXPIRED_AND_CAN_NO_LONGER_BE_, ERROR_KINDS.VALIDATION);
         }
 
         const serviceRequest = await this._serviceRequestRepository.findById(quotation.service_request_id);
         if (!serviceRequest) {
-            throw new ApplicationError("REQUEST_NOT_FOUND", "Service request not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.REQUEST_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.SERVICE_REQUEST_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (serviceRequest.customer_id !== input.customerUserId) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to accept quotations for this request", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.QUOTATION_SUBMISSION.YOU_ARE_NOT_AUTHORIZED_TO_ACCEPT_QUOTATIONS_FOR_, ERROR_KINDS.AUTHENTICATION);
         }
 
-        if (serviceRequest.status === "CANCELLED" || serviceRequest.status === "EXPIRED" || serviceRequest.status === "COMPLETED") {
-            throw new ApplicationError("INVALID_STATE", `Cannot accept quotation for a ${serviceRequest.status.toLowerCase()} request`, "VALIDATION");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.CANCELLED || serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.EXPIRED || serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.COMPLETED) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, `Cannot accept quotation for a ${serviceRequest.status.toLowerCase()} request`, ERROR_KINDS.VALIDATION);
         }
 
         await this._quotationRepository.update(quotation.id, {
-            status: "ACCEPTED"
+            status: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED
         });
 
         const allQuotes = await this._quotationRepository.findByServiceRequestId(quotation.service_request_id);
-        const otherQuotes = allQuotes.filter((q) => q.id !== quotation.id && q.status === "PENDING");
+        const otherQuotes = allQuotes.filter((q) => q.id !== quotation.id && q.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.PENDING);
 
         for (const other of otherQuotes) {
             await this._quotationRepository.update(other.id, {
-                status: "REJECTED",
-                rejectionReason: "Another quotation was accepted by the customer"
+                status: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.REJECTED,
+                rejectionReason: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ANOTHER_QUOTATION_WAS_ACCEPTED_BY_THE_CUSTOMER
             });
         }
 
-        await this._serviceRequestRepository.updateStatus(serviceRequest.id, "ACCEPTED");
+        await this._serviceRequestRepository.updateStatus(serviceRequest.id, APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED);
 
         if (this._createNotificationUseCase) {
             const acceptedProfile = await this._providerRepository.findById(quotation.provider_id);
@@ -70,9 +73,9 @@ export class AcceptQuotationUseCase implements IUseCase<AcceptQuotationInputDto,
             if (acceptedProfile) {
                 await this._createNotificationUseCase.execute({
                     recipientId: acceptedProfile.user_id,
-                    type: "QUOTATION_ACCEPTED",
-                    title: "Quotation Accepted!",
-                    title_code: "QUOTATION_ACCEPTED",
+                    type: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_ACCEPTED,
+                    title: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_ACCEPTED_2,
+                    title_code: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_ACCEPTED,
                     message: `Great news! Your quotation of ₹${quotation.amount} for "${serviceRequest.title}" was accepted.`
                 }).catch(() => null);
             }
@@ -83,9 +86,9 @@ export class AcceptQuotationUseCase implements IUseCase<AcceptQuotationInputDto,
                 if (otherProfile) {
                     await this._createNotificationUseCase.execute({
                         recipientId: otherProfile.user_id,
-                        type: "QUOTATION_REJECTED",
-                        title: "Quotation Update",
-                        title_code: "QUOTATION_REJECTED",
+                        type: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_REJECTED,
+                        title: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_UPDATE,
+                        title_code: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_REJECTED,
                         message: `Another quotation was accepted for "${serviceRequest.title}". Thank you for your submission.`
                     }).catch(() => null);
                 }
@@ -94,7 +97,7 @@ export class AcceptQuotationUseCase implements IUseCase<AcceptQuotationInputDto,
 
         return QuotationMapper.toAcceptQuotationResponseDto(
             quotation.id,
-            "ACCEPTED",
+            APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED,
             serviceRequest.id
         );
     }

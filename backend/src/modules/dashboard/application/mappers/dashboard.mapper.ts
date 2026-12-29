@@ -2,6 +2,8 @@ import type { DashboardRow } from "../../domain/repositories/IDashboard.reposito
 import { ProviderDashboardResponseDto } from "../dtos/response/provider-dashboard-response.dto";
 import { AdminDashboardResponseDto } from "../dtos/response/admin-dashboard-response.dto";
 import { toDateObj, toIsoString } from "../services/dashboard-date.service";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface ProviderDashboardRawData {
   user: DashboardRow | null;
@@ -38,11 +40,11 @@ export class DashboardMapper {
     if (!raw.profile) {
       return {
         provider: {
-          id: "",
-          name: raw.user?.name || "Provider",
-          businessName: "Provider Business",
+          id: APPLICATION_CONSTANTS.DASHBOARD.EMPTY,
+          name: raw.user?.name || APPLICATION_CONSTANTS.DASHBOARD.PROVIDER,
+          businessName: APPLICATION_CONSTANTS.DASHBOARD.PROVIDER_BUSINESS,
           isVerified: false,
-          serviceArea: "Not configured",
+          serviceArea: APPLICATION_CONSTANTS.DASHBOARD.NOT_CONFIGURED,
           serviceRadiusKm: 20,
           rating: 0,
           reviewCount: 0,
@@ -71,52 +73,52 @@ export class DashboardMapper {
     const addressMap = new Map(
       raw.addresses.map((a) => [
         a.id,
-        [a.city || a.district || a.area, a.state].filter(Boolean).join(", "),
+        [a.city || a.district || a.area, a.state].filter(Boolean).join(APPLICATION_CONSTANTS.DASHBOARD.STR_),
       ])
     );
 
     const opportunities = raw.availableRequests.map((r) => {
       const count = raw.reqQuotes.filter((q) => q.service_request_id === r.id).length;
       return {
-        id: String(r.id ?? ""),
-        title: String(r.title ?? ""),
-        categoryName: categoryMap.get(r.category_id) || "Service",
-        description: String(r.description ?? ""),
-        urgency: String(r.urgency ?? ""),
-        location: addressMap.get(r.address_id) || "Local Area",
-        customerName: customerMap.get(r.customer_id) || "Customer",
+        id: String(r.id ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        title: String(r.title ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        categoryName: categoryMap.get(r.category_id) || APPLICATION_CONSTANTS.DASHBOARD.SERVICE,
+        description: String(r.description ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        urgency: String(r.urgency ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        location: addressMap.get(r.address_id) || APPLICATION_CONSTANTS.DASHBOARD.LOCAL_AREA,
+        customerName: customerMap.get(r.customer_id) || APPLICATION_CONSTANTS.DASHBOARD.CUSTOMER,
         quotationsCount: count,
         createdAt: toIsoString(r.created_at),
       };
     });
 
-    const activeQuotations = raw.allQuotations.filter((q) => q.status === "PENDING");
+    const activeQuotations = raw.allQuotations.filter((q) => q.status === APPLICATION_CONSTANTS.DASHBOARD.PENDING);
     const acceptedBookings = raw.allBookings.filter((b) =>
-      ["CONFIRMED", "EN_ROUTE", "INSPECTION", "IN_PROGRESS", "PAYMENT_PENDING"].includes(String(b.status ?? ""))
+      ([APPLICATION_CONSTANTS.DASHBOARD.CONFIRMED, APPLICATION_CONSTANTS.DASHBOARD.EN_ROUTE, APPLICATION_CONSTANTS.DASHBOARD.INSPECTION, APPLICATION_CONSTANTS.DASHBOARD.IN_PROGRESS, APPLICATION_CONSTANTS.DASHBOARD.PAYMENT_PENDING] as readonly string[]).includes(String(b.status ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY))
     );
-    const completedBookings = raw.allBookings.filter((b) => b.status === "COMPLETED");
+    const completedBookings = raw.allBookings.filter((b) => b.status === APPLICATION_CONSTANTS.DASHBOARD.COMPLETED);
 
     const bookingRequestMap = new Map(raw.bookingRequests.map((r) => [r.id, r]));
     const bookingCustomerMap = new Map(raw.bookingCustomers.map((u) => [u.id, u.name]));
     const bookingAddressMap = new Map(
       raw.bookingAddresses.map((a) => [
         a.id,
-        [a.city || a.district || a.area, a.state].filter(Boolean).join(", "),
+        [a.city || a.district || a.area, a.state].filter(Boolean).join(APPLICATION_CONSTANTS.DASHBOARD.STR_),
       ])
     );
 
     const formattedActiveBookings = acceptedBookings.slice(0, 5).map((b) => {
       const sr = bookingRequestMap.get(b.service_request_id);
       return {
-        id: String(b.id ?? ""),
-        bookingNumber: String(b.booking_number ?? ""),
-        status: String(b.status ?? ""),
+        id: String(b.id ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        bookingNumber: String(b.booking_number ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        status: String(b.status ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
         scheduledDate: b.scheduled_date ? String(b.scheduled_date) : null,
         scheduledTime: b.scheduled_time ? String(b.scheduled_time) : null,
-        serviceTitle: sr?.title || "Assigned Service",
-        categoryName: sr ? (categoryMap.get(sr.category_id) || "Service") : "Service",
-        customerName: bookingCustomerMap.get(b.customer_id) || "Client",
-        location: sr ? (bookingAddressMap.get(sr.address_id) || "Client Location") : "Client Location",
+        serviceTitle: sr?.title || APPLICATION_CONSTANTS.DASHBOARD.ASSIGNED_SERVICE,
+        categoryName: sr ? (categoryMap.get(sr.category_id) || APPLICATION_CONSTANTS.DASHBOARD.SERVICE) : APPLICATION_CONSTANTS.DASHBOARD.SERVICE,
+        customerName: bookingCustomerMap.get(b.customer_id) || APPLICATION_CONSTANTS.DASHBOARD.CLIENT,
+        location: sr ? (bookingAddressMap.get(sr.address_id) || APPLICATION_CONSTANTS.DASHBOARD.CLIENT_LOCATION) : APPLICATION_CONSTANTS.DASHBOARD.CLIENT_LOCATION,
         totalAmount: Number(b.total_amount || 0),
       };
     });
@@ -126,7 +128,7 @@ export class DashboardMapper {
       return sum + Math.max(0, net);
     }, 0);
 
-    const isVerified = raw.profile.kyc_status === "APPROVED";
+    const isVerified = raw.profile.kyc_status === APPLICATION_CONSTANTS.DASHBOARD.APPROVED;
     const visibleReviews = Array.isArray(raw.reviews) ? raw.reviews : [];
     const reviewCount = visibleReviews.length;
     const averageRating =
@@ -142,7 +144,7 @@ export class DashboardMapper {
     const now = new Date();
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth();
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthNames = [APPLICATION_CONSTANTS.DASHBOARD.JAN, APPLICATION_CONSTANTS.DASHBOARD.FEB, APPLICATION_CONSTANTS.DASHBOARD.MAR, APPLICATION_CONSTANTS.DASHBOARD.APR, APPLICATION_CONSTANTS.DASHBOARD.MAY, APPLICATION_CONSTANTS.DASHBOARD.JUN, APPLICATION_CONSTANTS.DASHBOARD.JUL, APPLICATION_CONSTANTS.DASHBOARD.AUG, APPLICATION_CONSTANTS.DASHBOARD.SEP, APPLICATION_CONSTANTS.DASHBOARD.OCT, APPLICATION_CONSTANTS.DASHBOARD.NOV, APPLICATION_CONSTANTS.DASHBOARD.DEC];
 
     const monthlyTrends: Array<{ label: string; earnings: number; jobs: number }> = [];
     for (let i = 5; i >= 0; i--) {
@@ -151,7 +153,7 @@ export class DashboardMapper {
       const y = d.getFullYear();
       const mBookings = raw.allBookings.filter((b) => {
         const bd = toDateObj(b.created_at);
-        return bd.getMonth() === m && bd.getFullYear() === y && b.status === "COMPLETED";
+        return bd.getMonth() === m && bd.getFullYear() === y && b.status === APPLICATION_CONSTANTS.DASHBOARD.COMPLETED;
       });
       const earnings = mBookings.reduce((sum, b) => {
         const net = Number(b.total_amount || 0) - Number(b.platform_fee || 0);
@@ -170,7 +172,7 @@ export class DashboardMapper {
       const wStart = new Date(now.getTime() - (i + 1) * 7 * 24 * 60 * 60 * 1000);
       const wBookings = raw.allBookings.filter((b) => {
         const bd = toDateObj(b.created_at).getTime();
-        return bd >= wStart.getTime() && bd < wEnd.getTime() && b.status === "COMPLETED";
+        return bd >= wStart.getTime() && bd < wEnd.getTime() && b.status === APPLICATION_CONSTANTS.DASHBOARD.COMPLETED;
       });
       const earnings = wBookings.reduce((sum, b) => {
         const net = Number(b.total_amount || 0) - Number(b.platform_fee || 0);
@@ -188,7 +190,7 @@ export class DashboardMapper {
       const targetY = currentYear - i;
       const yBookings = raw.allBookings.filter((b) => {
         const bd = toDateObj(b.created_at);
-        return bd.getFullYear() === targetY && b.status === "COMPLETED";
+        return bd.getFullYear() === targetY && b.status === APPLICATION_CONSTANTS.DASHBOARD.COMPLETED;
       });
       const earnings = yBookings.reduce((sum, b) => {
         const net = Number(b.total_amount || 0) - Number(b.platform_fee || 0);
@@ -203,11 +205,11 @@ export class DashboardMapper {
 
     return {
       provider: {
-        id: String(raw.profile.id ?? ""),
-        name: raw.user?.name || "Provider",
-        businessName: String(raw.profile.business_name || raw.user?.name || "Provider Business"),
+        id: String(raw.profile.id ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        name: raw.user?.name || APPLICATION_CONSTANTS.DASHBOARD.PROVIDER,
+        businessName: String(raw.profile.business_name || raw.user?.name || APPLICATION_CONSTANTS.DASHBOARD.PROVIDER_BUSINESS),
         isVerified,
-        serviceArea: raw.profile.business_name ? `${raw.profile.service_radius_km || 20} km Coverage` : "Local",
+        serviceArea: raw.profile.business_name ? `${raw.profile.service_radius_km || 20} km Coverage` : APPLICATION_CONSTANTS.DASHBOARD.LOCAL,
         serviceRadiusKm: Number(raw.profile.service_radius_km || 20),
         rating: averageRating,
         reviewCount,
@@ -228,27 +230,27 @@ export class DashboardMapper {
       activeBookings: formattedActiveBookings,
       opportunities,
       recentActivity: raw.notifications.map((n) => ({
-        id: String(n.id ?? ""),
-        type: String(n.type ?? ""),
-        title: String(n.title ?? ""),
-        message: String(n.message ?? ""),
+        id: String(n.id ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        type: String(n.type ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        title: String(n.title ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+        message: String(n.message ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
         createdAt: toIsoString(n.created_at),
       })),
     };
   }
 
   static toAdminDashboard(raw: AdminDashboardRawData): AdminDashboardResponseDto {
-    const totalCustomers = raw.allUsers.filter((u) => u.role === "CUSTOMER").length;
-    const totalProviders = raw.allUsers.filter((u) => u.role === "PROVIDER").length;
-    const verifiedProviders = raw.providerProfiles.filter((p) => p.kyc_status === "APPROVED").length;
-    const pendingVerifications = raw.providerProfiles.filter((p) => p.kyc_status === "PENDING").length;
+    const totalCustomers = raw.allUsers.filter((u) => u.role === USER_ROLES.CUSTOMER).length;
+    const totalProviders = raw.allUsers.filter((u) => u.role === USER_ROLES.PROVIDER).length;
+    const verifiedProviders = raw.providerProfiles.filter((p) => p.kyc_status === APPLICATION_CONSTANTS.DASHBOARD.APPROVED).length;
+    const pendingVerifications = raw.providerProfiles.filter((p) => p.kyc_status === APPLICATION_CONSTANTS.DASHBOARD.PENDING).length;
 
     const activeRequests = raw.allRequests.filter((r) =>
-      ["PENDING", "ACTIVE", "IN_PROGRESS", "ACCEPTED"].includes(String(r.status ?? ""))
+      ([APPLICATION_CONSTANTS.DASHBOARD.PENDING, APPLICATION_CONSTANTS.DASHBOARD.ACTIVE, APPLICATION_CONSTANTS.DASHBOARD.IN_PROGRESS, APPLICATION_CONSTANTS.DASHBOARD.ACCEPTED] as readonly string[]).includes(String(r.status ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY))
     ).length;
 
     const activeBookings = raw.allBookings.filter((b) =>
-      ["CONFIRMED", "EN_ROUTE", "INSPECTION", "IN_PROGRESS", "PAYMENT_PENDING"].includes(String(b.status ?? ""))
+      ([APPLICATION_CONSTANTS.DASHBOARD.CONFIRMED, APPLICATION_CONSTANTS.DASHBOARD.EN_ROUTE, APPLICATION_CONSTANTS.DASHBOARD.INSPECTION, APPLICATION_CONSTANTS.DASHBOARD.IN_PROGRESS, APPLICATION_CONSTANTS.DASHBOARD.PAYMENT_PENDING] as readonly string[]).includes(String(b.status ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY))
     ).length;
 
     const now = new Date();
@@ -297,7 +299,7 @@ export class DashboardMapper {
       }
     });
 
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthNames = [APPLICATION_CONSTANTS.DASHBOARD.JAN, APPLICATION_CONSTANTS.DASHBOARD.FEB, APPLICATION_CONSTANTS.DASHBOARD.MAR, APPLICATION_CONSTANTS.DASHBOARD.APR, APPLICATION_CONSTANTS.DASHBOARD.MAY, APPLICATION_CONSTANTS.DASHBOARD.JUN, APPLICATION_CONSTANTS.DASHBOARD.JUL, APPLICATION_CONSTANTS.DASHBOARD.AUG, APPLICATION_CONSTANTS.DASHBOARD.SEP, APPLICATION_CONSTANTS.DASHBOARD.OCT, APPLICATION_CONSTANTS.DASHBOARD.NOV, APPLICATION_CONSTANTS.DASHBOARD.DEC];
     const monthlyTrends: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }> = [];
 
     for (let i = 5; i >= 0; i--) {
@@ -326,7 +328,7 @@ export class DashboardMapper {
       });
     }
 
-    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const dayNames = [APPLICATION_CONSTANTS.DASHBOARD.SUN, APPLICATION_CONSTANTS.DASHBOARD.MON, APPLICATION_CONSTANTS.DASHBOARD.TUE, APPLICATION_CONSTANTS.DASHBOARD.WED, APPLICATION_CONSTANTS.DASHBOARD.THU, APPLICATION_CONSTANTS.DASHBOARD.FRI, APPLICATION_CONSTANTS.DASHBOARD.SAT];
     const dailyTrends: Array<{ month: string; bookingsCount: number; quotationsCount: number; volume: number }> = [];
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
@@ -388,26 +390,26 @@ export class DashboardMapper {
       DAILY: {
         volume: todayVolume,
         sales: todaySales,
-        label: "Today's Volume",
-        sub: "Today's Bookings",
+        label: APPLICATION_CONSTANTS.DASHBOARD.TODAY_S_VOLUME,
+        sub: APPLICATION_CONSTANTS.DASHBOARD.TODAY_S_BOOKINGS,
       },
       WEEKLY: {
         volume: weekVolume,
         sales: weekSales,
-        label: "Weekly Volume",
-        sub: "Weekly Bookings",
+        label: APPLICATION_CONSTANTS.DASHBOARD.WEEKLY_VOLUME,
+        sub: APPLICATION_CONSTANTS.DASHBOARD.WEEKLY_BOOKINGS,
       },
       MONTHLY: {
         volume: currentMonthVolume,
         sales: currentMonthSales,
-        label: "Current Month Volume",
-        sub: "Active Month Sales",
+        label: APPLICATION_CONSTANTS.DASHBOARD.CURRENT_MONTH_VOLUME,
+        sub: APPLICATION_CONSTANTS.DASHBOARD.ACTIVE_MONTH_SALES,
       },
       YEARLY: {
         volume: yearVolume,
         sales: yearSales,
-        label: "Annual Volume",
-        sub: "Annual Closed Deals",
+        label: APPLICATION_CONSTANTS.DASHBOARD.ANNUAL_VOLUME,
+        sub: APPLICATION_CONSTANTS.DASHBOARD.ANNUAL_CLOSED_DEALS,
       },
     };
 
@@ -415,12 +417,12 @@ export class DashboardMapper {
     const requestMap = new Map(raw.requests.map((r) => [r.id, r.title]));
 
     const recentOrders = raw.latestBookings.map((b) => ({
-      id: String(b.id ?? ""),
-      bookingNumber: String(b.booking_number || b.id || ""),
-      customerName: customerMap.get(b.customer_id) || "Customer",
-      serviceTitle: (b.service_request_id && requestMap.get(b.service_request_id)) || "Service Order",
+      id: String(b.id ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+      bookingNumber: String(b.booking_number || b.id || APPLICATION_CONSTANTS.DASHBOARD.EMPTY),
+      customerName: customerMap.get(b.customer_id) || APPLICATION_CONSTANTS.DASHBOARD.CUSTOMER,
+      serviceTitle: (b.service_request_id && requestMap.get(b.service_request_id)) || APPLICATION_CONSTANTS.DASHBOARD.SERVICE_ORDER,
       totalAmount: Number(b.total_amount || 0),
-      status: b.status || "CONFIRMED",
+      status: b.status || APPLICATION_CONSTANTS.DASHBOARD.CONFIRMED,
       createdAt: toIsoString(b.created_at),
     }));
 
@@ -435,24 +437,24 @@ export class DashboardMapper {
     raw.notifications.forEach((n) => {
       auditEvents.push({
         id: `notif-${n.id}`,
-        type: n.type || "SYSTEM",
-        title: n.title || "System Notification",
-        message: n.message || "Platform system event recorded",
+        type: n.type || APPLICATION_CONSTANTS.DASHBOARD.SYSTEM,
+        title: n.title || APPLICATION_CONSTANTS.DASHBOARD.SYSTEM_NOTIFICATION,
+        message: n.message || APPLICATION_CONSTANTS.DASHBOARD.PLATFORM_SYSTEM_EVENT_RECORDED,
         createdAt: toIsoString(n.created_at),
       });
     });
 
     raw.latestBookings.forEach((b) => {
-      const cName = customerMap.get(b.customer_id) || "Customer";
-      const sTitle = (b.service_request_id && requestMap.get(b.service_request_id)) || "Service Order";
-      const isCompleted = b.status === "COMPLETED";
-      const isInProgress = ["IN_PROGRESS", "EN_ROUTE", "INSPECTION"].includes(String(b.status ?? ""));
-      const title = isCompleted ? "Order Completed" : isInProgress ? "Service Progress" : "Order Confirmed";
+      const cName = customerMap.get(b.customer_id) || APPLICATION_CONSTANTS.DASHBOARD.CUSTOMER;
+      const sTitle = (b.service_request_id && requestMap.get(b.service_request_id)) || APPLICATION_CONSTANTS.DASHBOARD.SERVICE_ORDER;
+      const isCompleted = b.status === APPLICATION_CONSTANTS.DASHBOARD.COMPLETED;
+      const isInProgress = ([APPLICATION_CONSTANTS.DASHBOARD.IN_PROGRESS, APPLICATION_CONSTANTS.DASHBOARD.EN_ROUTE, APPLICATION_CONSTANTS.DASHBOARD.INSPECTION] as readonly string[]).includes(String(b.status ?? APPLICATION_CONSTANTS.DASHBOARD.EMPTY));
+      const title = isCompleted ? APPLICATION_CONSTANTS.DASHBOARD.ORDER_COMPLETED : isInProgress ? APPLICATION_CONSTANTS.DASHBOARD.SERVICE_PROGRESS : APPLICATION_CONSTANTS.DASHBOARD.ORDER_CONFIRMED;
       auditEvents.push({
         id: `bk-${b.id}`,
-        type: "BOOKING",
+        type: APPLICATION_CONSTANTS.DASHBOARD.BOOKING,
         title,
-        message: `${cName} booked "${sTitle}" (₹${Number(b.total_amount || 0).toLocaleString('en-IN')})`,
+        message: `${cName} booked "${sTitle}" (₹${Number(b.total_amount || 0).toLocaleString(APPLICATION_CONSTANTS.DASHBOARD.EN_IN)})`,
         createdAt: toIsoString(b.updated_at || b.created_at),
       });
     });
@@ -464,9 +466,9 @@ export class DashboardMapper {
     sortedQuotes.forEach((q) => {
       auditEvents.push({
         id: `qt-${q.id}`,
-        type: "QUOTATION",
-        title: "Deal Added",
-        message: `Provider submitted quotation of ₹${Number(q.amount || 0).toLocaleString('en-IN')}`,
+        type: APPLICATION_CONSTANTS.DASHBOARD.QUOTATION,
+        title: APPLICATION_CONSTANTS.DASHBOARD.DEAL_ADDED,
+        message: `Provider submitted quotation of ₹${Number(q.amount || 0).toLocaleString(APPLICATION_CONSTANTS.DASHBOARD.EN_IN)}`,
         createdAt: toIsoString(q.created_at),
       });
     });
@@ -478,20 +480,20 @@ export class DashboardMapper {
     sortedReqs.forEach((r) => {
       auditEvents.push({
         id: `rq-${r.id}`,
-        type: "REQUEST",
-        title: "Request Published",
+        type: APPLICATION_CONSTANTS.DASHBOARD.REQUEST,
+        title: APPLICATION_CONSTANTS.DASHBOARD.REQUEST_PUBLISHED,
         message: `Requirement "${r.title}" published by customer`,
         createdAt: toIsoString(r.created_at),
       });
     });
 
-    const pendingDocs = raw.providerProfiles.filter((p) => p.kyc_status === "PENDING").slice(0, 3);
+    const pendingDocs = raw.providerProfiles.filter((p) => p.kyc_status === APPLICATION_CONSTANTS.DASHBOARD.PENDING).slice(0, 3);
     pendingDocs.forEach((p, idx) => {
       auditEvents.push({
         id: `kyc-${p.id || idx}`,
-        type: "KYC",
-        title: "KYC Audit Queued",
-        message: "Provider profile submitted verification credentials",
+        type: APPLICATION_CONSTANTS.DASHBOARD.KYC,
+        title: APPLICATION_CONSTANTS.DASHBOARD.KYC_AUDIT_QUEUED,
+        message: APPLICATION_CONSTANTS.DASHBOARD.PROVIDER_PROFILE_SUBMITTED_VERIFICATION_CREDENTI,
         createdAt: toIsoString(p.updated_at || p.created_at || new Date()),
       });
     });
@@ -518,8 +520,8 @@ export class DashboardMapper {
       recentOrders,
       recentActivity: auditEvents.slice(0, 10),
       operationalHealth: {
-        dbStatus: "Healthy",
-        redisStatus: "Connected",
+        dbStatus: APPLICATION_CONSTANTS.DASHBOARD.HEALTHY,
+        redisStatus: APPLICATION_CONSTANTS.DASHBOARD.CONNECTED,
         uptimeSeconds: Math.floor(process.uptime()),
       },
     };

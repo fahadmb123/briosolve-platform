@@ -8,6 +8,9 @@ import { QuotationResponseDto } from "../../dtos/response/quotation-response.dto
 import { QuotationMapper } from "../../mappers/quotation.mapper";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class UpdateQuotationUseCase implements IUseCase<UpdateQuotationInputDto, QuotationResponseDto> {
     constructor(
@@ -19,65 +22,65 @@ export class UpdateQuotationUseCase implements IUseCase<UpdateQuotationInputDto,
 
     async execute(input: UpdateQuotationInputDto): Promise<QuotationResponseDto> {
         if (!input.providerUserId) {
-            throw new ApplicationError("UNAUTHORIZED", "Provider user ID is required", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.QUOTATION_SUBMISSION.PROVIDER_USER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const providerProfile = await this._providerRepository.findProfileByUserId(input.providerUserId);
         if (!providerProfile) {
-            throw new ApplicationError("PROVIDER_NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.PROVIDER_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const existingQuote = await this._quotationRepository.findById(input.quotationId);
         if (!existingQuote) {
-            throw new ApplicationError("QUOTATION_NOT_FOUND", "Quotation not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.QUOTATION_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.QUOTATION_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (existingQuote.provider_id !== providerProfile.id) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to edit this quotation", "AUTHORIZATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.QUOTATION_SUBMISSION.YOU_ARE_NOT_AUTHORIZED_TO_EDIT_THIS_QUOTATION, ERROR_KINDS.AUTHORIZATION);
         }
 
-        if (existingQuote.status !== "PENDING") {
+        if (existingQuote.status !== APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.PENDING) {
             throw new ApplicationError(
-                "CANNOT_EDIT",
+                ERROR_CODES.CANNOT_EDIT,
                 `Only PENDING quotations can be modified. Current status is ${existingQuote.status}.`,
-                "VALIDATION"
+                ERROR_KINDS.VALIDATION
             );
         }
 
         const serviceRequest = await this._serviceRequestRepository.findById(existingQuote.service_request_id);
         if (!serviceRequest) {
-            throw new ApplicationError("REQUEST_NOT_FOUND", "Service request not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.REQUEST_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.SERVICE_REQUEST_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (serviceRequest.status === "ACCEPTED" || serviceRequest.status === "IN_PROGRESS") {
-            throw new ApplicationError("REQUEST_ACCEPTED", "This service request has already been accepted and quotations cannot be modified", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED || serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.IN_PROGRESS) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_ACCEPTED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_ALREADY_BEEN_ACCEPTED_A, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "COMPLETED") {
-            throw new ApplicationError("REQUEST_COMPLETED", "This service request has already been completed and quotations cannot be modified", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.COMPLETED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_COMPLETED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_ALREADY_BEEN_COMPLETED__2, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "EXPIRED") {
-            throw new ApplicationError("REQUEST_EXPIRED", "This service request has expired and quotations cannot be modified", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.EXPIRED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_EXPIRED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_EXPIRED_AND_QUOTATIONS_, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "CANCELLED") {
-            throw new ApplicationError("REQUEST_CANCELLED", "This service request has been cancelled and quotations cannot be modified", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.CANCELLED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_CANCELLED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_BEEN_CANCELLED_AND_QUOT, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status === "CLOSED") {
-            throw new ApplicationError("REQUEST_CLOSED", "This service request has been closed via diagnosis settlement and quotations cannot be modified", "CONFLICT");
+        if (serviceRequest.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.CLOSED) {
+            throw new ApplicationError(ERROR_CODES.REQUEST_CLOSED, ERROR_MESSAGES.QUOTATION_SUBMISSION.THIS_SERVICE_REQUEST_HAS_BEEN_CLOSED_VIA_DIAGNOS_2, ERROR_KINDS.CONFLICT);
         }
 
-        if (serviceRequest.status !== "PENDING" && serviceRequest.status !== "ACTIVE") {
-            throw new ApplicationError("INVALID_STATE", "Cannot update quotation on a service request that is no longer active", "VALIDATION");
+        if (serviceRequest.status !== APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.PENDING && serviceRequest.status !== APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACTIVE) {
+            throw new ApplicationError(ERROR_CODES.INVALID_STATE, ERROR_MESSAGES.QUOTATION_SUBMISSION.CANNOT_UPDATE_QUOTATION_ON_A_SERVICE_REQUEST_THA, ERROR_KINDS.VALIDATION);
         }
 
         const { providerUserId, quotationId, ...updateData } = input;
         const updated = await this._quotationRepository.update(quotationId, updateData);
 
         if (!updated) {
-            throw new ApplicationError("UPDATE_FAILED", "Failed to update quotation", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.UPDATE_FAILED, ERROR_MESSAGES.QUOTATION_SUBMISSION.FAILED_TO_UPDATE_QUOTATION, ERROR_KINDS.INTERNAL);
         }
 
         if (this._createNotificationUseCase) {
@@ -86,9 +89,9 @@ export class UpdateQuotationUseCase implements IUseCase<UpdateQuotationInputDto,
                 if (serviceRequest?.customer_id) {
                     await this._createNotificationUseCase.execute({
                         recipientId: serviceRequest.customer_id,
-                        type: "INFO",
-                        title_code: "QUOTATION_UPDATED",
-                        title: "Quotation Updated",
+                        type: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.INFO,
+                        title_code: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_UPDATED,
+                        title: APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_UPDATED_2,
                         message: `A provider updated their quotation to ₹${updated.amount} for "${serviceRequest.title}".`
                     });
                 }

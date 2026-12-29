@@ -2,5 +2,15 @@ export const SERVICE_CATALOG_ERRORS = {
   "CATEGORY_IMAGE_IS_REQUIRED": "Category image is required",
   "CATEGORY_ID_IS_REQUIRED": "Category ID is required",
   "SERVICE_IMAGE_IS_REQUIRED": "Service image is required",
-  "SERVICE_ID_IS_REQUIRED": "Service ID is required"
+  "SERVICE_ID_IS_REQUIRED": "Service ID is required",
+  CATEGORY_WITH_THIS_NAME_ALREADY_EXISTS: "Category with this name already exists",
+  FAILED_TO_ADD_CATEGORY: "Failed to add category",
+  CATEGORY_NOT_FOUND: "Category not found",
+  FAILED: "failed",
+  FAILED_TO_UPDATE_CATEGORY: "Failed to update category",
+  PROVIDER_PROFILE_NOT_FOUND: "Provider profile not found",
+  SERVICE_WITH_THIS_NAME_ALREADY_EXISTS: "Service with this name already exists",
+  FAILED_TO_ADD_SERVICE: "Failed to add service",
+  SERVICE_NOT_FOUND: "Service not found",
+  FAILED_TO_UPDATE_SERVICE: "Failed to update service",
 } as const;

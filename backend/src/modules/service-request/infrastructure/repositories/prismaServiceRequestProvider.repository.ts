@@ -7,6 +7,7 @@ import { ServiceRequestMapper } from "../../application/mappers/serviceRequest.m
 import { ServiceRequestDetailsDto } from "../../application/dtos/response/service-request.dto";
 import { GetProviderServiceRequestsInputDto } from "../../application/use-cases/queries/getProviderServiceRequests.useCase";
 import { CalculateDistance } from "../../../../shared/utils/calculate-distance";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class ServiceRequestProviderRepository implements IServiceRequestProviderRepository {
     private async syncExpiredRequests(): Promise<void> {
@@ -16,7 +17,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
             const endOfTodayInstant = Temporal.Instant.fromEpochMilliseconds(endOfToday.getTime());
 
             const records = await db.orm.public.service_requests
-                .where((req) => req.status.in(["PENDING", "ACTIVE"]))
+                .where((req) => req.status.in([INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PENDING, INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ACTIVE]))
                 .where((req) => req.specific_date.isNotNull())
                 .where((req) => req.specific_date.lte(endOfTodayInstant as never))
                 .all();
@@ -34,7 +35,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
 
                 if (isNaN(dateVal.getTime())) continue;
 
-                let timeStr = "23:59:59";
+                let timeStr: string = INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.STR_23_59_59;
                 if (req.available_time_to) {
                     timeStr = req.available_time_to.toString();
                     if (timeStr.length === 5) {
@@ -42,7 +43,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
                     }
                 }
 
-                const [hours, minutes] = timeStr.split(":").map(Number);
+                const [hours, minutes] = timeStr.split(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.STR_).map(Number);
                 const deadline = new Date(dateVal);
                 deadline.setHours(
                     hours !== undefined && !isNaN(hours) ? hours : 23,
@@ -61,7 +62,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
             await db.orm.public.service_requests
                 .where((req) => req.id.in(expiredIds))
                 .updateAll({
-                    status: "EXPIRED" as never,
+                    status: INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.EXPIRED as never,
                     updated_at: Temporal.Now.instant()
                 } as never);
 
@@ -108,7 +109,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
     async findByServiceRequestId(serviceRequestId: string): Promise<ServiceRequestProvider[]> {
         const records = await db.orm.public.service_request_providers
             .where({ service_request_id: serviceRequestId as never })
-            .include("provider")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PROVIDER)
             .all();
 
         return records.map((record) => ServiceRequestProviderMapper.toDomain(record));
@@ -127,7 +128,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
         input?: Omit<GetProviderServiceRequestsInputDto, "userId">
     ): Promise<{ requests: ServiceRequestDetailsDto[]; total: number; counts?: Record<string, number> }> {
         await this.syncExpiredRequests();
-        const { page = 1, limit = 10, search, status, urgency, budgetType, sortBy = "NEWEST" } = input || {};
+        const { page = 1, limit = 10, search, status, urgency, budgetType, sortBy = INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.NEWEST } = input || {};
         const skip = (page - 1) * limit;
 
         const matches = await db.orm.public.service_request_providers
@@ -158,7 +159,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
         if (providerProfile) {
             const providerUser = await db.orm.public.users
                 .where({ id: providerProfile.user_id as never })
-                .include("current_address")
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CURRENT_ADDRESS)
                 .first();
 
             if (providerUser?.current_address?.latitude != null && providerUser?.current_address?.longitude != null) {
@@ -171,15 +172,15 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
 
         let query = db.orm.public.service_requests.where((r) => r.id.in(requestIds));
 
-        if (status && status !== "ALL") {
-            if (status === "OPEN" || status === "PENDING") {
-                query = query.where((r) => r.status.in(["PENDING", "ACTIVE"] as never));
+        if (status && status !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ALL) {
+            if (status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.OPEN || status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PENDING) {
+                query = query.where((r) => r.status.in([INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PENDING, INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ACTIVE] as never));
             } else {
                 query = query.where({ status: status as never });
             }
         }
 
-        if (urgency && urgency !== "ALL") {
+        if (urgency && urgency !== INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ALL) {
             query = query.where({ urgency: urgency as never });
         }
 
@@ -191,28 +192,28 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
 
         const totalResult = await query.aggregate((agg) => ({ total: agg.count() }));
         const records = await query
-            .include("images")
-            .include("category")
-            .include("subservice")
-            .include("address")
-            .include("customer", (c) => c.include("customer_profile"))
-            .include("providers")
-            .include("quotations")
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.IMAGES)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CATEGORY)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.SUBSERVICE)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ADDRESS)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CUSTOMER, (c) => c.include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CUSTOMER_PROFILE))
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PROVIDERS)
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.QUOTATIONS)
             .offset(skip)
             .limit(limit)
             .all();
 
         const allStatuses = await db.orm.public.service_requests
             .where((r) => r.id.in(requestIds))
-            .select("status")
+            .select(INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.STATUS)
             .all();
 
         const counts: Record<string, number> = {
             ALL: allStatuses.length,
-            OPEN: allStatuses.filter((r) => r.status === "PENDING" || r.status === "ACTIVE").length,
-            CLOSED: allStatuses.filter((r) => (r.status as string) === "CLOSED").length,
-            CANCELLED: allStatuses.filter((r) => r.status === "CANCELLED").length,
-            EXPIRED: allStatuses.filter((r) => r.status === "EXPIRED").length
+            OPEN: allStatuses.filter((r) => r.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.PENDING || r.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.ACTIVE).length,
+            CLOSED: allStatuses.filter((r) => (r.status as string) === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CLOSED).length,
+            CANCELLED: allStatuses.filter((r) => r.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.CANCELLED).length,
+            EXPIRED: allStatuses.filter((r) => r.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.EXPIRED).length
         };
 
         const dtos = records.map((record) => {
@@ -233,7 +234,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
             const dto = ServiceRequestMapper.toDetailsDto(record, distanceKm);
             const providerRecord = record.providers?.find((p) => p.provider_id === providerProfileId);
             const myQuotation = record.quotations?.find((q) => q.provider_id === providerProfileId);
-            dto.has_quoted = Boolean(myQuotation) || providerRecord?.status === "QUOTED";
+            dto.has_quoted = Boolean(myQuotation) || providerRecord?.status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.QUOTED;
             dto.my_quotation_status = myQuotation?.status ? String(myQuotation.status) : null;
             dto.my_quotation_id = myQuotation?.id || null;
             return dto;
@@ -276,7 +277,7 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
             .where({ id: existing.id })
             .update({
                 status: status as never,
-                ...(status === "VIEWED" && !existing.viewed_at
+                ...(status === INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.VIEWED && !existing.viewed_at
                     ? { viewed_at: Temporal.Now.instant() as never }
                     : {})
             });
@@ -290,6 +291,6 @@ export class ServiceRequestProviderRepository implements IServiceRequestProvider
     }
 
     async markAsViewed(serviceRequestId: string, providerId: string): Promise<ServiceRequestProvider | null> {
-        return this.updateStatus(serviceRequestId, providerId, "VIEWED");
+        return this.updateStatus(serviceRequestId, providerId, INFRASTRUCTURE_CONSTANTS.SERVICE_REQUEST.VIEWED);
     }
 }

@@ -5,6 +5,7 @@ import { IAiChatRepository } from "../../../domain/repositories/IAiChatRepositor
 import { IAiChatSessionRepository } from "../../../domain/repositories/IAiChatSessionRepository";
 import { ITriageIntentClassifier } from "../../../domain/adapters/ITriageIntentClassifier";
 import { logger } from "../../../../../shared/logger/logger";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto> {
     constructor(
@@ -33,7 +34,7 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
                 sessionId: verifiedSessionId,
             };
 
-            const trimmedMessage = (input.message || "").trim();
+            const trimmedMessage = (input.message || APPLICATION_CONSTANTS.AI.EMPTY).trim();
             const isDirectSelectionOrCommand = /^(?:#?\d+|compare(?:\s+quotations?)?|accept(?:\s+quotation)?|yes|no|service\s*request\s*#?\d+|booking\s*#?\d+|ticket\s*#?\d+|option\s*#?\d+)/i.test(trimmedMessage);
 
             if (isDirectSelectionOrCommand) {
@@ -44,26 +45,26 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
                 ? await this._chatRepository.findLastMessagesByUserId(input.userId, 4, verifiedSessionId)
                 : [];
 
-            let intent: string = "GENERAL_QUERY";
+            let intent: string = APPLICATION_CONSTANTS.AI.GENERAL_QUERY;
             try {
                 const classification = await this._intentClassifier.classify(input.message, history);
                 intent = classification.intent;
             } catch {
-                intent = "GENERAL_QUERY";
+                intent = APPLICATION_CONSTANTS.AI.GENERAL_QUERY;
             }
 
-            if (intent === "UNSAFE_OR_MALICIOUS") {
-                const securityMessage = "I cannot fulfill this request due to security restrictions.";
+            if (intent === APPLICATION_CONSTANTS.AI.UNSAFE_OR_MALICIOUS) {
+                const securityMessage = APPLICATION_CONSTANTS.AI.I_CANNOT_FULFILL_THIS_REQUEST_DUE_TO_SECURITY_RE;
                 if (verifiedSessionId) {
                     await this._chatRepository.save({
                         userId: input.userId,
-                        role: "user",
+                        role: APPLICATION_CONSTANTS.AI.USER,
                         content: input.message,
                         sessionId: verifiedSessionId,
                     });
                     await this._chatRepository.save({
                         userId: input.userId,
-                        role: "model",
+                        role: APPLICATION_CONSTANTS.AI.MODEL,
                         content: securityMessage,
                         sessionId: verifiedSessionId,
                     });
@@ -77,18 +78,18 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
                 };
             }
 
-            if (intent === "SUPPORT_TICKET") {
-                const supportMessage = "To file a new support ticket or dispute, please visit our Support Center via your account dashboard. If you'd like to check the status or updates on any existing tickets you've already submitted, just let me know!";
+            if (intent === APPLICATION_CONSTANTS.AI.SUPPORT_TICKET) {
+                const supportMessage = APPLICATION_CONSTANTS.AI.TO_FILE_A_NEW_SUPPORT_TICKET_OR_DISPUTE_PLEASE_V;
                 if (verifiedSessionId) {
                     await this._chatRepository.save({
                         userId: input.userId,
-                        role: "user",
+                        role: APPLICATION_CONSTANTS.AI.USER,
                         content: input.message,
                         sessionId: verifiedSessionId,
                     });
                     await this._chatRepository.save({
                         userId: input.userId,
-                        role: "model",
+                        role: APPLICATION_CONSTANTS.AI.MODEL,
                         content: supportMessage,
                         sessionId: verifiedSessionId,
                     });
@@ -104,9 +105,9 @@ export class TriageRouterUseCase implements IUseCase<ProcessChatMessageRequestDt
 
             return await this._processChatMessageUseCase.execute(enrichedInput);
         } catch (error) {
-            logger.error({ error, userId: input.userId, sessionId: input.sessionId }, "Triage router failed to process message");
+            logger.error({ error, userId: input.userId, sessionId: input.sessionId }, APPLICATION_CONSTANTS.AI.TRIAGE_ROUTER_FAILED_TO_PROCESS_MESSAGE);
             return {
-                message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
+                message: APPLICATION_CONSTANTS.AI.I_M_SORRY_I_M_HAVING_TROUBLE_ACCESSING_THAT_INFO,
                 sessionId: input.sessionId,
             };
         }

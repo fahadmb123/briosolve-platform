@@ -5,6 +5,9 @@ import { WalletTransactionCategory } from "../../domain/entities/wallet-transact
 import { WalletResponseDto } from "../dtos/response/wallet-response.dto";
 import { WalletMapper } from "../mappers/wallet.mapper";
 import { DebitWalletInputDto } from "../dtos/request/debit-wallet.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 
 
@@ -13,7 +16,7 @@ export class DebitWalletUseCase implements IUseCase<DebitWalletInputDto, WalletR
 
     async execute(input: DebitWalletInputDto): Promise<WalletResponseDto> {
         if (input.amount <= 0) {
-            throw new ApplicationError("INVALID_AMOUNT", "Debit amount must be greater than zero", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.INVALID_AMOUNT, ERROR_MESSAGES.WALLET.DEBIT_AMOUNT_MUST_BE_GREATER_THAN_ZERO, ERROR_KINDS.VALIDATION);
         }
 
         let wallet = await this._walletRepository.findByUserId(input.userId);
@@ -22,7 +25,7 @@ export class DebitWalletUseCase implements IUseCase<DebitWalletInputDto, WalletR
         }
 
         if (wallet.balance < input.amount) {
-            throw new ApplicationError("INSUFFICIENT_FUNDS", "Insufficient wallet balance", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.INSUFFICIENT_FUNDS, ERROR_MESSAGES.WALLET.INSUFFICIENT_WALLET_BALANCE, ERROR_KINDS.VALIDATION);
         }
 
         const newBalance = Number((wallet.balance - input.amount).toFixed(2));
@@ -31,7 +34,7 @@ export class DebitWalletUseCase implements IUseCase<DebitWalletInputDto, WalletR
         const tx = await this._walletRepository.recordTransaction({
             walletId: wallet.id,
             bookingId: input.bookingId ?? null,
-            type: "DEBIT",
+            type: APPLICATION_CONSTANTS.WALLET.DEBIT,
             category: input.category,
             amount: input.amount,
             balanceAfter: newBalance,

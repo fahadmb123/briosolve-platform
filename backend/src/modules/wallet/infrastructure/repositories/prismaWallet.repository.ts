@@ -4,6 +4,7 @@ import { Wallet } from "../../domain/entities/wallet.entity";
 import { WalletTransaction } from "../../domain/entities/wallet-transaction.entity";
 import { IWalletRepository, RecordTransactionParams } from "../../domain/repositories/IWallet.repository";
 import { WalletMapper } from "../../application/mappers/wallet.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaWalletRepository implements IWalletRepository {
     async findByUserId(userId: string): Promise<Wallet | null> {
@@ -15,12 +16,12 @@ export class PrismaWalletRepository implements IWalletRepository {
         return WalletMapper.toDomain(record);
     }
 
-    async createWallet(userId: string, currency: string = "INR"): Promise<Wallet> {
+    async createWallet(userId: string, currency: string = INFRASTRUCTURE_CONSTANTS.WALLET.INR): Promise<Wallet> {
         const id = randomUUID();
         const created = await db.orm.public.wallets.create({
             id: id as never,
             user_id: userId as never,
-            balance: "0.00" as never,
+            balance: INFRASTRUCTURE_CONSTANTS.WALLET.STR_0_00 as never,
             currency: currency as never
         } as never);
 

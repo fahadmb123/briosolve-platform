@@ -2,6 +2,7 @@ import { Review } from "../../domain/entities/review.entity";
 import { ReviewResponseDto } from "../dtos/response/review-response.dto";
 import { CreateReviewRepoParams } from "../../domain/repositories/IReview.repository";
 import { ReviewRatingService } from "../services/review-rating.service";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export class ReviewMapper {
   private static parseDate(val: unknown): Date {
@@ -56,8 +57,8 @@ export class ReviewMapper {
       record.customer_id,
       record.provider_id,
       record.rating ?? 0,
-      record.title ?? "",
-      record.comment ?? "",
+      record.title ?? APPLICATION_CONSTANTS.REVIEWS.EMPTY,
+      record.comment ?? APPLICATION_CONSTANTS.REVIEWS.EMPTY,
       record.aspect_ratings as Review["aspectRatings"],
       record.provider_reply ?? null,
       this.parseNullableDate(record.provider_replied_at),

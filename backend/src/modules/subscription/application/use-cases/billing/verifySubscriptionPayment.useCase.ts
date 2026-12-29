@@ -7,6 +7,9 @@ import { IRazorpayService } from "../../../../payment/domain/services/IRazorpayS
 import { VerifySubscriptionPaymentUseCaseDto } from "../../dtos/request/verify-subscription-payment.dto";
 import { MySubscriptionResponseDto } from "../../dtos/response/my-subscription-response.dto";
 import { SubscriptionMapper } from "../../mappers/subscription.mapper";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class VerifySubscriptionPaymentUseCase implements IUseCase<VerifySubscriptionPaymentUseCaseDto, MySubscriptionResponseDto> {
     constructor(
@@ -24,16 +27,16 @@ export class VerifySubscriptionPaymentUseCase implements IUseCase<VerifySubscrip
         );
 
         if (!isValid) {
-            throw new ApplicationError("INVALID_SIGNATURE", "Payment verification failed. Invalid signature", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.INVALID_SIGNATURE, ERROR_MESSAGES.SUBSCRIPTION.PAYMENT_VERIFICATION_FAILED_INVALID_SIGNATURE, ERROR_KINDS.VALIDATION);
         }
 
         const plan = await this._planRepository.findById(input.planId);
         if (!plan) {
-            throw new ApplicationError("NOT_FOUND", "Subscription plan not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SUBSCRIPTION.SUBSCRIPTION_PLAN_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const now = new Date();
-        const durationDays = plan.billing_period === "YEARLY" ? 365 : 30;
+        const durationDays = plan.billing_period === APPLICATION_CONSTANTS.SUBSCRIPTION.YEARLY ? 365 : 30;
         const periodEnd = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
 
         const existingSub = await this._userSubscriptionRepository.findByUserId(input.userId);
@@ -42,7 +45,7 @@ export class VerifySubscriptionPaymentUseCase implements IUseCase<VerifySubscrip
         if (existingSub) {
             subscription = await this._userSubscriptionRepository.update(existingSub.id, {
                 planId: plan.id,
-                status: "ACTIVE",
+                status: APPLICATION_CONSTANTS.SUBSCRIPTION.ACTIVE,
                 currentPeriodStart: now,
                 currentPeriodEnd: periodEnd,
                 cancelAtPeriodEnd: false,
@@ -53,7 +56,7 @@ export class VerifySubscriptionPaymentUseCase implements IUseCase<VerifySubscrip
             subscription = await this._userSubscriptionRepository.create({
                 userId: input.userId,
                 planId: plan.id,
-                status: "ACTIVE",
+                status: APPLICATION_CONSTANTS.SUBSCRIPTION.ACTIVE,
                 currentPeriodStart: now,
                 currentPeriodEnd: periodEnd,
                 cancelAtPeriodEnd: false,
@@ -66,12 +69,12 @@ export class VerifySubscriptionPaymentUseCase implements IUseCase<VerifySubscrip
                 subscriptionId: subscription.id,
                 userId: input.userId,
                 amount: plan.price,
-                currency: plan.currency || "INR",
-                status: "COMPLETED",
+                currency: plan.currency || APPLICATION_CONSTANTS.SUBSCRIPTION.INR,
+                status: APPLICATION_CONSTANTS.SUBSCRIPTION.COMPLETED,
                 gatewayPaymentId: input.razorpayPaymentId,
                 gatewayOrderId: input.razorpayOrderId,
                 gatewaySignature: input.razorpaySignature,
-                paymentMethod: "Razorpay Online"
+                paymentMethod: APPLICATION_CONSTANTS.SUBSCRIPTION.RAZORPAY_ONLINE
             });
         }
 

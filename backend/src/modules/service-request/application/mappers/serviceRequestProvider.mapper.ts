@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { ServiceRequestProvider, ServiceRequestProviderStatus } from "../../domain/entities/serviceRequestProvider.entity";
 import { ServiceRequestMapper } from "./serviceRequest.mapper";
 import { ProviderProfileMapper } from "../../../user-management/application/mappers/providerProfile.mapper";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type ServiceRequestProviderRecord = Prisma.ServiceRequestProviderGetPayload<{}>;
 export type ServiceRequestProviderRaw = ServiceRequestProviderRecord;
@@ -37,7 +38,7 @@ export class ServiceRequestProviderMapper {
         );
     }
 
-    static toPersistence(serviceRequestId: string, providerId: string, status: ServiceRequestProviderStatus = "MATCHED") {
+    static toPersistence(serviceRequestId: string, providerId: string, status: ServiceRequestProviderStatus = APPLICATION_CONSTANTS.SERVICE_REQUEST.MATCHED) {
         return {
             service_request_id: serviceRequestId as never,
             provider_id: providerId as never,

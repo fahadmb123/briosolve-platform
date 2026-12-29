@@ -1,0 +1,11 @@
+export const SUPPORT_INFRASTRUCTURE = {
+  USER: "User",
+  ALL: "ALL",
+  ACTIVE: "ACTIVE",
+  OPEN: "OPEN",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  RESOLVED: "RESOLVED",
+  CLOSED: "CLOSED",
+  TK: "TK",
+  EMPTY: "",
+} as const;

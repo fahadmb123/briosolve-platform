@@ -5,6 +5,8 @@ import { IConversationParticipantRepository } from "../../../domain/repositories
 import { StartConversationRequestDto } from "../../dtos/request/conversation/start-conversation.dto";
 import { ConversationResponseDto } from "../../dtos/response/conversation/conversation-response.dto";
 import { ConversationMapper } from "../../mappers/conversation.mapper";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 export class StartConversationUseCase implements IUseCase<StartConversationRequestDto, ConversationResponseDto> {
     constructor(
@@ -15,17 +17,17 @@ export class StartConversationUseCase implements IUseCase<StartConversationReque
     async execute(input: StartConversationRequestDto): Promise<ConversationResponseDto> {
         if (!input.userId || !input.recipientId) {
             throw new ApplicationError(
-                "VALIDATION_ERROR",
-                "User ID and Recipient ID are required",
-                "VALIDATION"
+                ERROR_CODES.VALIDATION_ERROR,
+                ERROR_MESSAGES.CHAT.USER_ID_AND_RECIPIENT_ID_ARE_REQUIRED,
+                ERROR_KINDS.VALIDATION
             );
         }
 
         if (input.userId === input.recipientId) {
             throw new ApplicationError(
-                "CANNOT_CHAT_WITH_SELF",
-                "You cannot start a conversation with yourself",
-                "VALIDATION"
+                ERROR_CODES.CANNOT_CHAT_WITH_SELF,
+                ERROR_MESSAGES.CHAT.YOU_CANNOT_START_A_CONVERSATION_WITH_YOURSELF,
+                ERROR_KINDS.VALIDATION
             );
         }
 
@@ -47,9 +49,9 @@ export class StartConversationUseCase implements IUseCase<StartConversationReque
 
         if (!conversation) {
             throw new ApplicationError(
-                "CONVERSATION_CREATE_FAILED",
-                "Failed to create conversation",
-                "INTERNAL"
+                ERROR_CODES.CONVERSATION_CREATE_FAILED,
+                ERROR_MESSAGES.CHAT.FAILED_TO_CREATE_CONVERSATION,
+                ERROR_KINDS.INTERNAL
             );
         }
 

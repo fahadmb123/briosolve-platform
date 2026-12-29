@@ -8,6 +8,9 @@ import type { IOtpGenerator } from "../../../../../shared/interfaces/services/IO
 import type { IEmailSender } from "../../../../../shared/interfaces/services/IEmailSender.service";
 import { RegisterProviderInput } from "../../dtos/request/provider/register-provider.dto";
 import { EmailVerificationUseCaseOutputDto } from "../../dtos/response/user/email-verification.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export default class PreRegisterProviderUseCase implements IUseCase<RegisterProviderInput, EmailVerificationUseCaseOutputDto> {
     constructor(
@@ -20,7 +23,7 @@ export default class PreRegisterProviderUseCase implements IUseCase<RegisterProv
 
     async execute(input: RegisterProviderInput): Promise<EmailVerificationUseCaseOutputDto> {
         const isEmailExist = await this._userRepository.findByEmail(input.email);
-        if (isEmailExist) throw new ApplicationError("USER_EMAIL_ALREADY_EXIST", "User with email already exist", "CONFLICT");
+        if (isEmailExist) throw new ApplicationError(ERROR_CODES.USER_EMAIL_ALREADY_EXIST, ERROR_MESSAGES.USER_MANAGEMENT.USER_WITH_EMAIL_ALREADY_EXIST, ERROR_KINDS.CONFLICT);
 
         const otp = this._otpGenerate.generate();
 
@@ -31,7 +34,7 @@ export default class PreRegisterProviderUseCase implements IUseCase<RegisterProv
         const registrationTtl = 10 * 60;
         const otpExpiresIn = 60;
         const otpExpiresAt = Date.now() + otpExpiresIn * 1000;
-        const path = "login";
+        const path = APPLICATION_CONSTANTS.USER_MANAGEMENT.LOGIN;
         
         await this._pendingRegistrationStore.save(registrationId, {
             name: input.fullName,
@@ -42,7 +45,7 @@ export default class PreRegisterProviderUseCase implements IUseCase<RegisterProv
             attempts: 0,
             path,
             otpExpiresAt,
-            for: "CREATE_PROVIDER",
+            for: APPLICATION_CONSTANTS.USER_MANAGEMENT.CREATE_PROVIDER,
         }, registrationTtl);
         
         await this._emailSender.sendOtp(input.email, otp);

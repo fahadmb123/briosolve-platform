@@ -5,6 +5,8 @@ import { GetSubscriptionTransactionsDto } from "../../application/dtos/request/g
 import { SubscriptionTransactionResponseDto } from "../../application/dtos/response/subscription-transaction-response.dto";
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
 import { randomUUID } from "crypto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaSubscriptionPaymentRepository implements ISubscriptionPaymentRepository {
     constructor(private readonly _planRepository: ISubscriptionPlanRepository) {}
@@ -16,13 +18,13 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
             subscription_id: data.subscriptionId as never,
             user_id: data.userId as never,
             amount: data.amount as never,
-            currency: (data.currency || "INR") as never,
+            currency: (data.currency || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR) as never,
             status: data.status as never,
             gateway_payment_id: (data.gatewayPaymentId ?? null) as never,
             gateway_order_id: (data.gatewayOrderId ?? null) as never,
             gateway_signature: (data.gatewaySignature ?? null) as never,
-            invoice_url: (data.invoiceUrl ?? "#") as never,
-            payment_method: (data.paymentMethod ?? "Razorpay Online") as never,
+            invoice_url: (data.invoiceUrl ?? INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_) as never,
+            payment_method: (data.paymentMethod ?? INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.RAZORPAY_ONLINE) as never,
             failure_reason: (data.failureReason ?? null) as never,
             created_at: SubscriptionMapper.toTemporalInstant(new Date()) as never
         } as never);
@@ -49,16 +51,16 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
                 gatewayPaymentId: p.gateway_payment_id || `pay_${p.id.slice(0, 10)}`,
                 gatewayOrderId: p.gateway_order_id || `order_${p.id.slice(0, 10)}`,
                 userId: p.user_id,
-                userName: user?.name || "Subscriber",
-                userEmail: user?.email || "subscriber@example.com",
-                planName: plan?.name || "Membership Plan",
-                role: plan?.target_role || (user?.role === "PROVIDER" ? "PROVIDER" : "CUSTOMER"),
+                userName: user?.name || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.SUBSCRIBER,
+                userEmail: user?.email || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.SUBSCRIBER_EXAMPLE_COM,
+                planName: plan?.name || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MEMBERSHIP_PLAN,
+                role: plan?.target_role || (user?.role === USER_ROLES.PROVIDER ? USER_ROLES.PROVIDER : USER_ROLES.CUSTOMER),
                 amount: Number(p.amount) || plan?.price || 0,
-                currency: p.currency || "INR",
-                paymentMethod: p.payment_method || "Razorpay Online",
-                status: (p.status as "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED") || "COMPLETED",
+                currency: p.currency || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+                paymentMethod: p.payment_method || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.RAZORPAY_ONLINE,
+                status: (p.status as "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED") || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.COMPLETED,
                 createdAt: SubscriptionMapper.parseDate(p.created_at).toISOString(),
-                invoiceUrl: p.invoice_url || "#"
+                invoiceUrl: p.invoice_url || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_
             };
         }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
@@ -90,16 +92,16 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
                 gatewayPaymentId: p.gateway_payment_id || `pay_${p.id.slice(0, 10)}`,
                 gatewayOrderId: p.gateway_order_id || `order_${p.id.slice(0, 10)}`,
                 userId: p.user_id,
-                userName: user?.name || "Subscriber",
-                userEmail: user?.email || "subscriber@example.com",
-                planName: plan?.name || "Premium Plan",
-                role: plan?.target_role || (user?.role === "PROVIDER" ? "PROVIDER" : "CUSTOMER"),
+                userName: user?.name || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.SUBSCRIBER,
+                userEmail: user?.email || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.SUBSCRIBER_EXAMPLE_COM,
+                planName: plan?.name || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PREMIUM_PLAN,
+                role: plan?.target_role || (user?.role === USER_ROLES.PROVIDER ? USER_ROLES.PROVIDER : USER_ROLES.CUSTOMER),
                 amount: Number(p.amount) || plan?.price || 0,
-                currency: p.currency || "INR",
-                paymentMethod: p.payment_method || "UPI (Instant)",
-                status: (p.status as "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED") || "COMPLETED",
+                currency: p.currency || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+                paymentMethod: p.payment_method || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.UPI_INSTANT,
+                status: (p.status as "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED") || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.COMPLETED,
                 createdAt: SubscriptionMapper.parseDate(p.created_at).toISOString(),
-                invoiceUrl: p.invoice_url || "#"
+                invoiceUrl: p.invoice_url || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_
             };
         });
 
@@ -113,7 +115,7 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
             );
         }
 
-        if (filter?.status && filter.status !== "ALL") {
+        if (filter?.status && filter.status !== INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.ALL) {
             list = list.filter((t) => t.status === filter.status);
         }
 
@@ -122,7 +124,7 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
 
     private async seedInitialPayments(subs: Array<{ id: string; user_id: string; plan_id: string; gateway_payment_id?: string | null; gateway_order_id?: string | null }>, plans: Array<{ id: string; price?: unknown; currency?: string }>): Promise<void> {
         const planMap = new Map(plans.map((p) => [p.id, p]));
-        const methods = ["UPI (Google Pay)", "UPI (PhonePe)", "HDFC Net Banking", "Visa •••• 4242", "Mastercard •••• 8821"];
+        const methods = [INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.UPI_GOOGLE_PAY, INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.UPI_PHONEPE, INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.HDFC_NET_BANKING, INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VISA_4242, INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MASTERCARD_8821];
 
         for (let i = 0; i < subs.length; i++) {
             const sub = subs[i];
@@ -135,12 +137,12 @@ export class PrismaSubscriptionPaymentRepository implements ISubscriptionPayment
                 subscription_id: sub.id as never,
                 user_id: sub.user_id as never,
                 amount: plan.price as never,
-                currency: "INR" as never,
-                status: "COMPLETED" as never,
-                gateway_payment_id: `pay_${randomUUID().replace(/-/g, "").slice(0, 14)}` as never,
-                gateway_order_id: `order_${randomUUID().replace(/-/g, "").slice(0, 14)}` as never,
+                currency: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR as never,
+                status: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.COMPLETED as never,
+                gateway_payment_id: `pay_${randomUUID().replace(/-/g, INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.EMPTY).slice(0, 14)}` as never,
+                gateway_order_id: `order_${randomUUID().replace(/-/g, INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.EMPTY).slice(0, 14)}` as never,
                 payment_method: methods[i % methods.length] as never,
-                invoice_url: "#" as never,
+                invoice_url: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_ as never,
                 created_at: SubscriptionMapper.toTemporalInstant(new Date(Date.now() - (i + 1) * 3 * 86400000)) as never
             } as never);
         }

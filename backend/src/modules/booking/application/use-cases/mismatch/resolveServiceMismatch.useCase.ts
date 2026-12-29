@@ -10,6 +10,9 @@ import { CreditWalletInputDto } from "../../../../wallet/application/dtos/reques
 import { WalletResponseDto } from "../../../../wallet/application/dtos/response/wallet-response.dto";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class ResolveServiceMismatchUseCase implements IUseCase<ResolveServiceMismatchInputDto, BookingResponseDto> {
     constructor(
@@ -23,11 +26,11 @@ export class ResolveServiceMismatchUseCase implements IUseCase<ResolveServiceMis
     async execute(input: ResolveServiceMismatchInputDto): Promise<BookingResponseDto> {
         const details = await this._bookingRepository.findDetailsById(input.bookingId);
         if (!details) {
-            throw new ApplicationError("BOOKING_NOT_FOUND", "Booking not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.BOOKING_NOT_FOUND, ERROR_MESSAGES.BOOKING.BOOKING_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (details.booking.customer_id !== input.customerId) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to respond to this report", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.BOOKING.YOU_ARE_NOT_AUTHORIZED_TO_RESPOND_TO_THIS_REPORT, ERROR_KINDS.AUTHENTICATION);
         }
 
         let history: BookingStatusHistoryItem[] = [];
@@ -49,21 +52,21 @@ export class ResolveServiceMismatchUseCase implements IUseCase<ResolveServiceMis
             } catch {}
         }
 
-        if (!mismatchReport || mismatchReport.status !== "PENDING") {
-            throw new ApplicationError("NO_PENDING_REPORT", "No pending scope mismatch report found for this booking", "VALIDATION");
+        if (!mismatchReport || mismatchReport.status !== APPLICATION_CONSTANTS.BOOKING.PENDING) {
+            throw new ApplicationError(ERROR_CODES.NO_PENDING_REPORT, ERROR_MESSAGES.BOOKING.NO_PENDING_SCOPE_MISMATCH_REPORT_FOUND_FOR_THIS_, ERROR_KINDS.VALIDATION);
         }
 
         const profile = await this._providerRepository.findById(details.booking.provider_id);
 
-        if (input.action === "ACCEPT") {
-            mismatchReport.status = "ACCEPTED";
+        if (input.action === APPLICATION_CONSTANTS.BOOKING.ACCEPT) {
+            mismatchReport.status = APPLICATION_CONSTANTS.BOOKING.ACCEPTED;
             mismatchReport.resolvedAt = new Date().toISOString();
 
             if (profile?.user_id && mismatchReport.visitFee > 0 && this._creditWalletUseCase) {
                 await this._creditWalletUseCase.execute({
                     userId: profile.user_id,
                     amount: mismatchReport.visitFee,
-                    category: "EARNINGS",
+                    category: APPLICATION_CONSTANTS.BOOKING.EARNINGS,
                     bookingId: details.booking.id,
                     description: `Visit & diagnostic fee for booking #${details.booking.booking_number} (Service Scope Mismatch)`,
                     referenceId: details.booking.booking_number
@@ -74,7 +77,7 @@ export class ResolveServiceMismatchUseCase implements IUseCase<ResolveServiceMis
                 await this._creditWalletUseCase.execute({
                     userId: details.booking.customer_id,
                     amount: mismatchReport.refundAmount,
-                    category: "REFUND",
+                    category: APPLICATION_CONSTANTS.BOOKING.REFUND,
                     bookingId: details.booking.id,
                     description: `Deposit refund for booking #${details.booking.booking_number} (Service Scope Mismatch)`,
                     referenceId: details.booking.booking_number
@@ -82,41 +85,41 @@ export class ResolveServiceMismatchUseCase implements IUseCase<ResolveServiceMis
             }
 
             history.push({
-                status: "CLOSED",
+                status: APPLICATION_CONSTANTS.BOOKING.CLOSED,
                 note: `Technician on-site diagnosis accepted: "${mismatchReport.diagnosis}". Booking closed (exempt from cancellation count). Visit fee of ₹${mismatchReport.visitFee} settled and ₹${mismatchReport.refundAmount} refunded.`,
                 timestamp: new Date().toISOString(),
-                authorName: "System (Diagnosis Closed)"
+                authorName: APPLICATION_CONSTANTS.BOOKING.SYSTEM_DIAGNOSIS_CLOSED
             });
 
             await this._bookingRepository.update(details.booking.id, {
-                status: "CLOSED",
-                paymentStatus: "REFUNDED",
+                status: APPLICATION_CONSTANTS.BOOKING.CLOSED,
+                paymentStatus: APPLICATION_CONSTANTS.BOOKING.REFUNDED,
                 notes: JSON.stringify({
                     history,
                     mismatchReport
                 })
             });
 
-            await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, "CLOSED").catch(() => null);
+            await this._serviceRequestRepository.updateStatus(details.booking.service_request_id, APPLICATION_CONSTANTS.BOOKING.CLOSED).catch(() => null);
 
             if (profile?.user_id && this._createNotificationUseCase) {
                 await this._createNotificationUseCase.execute({
                     recipientId: profile.user_id,
-                    type: "SERVICE_MISMATCH_ACCEPTED",
-                    title: "Diagnosis Accepted by Customer",
-                    title_code: "SERVICE_MISMATCH_ACCEPTED",
+                    type: APPLICATION_CONSTANTS.BOOKING.SERVICE_MISMATCH_ACCEPTED,
+                    title: APPLICATION_CONSTANTS.BOOKING.DIAGNOSIS_ACCEPTED_BY_CUSTOMER,
+                    title_code: APPLICATION_CONSTANTS.BOOKING.SERVICE_MISMATCH_ACCEPTED,
                     message: `Booking #${details.booking.booking_number}: Customer accepted your diagnosis report. Visit fee of ₹${mismatchReport.visitFee} has been credited to your wallet.`
                 }).catch(() => null);
             }
         } else {
-            mismatchReport.status = "DECLINED";
+            mismatchReport.status = APPLICATION_CONSTANTS.BOOKING.DECLINED;
             mismatchReport.resolvedAt = new Date().toISOString();
 
             history.push({
                 status: details.booking.status,
-                note: `Customer declined the scope mismatch report. Work remains active.`,
+                note: APPLICATION_CONSTANTS.BOOKING.CUSTOMER_DECLINED_THE_SCOPE_MISMATCH_REPORT_WORK,
                 timestamp: new Date().toISOString(),
-                authorName: details.customerName || "Customer"
+                authorName: details.customerName || APPLICATION_CONSTANTS.BOOKING.CUSTOMER
             });
 
             await this._bookingRepository.update(details.booking.id, {
@@ -129,9 +132,9 @@ export class ResolveServiceMismatchUseCase implements IUseCase<ResolveServiceMis
             if (profile?.user_id && this._createNotificationUseCase) {
                 await this._createNotificationUseCase.execute({
                     recipientId: profile.user_id,
-                    type: "SERVICE_MISMATCH_DECLINED",
-                    title: "Diagnosis Report Declined",
-                    title_code: "SERVICE_MISMATCH_DECLINED",
+                    type: APPLICATION_CONSTANTS.BOOKING.SERVICE_MISMATCH_DECLINED,
+                    title: APPLICATION_CONSTANTS.BOOKING.DIAGNOSIS_REPORT_DECLINED,
+                    title_code: APPLICATION_CONSTANTS.BOOKING.SERVICE_MISMATCH_DECLINED,
                     message: `Booking #${details.booking.booking_number}: Customer declined the scope mismatch report. You may coordinate via chat.`
                 }).catch(() => null);
             }

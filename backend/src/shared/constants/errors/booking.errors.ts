@@ -1,0 +1,15 @@
+export const BOOKING_ERRORS = {
+  BOOKING_NOT_FOUND: "Booking not found",
+  FAILED_TO_UPDATE_BOOKING_STATUS: "Failed to update booking status",
+  FAILED_TO_CREATE_BOOKING: "Failed to create booking",
+  YOU_ARE_NOT_AUTHORIZED_TO_UPDATE_THIS_BOOKING: "You are not authorized to update this booking",
+  CUSTOMERS_CAN_ONLY_CANCEL_BOOKINGS: "Customers can only cancel bookings.",
+  PROVIDER_CAN_ONLY_CANCEL_BEFORE_DISPATCHING_OR_T: "Provider can only cancel before dispatching or travelling.",
+  YOU_HAVE_ALREADY_REACHED_THE_MAXIMUM_LIMIT_OF_2_: "You have already reached the maximum limit of 2 cancellations. You cannot cancel this booking.",
+  BOOKING_CANNOT_BE_CANCELLED_ONCE_WORK_OR_INSPECT: "Booking cannot be cancelled once work or inspection has commenced.",
+  PLEASE_PROVIDE_A_REASON_FOR_CANCELLING_THIS_BOOK: "Please provide a reason for cancelling this booking.",
+  PLEASE_PROVIDE_A_DETAILED_DIAGNOSIS_OF_THE_ISSUE: "Please provide a detailed diagnosis of the issue found on site",
+  YOU_ARE_NOT_AUTHORIZED_TO_RESPOND_TO_THIS_REPORT: "You are not authorized to respond to this report",
+  NO_PENDING_SCOPE_MISMATCH_REPORT_FOUND_FOR_THIS_: "No pending scope mismatch report found for this booking",
+  YOU_ARE_NOT_AUTHORIZED_TO_VIEW_THIS_BOOKING: "You are not authorized to view this booking",
+} as const;

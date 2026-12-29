@@ -10,6 +10,7 @@ import { RecordAiUsageParams } from "../../domain/repositories/IAiUsageRepositor
 
 import { SubscriptionPlanResponseDto } from "../dtos/response/subscription-plan-response.dto";
 import { MySubscriptionResponseDto } from "../dtos/response/my-subscription-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 interface SubscriptionRecord {
     id: string;
@@ -81,8 +82,8 @@ export class SubscriptionMapper {
     static toFeatureDomain(record: SubscriptionRecord): SubscriptionFeature {
         return new SubscriptionFeature(
             record.id,
-            record.code ?? "",
-            record.name ?? "",
+            record.code ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
+            record.name ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
             record.description ?? null,
             record.target_role as PlanTargetRole | null,
             record.value_type as FeatureValueType,
@@ -95,9 +96,9 @@ export class SubscriptionMapper {
     static toPlanFeatureDomain(record: SubscriptionRecord, feature?: SubscriptionFeature | null): SubscriptionPlanFeature {
         return new SubscriptionPlanFeature(
             record.id,
-            record.plan_id ?? "",
-            record.feature_id ?? "",
-            String(record.value ?? ""),
+            record.plan_id ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
+            record.feature_id ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
+            String(record.value ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY),
             record.limit_value != null ? Number(record.limit_value) : null,
             this.parseDate(record.created_at),
             this.parseDate(record.updated_at),
@@ -108,13 +109,13 @@ export class SubscriptionMapper {
     static toPlanDomain(record: SubscriptionRecord, features: SubscriptionPlanFeature[] = []): SubscriptionPlan {
         return new SubscriptionPlan(
             record.id,
-            record.name ?? "",
+            record.name ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
             record.description ?? null,
             record.target_role as PlanTargetRole,
             record.tier as PlanTier,
             record.billing_period as PlanBillingPeriod,
             Number(record.price ?? 0),
-            record.currency ?? "INR",
+            record.currency ?? APPLICATION_CONSTANTS.SUBSCRIPTION.INR,
             Boolean(record.is_active),
             Boolean(record.is_popular),
             Number(record.trial_days ?? 0),
@@ -133,13 +134,13 @@ export class SubscriptionMapper {
             billingPeriod: plan.billing_period,
             price: plan.price,
             currency: plan.currency,
-            description: plan.description ?? "",
+            description: plan.description ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
             isActive: plan.is_active,
             features: plan.features.map((pf) => ({
                 id: pf.id,
                 code: pf.feature?.code ?? pf.feature_id,
-                name: pf.feature?.name ?? pf.feature?.code ?? "",
-                valueType: pf.feature?.value_type ?? "BOOLEAN",
+                name: pf.feature?.name ?? pf.feature?.code ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
+                valueType: pf.feature?.value_type ?? APPLICATION_CONSTANTS.SUBSCRIPTION.BOOLEAN,
                 value: pf.value,
                 limitValue: pf.limit_value,
                 description: pf.feature?.description ?? undefined
@@ -150,8 +151,8 @@ export class SubscriptionMapper {
     static toUserSubscriptionDomain(record: SubscriptionRecord, plan?: SubscriptionPlan | null): UserSubscription {
         return new UserSubscription(
             record.id,
-            record.user_id ?? "",
-            record.plan_id ?? "",
+            record.user_id ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
+            record.plan_id ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
             record.status as SubscriptionStatus,
             this.parseDate(record.current_period_start),
             this.parseDate(record.current_period_end),
@@ -202,9 +203,9 @@ export class SubscriptionMapper {
     static toAiUsageDomain(record: SubscriptionRecord): AiUsageRecord {
         return new AiUsageRecord(
             record.id,
-            record.user_id ?? "",
+            record.user_id ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
             record.subscription_id ?? null,
-            record.feature_code ?? "ai_assistant_access",
+            record.feature_code ?? APPLICATION_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS,
             Number(record.tokens_used ?? 0),
             Number(record.requests_count ?? 1),
             this.parseDate(record.period_start),
@@ -219,7 +220,7 @@ export class SubscriptionMapper {
             id: randomUUID() as never,
             user_id: params.userId as never,
             subscription_id: (params.subscriptionId ?? null) as never,
-            feature_code: (params.featureCode || "ai_assistant_access") as never,
+            feature_code: (params.featureCode || APPLICATION_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS) as never,
             tokens_used: (params.tokensUsed || 0) as never,
             requests_count: initialRequestsCount as never,
             period_start: (params.periodStart ? this.toTemporalInstant(params.periodStart) : null) as never,
@@ -236,22 +237,22 @@ export class SubscriptionMapper {
         const periodEnd = subscription ? this.parseDate(subscription.current_period_end) : null;
         const hasActive = Boolean(
             subscription &&
-            (subscription.status === "ACTIVE" || subscription.status === "TRIALING") &&
+            (subscription.status === APPLICATION_CONSTANTS.SUBSCRIPTION.ACTIVE || subscription.status === APPLICATION_CONSTANTS.SUBSCRIPTION.TRIALING) &&
             periodEnd &&
             periodEnd > now
         );
 
         const isExpired = Boolean(
             subscription &&
-            subscription.plan?.tier !== "FREE" &&
-            (subscription.status === "EXPIRED" || (periodEnd && periodEnd <= now))
+            subscription.plan?.tier !== APPLICATION_CONSTANTS.SUBSCRIPTION.FREE &&
+            (subscription.status === APPLICATION_CONSTANTS.SUBSCRIPTION.EXPIRED || (periodEnd && periodEnd <= now))
         );
 
         return {
             hasActiveSubscription: hasActive,
             subscriptionId: subscription?.id ?? null,
-            status: hasActive ? (subscription?.status ?? "ACTIVE") : (isExpired ? "EXPIRED" : "FREE"),
-            tier: hasActive ? plan.tier : "FREE",
+            status: hasActive ? (subscription?.status ?? APPLICATION_CONSTANTS.SUBSCRIPTION.ACTIVE) : (isExpired ? APPLICATION_CONSTANTS.SUBSCRIPTION.EXPIRED : APPLICATION_CONSTANTS.SUBSCRIPTION.FREE),
+            tier: hasActive ? plan.tier : APPLICATION_CONSTANTS.SUBSCRIPTION.FREE,
             planId: plan.id,
             planName: plan.name,
             billingPeriod: plan.billing_period,
@@ -263,7 +264,7 @@ export class SubscriptionMapper {
             tokensUsed,
             features: (plan.features || []).map((f) => ({
                 code: f.feature?.code ?? f.feature_id,
-                name: f.feature?.name ?? f.feature?.code ?? "",
+                name: f.feature?.name ?? f.feature?.code ?? APPLICATION_CONSTANTS.SUBSCRIPTION.EMPTY,
                 value: f.value,
                 limitValue: f.limit_value
             }))

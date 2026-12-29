@@ -9,6 +9,9 @@ import { ILlmAdapter } from "../../../domain/adapters/ILlmAdapter";
 import { IAiUsageRepository } from "../../../../subscription/domain/repositories/IAiUsageRepository";
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { logger } from "../../../../../shared/logger/logger";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageRequestDto, ProcessChatMessageResponseDto> {
     constructor(
@@ -22,16 +25,16 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
 
     private async _generateTitle(userMessage: string, assistantReply: string): Promise<string> {
         try {
-            const systemPrompt = "You are a concise conversation title generator. Output a valid JSON object with a single 'title' field containing a short 2 to 5 word summary of the user inquiry. No punctuation, no quotes.";
+            const systemPrompt = APPLICATION_CONSTANTS.AI.YOU_ARE_A_CONCISE_CONVERSATION_TITLE_GENERATOR_O;
             const userPrompt = `User inquiry: ${userMessage}\nAssistant answer snippet: ${assistantReply.slice(0, 150)}`;
             const result = await this._llmAdapter.generateJsonResponse<{ title: string }>(systemPrompt, userPrompt);
             if (result?.title && typeof result.title === "string" && result.title.trim().length > 0) {
-                return result.title.trim().replace(/^["']|["']$/g, "").slice(0, 45);
+                return result.title.trim().replace(/^["']|["']$/g, APPLICATION_CONSTANTS.AI.EMPTY).slice(0, 45);
             }
         } catch {
         }
-        const cleaned = userMessage.trim().replace(/\s+/g, " ");
-        return cleaned.length > 35 ? cleaned.slice(0, 35) + "..." : cleaned;
+        const cleaned = userMessage.trim().replace(/\s+/g, APPLICATION_CONSTANTS.AI.STR__3);
+        return cleaned.length > 35 ? cleaned.slice(0, 35) + APPLICATION_CONSTANTS.AI.STR_ : cleaned;
     }
 
     async execute(input: ProcessChatMessageRequestDto): Promise<ProcessChatMessageResponseDto> {
@@ -50,14 +53,14 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                 serviceRequestId: input.serviceRequestId,
             };
 
-            const userRole = executionContext.role === "PROVIDER" ? "PROVIDER" : "CUSTOMER";
+            const userRole = executionContext.role === USER_ROLES.PROVIDER ? USER_ROLES.PROVIDER : USER_ROLES.CUSTOMER;
             const activeTools = this._tools.filter((tool) => {
                 if (!tool.supportedRoles || tool.supportedRoles.length === 0) return true;
                 return tool.supportedRoles.includes(userRole);
             });
 
             const response = await this._agentAdapter.chat(input.message, history, activeTools, executionContext);
-            const responseContent = response.content || "I'm sorry, I'm having trouble accessing that information right now. Please try again later.";
+            const responseContent = response.content || APPLICATION_CONSTANTS.AI.I_M_SORRY_I_M_HAVING_TROUBLE_ACCESSING_THAT_INFO;
             const toolCalls = response.toolCalls;
 
             let effectiveSessionId = input.sessionId;
@@ -66,16 +69,16 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                 try {
                     await this._sessionRepository.touch(effectiveSessionId);
                 } catch (touchError) {
-                    logger.warn({ touchError, sessionId: effectiveSessionId }, "Failed to update session touch timestamp");
+                    logger.warn({ touchError, sessionId: effectiveSessionId }, APPLICATION_CONSTANTS.AI.FAILED_TO_UPDATE_SESSION_TOUCH_TIMESTAMP);
                 }
             } else {
                 if (input.sessionLimit && input.sessionLimit > 0) {
                     const existingSessions = await this._sessionRepository.findByUserId(input.userId);
                     if (existingSessions.length >= input.sessionLimit) {
                         throw new ApplicationError(
-                            "SESSION_LIMIT_EXCEEDED",
+                            ERROR_CODES.SESSION_LIMIT_EXCEEDED,
                             `You have reached the maximum allowed AI chat sessions (${input.sessionLimit}). Please delete an older session or upgrade your plan.`,
-                            "AUTHORIZATION"
+                            ERROR_KINDS.AUTHORIZATION
                         );
                     }
                 }
@@ -90,14 +93,14 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
 
             await this._chatRepository.save({
                 userId: input.userId,
-                role: "user",
+                role: APPLICATION_CONSTANTS.AI.USER,
                 content: input.message,
                 sessionId: effectiveSessionId,
             });
 
             await this._chatRepository.save({
                 userId: input.userId,
-                role: "model",
+                role: APPLICATION_CONSTANTS.AI.MODEL,
                 content: responseContent,
                 toolCalls: toolCalls ?? null,
                 sessionId: effectiveSessionId,
@@ -108,12 +111,12 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
                 this._aiUsageRepository.recordUsage({
                     userId: input.userId,
                     subscriptionId: input.subscriptionId,
-                    featureCode: "ai_assistant_access",
+                    featureCode: APPLICATION_CONSTANTS.AI.AI_ASSISTANT_ACCESS,
                     tokensUsed: usedTokens,
                     periodStart: new Date(),
                     periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
                 }).catch((err) => {
-                    logger.warn({ err }, "Failed to record AI token usage");
+                    logger.warn({ err }, APPLICATION_CONSTANTS.AI.FAILED_TO_RECORD_AI_TOKEN_USAGE);
                 });
             }
 
@@ -126,9 +129,9 @@ export class ProcessChatMessageUseCase implements IUseCase<ProcessChatMessageReq
             if (error instanceof ApplicationError) {
                 throw error;
             }
-            logger.error({ error, userId: input.userId, sessionId: input.sessionId }, "Failed to process chat message");
+            logger.error({ error, userId: input.userId, sessionId: input.sessionId }, APPLICATION_CONSTANTS.AI.FAILED_TO_PROCESS_CHAT_MESSAGE);
             return {
-                message: "I'm sorry, I'm having trouble accessing that information right now. Please try again later.",
+                message: APPLICATION_CONSTANTS.AI.I_M_SORRY_I_M_HAVING_TROUBLE_ACCESSING_THAT_INFO,
                 sessionId: input.sessionId,
             };
         }

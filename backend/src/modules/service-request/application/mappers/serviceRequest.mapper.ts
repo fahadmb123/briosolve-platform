@@ -10,6 +10,7 @@ import {
     ServiceRequestCustomerDto
 } from "../dtos/response/service-request.dto";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type ServiceRequestRecord = Prisma.ServiceRequestGetPayload<{}>;
 export type ServiceRequestImageRecord = Prisma.ServiceRequestImageGetPayload<{}>;
@@ -89,8 +90,8 @@ export class ServiceRequestMapper {
             record.urgency,
             specificDate,
             record.address_id,
-            record.available_time_from?.toString() ?? "",
-            record.available_time_to?.toString() ?? "",
+            record.available_time_from?.toString() ?? APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY,
+            record.available_time_to?.toString() ?? APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY,
             record.status as ServiceRequestStatus,
             createdDate,
             updatedDate,
@@ -129,11 +130,11 @@ export class ServiceRequestMapper {
             addressDetails = {
                 id: record.address.id,
                 house_no: record.address.house_no ?? null,
-                area: record.address.area || "",
-                city: record.address.city || "",
+                area: record.address.area || APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY,
+                city: record.address.city || APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY,
                 district: record.address.district ?? null,
-                state: record.address.state || "",
-                pincode: record.address.pincode || "",
+                state: record.address.state || APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY,
+                pincode: record.address.pincode || APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY,
                 landmark: record.address.landmark ?? null,
                 latitude: record.address.latitude !== null && record.address.latitude !== undefined ? Number(record.address.latitude) : null,
                 longitude: record.address.longitude !== null && record.address.longitude !== undefined ? Number(record.address.longitude) : null,
@@ -152,7 +153,7 @@ export class ServiceRequestMapper {
         }
 
         const providers = Array.isArray(record.providers) ? record.providers : [];
-        const quotationsCount = providers.filter((p) => p.status === "QUOTED").length;
+        const quotationsCount = providers.filter((p) => p.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.QUOTED).length;
 
         let latestBookingDto: ServiceRequestDetailsDto["latest_booking"] = null;
         let isDiagnosisClosed = false;
@@ -164,30 +165,30 @@ export class ServiceRequestMapper {
             });
             const latest = sorted[0];
             let cancelReason: string | null = null;
-            if (latest.status === "CLOSED") {
+            if (latest.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.CLOSED) {
                 isDiagnosisClosed = true;
             }
             if (latest.notes) {
                 try {
                     const parsed = typeof latest.notes === "string" ? JSON.parse(latest.notes) : latest.notes;
                     if (Array.isArray(parsed)) {
-                        const cancelItem = (parsed as Array<{ status?: string; note?: string; authorName?: string }>).slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
+                        const cancelItem = (parsed as Array<{ status?: string; note?: string; authorName?: string }>).slice().reverse().find((item) => item.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.CANCELLED || item.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.CLOSED);
                         if (cancelItem && cancelItem.note) {
                             cancelReason = cancelItem.note;
-                            if (cancelItem.authorName === "System (Diagnosis Closed)" || cancelItem.note.toLowerCase().includes("diagnosis accepted")) {
+                            if (cancelItem.authorName === APPLICATION_CONSTANTS.SERVICE_REQUEST.SYSTEM_DIAGNOSIS_CLOSED || cancelItem.note.toLowerCase().includes(APPLICATION_CONSTANTS.SERVICE_REQUEST.DIAGNOSIS_ACCEPTED)) {
                                 isDiagnosisClosed = true;
                             }
                         }
                     } else if (typeof parsed === "object" && parsed !== null) {
                         const parsedObj = parsed as { mismatchReport?: { status?: string }; history?: Array<{ status?: string; note?: string; authorName?: string }> };
-                        if (parsedObj.mismatchReport && parsedObj.mismatchReport.status === "ACCEPTED") {
+                        if (parsedObj.mismatchReport && parsedObj.mismatchReport.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.ACCEPTED) {
                             isDiagnosisClosed = true;
                         }
                         if (Array.isArray(parsedObj.history)) {
-                            const cancelItem = parsedObj.history.slice().reverse().find((item) => item.status === "CANCELLED" || item.status === "CLOSED");
+                            const cancelItem = parsedObj.history.slice().reverse().find((item) => item.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.CANCELLED || item.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.CLOSED);
                             if (cancelItem && cancelItem.note) {
                                 cancelReason = cancelItem.note;
-                                if (cancelItem.authorName === "System (Diagnosis Closed)" || cancelItem.note.toLowerCase().includes("diagnosis accepted")) {
+                                if (cancelItem.authorName === APPLICATION_CONSTANTS.SERVICE_REQUEST.SYSTEM_DIAGNOSIS_CLOSED || cancelItem.note.toLowerCase().includes(APPLICATION_CONSTANTS.SERVICE_REQUEST.DIAGNOSIS_ACCEPTED)) {
                                     isDiagnosisClosed = true;
                                 }
                             }
@@ -210,10 +211,10 @@ export class ServiceRequestMapper {
         }
 
         let effectiveStatus = dto.status;
-        if (latestBookingDto?.status === "CLOSED" || isDiagnosisClosed || dto.status === "CLOSED") {
-            effectiveStatus = "CLOSED";
-        } else if (latestBookingDto?.status === "COMPLETED") {
-            effectiveStatus = "COMPLETED";
+        if (latestBookingDto?.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.CLOSED || isDiagnosisClosed || dto.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.CLOSED) {
+            effectiveStatus = APPLICATION_CONSTANTS.SERVICE_REQUEST.CLOSED;
+        } else if (latestBookingDto?.status === APPLICATION_CONSTANTS.SERVICE_REQUEST.COMPLETED) {
+            effectiveStatus = APPLICATION_CONSTANTS.SERVICE_REQUEST.COMPLETED;
         }
 
         return {
@@ -257,7 +258,7 @@ export class ServiceRequestMapper {
             available_time_from: parseTime(data.availableTimeFrom) as never,
             available_time_to: parseTime(data.availableTimeTo) as never,
             answers: data.answers ? (data.answers as never) : null,
-            status: "PENDING" as never,
+            status: APPLICATION_CONSTANTS.SERVICE_REQUEST.PENDING as never,
             created_at: Temporal.Now.instant(),
             updated_at: Temporal.Now.instant()
         };
@@ -278,22 +279,22 @@ export class ServiceRequestMapper {
         };
 
         const fieldTransforms: Partial<Record<keyof UpdateServiceRequestRepoDto, (val: unknown) => [string, unknown]>> = {
-            title: (v) => ["title", v],
-            description: (v) => ["description", v],
-            categoryId: (v) => ["category_id", v],
-            subserviceId: (v) => ["subservice_id", v],
-            urgency: (v) => ["urgency", v],
-            selectedAddressId: (v) => ["address_id", v],
-            specificDate: (v) => ["specific_date", v ? Temporal.Instant.fromEpochMilliseconds(new Date(v as string | number | Date).getTime()) : null],
+            title: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.TITLE, v],
+            description: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.DESCRIPTION, v],
+            categoryId: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.CATEGORY_ID, v],
+            subserviceId: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.SUBSERVICE_ID, v],
+            urgency: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.URGENCY, v],
+            selectedAddressId: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.ADDRESS_ID, v],
+            specificDate: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.SPECIFIC_DATE, v ? Temporal.Instant.fromEpochMilliseconds(new Date(v as string | number | Date).getTime()) : null],
             availableTimeFrom: (v) => {
                 const trimmed = String(v).trim();
-                return ["available_time_from", Temporal.PlainTime.from(trimmed.length === 5 ? `${trimmed}:00` : trimmed)];
+                return [APPLICATION_CONSTANTS.SERVICE_REQUEST.AVAILABLE_TIME_FROM, Temporal.PlainTime.from(trimmed.length === 5 ? `${trimmed}:00` : trimmed)];
             },
             availableTimeTo: (v) => {
                 const trimmed = String(v).trim();
-                return ["available_time_to", Temporal.PlainTime.from(trimmed.length === 5 ? `${trimmed}:00` : trimmed)];
+                return [APPLICATION_CONSTANTS.SERVICE_REQUEST.AVAILABLE_TIME_TO, Temporal.PlainTime.from(trimmed.length === 5 ? `${trimmed}:00` : trimmed)];
             },
-            answers: (v) => ["answers", v]
+            answers: (v) => [APPLICATION_CONSTANTS.SERVICE_REQUEST.ANSWERS, v]
         };
 
         for (const [key, value] of Object.entries(data)) {

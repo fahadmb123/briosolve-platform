@@ -7,6 +7,9 @@ import { IPasswordHasher } from "../../../../../shared/interfaces/services/IPass
 import type { IOtpGenerator } from "../../../../../shared/interfaces/services/IOtpGenerator.service";
 import type { IEmailSender } from "../../../../../shared/interfaces/services/IEmailSender.service";
 import type { IPendingRegistrationStore } from "../../../../../shared/interfaces/IPendingRegistration-store";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export type SendReactivationOtpDto = {
     email: string;
@@ -26,23 +29,23 @@ export class SendReactivationOtpUseCase {
     async execute(input: SendReactivationOtpDto): Promise<{ registrationId: string; expiresIn: number }> {
         const email = input.email?.trim().toLowerCase();
 
-        if (!email) throw new ApplicationError("BAD_REQUEST", "Email address is required", "VALIDATION");
+        if (!email) throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.USER_MANAGEMENT.EMAIL_ADDRESS_IS_REQUIRED, ERROR_KINDS.VALIDATION);
 
         const user = await this._userRepository.findByEmail(email);
-        if (!user) throw new ApplicationError("NOT_FOUND", "No account found with this email address", "NOT_FOUND");
+        if (!user) throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.NO_ACCOUNT_FOUND_WITH_THIS_EMAIL_ADDRESS, ERROR_KINDS.NOT_FOUND);
 
-        if (user.status !== "BLOCKED") {
-            throw new ApplicationError("BAD_REQUEST", "This account is currently active and not suspended", "CONFLICT");
+        if (user.status !== APPLICATION_CONSTANTS.USER_MANAGEMENT.BLOCKED) {
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.USER_MANAGEMENT.THIS_ACCOUNT_IS_CURRENTLY_ACTIVE_AND_NOT_SUSPEND, ERROR_KINDS.CONFLICT);
         }
 
         const block = await this._userAccountBlockRepository.findByUserId(user.id);
         if (!block) {
-            throw new ApplicationError("NOT_FOUND", "No active suspension record found for this account", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.NO_ACTIVE_SUSPENSION_RECORD_FOUND_FOR_THIS_ACCOU, ERROR_KINDS.NOT_FOUND);
         }
 
         const pending = await this._reactivationRequestRepository.findPendingByUserId(user.id);
         if (pending) {
-            throw new ApplicationError("CONFLICT", "A reactivation request is already under review for this account", "CONFLICT");
+            throw new ApplicationError(ERROR_CODES.CONFLICT, ERROR_MESSAGES.USER_MANAGEMENT.A_REACTIVATION_REQUEST_IS_ALREADY_UNDER_REVIEW_F, ERROR_KINDS.CONFLICT);
         }
 
         const otp = this._otpGenerate.generate();
@@ -57,9 +60,9 @@ export class SendReactivationOtpUseCase {
             email: user.email,
             otpHash,
             attempts: 0,
-            path: "account/request",
+            path: APPLICATION_CONSTANTS.USER_MANAGEMENT.ACCOUNT_REQUEST,
             otpExpiresAt,
-            for: "REACTIVATE_ACCOUNT",
+            for: APPLICATION_CONSTANTS.USER_MANAGEMENT.REACTIVATE_ACCOUNT,
             userId: user.id
         }, registrationTtl);
 

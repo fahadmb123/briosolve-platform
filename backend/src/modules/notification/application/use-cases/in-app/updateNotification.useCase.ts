@@ -5,6 +5,8 @@ import { IUserRepository } from "../../../../auth/public";
 import { UpdateNotificationRequestDto } from "../../dtos/request/update-notificsation.dto";
 import { NotificationMapper } from "../../mappers/notification.mapper";
 import { NotificationResponseDto } from "../../dtos/response/notification-response.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 
 export class UpdateNotificationUseCase implements IUseCase<UpdateNotificationRequestDto,NotificationResponseDto>{
@@ -18,9 +20,9 @@ export class UpdateNotificationUseCase implements IUseCase<UpdateNotificationReq
 
         if (!user){
             throw new ApplicationError(
-                "USER_NOT_FOUND",
-                "User Not Found",
-                "NOT_FOUND"
+                ERROR_CODES.USER_NOT_FOUND,
+                ERROR_MESSAGES.NOTIFICATION.USER_NOT_FOUND,
+                ERROR_KINDS.NOT_FOUND
             )
         }
 
@@ -28,9 +30,9 @@ export class UpdateNotificationUseCase implements IUseCase<UpdateNotificationReq
 
         if (!notification) {
             throw new ApplicationError(
-                "NOT_FOUND",
-                "Not Found",
-                "NOT_FOUND"
+                ERROR_CODES.NOT_FOUND,
+                ERROR_MESSAGES.NOTIFICATION.NOT_FOUND,
+                ERROR_KINDS.NOT_FOUND
             )
         }
 
@@ -41,9 +43,9 @@ export class UpdateNotificationUseCase implements IUseCase<UpdateNotificationReq
 
         if (!resposne) {
             throw new ApplicationError(
-                "FAILED_TO_UPDATE",
-                "Failed To Update",
-                "INTERNAL"
+                ERROR_CODES.FAILED_TO_UPDATE,
+                ERROR_MESSAGES.NOTIFICATION.FAILED_TO_UPDATE,
+                ERROR_KINDS.INTERNAL
             )
         }
 

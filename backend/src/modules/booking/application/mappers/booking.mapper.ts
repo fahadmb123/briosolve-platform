@@ -6,16 +6,18 @@ import { UpdateBookingRepoDto } from "../dtos/request/update-booking-status.dto"
 import { BookingResponseDto, BookingStatusHistoryItem, MismatchReport } from "../dtos/response/booking-response.dto";
 import { CustomerBookingsResponseDto, BookingCountsDto } from "../dtos/response/customer-bookings-response.dto";
 import { ProviderBookingsResponseDto } from "../dtos/response/provider-bookings-response.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export const BookingStatusToTitle = {
-    "CONFIRMED": "Confirmed",
-    "EN_ROUTE": "On the way",
-    "INSPECTION": "Inspection finished",
-    "IN_PROGRESS": "In the progress",
-    "PAYMENT_PENDING": "Payment Pending",
-    "COMPLETED": "Completed",
-    "CANCELLED": "Cancelled",
-    "CLOSED": "Closed (Diagnosis Settled)"
+    "CONFIRMED": APPLICATION_CONSTANTS.BOOKING.CONFIRMED,
+    "EN_ROUTE": APPLICATION_CONSTANTS.BOOKING.ON_THE_WAY,
+    "INSPECTION": APPLICATION_CONSTANTS.BOOKING.INSPECTION_FINISHED,
+    "IN_PROGRESS": APPLICATION_CONSTANTS.BOOKING.IN_THE_PROGRESS,
+    "PAYMENT_PENDING": APPLICATION_CONSTANTS.BOOKING.PAYMENT_PENDING,
+    "COMPLETED": APPLICATION_CONSTANTS.BOOKING.COMPLETED,
+    "CANCELLED": APPLICATION_CONSTANTS.BOOKING.CANCELLED,
+    "CLOSED": APPLICATION_CONSTANTS.BOOKING.CLOSED_DIAGNOSIS_SETTLED
 };
 
 export function calculateCancellationPolicy(params: {
@@ -29,7 +31,7 @@ export function calculateCancellationPolicy(params: {
     const maxAllowed = params.maxAllowedCancellations ?? 2;
     const advance = Math.max(0, params.advancePaid);
 
-    if (params.role === "PROVIDER") {
+    if (params.role === USER_ROLES.PROVIDER) {
         return {
             cancellationsUsed: params.cancellationsUsed,
             maxAllowedCancellations: maxAllowed,
@@ -38,20 +40,20 @@ export function calculateCancellationPolicy(params: {
             cancellationFee: 0,
             isFullRefund: true,
             policyStatus: params.cancellationsUsed >= maxAllowed
-                ? "LIMIT_EXCEEDED"
+                ? APPLICATION_CONSTANTS.BOOKING.LIMIT_EXCEEDED
                 : params.cancellationsUsed === 1
-                    ? "FINAL_FREE_CANCELLATION"
-                    : "FREE_CANCELLATION",
+                    ? APPLICATION_CONSTANTS.BOOKING.FINAL_FREE_CANCELLATION
+                    : APPLICATION_CONSTANTS.BOOKING.FREE_CANCELLATION,
             policyMessage: params.cancellationsUsed >= maxAllowed
-                ? "You have reached your 2-cancellation limit."
+                ? APPLICATION_CONSTANTS.BOOKING.YOU_HAVE_REACHED_YOUR_2_CANCELLATION_LIMIT
                 : params.cancellationsUsed === 1
-                    ? "This is your final permitted cancellation."
-                    : "This will be recorded as your 1st cancellation (maximum 2 allowed)."
+                    ? APPLICATION_CONSTANTS.BOOKING.THIS_IS_YOUR_FINAL_PERMITTED_CANCELLATION
+                    : APPLICATION_CONSTANTS.BOOKING.THIS_WILL_BE_RECORDED_AS_YOUR_1ST_CANCELLATION_M
         };
     }
 
-    if (params.status === "EN_ROUTE") {
-        const isFixed = params.quotationType === "FIXED";
+    if (params.status === APPLICATION_CONSTANTS.BOOKING.EN_ROUTE) {
+        const isFixed = params.quotationType === APPLICATION_CONSTANTS.BOOKING.FIXED;
         const fee = isFixed
             ? Math.min(advance, Math.max(100, Math.round(advance * 0.3)))
             : advance;
@@ -63,15 +65,15 @@ export function calculateCancellationPolicy(params: {
             refundableAmount: refund,
             cancellationFee: fee,
             isFullRefund: refund === advance,
-            policyStatus: "EN_ROUTE_FEE",
+            policyStatus: APPLICATION_CONSTANTS.BOOKING.EN_ROUTE_FEE,
             policyMessage: isFixed
-                ? `Technician is on the way. A travel fee of ₹${fee.toLocaleString("en-IN")} will be deducted, and ₹${refund.toLocaleString("en-IN")} will be refunded to your wallet.`
-                : `Technician is on the way. The visiting fee of ₹${fee.toLocaleString("en-IN")} is non-refundable to compensate the technician's travel.`
+                ? `Technician is on the way. A travel fee of ₹${fee.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)} will be deducted, and ₹${refund.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)} will be refunded to your wallet.`
+                : `Technician is on the way. The visiting fee of ₹${fee.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)} is non-refundable to compensate the technician's travel.`
         };
     }
 
     if (params.cancellationsUsed >= maxAllowed) {
-        const isFixed = params.quotationType === "FIXED";
+        const isFixed = params.quotationType === APPLICATION_CONSTANTS.BOOKING.FIXED;
         const fee = isFixed
             ? Math.round(advance * 0.5)
             : advance;
@@ -83,10 +85,10 @@ export function calculateCancellationPolicy(params: {
             refundableAmount: refund,
             cancellationFee: fee,
             isFullRefund: false,
-            policyStatus: "LIMIT_EXCEEDED",
+            policyStatus: APPLICATION_CONSTANTS.BOOKING.LIMIT_EXCEEDED,
             policyMessage: isFixed
-                ? `You have exceeded your 2 free cancellations. A 50% cancellation fee of ₹${fee.toLocaleString("en-IN")} is deducted, and ₹${refund.toLocaleString("en-IN")} will be refunded.`
-                : `You have exceeded your 2 free cancellations. The advance payment of ₹${advance.toLocaleString("en-IN")} is non-refundable to compensate the technician.`
+                ? `You have exceeded your 2 free cancellations. A 50% cancellation fee of ₹${fee.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)} is deducted, and ₹${refund.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)} will be refunded.`
+                : `You have exceeded your 2 free cancellations. The advance payment of ₹${advance.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)} is non-refundable to compensate the technician.`
         };
     }
 
@@ -98,8 +100,8 @@ export function calculateCancellationPolicy(params: {
             refundableAmount: advance,
             cancellationFee: 0,
             isFullRefund: true,
-            policyStatus: "FINAL_FREE_CANCELLATION",
-            policyMessage: `This is your 2nd and final free cancellation. You will receive a 100% full refund of ₹${advance.toLocaleString("en-IN")}. Future cancellations will incur non-refundable deductions.`
+            policyStatus: APPLICATION_CONSTANTS.BOOKING.FINAL_FREE_CANCELLATION,
+            policyMessage: `This is your 2nd and final free cancellation. You will receive a 100% full refund of ₹${advance.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)}. Future cancellations will incur non-refundable deductions.`
         };
     }
 
@@ -110,8 +112,8 @@ export function calculateCancellationPolicy(params: {
         refundableAmount: advance,
         cancellationFee: 0,
         isFullRefund: true,
-        policyStatus: "FREE_CANCELLATION",
-        policyMessage: `You have 1 free cancellation remaining. You will receive a 100% full refund of ₹${advance.toLocaleString("en-IN")} into your wallet.`
+        policyStatus: APPLICATION_CONSTANTS.BOOKING.FREE_CANCELLATION,
+        policyMessage: `You have 1 free cancellation remaining. You will receive a 100% full refund of ₹${advance.toLocaleString(APPLICATION_CONSTANTS.BOOKING.EN_IN)} into your wallet.`
     };
 }
 
@@ -153,8 +155,8 @@ export class BookingMapper {
             totalAmount,
             platformFee,
             advanceAmount,
-            status: "CONFIRMED",
-            paymentStatus: "ADVANCE_PAID",
+            status: APPLICATION_CONSTANTS.BOOKING.CONFIRMED_2,
+            paymentStatus: APPLICATION_CONSTANTS.BOOKING.ADVANCE_PAID,
             scheduledDate: scheduledDateObj,
             scheduledTime: data.scheduledTime ?? null,
             paymentId: data.paymentId ?? null,
@@ -207,7 +209,7 @@ export class BookingMapper {
             (record.notes as string | null) ?? null,
             createdDate,
             updatedDate,
-            (record.payment_status as BookingPaymentStatus) || (record.status === "COMPLETED" ? "PAID" : record.status === "CANCELLED" ? "REFUNDED" : "ADVANCE_PAID"),
+            (record.payment_status as BookingPaymentStatus) || (record.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2 ? APPLICATION_CONSTANTS.BOOKING.PAID : record.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2 ? APPLICATION_CONSTANTS.BOOKING.REFUNDED : APPLICATION_CONSTANTS.BOOKING.ADVANCE_PAID),
             record.advance_amount !== undefined && record.advance_amount !== null && Number(record.advance_amount) > 0
                 ? Number(record.advance_amount)
                 : Number(record.total_amount)
@@ -268,8 +270,8 @@ export class BookingMapper {
             }
         }
 
-        const isFixed = (details?.quotationType ?? extra?.quotationType) === "FIXED";
-        const isFinalConfirmed = isFixed || entity.status === "PAYMENT_PENDING" || entity.status === "COMPLETED";
+        const isFixed = (details?.quotationType ?? extra?.quotationType) === APPLICATION_CONSTANTS.BOOKING.FIXED;
+        const isFinalConfirmed = isFixed || entity.status === APPLICATION_CONSTANTS.BOOKING.PAYMENT_PENDING_2 || entity.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2;
 
         const resolvedAdvance = isFixed
             ? entity.total_amount
@@ -285,9 +287,9 @@ export class BookingMapper {
                 ? Math.max(0, entity.total_amount - resolvedAdvance)
                 : 0;
 
-        const resolvedPaymentStatus = isFixed || entity.status === "COMPLETED"
-            ? "PAID"
-            : (entity.payment_status || "ADVANCE_PAID");
+        const resolvedPaymentStatus = isFixed || entity.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2
+            ? APPLICATION_CONSTANTS.BOOKING.PAID
+            : (entity.payment_status || APPLICATION_CONSTANTS.BOOKING.ADVANCE_PAID);
 
         return {
             id: entity.id,
@@ -337,7 +339,7 @@ export class BookingMapper {
             mismatchReport: mismatchReport || details?.mismatchReport || null,
             isReviewed: details?.isReviewed ?? (extra as { isReviewed?: boolean } | undefined)?.isReviewed ?? false,
             cancellationPolicy: details?.cancellationPolicy ?? extra?.cancellationPolicy ?? calculateCancellationPolicy({
-                role: "CUSTOMER",
+                role: USER_ROLES.CUSTOMER,
                 status: entity.status,
                 quotationType: details?.quotationType ?? extra?.quotationType ?? null,
                 advancePaid: resolvedAdvance,
@@ -353,14 +355,14 @@ export class BookingMapper {
         if (Array.isArray(input)) {
             const counts: BookingCountsDto = {
                 ALL: input.length,
-                CONFIRMED: input.filter((b) => b.booking.status === "CONFIRMED").length,
-                EN_ROUTE: input.filter((b) => b.booking.status === "EN_ROUTE").length,
-                INSPECTION: input.filter((b) => b.booking.status === "INSPECTION").length,
-                IN_PROGRESS: input.filter((b) => b.booking.status === "IN_PROGRESS").length,
-                PAYMENT_PENDING: input.filter((b) => b.booking.status === "PAYMENT_PENDING").length,
-                COMPLETED: input.filter((b) => b.booking.status === "COMPLETED").length,
-                CLOSED: input.filter((b) => b.booking.status === "CLOSED").length,
-                CANCELLED: input.filter((b) => b.booking.status === "CANCELLED").length
+                CONFIRMED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.CONFIRMED_2).length,
+                EN_ROUTE: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.EN_ROUTE).length,
+                INSPECTION: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.INSPECTION).length,
+                IN_PROGRESS: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.IN_PROGRESS).length,
+                PAYMENT_PENDING: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.PAYMENT_PENDING_2).length,
+                COMPLETED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2).length,
+                CLOSED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.CLOSED).length,
+                CANCELLED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2).length
             };
             return {
                 bookings: input.map((item) => this.toResponseDto(item)),
@@ -381,14 +383,14 @@ export class BookingMapper {
         if (Array.isArray(input)) {
             const counts: BookingCountsDto = {
                 ALL: input.length,
-                CONFIRMED: input.filter((b) => b.booking.status === "CONFIRMED").length,
-                EN_ROUTE: input.filter((b) => b.booking.status === "EN_ROUTE").length,
-                INSPECTION: input.filter((b) => b.booking.status === "INSPECTION").length,
-                IN_PROGRESS: input.filter((b) => b.booking.status === "IN_PROGRESS").length,
-                PAYMENT_PENDING: input.filter((b) => b.booking.status === "PAYMENT_PENDING").length,
-                COMPLETED: input.filter((b) => b.booking.status === "COMPLETED").length,
-                CLOSED: input.filter((b) => b.booking.status === "CLOSED").length,
-                CANCELLED: input.filter((b) => b.booking.status === "CANCELLED").length
+                CONFIRMED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.CONFIRMED_2).length,
+                EN_ROUTE: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.EN_ROUTE).length,
+                INSPECTION: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.INSPECTION).length,
+                IN_PROGRESS: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.IN_PROGRESS).length,
+                PAYMENT_PENDING: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.PAYMENT_PENDING_2).length,
+                COMPLETED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.COMPLETED_2).length,
+                CLOSED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.CLOSED).length,
+                CANCELLED: input.filter((b) => b.booking.status === APPLICATION_CONSTANTS.BOOKING.CANCELLED_2).length
             };
             return {
                 bookings: input.map((item) => this.toResponseDto(item)),
@@ -419,8 +421,8 @@ export class BookingMapper {
             total_amount: data.totalAmount.toString(),
             platform_fee: data.platformFee.toString(),
             advance_amount: (data.advanceAmount !== undefined ? data.advanceAmount : data.totalAmount).toString(),
-            status: data.status || "CONFIRMED",
-            payment_status: data.paymentStatus || "ADVANCE_PAID",
+            status: data.status || APPLICATION_CONSTANTS.BOOKING.CONFIRMED_2,
+            payment_status: data.paymentStatus || APPLICATION_CONSTANTS.BOOKING.ADVANCE_PAID,
             scheduled_date: scheduledInstant,
             scheduled_time: data.scheduledTime ?? null,
             payment_id: data.paymentId ?? null,

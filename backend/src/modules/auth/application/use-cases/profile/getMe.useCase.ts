@@ -6,6 +6,8 @@ import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase"
 import { IUserRepository } from "../../../domain/repositories/user.repository"
 import { UserResponseDto } from "../../dtos/response/user.dto"
 import { UserMapper } from "../../mappers/user.mapper"
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
 
 
 
@@ -18,7 +20,7 @@ export default class GetMeUseCase implements IUseCase<IUserTokenPayload,UserResp
     async execute (user:IUserTokenPayload):Promise<UserResponseDto>{
         const foundUser = await this._userRepository.findById(user.userId)
 
-        if (!foundUser) throw new ApplicationError("USER_NOT_FOUND","User not found","NOT_FOUND")
+        if (!foundUser) throw new ApplicationError(ERROR_CODES.USER_NOT_FOUND,ERROR_MESSAGES.AUTH.USER_NOT_FOUND,ERROR_KINDS.NOT_FOUND)
 
         return UserMapper.toDto(foundUser) as UserResponseDto
     }

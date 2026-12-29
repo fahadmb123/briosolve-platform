@@ -3,6 +3,7 @@ import { Message, MessageStatus, MessageType } from "../../domain/entities/messa
 import { MessageResponseDto } from "../dtos/response/message/message-response.dto";
 import { CreateMessageData } from "../../domain/repositories/IMessageRepository";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type MessageRecord = Prisma.MessageGetPayload<{}>;
 
@@ -21,7 +22,7 @@ export class MessageMapper {
             return new Date(val as string | number | Date);
         };
 
-        const messageContent = record.message_type === "IMAGE"
+        const messageContent = record.message_type === APPLICATION_CONSTANTS.CHAT.IMAGE
             ? (StorageUtil.getPublicUrl(record.content) ?? record.content)
             : record.content;
 
@@ -44,7 +45,7 @@ export class MessageMapper {
             sender_id: message.sender_id,
             content: message.content,
             message_type: message.message_type,
-            status: status || "SENT",
+            status: status || APPLICATION_CONSTANTS.CHAT.SENT,
             created_at: message.created_at,
             updated_at: message.updated_at
         };

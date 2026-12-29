@@ -13,6 +13,9 @@ import { IProviderSelectionService } from "../../interfaces/services/IProviderSe
 import { NotificationType } from "../../../../notification/domain/entities/notification.entity";
 import { logger } from "../../../../../shared/logger/logger";
 import { IQuotationRepository } from "../../../../quotation-submission/domain/repositories/IQuotationRepository";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class ReopenServiceRequestUseCase implements IUseCase<ReopenServiceRequestInputDto, ServiceRequestResponseDto> {
     constructor(
@@ -27,7 +30,7 @@ export class ReopenServiceRequestUseCase implements IUseCase<ReopenServiceReques
 
     async execute(input: ReopenServiceRequestInputDto): Promise<ServiceRequestResponseDto> {
         if (!input.customerId) {
-            throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+            throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
         }
 
         const resolvedDate = input.specificDate ? new Date(input.specificDate) : null;
@@ -40,12 +43,12 @@ export class ReopenServiceRequestUseCase implements IUseCase<ReopenServiceReques
         });
 
         if (!reopened) {
-            throw new ApplicationError("NOT_FOUND", "Service request not found or cannot be reopened", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SERVICE_REQUEST.SERVICE_REQUEST_NOT_FOUND_OR_CANNOT_BE_REOPENED, ERROR_KINDS.NOT_FOUND);
         }
 
         const customerAddress = await this._addressRepository.findById(reopened.address_id);
         if (!customerAddress) {
-            throw new ApplicationError("ADDRESS_NOT_FOUND", "Address Not Found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.ADDRESS_NOT_FOUND, ERROR_MESSAGES.SERVICE_REQUEST.ADDRESS_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const customerLat = Number(customerAddress.latitude);
@@ -58,7 +61,7 @@ export class ReopenServiceRequestUseCase implements IUseCase<ReopenServiceReques
             customerId: input.customerId,
             customerLat,
             customerLng,
-            subServiceId: reopened.subservice_id || ""
+            subServiceId: reopened.subservice_id || APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY
         });
 
         const quotations = await this._quotationRepository.findByServiceRequestId(input.requestId);
@@ -105,17 +108,17 @@ export class ReopenServiceRequestUseCase implements IUseCase<ReopenServiceReques
             if (allProviderRecipientIds.length > 0) {
                 const bulkNotification: CreateBulkNotificationRequestDto = {
                     recipientIds: allProviderRecipientIds,
-                    title: "New Service Request",
-                    title_code: "NEW_SERVICE_REQUEST",
+                    title: APPLICATION_CONSTANTS.SERVICE_REQUEST.NEW_SERVICE_REQUEST,
+                    title_code: APPLICATION_CONSTANTS.SERVICE_REQUEST.NEW_SERVICE_REQUEST_2,
                     message: `${reopened.title} needed by ${input.specificDate || input.urgency}`,
-                    type: "INFO" as NotificationType
+                    type: APPLICATION_CONSTANTS.SERVICE_REQUEST.INFO as NotificationType
                 };
                 await this._createBulkNotificationUseCase.execute(bulkNotification);
             }
         } catch (error) {
             logger.error(
                 { err: error, requestId: reopened.id },
-                "Failed to notify matched providers about reopened service request"
+                APPLICATION_CONSTANTS.SERVICE_REQUEST.FAILED_TO_NOTIFY_MATCHED_PROVIDERS_ABOUT_REOPENE
             );
         }
 

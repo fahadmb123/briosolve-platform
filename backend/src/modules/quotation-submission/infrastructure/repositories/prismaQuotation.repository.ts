@@ -4,13 +4,14 @@ import { IQuotationRepository, GetProviderQuotationsParams, ProviderQuotationsRe
 import { CreateQuotationRepoDto } from "../../application/dtos/request/submit-quotation.dto";
 import { UpdateQuotationRepoDto } from "../../application/dtos/request/update-quotation.dto";
 import { QuotationMapper } from "../../application/mappers/quotation.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaQuotationRepository implements IQuotationRepository {
     private async syncExpiredQuotations(): Promise<void> {
         try {
             const now = new Date();
             const pendingRecords = await db.orm.public.quotations
-                .where({ status: "PENDING" as never })
+                .where({ status: INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.PENDING as never })
                 .all();
 
             const expiredIds: string[] = [];
@@ -30,8 +31,8 @@ export class PrismaQuotationRepository implements IQuotationRepository {
                 await db.orm.public.quotations
                     .where((q) => q.id.in(expiredIds))
                     .updateAll({
-                        status: "EXPIRED" as never,
-                        rejection_reason: "Quotation validity expired" as never
+                        status: INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.EXPIRED as never,
+                        rejection_reason: INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.QUOTATION_VALIDITY_EXPIRED as never
                     } as never);
             }
         } catch {
@@ -98,11 +99,11 @@ export class PrismaQuotationRepository implements IQuotationRepository {
 
         let query = db.orm.public.quotations.where({ provider_id: providerId as never });
 
-        if (status && status !== "ALL") {
+        if (status && status !== INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.ALL) {
             query = query.where({ status: status as never });
         }
 
-        if (sortBy === "OLDEST") {
+        if (sortBy === INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.OLDEST) {
             query = query.orderBy((q) => q.created_at.asc());
         } else {
             query = query.orderBy((q) => q.created_at.desc());
@@ -114,10 +115,10 @@ export class PrismaQuotationRepository implements IQuotationRepository {
 
         const statusRows = await db.orm.public.quotations
             .where({ provider_id: providerId as never })
-            .select("status")
+            .select(INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.STATUS)
             .all();
 
-        const statusList = ["PENDING", "ACCEPTED", "REJECTED", "EXPIRED", "WITHDRAWN"];
+        const statusList = [INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.PENDING, INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED, INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.REJECTED, INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.EXPIRED, INFRASTRUCTURE_CONSTANTS.QUOTATION_SUBMISSION.WITHDRAWN];
         const counts: Record<string, number> = { ALL: statusRows.length };
         for (const s of statusList) {
             counts[s] = statusRows.filter((r) => r.status === s).length;

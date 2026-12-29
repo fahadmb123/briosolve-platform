@@ -9,6 +9,9 @@ import { IUseCase } from "../../../../../shared/interfaces/use-cases/IUseCase";
 import { CreateNotificationRequestDto } from "../../../../notification/application/dtos/request/create-notificastion.dto";
 import { NotificationResponseDto } from "../../../../notification/application/dtos/response/notification-response.dto";
 import { logger } from "../../../../../shared/logger/logger";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export default class UpdateUserStatusUseCase implements IUpdateUserStatusUseCase {
     constructor(
@@ -22,18 +25,18 @@ export default class UpdateUserStatusUseCase implements IUpdateUserStatusUseCase
     async execute(input: UpdateUserStatusDto): Promise<void> {
         const user = await this._userRepository.findById(input.id);
 
-        if (!user) throw new ApplicationError("USER_NOT_FOUND", "user not found", "AUTHORIZATION");
+        if (!user) throw new ApplicationError(ERROR_CODES.USER_NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.USER_NOT_FOUND_2, ERROR_KINDS.AUTHORIZATION);
 
         const existReactivationRequest = await this._acountReactivationRequestRepository.findPendingByUserId(input.id);
 
         if (existReactivationRequest) await this._acountReactivationRequestRepository.deleteByUserId(input.id);
 
-        if (input.status === "BLOCKED") {
+        if (input.status === APPLICATION_CONSTANTS.USER_MANAGEMENT.BLOCKED) {
             const existingBlock = await this._userAccountBlockRepository.findByUserId(input.id);
 
             if (existingBlock) await this._userAccountBlockRepository.deleteByUserId(input.id);
 
-            const reason = input.reason || "Administrative block";
+            const reason = input.reason || APPLICATION_CONSTANTS.USER_MANAGEMENT.ADMINISTRATIVE_BLOCK;
 
             await this._userAccountBlockRepository.create({
                 user_id: input.id,
@@ -46,7 +49,7 @@ export default class UpdateUserStatusUseCase implements IUpdateUserStatusUseCase
             } else {
                 await this._emailSender.sendBlockEmail(user.email, reason);
             }
-        } else if (input.status === "ACTIVE") {
+        } else if (input.status === APPLICATION_CONSTANTS.USER_MANAGEMENT.ACTIVE) {
             const existingBlock = await this._userAccountBlockRepository.findByUserId(input.id);
 
             if (existingBlock) await this._userAccountBlockRepository.deleteByUserId(input.id);
@@ -56,17 +59,17 @@ export default class UpdateUserStatusUseCase implements IUpdateUserStatusUseCase
 
         await this._userRepository.updateStatus(input.id, input.status);
 
-        if (input.status === "BLOCKED" || input.status === "ACTIVE") {
-            const isBlocked = input.status === "BLOCKED";
+        if (input.status === APPLICATION_CONSTANTS.USER_MANAGEMENT.BLOCKED || input.status === APPLICATION_CONSTANTS.USER_MANAGEMENT.ACTIVE) {
+            const isBlocked = input.status === APPLICATION_CONSTANTS.USER_MANAGEMENT.BLOCKED;
 
             const notification = {
                 recipientId: input.id,
-                type: isBlocked ? "ERROR" : "SUCCESS",
-                title_code:isBlocked ? "ACCOUNT_SUSPENDED" : "ACCOUNT_ACTIVATED",
-                title: isBlocked ? "Account Suspended" : "Account Activated",
+                type: isBlocked ? APPLICATION_CONSTANTS.USER_MANAGEMENT.ERROR : APPLICATION_CONSTANTS.USER_MANAGEMENT.SUCCESS,
+                title_code:isBlocked ? APPLICATION_CONSTANTS.USER_MANAGEMENT.ACCOUNT_SUSPENDED : APPLICATION_CONSTANTS.USER_MANAGEMENT.ACCOUNT_ACTIVATED,
+                title: isBlocked ? APPLICATION_CONSTANTS.USER_MANAGEMENT.ACCOUNT_SUSPENDED_2 : APPLICATION_CONSTANTS.USER_MANAGEMENT.ACCOUNT_ACTIVATED_2,
                 message: isBlocked
-                    ? input.reason || "Your account has been suspended."
-                    : "Your account has been activated",
+                    ? input.reason || APPLICATION_CONSTANTS.USER_MANAGEMENT.YOUR_ACCOUNT_HAS_BEEN_SUSPENDED
+                    : APPLICATION_CONSTANTS.USER_MANAGEMENT.YOUR_ACCOUNT_HAS_BEEN_ACTIVATED,
             } as const;
 
             try {
@@ -74,7 +77,7 @@ export default class UpdateUserStatusUseCase implements IUpdateUserStatusUseCase
             } catch (error) {
                 logger.error(
                     { err: error, userId: input.id },
-                    "Failed to create account status notification",
+                    APPLICATION_CONSTANTS.USER_MANAGEMENT.FAILED_TO_CREATE_ACCOUNT_STATUS_NOTIFICATION,
                 );
             }
         }

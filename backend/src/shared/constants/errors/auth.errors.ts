@@ -1,3 +1,19 @@
 export const AUTH_ERRORS = {
-  "REFRESH_TOKEN_IS_REQUIRED": "Refresh token is required"
+  "REFRESH_TOKEN_IS_REQUIRED": "Refresh token is required",
+  USER_NOT_FOUND: "User not found",
+  INVALID_PASSWORD: "Invalid Password",
+  INACTIVE_ACCOUNT: "Inactive Account",
+  SUSPENDED_ACCOUNT_PLEASE_CHECK_YOUR_EMAIL: "Suspended Account. Please check your email.",
+  INVALID_OR_EXPIRED_REFRESH_TOKEN: "Invalid or expired refresh token",
+  YOUR_ACCOUNT_HAS_BEEN_BLOCKED: "Your account has been blocked",
+  USER_NOT_FOUND_2: "User not Found",
+  REGISTRATION_SESSION_EXPIRED: "Registration session expired",
+  ALREADY_VERIFIED: "Already verified",
+  USER_WITH_EMAIL_ALREADY_EXIST: "User with email already exist",
+  INCORRECT_PASSWORD: "Incorrect password",
+  USER_IS_BLOCKED: "User is Blocked",
+  OTP_EXPIRED: "OTP Expired",
+  INVALID_OTP: "Invalid OTP",
+  MAXIMUM_ATTEMPTS_REACHED: "Maximum attempts reached",
+  USER_WITH_MOBILE_ALREADY_EXIST: "User with mobile already exist",
 } as const;

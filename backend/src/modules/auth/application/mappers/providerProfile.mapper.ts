@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { ProviderProfile, KycStatus } from "../../domain/entities/providerProfile.entity";
 import { StorageUtil } from "../../../../shared/utils/storage.util";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type ProviderProfileRecord = Prisma.ProviderProfileGetPayload<{}>;
 export type ProviderProfileRaw = ProviderProfileRecord;
@@ -23,7 +24,7 @@ export class ProviderProfileMapper {
             record.accepting_leads !== undefined ? Boolean(record.accepting_leads) : true,
             record.travel_buffer_minutes !== undefined && record.travel_buffer_minutes !== null ? Number(record.travel_buffer_minutes) : 30,
             record.completed_jobs !== undefined && record.completed_jobs !== null ? Number(record.completed_jobs) : 0,
-            (record.kyc_status as KycStatus) || "NOT_SUBMITTED",
+            (record.kyc_status as KycStatus) || APPLICATION_CONSTANTS.AUTH.NOT_SUBMITTED,
             record.skills || null,
             (record as { services?: unknown[] }).services ?? []
         );

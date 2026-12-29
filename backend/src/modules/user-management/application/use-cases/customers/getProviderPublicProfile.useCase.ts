@@ -10,6 +10,10 @@ import { UserMapper } from "../../mappers/user.mapper";
 import { isProviderVerifiedPro } from "../../../../subscription/infrastructure/services/verifiedPro.service";
 import { GetProviderPublicProfileDto } from "../../dtos/request/customer/get-provider-public-profile.dto";
 import { GetProviderPublicProfileOutputDto } from "../../dtos/response/customer/get-provider-public-profile-output.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class GetProviderPublicProfileUseCase implements IUseCase<GetProviderPublicProfileDto, GetProviderPublicProfileOutputDto> {
     constructor(
@@ -28,15 +32,15 @@ export class GetProviderPublicProfileUseCase implements IUseCase<GetProviderPubl
                 user = await this._userRepository.findById(profile.user_id);
             }
         }
-        if (!user || user.role !== "PROVIDER") {
-            throw new ApplicationError("PROVIDER_NOT_FOUND", "Provider not found", "NOT_FOUND");
+        if (!user || user.role !== USER_ROLES.PROVIDER) {
+            throw new ApplicationError(ERROR_CODES.PROVIDER_NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.PROVIDER_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (!profile) {
             profile = await this._providerRepository.findById(user.id);
         }
         if (!profile) {
-            throw new ApplicationError("PROFILE_NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.PROFILE_NOT_FOUND, ERROR_MESSAGES.USER_MANAGEMENT.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const [servicesList, availabilityList] = await Promise.all([
@@ -65,7 +69,7 @@ export class GetProviderPublicProfileUseCase implements IUseCase<GetProviderPubl
             }
         }
 
-        const weekdayOrder = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+        const weekdayOrder = [APPLICATION_CONSTANTS.USER_MANAGEMENT.MONDAY, APPLICATION_CONSTANTS.USER_MANAGEMENT.TUESDAY, APPLICATION_CONSTANTS.USER_MANAGEMENT.WEDNESDAY, APPLICATION_CONSTANTS.USER_MANAGEMENT.THURSDAY, APPLICATION_CONSTANTS.USER_MANAGEMENT.FRIDAY, APPLICATION_CONSTANTS.USER_MANAGEMENT.SATURDAY, APPLICATION_CONSTANTS.USER_MANAGEMENT.SUNDAY];
         const sortedAvailability = [...availabilityList].sort((a, b) => {
             return weekdayOrder.indexOf(a.day_of_week) - weekdayOrder.indexOf(b.day_of_week);
         });

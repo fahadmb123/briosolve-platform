@@ -2,6 +2,7 @@ import { db } from "../../../../shared/database/client";
 import { ProviderService } from "../../domain/entities/providerService.entity";
 import { IProviderServiceRepository } from "../../domain/repositories/IProviderServiceRepository";
 import { ProviderServiceMapper } from "../../application/mappers/providerService.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class ProviderServiceRepository implements IProviderServiceRepository {
     async getProviderServices(providerId: string): Promise<ProviderService[]> {
@@ -11,7 +12,7 @@ export class ProviderServiceRepository implements IProviderServiceRepository {
     async findByProviderId(providerId: string): Promise<ProviderService[]> {
         const records = await db.orm.public.provider_services
             .where({ provider_id: providerId })
-            .include("service", (q) => q.include("category"))
+            .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICE, (q) => q.include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.CATEGORY))
             .all();
 
         return records.map((record) =>
@@ -35,7 +36,7 @@ export class ProviderServiceRepository implements IProviderServiceRepository {
 
             const records = await tx.orm.public.provider_services
                 .where({ provider_id: providerId })
-                .include("service", (q) => q.include("category"))
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICE, (q) => q.include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.CATEGORY))
                 .all();
 
             return records.map((record) =>
@@ -72,7 +73,7 @@ export class ProviderServiceRepository implements IProviderServiceRepository {
         return await db.transaction(async (tx) => {
             const records = await tx.orm.public.provider_services
                 .where({ provider_id: providerId })
-                .include("service")
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICE)
                 .all();
 
             for (const record of records) {
@@ -86,7 +87,7 @@ export class ProviderServiceRepository implements IProviderServiceRepository {
 
             const remaining = await tx.orm.public.provider_services
                 .where({ provider_id: providerId })
-                .include("service", (q) => q.include("category"))
+                .include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.SERVICE, (q) => q.include(INFRASTRUCTURE_CONSTANTS.SERVICE_CATALOG.CATEGORY))
                 .all();
 
             return remaining.map((record) =>

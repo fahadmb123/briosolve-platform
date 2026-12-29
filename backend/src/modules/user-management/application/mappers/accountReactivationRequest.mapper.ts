@@ -4,6 +4,7 @@ import { AccountReactivationRequest } from "../../domain/entities/accountReactiv
 import { CreateReactivationRequestInput } from "../../domain/repositories/IAccountReactivationRequestRepository";
 import { UserMapper, UserRecord } from "./user.mapper";
 import { UserAccountBlockMapper, UserAccountBlockRecord } from "./userAccountBlock.mapper";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type AccountReactivationRequestRecord = Prisma.AccountReactivationRequestGetPayload<{}>;
 
@@ -34,7 +35,7 @@ export class AccountReactivationRequestMapper {
             user_id: data.user_id,
             block_id: data.block_id,
             reason: data.reason as Varchar<1000>,
-            status: "PENDING" as const
+            status: APPLICATION_CONSTANTS.USER_MANAGEMENT.PENDING
         };
     }
 }

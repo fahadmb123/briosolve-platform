@@ -146,6 +146,6 @@ export class VerificationController extends BaseController {
             rejectionReason,
             documentId
         });
-        return this.sendSuccess(res, `KYC status updated to ${status}!`, null);
+        return this.sendSuccess(res, RESPONSE_MESSAGES.KYC_VERIFICATION.KYC_STATUS_UPDATED(status), null);
     };
 }

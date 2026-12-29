@@ -8,6 +8,10 @@ import { GetRequestQuotationsInputDto } from "../../dtos/request/get-request-quo
 import { RequestQuotationsResponseDto, RequestQuotationItemDto } from "../../dtos/response/request-quotations-response.dto";
 import { QuotationMapper } from "../../mappers/quotation.mapper";
 import { batchCheckVerifiedProStatus } from "../../../../subscription/infrastructure/services/verifiedPro.service";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { USER_ROLES } from "../../../../../shared/constants/domain";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotationsInputDto, RequestQuotationsResponseDto> {
     constructor(
@@ -20,11 +24,11 @@ export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotation
     async execute(input: GetRequestQuotationsInputDto): Promise<RequestQuotationsResponseDto> {
         const serviceRequest = await this._serviceRequestRepository.findById(input.serviceRequestId);
         if (!serviceRequest) {
-            throw new ApplicationError("REQUEST_NOT_FOUND", "Service request not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.REQUEST_NOT_FOUND, ERROR_MESSAGES.QUOTATION_SUBMISSION.SERVICE_REQUEST_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (input.userRole === "CUSTOMER" && serviceRequest.customer_id !== input.userId) {
-            throw new ApplicationError("FORBIDDEN", "You are not authorized to view quotations for this request", "AUTHENTICATION");
+        if (input.userRole === USER_ROLES.CUSTOMER && serviceRequest.customer_id !== input.userId) {
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.QUOTATION_SUBMISSION.YOU_ARE_NOT_AUTHORIZED_TO_VIEW_QUOTATIONS_FOR_TH, ERROR_KINDS.AUTHENTICATION);
         }
 
         const quotations = await this._quotationRepository.findByServiceRequestId(input.serviceRequestId);
@@ -32,7 +36,7 @@ export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotation
         let acceptedQuotationId: string | null = null;
         const providerDataList = await Promise.all(
             quotations.map(async (q) => {
-                if (q.status === "ACCEPTED") {
+                if (q.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED) {
                     acceptedQuotationId = q.id;
                 }
 
@@ -62,8 +66,8 @@ export class GetRequestQuotationsUseCase implements IUseCase<GetRequestQuotation
         });
 
         quotationDtos.sort((a, b) => {
-            if (a.status === "ACCEPTED") return -1;
-            if (b.status === "ACCEPTED") return 1;
+            if (a.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED) return -1;
+            if (b.status === APPLICATION_CONSTANTS.QUOTATION_SUBMISSION.ACCEPTED) return 1;
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         });
 

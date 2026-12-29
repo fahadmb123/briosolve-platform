@@ -1,6 +1,7 @@
 import { Wallet } from "../../domain/entities/wallet.entity";
 import { WalletTransaction, WalletTransactionCategory, WalletTransactionType } from "../../domain/entities/wallet-transaction.entity";
 import { WalletResponseDto, WalletTransactionResponseDto } from "../dtos/response/wallet-response.dto";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export class WalletMapper {
     private static parseDate(val: unknown): Date {
@@ -17,7 +18,7 @@ export class WalletMapper {
             record.id,
             record.user_id,
             Number(record.balance ?? 0),
-            record.currency ?? "INR",
+            record.currency ?? APPLICATION_CONSTANTS.WALLET.INR,
             this.parseDate(record.created_at),
             this.parseDate(record.updated_at)
         );

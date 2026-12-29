@@ -5,6 +5,7 @@ import { ICustomerRepository } from "../../domain/repositories/ICustomerResposit
 import { CustomerProfile } from "../../domain/entities/customerProfile.entity"
 import { CustomerProfileMapper } from "../../application/mappers/customerProfile.mapper"
 import { UpdateCustomerProfileInputDto } from "../../application/dtos/request/customer/update-customer-profile.dto";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class CustomerRepository implements ICustomerRepository {
     async createCustomerProfile(userId:string): Promise<void> {
@@ -16,7 +17,7 @@ export class CustomerRepository implements ICustomerRepository {
             await db.orm.public.customer_profiles
                 .where({ user_id: userId as Varchar<255> })
                 .update({
-                    about: existing.about || "",
+                    about: existing.about || INFRASTRUCTURE_CONSTANTS.USER_MANAGEMENT.EMPTY,
                     updated_at: Temporal.Now.instant()
                 } as never);
             return;

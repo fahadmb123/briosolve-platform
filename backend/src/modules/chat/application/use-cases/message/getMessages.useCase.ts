@@ -6,6 +6,9 @@ import { MessageStatus } from "../../../domain/entities/message.entity";
 import { GetMessagesRequestDto } from "../../dtos/request/message/get-messages.dto";
 import { MessageResponseDto } from "../../dtos/response/message/message-response.dto";
 import { MessageMapper } from "../../mappers/message.mapper";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class GetMessagesUseCase implements IUseCase<GetMessagesRequestDto, MessageResponseDto[]> {
     constructor(
@@ -16,9 +19,9 @@ export class GetMessagesUseCase implements IUseCase<GetMessagesRequestDto, Messa
     async execute(input: GetMessagesRequestDto): Promise<MessageResponseDto[]> {
         if (!input.conversationId || !input.userId) {
             throw new ApplicationError(
-                "VALIDATION_ERROR",
-                "Conversation ID and User ID are required",
-                "VALIDATION"
+                ERROR_CODES.VALIDATION_ERROR,
+                ERROR_MESSAGES.CHAT.CONVERSATION_ID_AND_USER_ID_ARE_REQUIRED,
+                ERROR_KINDS.VALIDATION
             );
         }
 
@@ -29,9 +32,9 @@ export class GetMessagesUseCase implements IUseCase<GetMessagesRequestDto, Messa
 
         if (!currentParticipant) {
             throw new ApplicationError(
-                "NOT_CONVERSATION_PARTICIPANT",
-                "You are not allowed to access this conversation",
-                "AUTHORIZATION"
+                ERROR_CODES.NOT_CONVERSATION_PARTICIPANT,
+                ERROR_MESSAGES.CHAT.YOU_ARE_NOT_ALLOWED_TO_ACCESS_THIS_CONVERSATION,
+                ERROR_KINDS.AUTHORIZATION
             );
         }
 
@@ -49,12 +52,12 @@ export class GetMessagesUseCase implements IUseCase<GetMessagesRequestDto, Messa
             : 0;
 
         return messages.map(message => {
-            let status: MessageStatus = "DELIVERED";
+            let status: MessageStatus = APPLICATION_CONSTANTS.CHAT.DELIVERED;
             if (String(message.sender_id).trim() === String(input.userId).trim()) {
                 const msgTime = new Date(message.created_at).getTime();
-                status = (otherLastRead > 0 && otherLastRead >= msgTime) ? "READ" : "DELIVERED";
+                status = (otherLastRead > 0 && otherLastRead >= msgTime) ? APPLICATION_CONSTANTS.CHAT.READ : APPLICATION_CONSTANTS.CHAT.DELIVERED;
             } else {
-                status = "READ";
+                status = APPLICATION_CONSTANTS.CHAT.READ;
             }
             return MessageMapper.toDto(message, status);
         });

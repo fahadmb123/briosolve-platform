@@ -1,0 +1,6 @@
+export const NOTIFICATION_APPLICATION = {
+  INFO: "INFO",
+  SUCCESS: "SUCCESS",
+  WARNING: "WARNING",
+  ERROR: "ERROR",
+} as const;

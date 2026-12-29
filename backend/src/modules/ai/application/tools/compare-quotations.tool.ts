@@ -1,5 +1,7 @@
 import { IAgentTool, ToolExecutionContext } from "../../domain/adapters/IAgentTool";
 import { CompareQuotationsUseCase } from "../use-cases/insights/compareQuotations.useCase";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export interface CompareQuotationsToolArgs {
     serviceRequestId?: string;
@@ -7,22 +9,22 @@ export interface CompareQuotationsToolArgs {
 }
 
 export class CompareQuotationsTool implements IAgentTool<CompareQuotationsToolArgs> {
-    readonly name = "compare_quotations";
-    readonly supportedRoles = ["CUSTOMER"] as const;
-    readonly description = "Compares, analyzes, and ranks quotations submitted by providers for a service request. Provides winner recommendation, pros, cons, and scoring.";
+    readonly name = APPLICATION_CONSTANTS.AI.COMPARE_QUOTATIONS;
+    readonly supportedRoles = [USER_ROLES.CUSTOMER] as const;
+    readonly description = APPLICATION_CONSTANTS.AI.COMPARES_ANALYZES_AND_RANKS_QUOTATIONS_SUBMITTED;
     readonly parameters = {
-        type: "object",
+        type: APPLICATION_CONSTANTS.AI.OBJECT,
         properties: {
             serviceRequestId: {
-                type: "string",
-                description: "The ID of the service request to compare provider quotations for",
+                type: APPLICATION_CONSTANTS.AI.STRING,
+                description: APPLICATION_CONSTANTS.AI.THE_ID_OF_THE_SERVICE_REQUEST_TO_COMPARE_PROVIDE,
             },
             topN: {
-                type: "number",
-                description: "Top number of quotes to rank (default is 3)",
+                type: APPLICATION_CONSTANTS.AI.NUMBER,
+                description: APPLICATION_CONSTANTS.AI.TOP_NUMBER_OF_QUOTES_TO_RANK_DEFAULT_IS_3,
             },
         },
-        required: ["serviceRequestId"],
+        required: [APPLICATION_CONSTANTS.AI.SERVICEREQUESTID],
     };
 
     constructor(
@@ -33,7 +35,7 @@ export class CompareQuotationsTool implements IAgentTool<CompareQuotationsToolAr
         const targetRequestId = args?.serviceRequestId || context?.serviceRequestId;
         if (!targetRequestId) {
             return {
-                error: "serviceRequestId is required to compare quotations",
+                error: APPLICATION_CONSTANTS.AI.SERVICEREQUESTID_IS_REQUIRED_TO_COMPARE_QUOTATIO,
             };
         }
 

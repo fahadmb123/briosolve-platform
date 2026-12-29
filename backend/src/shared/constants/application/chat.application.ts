@@ -1,0 +1,8 @@
+export const CHAT_APPLICATION = {
+  DIRECT: "DIRECT",
+  ACTIVE: "ACTIVE",
+  IMAGE: "IMAGE",
+  SENT: "SENT",
+  DELIVERED: "DELIVERED",
+  READ: "READ",
+} as const;

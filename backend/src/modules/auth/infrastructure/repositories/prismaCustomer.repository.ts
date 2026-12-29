@@ -6,13 +6,14 @@ import { User } from "../../domain/entities/user.entity";
 import { UserMapper } from "../../application/mappers/user.mapper";
 import { CustomerProfileMapper } from "../../application/mappers/customerProfile.mapper";
 import { RegisterCustomerInput } from "../../application/dtos/request/register-customer.dto";
+import { USER_ROLES } from "../../../../shared/constants/domain";
 
 export class PrismaCustomerRepository implements ICustomerRepository {
 
     async createCustomer(data: RegisterCustomerInput): Promise<User> {
         return await db.transaction(async (tx) => {
             const user = await tx.orm.public.users.create(
-                UserMapper.toPersistence(data, "CUSTOMER") as never
+                UserMapper.toPersistence(data, USER_ROLES.CUSTOMER) as never
             );
 
             await tx.orm.public.customer_profiles.create(

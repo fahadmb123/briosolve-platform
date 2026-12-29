@@ -5,117 +5,119 @@ import { PlanBillingPeriod, PlanTargetRole, PlanTier, SubscriptionPlan } from ".
 import { SubscriptionPlanFeature } from "../../domain/entities/subscription-plan-feature.entity";
 import { SubscriptionFeature } from "../../domain/entities/subscription-feature.entity";
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
+import { USER_ROLES } from "../../../../shared/constants/domain";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 const DEFAULT_FEATURES = [
-    { code: "voice_video_calling", name: "Voice & Video Call Access", description: "Voice and video call access with connected contacts (Chat messaging is free)", value_type: "BOOLEAN" as const },
-    { code: "provider_services_limit", name: "Max Services on Profile", description: "Maximum number of service offerings listed on profile", target_role: "PROVIDER" as const, value_type: "NUMERIC" as const },
-    { code: "verified_badge", name: "Verified Pro Badge", description: "Verified checkmark displayed on profile and proposals", target_role: "PROVIDER" as const, value_type: "BOOLEAN" as const },
-    { code: "ai_assistant_access", name: "AI Monthly Tokens", description: "Monthly AI token allowance for smart assistant conversations", value_type: "NUMERIC" as const },
-    { code: "ai_sessions_limit", name: "AI Max Chat Sessions", description: "Maximum active concurrent AI chat conversations", value_type: "NUMERIC" as const },
-    { code: "ai_context_length", name: "AI Context Memory Length", description: "Number of past messages remembered per AI conversation", value_type: "NUMERIC" as const }
+    { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALLING, name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALL_ACCESS, description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_AND_VIDEO_CALL_ACCESS_WITH_CONNECTED_CONTA, value_type: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.BOOLEAN },
+    { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PROVIDER_SERVICES_LIMIT, name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MAX_SERVICES_ON_PROFILE, description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MAXIMUM_NUMBER_OF_SERVICE_OFFERINGS_LISTED_ON_PR, target_role: USER_ROLES.PROVIDER, value_type: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.NUMERIC },
+    { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VERIFIED_BADGE, name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VERIFIED_PRO_BADGE, description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VERIFIED_CHECKMARK_DISPLAYED_ON_PROFILE_AND_PROP, target_role: USER_ROLES.PROVIDER, value_type: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.BOOLEAN },
+    { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS, name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_MONTHLY_TOKENS, description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY_AI_TOKEN_ALLOWANCE_FOR_SMART_ASSISTANT_C, value_type: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.NUMERIC },
+    { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_SESSIONS_LIMIT, name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_MAX_CHAT_SESSIONS, description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MAXIMUM_ACTIVE_CONCURRENT_AI_CHAT_CONVERSATIONS, value_type: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.NUMERIC },
+    { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_LENGTH, name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_MEMORY_LENGTH, description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.NUMBER_OF_PAST_MESSAGES_REMEMBERED_PER_AI_CONVER, value_type: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.NUMERIC }
 ];
 
 const DEFAULT_PLANS = [
     {
-        name: "Customer Free",
-        tier: "FREE" as const,
-        target_role: "CUSTOMER" as const,
-        billing_period: "MONTHLY" as const,
+        name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.CUSTOMER_FREE,
+        tier: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.FREE,
+        target_role: USER_ROLES.CUSTOMER,
+        billing_period: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY,
         price: 0,
-        currency: "INR",
-        description: "Standard quote requests and text chat. Voice and video calls are locked until upgraded.",
+        currency: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+        description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STANDARD_QUOTE_REQUESTS_AND_TEXT_CHAT_VOICE_AND_,
         is_active: true,
         features: [
-            { code: "voice_video_calling", value: "false", limit_value: null },
-            { code: "ai_assistant_access", value: "0", limit_value: 0 },
-            { code: "ai_sessions_limit", value: "0", limit_value: 0 },
-            { code: "ai_context_length", value: "0", limit_value: 0 }
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALLING, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.FALSE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_0, limit_value: 0 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_SESSIONS_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_0, limit_value: 0 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_LENGTH, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_0, limit_value: 0 }
         ]
     },
     {
-        name: "Customer Plus",
-        tier: "PLUS" as const,
-        target_role: "CUSTOMER" as const,
-        billing_period: "MONTHLY" as const,
+        name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.CUSTOMER_PLUS,
+        tier: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PLUS,
+        target_role: USER_ROLES.CUSTOMER,
+        billing_period: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY,
         price: 499,
-        currency: "INR",
-        description: "Unlocks voice and video calls with providers, plus 50,000 monthly AI assistant tokens.",
+        currency: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+        description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.UNLOCKS_VOICE_AND_VIDEO_CALLS_WITH_PROVIDERS_PLU,
         is_active: true,
         features: [
-            { code: "voice_video_calling", value: "true", limit_value: null },
-            { code: "ai_assistant_access", value: "50000", limit_value: 50000 },
-            { code: "ai_sessions_limit", value: "10", limit_value: 10 },
-            { code: "ai_context_length", value: "10", limit_value: 10 }
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALLING, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.TRUE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_50000, limit_value: 50000 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_SESSIONS_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_10, limit_value: 10 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_LENGTH, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_10, limit_value: 10 }
         ]
     },
     {
-        name: "Customer Premium",
-        tier: "PREMIUM" as const,
-        target_role: "CUSTOMER" as const,
-        billing_period: "MONTHLY" as const,
+        name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.CUSTOMER_PREMIUM,
+        tier: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PREMIUM,
+        target_role: USER_ROLES.CUSTOMER,
+        billing_period: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY,
         price: 999,
-        currency: "INR",
-        description: "Unlimited voice and video calls, unlimited AI assistant tokens, and dedicated priority support.",
+        currency: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+        description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.UNLIMITED_VOICE_AND_VIDEO_CALLS_UNLIMITED_AI_ASS,
         is_active: true,
         features: [
-            { code: "voice_video_calling", value: "true", limit_value: null },
-            { code: "ai_assistant_access", value: "-1", limit_value: -1 },
-            { code: "ai_sessions_limit", value: "-1", limit_value: -1 },
-            { code: "ai_context_length", value: "30", limit_value: 30 }
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALLING, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.TRUE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_1, limit_value: -1 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_SESSIONS_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_1, limit_value: -1 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_LENGTH, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_30, limit_value: 30 }
         ]
     },
     {
-        name: "Provider Free",
-        tier: "FREE" as const,
-        target_role: "PROVIDER" as const,
-        billing_period: "MONTHLY" as const,
+        name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PROVIDER_FREE,
+        tier: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.FREE,
+        target_role: USER_ROLES.PROVIDER,
+        billing_period: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY,
         price: 0,
-        currency: "INR",
-        description: "Starter tier for new trade specialists with basic directory catalog listing (up to 3 services).",
+        currency: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+        description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STARTER_TIER_FOR_NEW_TRADE_SPECIALISTS_WITH_BASI,
         is_active: true,
         features: [
-            { code: "voice_video_calling", value: "false", limit_value: null },
-            { code: "provider_services_limit", value: "3", limit_value: 3 },
-            { code: "verified_badge", value: "false", limit_value: null },
-            { code: "ai_assistant_access", value: "0", limit_value: 0 },
-            { code: "ai_sessions_limit", value: "0", limit_value: 0 },
-            { code: "ai_context_length", value: "0", limit_value: 0 }
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALLING, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.FALSE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PROVIDER_SERVICES_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_3, limit_value: 3 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VERIFIED_BADGE, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.FALSE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_0, limit_value: 0 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_SESSIONS_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_0, limit_value: 0 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_LENGTH, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_0, limit_value: 0 }
         ]
     },
     {
-        name: "Provider Pro",
-        tier: "PRO" as const,
-        target_role: "PROVIDER" as const,
-        billing_period: "MONTHLY" as const,
+        name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PROVIDER_PRO,
+        tier: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PRO,
+        target_role: USER_ROLES.PROVIDER,
+        billing_period: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY,
         price: 1499,
-        currency: "INR",
-        description: "Accelerate your trade business with AI insights, verified trust badge, and 15 catalog services.",
+        currency: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+        description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.ACCELERATE_YOUR_TRADE_BUSINESS_WITH_AI_INSIGHTS_,
         is_active: true,
         features: [
-            { code: "voice_video_calling", value: "true", limit_value: null },
-            { code: "provider_services_limit", value: "15", limit_value: 15 },
-            { code: "verified_badge", value: "true", limit_value: null },
-            { code: "ai_assistant_access", value: "50000", limit_value: 50000 },
-            { code: "ai_sessions_limit", value: "15", limit_value: 15 },
-            { code: "ai_context_length", value: "15", limit_value: 15 }
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALLING, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.TRUE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PROVIDER_SERVICES_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_15, limit_value: 15 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VERIFIED_BADGE, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.TRUE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_50000, limit_value: 50000 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_SESSIONS_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_15, limit_value: 15 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_LENGTH, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_15, limit_value: 15 }
         ]
     },
     {
-        name: "Provider Premium",
-        tier: "PREMIUM" as const,
-        target_role: "PROVIDER" as const,
-        billing_period: "MONTHLY" as const,
+        name: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PROVIDER_PREMIUM,
+        tier: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PREMIUM,
+        target_role: USER_ROLES.PROVIDER,
+        billing_period: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY,
         price: 2999,
-        currency: "INR",
-        description: "Ultimate power tools for enterprise agencies: unlimited services, verified badge, and unlimited AI assistant.",
+        currency: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.INR,
+        description: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.ULTIMATE_POWER_TOOLS_FOR_ENTERPRISE_AGENCIES_UNL,
         is_active: true,
         features: [
-            { code: "voice_video_calling", value: "true", limit_value: null },
-            { code: "provider_services_limit", value: "-1", limit_value: -1 },
-            { code: "verified_badge", value: "true", limit_value: null },
-            { code: "ai_assistant_access", value: "-1", limit_value: -1 },
-            { code: "ai_sessions_limit", value: "-1", limit_value: -1 },
-            { code: "ai_context_length", value: "30", limit_value: 30 }
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VOICE_VIDEO_CALLING, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.TRUE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.PROVIDER_SERVICES_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_1, limit_value: -1 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.VERIFIED_BADGE, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.TRUE, limit_value: null },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_1, limit_value: -1 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_SESSIONS_LIMIT, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_1, limit_value: -1 },
+            { code: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_CONTEXT_LENGTH, value: INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.STR_30, limit_value: 30 }
         ]
     }
 ];
@@ -271,7 +273,7 @@ export class PrismaSubscriptionPlanRepository implements ISubscriptionPlanReposi
     async findByTier(
         targetRole: PlanTargetRole,
         tier: PlanTier,
-        billingPeriod: PlanBillingPeriod = "MONTHLY"
+        billingPeriod: PlanBillingPeriod = INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.MONTHLY
     ): Promise<SubscriptionPlan | null> {
         const plan = await db.orm.public.subscription_plans
             .where({

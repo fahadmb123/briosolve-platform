@@ -14,6 +14,9 @@ import { IUserRepository } from "../../../../user-management/domain/repositories
 import { IAddressRepository } from "../../../../user-management/domain/repositories/IAddressRepository";
 import { IProviderSelectionService } from "../../interfaces/services/IProviderSelectionService";
 import { logger } from "../../../../../shared/logger/logger";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceRequestDto, ServiceRequestDetailsDto> {
     constructor(
@@ -29,14 +32,14 @@ export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceReques
     async execute(dto: UpdateServiceRequestDto): Promise<ServiceRequestDetailsDto> {
         const existing = await this._serviceRequestRepository.findDetailsById(dto.id, dto.customerId);
         if (!existing) {
-            throw new ApplicationError("NOT_FOUND", "Service request not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.SERVICE_REQUEST.SERVICE_REQUEST_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
-        if (existing.status !== "PENDING" && existing.status !== "ACTIVE") {
+        if (existing.status !== APPLICATION_CONSTANTS.SERVICE_REQUEST.PENDING && existing.status !== APPLICATION_CONSTANTS.SERVICE_REQUEST.ACTIVE) {
             throw new ApplicationError(
-                "EDIT_NOT_ALLOWED",
+                ERROR_CODES.EDIT_NOT_ALLOWED,
                 `Requests cannot be edited in their current status (${existing.status})`,
-                "VALIDATION"
+                ERROR_KINDS.VALIDATION
             );
         }
 
@@ -45,25 +48,25 @@ export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceReques
         if (quotationsReceived) {
             if (dto.categoryId && dto.categoryId !== existing.category_id) {
                 throw new ApplicationError(
-                    "RESTRICTED_FIELD_UPDATE",
-                    "Service category cannot be modified once quotations have been received",
-                    "VALIDATION"
+                    ERROR_CODES.RESTRICTED_FIELD_UPDATE,
+                    ERROR_MESSAGES.SERVICE_REQUEST.SERVICE_CATEGORY_CANNOT_BE_MODIFIED_ONCE_QUOTATI,
+                    ERROR_KINDS.VALIDATION
                 );
             }
 
             if (dto.subserviceId !== undefined && dto.subserviceId !== existing.subservice_id) {
                 throw new ApplicationError(
-                    "RESTRICTED_FIELD_UPDATE",
-                    "Subservice cannot be modified once quotations have been received",
-                    "VALIDATION"
+                    ERROR_CODES.RESTRICTED_FIELD_UPDATE,
+                    ERROR_MESSAGES.SERVICE_REQUEST.SUBSERVICE_CANNOT_BE_MODIFIED_ONCE_QUOTATIONS_HA,
+                    ERROR_KINDS.VALIDATION
                 );
             }
 
             if (dto.selectedAddressId && dto.selectedAddressId !== existing.address_id) {
                 throw new ApplicationError(
-                    "RESTRICTED_FIELD_UPDATE",
-                    "Service location cannot be modified once quotations have been received",
-                    "VALIDATION"
+                    ERROR_CODES.RESTRICTED_FIELD_UPDATE,
+                    ERROR_MESSAGES.SERVICE_REQUEST.SERVICE_LOCATION_CANNOT_BE_MODIFIED_ONCE_QUOTATI,
+                    ERROR_KINDS.VALIDATION
                 );
             }
         }
@@ -71,7 +74,7 @@ export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceReques
         if (dto.imageUrls !== undefined && existing.images && existing.images.length > 0) {
             const retainedKeys = new Set(
                 (dto.imageUrls ?? [])
-                    .filter((url) => !url.startsWith("data:"))
+                    .filter((url) => !url.startsWith(APPLICATION_CONSTANTS.SERVICE_REQUEST.DATA))
                     .map((url) => StorageUtil.extractKey(url) ?? url)
             );
             const removedImages = existing.images.filter((img) => {
@@ -86,17 +89,17 @@ export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceReques
         let processedImageUrls = dto.imageUrls;
         if (dto.imageUrls && dto.imageUrls.length > 0) {
             if (dto.imageUrls.length > 5) {
-                throw new ApplicationError("VALIDATION", "Maximum 5 images allowed", "VALIDATION");
+                throw new ApplicationError(ERROR_CODES.VALIDATION, ERROR_MESSAGES.SERVICE_REQUEST.MAXIMUM_5_IMAGES_ALLOWED, ERROR_KINDS.VALIDATION);
             }
             processedImageUrls = await Promise.all(
                 dto.imageUrls.map(async (img) => {
-                    if (img.startsWith("data:")) {
-                        const base64Data = img.replace(/^data:image\/\w+;base64,/, "");
-                        const buffer = Buffer.from(base64Data, "base64");
+                    if (img.startsWith(APPLICATION_CONSTANTS.SERVICE_REQUEST.DATA)) {
+                        const base64Data = img.replace(/^data:image\/\w+;base64,/, APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY);
+                        const buffer = Buffer.from(base64Data, APPLICATION_CONSTANTS.SERVICE_REQUEST.BASE64);
                         if (buffer.length > 10 * 1024 * 1024) {
-                            throw new ApplicationError("VALIDATION", "Each image must not exceed 10MB", "VALIDATION");
+                            throw new ApplicationError(ERROR_CODES.VALIDATION, ERROR_MESSAGES.SERVICE_REQUEST.EACH_IMAGE_MUST_NOT_EXCEED_10MB, ERROR_KINDS.VALIDATION);
                         }
-                        return await this._imageUploadService.uploadImage(buffer, "service-requests");
+                        return await this._imageUploadService.uploadImage(buffer, APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUESTS);
                     }
                     return StorageUtil.extractKey(img) ?? img;
                 })
@@ -110,7 +113,7 @@ export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceReques
 
         const updated = await this._serviceRequestRepository.findDetailsById(dto.id, dto.customerId);
         if (!updated) {
-            throw new ApplicationError("UPDATE_FAILED", "Failed to retrieve updated service request", "INTERNAL");
+            throw new ApplicationError(ERROR_CODES.UPDATE_FAILED, ERROR_MESSAGES.SERVICE_REQUEST.FAILED_TO_RETRIEVE_UPDATED_SERVICE_REQUEST, ERROR_KINDS.INTERNAL);
         }
 
         const providers = await this._userRepository.getActiveProviders();
@@ -154,7 +157,7 @@ export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceReques
             } catch (error) {
                 logger.error(
                     { err: error, requestId: updated.id },
-                    "Failed to remap nearby providers on update"
+                    APPLICATION_CONSTANTS.SERVICE_REQUEST.FAILED_TO_REMAP_NEARBY_PROVIDERS_ON_UPDATE
                 );
             }
         }
@@ -172,17 +175,17 @@ export class UpdateServiceRequestUseCase implements IUseCase<UpdateServiceReques
             if (allProviderRecipientIds.length > 0) {
                 const bulkNotification: CreateBulkNotificationRequestDto = {
                     recipientIds: allProviderRecipientIds,
-                    title: "Service Request Updated",
-                    title_code: "SERVICE_REQUEST_UPDATED",
+                    title: APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUEST_UPDATED,
+                    title_code: APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUEST_UPDATED_2,
                     message: `${updated.title} was updated by the customer.`,
-                    type: "INFO" as NotificationType
+                    type: APPLICATION_CONSTANTS.SERVICE_REQUEST.INFO as NotificationType
                 };
                 await this._createBulkNotificationUseCase.execute(bulkNotification);
             }
         } catch (error) {
             logger.error(
                 { err: error, requestId: updated.id },
-                "Failed to notify matched providers about updated service request"
+                APPLICATION_CONSTANTS.SERVICE_REQUEST.FAILED_TO_NOTIFY_MATCHED_PROVIDERS_ABOUT_UPDATED
             );
         }
 

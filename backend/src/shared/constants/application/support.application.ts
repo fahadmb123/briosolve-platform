@@ -1,0 +1,15 @@
+export const SUPPORT_APPLICATION = {
+  GENERAL: "GENERAL",
+  HIGH: "HIGH",
+  OPEN: "OPEN",
+  BOOKING: "BOOKING",
+  SERVICE_PROVIDER: "Service Provider",
+  CUSTOMER: "Customer",
+  INFO: "INFO",
+  STR_: "_",
+  STR__2: " ",
+  RESOLVED: "RESOLVED",
+  SUCCESS: "SUCCESS",
+  CLOSED: "CLOSED",
+  UNDER_REVIEW: "UNDER_REVIEW",
+} as const;

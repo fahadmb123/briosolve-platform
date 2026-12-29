@@ -1,4 +1,5 @@
 import { VerificationDocument } from "./verificationDocument.entity";
+import { KYC_STATUS, KYC_DOCUMENT_TYPES } from "../../../../shared/constants/domain";
 
 export interface VerificationProfileUser {
     id: string;
@@ -33,31 +34,31 @@ export class VerificationProfile {
     }
 
     hasPendingDocuments(): boolean {
-        return this.documents.some((doc) => doc.status === "PENDING");
+        return this.documents.some((doc) => doc.status === KYC_STATUS.PENDING);
     }
 
     areAllDocumentsApproved(): boolean {
-        return this.documents.length > 0 && this.documents.every((doc) => doc.status === "APPROVED");
+        return this.documents.length > 0 && this.documents.every((doc) => doc.status === KYC_STATUS.APPROVED);
     }
 
     hasRejectedDocuments(): boolean {
-        return this.documents.some((doc) => doc.status === "REJECTED");
+        return this.documents.some((doc) => doc.status === KYC_STATUS.REJECTED);
     }
 
     getEffectiveKycStatus(): string {
         if (this.hasPendingDocuments()) {
-            return "PENDING";
+            return KYC_STATUS.PENDING;
         }
-        const hasIdentity = this.documents.some((d) => d.document_type === "IDENTITY" && d.status === "APPROVED");
-        const hasCertificate = this.documents.some((d) => d.document_type === "CERTIFICATE" && d.status === "APPROVED");
+        const hasIdentity = this.documents.some((d) => d.document_type === KYC_DOCUMENT_TYPES.IDENTITY && d.status === KYC_STATUS.APPROVED);
+        const hasCertificate = this.documents.some((d) => d.document_type === KYC_DOCUMENT_TYPES.CERTIFICATE && d.status === KYC_STATUS.APPROVED);
         if (hasIdentity && hasCertificate) {
-            return "APPROVED";
+            return KYC_STATUS.APPROVED;
         }
-        if (this.documents.length > 0 && this.documents.every((d) => d.status === "REJECTED")) {
-            return "REJECTED";
+        if (this.documents.length > 0 && this.documents.every((d) => d.status === KYC_STATUS.REJECTED)) {
+            return KYC_STATUS.REJECTED;
         }
         if (this.areAllDocumentsApproved()) {
-            return "APPROVED";
+            return KYC_STATUS.APPROVED;
         }
         return this.kyc_status;
     }

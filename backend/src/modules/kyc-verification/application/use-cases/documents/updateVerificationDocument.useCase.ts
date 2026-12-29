@@ -6,6 +6,9 @@ import { ImageUploadService } from "../../../../../shared/interfaces/services/II
 import { ApplicationError } from "../../../../../shared/errors/applicationError";
 import { UpdateVerificationInputDto } from "../../dtos/verification/request/update-verification.dto";
 import { UploadVerificationDocumentResponseDto } from "../../dtos/verification/response/upload-verification-document.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class UpdateVerificationDocumentUseCase implements IUseCase<UpdateVerificationInputDto, UploadVerificationDocumentResponseDto> {
     constructor(
@@ -17,22 +20,22 @@ export class UpdateVerificationDocumentUseCase implements IUseCase<UpdateVerific
     async execute(input: UpdateVerificationInputDto): Promise<UploadVerificationDocumentResponseDto> {
         const provider = await this._providerRepository.findById(input.userId);
         if (!provider) {
-            throw new ApplicationError("NOT_FOUND", "Provider profile not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.KYC_VERIFICATION.PROVIDER_PROFILE_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         const existingDoc = await this._verificationDocumentRepository.findById(input.id);
         if (!existingDoc) {
-            throw new ApplicationError("NOT_FOUND", "Verification document not found", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.KYC_VERIFICATION.VERIFICATION_DOCUMENT_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
         }
 
         if (existingDoc.provider_id !== provider.id) {
-            throw new ApplicationError("FORBIDDEN", "Unauthorized access to document", "AUTHORIZATION");
+            throw new ApplicationError(ERROR_CODES.FORBIDDEN, ERROR_MESSAGES.KYC_VERIFICATION.UNAUTHORIZED_ACCESS_TO_DOCUMENT, ERROR_KINDS.AUTHORIZATION);
         }
 
         let newFileUrls: string[] = [];
         if (input.new_files && input.new_files.length > 0) {
             newFileUrls = await Promise.all(
-                input.new_files.map((file) => this._imageUploadService.uploadImage(file.buffer, "verifications"))
+                input.new_files.map((file) => this._imageUploadService.uploadImage(file.buffer, APPLICATION_CONSTANTS.KYC_VERIFICATION.VERIFICATIONS))
             );
         }
 
@@ -43,7 +46,7 @@ export class UpdateVerificationDocumentUseCase implements IUseCase<UpdateVerific
         const currentFilesCount = keptFileIds.length;
 
         if (currentFilesCount + newFileUrls.length === 0) {
-            throw new ApplicationError("BAD_REQUEST", "At least one verification document file is required", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.BAD_REQUEST, ERROR_MESSAGES.KYC_VERIFICATION.AT_LEAST_ONE_VERIFICATION_DOCUMENT_FILE_IS_REQUIRED, ERROR_KINDS.VALIDATION);
         }
 
         if (existingDoc.files && existingDoc.files.length > 0) {
@@ -63,7 +66,7 @@ export class UpdateVerificationDocumentUseCase implements IUseCase<UpdateVerific
         });
 
         if (!updated) {
-            throw new ApplicationError("NOT_FOUND", "Failed to update verification document", "NOT_FOUND");
+            throw new ApplicationError(ERROR_CODES.NOT_FOUND, ERROR_MESSAGES.KYC_VERIFICATION.FAILED_TO_UPDATE_VERIFICATION_DOCUMENT, ERROR_KINDS.NOT_FOUND);
         }
 
         return updated;

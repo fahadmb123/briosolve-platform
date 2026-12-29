@@ -2,12 +2,13 @@ import { db } from "../../../../shared/database/client";
 import { IAiUsageRepository, RecordAiUsageParams } from "../../domain/repositories/IAiUsageRepository";
 import { AiUsageRecord } from "../../domain/entities/ai-usage-record.entity";
 import { SubscriptionMapper } from "../../application/mappers/subscription.mapper";
+import { INFRASTRUCTURE_CONSTANTS } from "../../../../shared/constants/infrastructure";
 
 export class PrismaAiUsageRepository implements IAiUsageRepository {
     async getUsageRecord(
         userId: string,
         subscriptionId?: string | null,
-        featureCode: string = "ai_assistant_access"
+        featureCode: string = INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS
     ): Promise<AiUsageRecord | null> {
         let query = db.orm.public.ai_usage_records.where({
             user_id: userId as never,
@@ -26,7 +27,7 @@ export class PrismaAiUsageRepository implements IAiUsageRepository {
     async getUsageCount(
         userId: string,
         subscriptionId?: string | null,
-        featureCode: string = "ai_assistant_access"
+        featureCode: string = INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS
     ): Promise<number> {
         let query = db.orm.public.ai_usage_records.where({
             user_id: userId as never,
@@ -42,7 +43,7 @@ export class PrismaAiUsageRepository implements IAiUsageRepository {
     }
 
     async recordUsage(params: RecordAiUsageParams): Promise<AiUsageRecord | null> {
-        const featureCode = params.featureCode || "ai_assistant_access";
+        const featureCode = params.featureCode || INFRASTRUCTURE_CONSTANTS.SUBSCRIPTION.AI_ASSISTANT_ACCESS;
         const tokensUsed = params.tokensUsed || 0;
 
         let query = db.orm.public.ai_usage_records.where({

@@ -4,6 +4,9 @@ import { IWalletRepository } from "../../domain/repositories/IWallet.repository"
 import { WalletResponseDto } from "../dtos/response/wallet-response.dto";
 import { WalletMapper } from "../mappers/wallet.mapper";
 import type { CreditWalletInputDto } from "../dtos/request/credit-wallet.dto";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../shared/constants/application";
 
 export type { CreditWalletInputDto };
 
@@ -12,7 +15,7 @@ export class CreditWalletUseCase implements IUseCase<CreditWalletInputDto, Walle
 
     async execute(input: CreditWalletInputDto): Promise<WalletResponseDto> {
         if (input.amount <= 0) {
-            throw new ApplicationError("INVALID_AMOUNT", "Credit amount must be greater than zero", "VALIDATION");
+            throw new ApplicationError(ERROR_CODES.INVALID_AMOUNT, ERROR_MESSAGES.WALLET.CREDIT_AMOUNT_MUST_BE_GREATER_THAN_ZERO, ERROR_KINDS.VALIDATION);
         }
 
         let wallet = await this._walletRepository.findByUserId(input.userId);
@@ -26,7 +29,7 @@ export class CreditWalletUseCase implements IUseCase<CreditWalletInputDto, Walle
         const tx = await this._walletRepository.recordTransaction({
             walletId: wallet.id,
             bookingId: input.bookingId ?? null,
-            type: "CREDIT",
+            type: APPLICATION_CONSTANTS.WALLET.CREDIT,
             category: input.category,
             amount: input.amount,
             balanceAfter: newBalance,

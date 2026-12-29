@@ -14,6 +14,9 @@ import { IAddressRepository } from "../../../../user-management/domain/repositor
 import { IProviderSelectionService } from "../../interfaces/services/IProviderSelectionService";
 import { NotificationType } from "../../../../notification/domain/entities/notification.entity";
 import { logger } from "../../../../../shared/logger/logger";
+import { ERROR_CODES, ERROR_KINDS } from "../../../../../shared/constants/http";
+import { ERROR_MESSAGES } from "../../../../../shared/constants/errors";
+import { APPLICATION_CONSTANTS } from "../../../../../shared/constants/application";
 
 export class CreateServiceRequestUseCase implements IUseCase<CreateServiceRequestInputDto, ServiceRequestResponseDto> {
     constructor(
@@ -27,20 +30,20 @@ export class CreateServiceRequestUseCase implements IUseCase<CreateServiceReques
     ) {}
 
     async execute(input: CreateServiceRequestInputDto): Promise<ServiceRequestResponseDto> {
-        if (!input.customerId) throw new ApplicationError("UNAUTHORIZED", "Customer ID is required", "AUTHENTICATION");
+        if (!input.customerId) throw new ApplicationError(ERROR_CODES.UNAUTHORIZED, ERROR_MESSAGES.SERVICE_REQUEST.CUSTOMER_ID_IS_REQUIRED, ERROR_KINDS.AUTHENTICATION);
 
-        if (!input.images || input.images.length === 0) throw new ApplicationError("VALIDATION", "At least one image is required", "VALIDATION");
-        if (input.images.length > 5) throw new ApplicationError("VALIDATION", "Maximum 5 images allowed", "VALIDATION");
+        if (!input.images || input.images.length === 0) throw new ApplicationError(ERROR_CODES.VALIDATION, ERROR_MESSAGES.SERVICE_REQUEST.AT_LEAST_ONE_IMAGE_IS_REQUIRED, ERROR_KINDS.VALIDATION);
+        if (input.images.length > 5) throw new ApplicationError(ERROR_CODES.VALIDATION, ERROR_MESSAGES.SERVICE_REQUEST.MAXIMUM_5_IMAGES_ALLOWED, ERROR_KINDS.VALIDATION);
 
         const imageUrls = await Promise.all(
             input.images.map(async (img) => {
-                if (img.startsWith("data:")) {
-                    const base64Data = img.replace(/^data:image\/\w+;base64,/, "");
-                    const buffer = Buffer.from(base64Data, "base64");
+                if (img.startsWith(APPLICATION_CONSTANTS.SERVICE_REQUEST.DATA)) {
+                    const base64Data = img.replace(/^data:image\/\w+;base64,/, APPLICATION_CONSTANTS.SERVICE_REQUEST.EMPTY);
+                    const buffer = Buffer.from(base64Data, APPLICATION_CONSTANTS.SERVICE_REQUEST.BASE64);
                     if (buffer.length > 10 * 1024 * 1024) {
-                        throw new ApplicationError("VALIDATION", "Each image must not exceed 10MB", "VALIDATION");
+                        throw new ApplicationError(ERROR_CODES.VALIDATION, ERROR_MESSAGES.SERVICE_REQUEST.EACH_IMAGE_MUST_NOT_EXCEED_10MB, ERROR_KINDS.VALIDATION);
                     }
-                    return await this._imageUploadService.uploadImage(buffer, "service-requests");
+                    return await this._imageUploadService.uploadImage(buffer, APPLICATION_CONSTANTS.SERVICE_REQUEST.SERVICE_REQUESTS);
                 }
                 return img;
             })
@@ -51,11 +54,11 @@ export class CreateServiceRequestUseCase implements IUseCase<CreateServiceReques
             imageUrls
         });
 
-        if (!serviceRequest) throw new ApplicationError("FAILED", "Failed to create service request", "INTERNAL");
+        if (!serviceRequest) throw new ApplicationError(ERROR_CODES.FAILED, ERROR_MESSAGES.SERVICE_REQUEST.FAILED_TO_CREATE_SERVICE_REQUEST, ERROR_KINDS.INTERNAL);
 
         const customerAddress = await this._addressRepository.findById(input.selectedAddressId);
 
-        if (!customerAddress) throw new ApplicationError("ADDRESS_NOT_FOUND", "Address Not Found", "NOT_FOUND");
+        if (!customerAddress) throw new ApplicationError(ERROR_CODES.ADDRESS_NOT_FOUND, ERROR_MESSAGES.SERVICE_REQUEST.ADDRESS_NOT_FOUND, ERROR_KINDS.NOT_FOUND);
 
         const customerLat = Number(customerAddress?.latitude);
         const customerLng = Number(customerAddress?.longitude);
@@ -83,10 +86,10 @@ export class CreateServiceRequestUseCase implements IUseCase<CreateServiceReques
 
         const notification = {
             recipientIds: nearestProvidersIds,
-            title: "New Service Request",
-            title_code: "NEW_SERVICE_REQUEST",
+            title: APPLICATION_CONSTANTS.SERVICE_REQUEST.NEW_SERVICE_REQUEST,
+            title_code: APPLICATION_CONSTANTS.SERVICE_REQUEST.NEW_SERVICE_REQUEST_2,
             message: `${input.title} needed by ${input.specificDate || input.urgency}`,
-            type: "INFO" as NotificationType
+            type: APPLICATION_CONSTANTS.SERVICE_REQUEST.INFO as NotificationType
         };
 
         try {
@@ -94,7 +97,7 @@ export class CreateServiceRequestUseCase implements IUseCase<CreateServiceReques
         } catch (error) {
             logger.error(
                 { err: error, userId: input.customerId },
-                "Failed to create Service Request notification"
+                APPLICATION_CONSTANTS.SERVICE_REQUEST.FAILED_TO_CREATE_SERVICE_REQUEST_NOTIFICATION
             );
         }
 
